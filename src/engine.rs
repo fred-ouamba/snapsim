@@ -576,7 +576,7 @@ impl Game {
                 }
             }
         }
-        let mut late: [(Id, u16, i64); 64] = [(0, 0, 0); 64];
+        let mut late: [(Id, u16, i64); 8] = [(0, 0, 0); 8];
         let mut n_late = 0;
         for l in 0..3 {
             if self.open[l] {
@@ -613,19 +613,30 @@ impl Game {
                             self.ongoing(c, t)
                         }
                         if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT) {
-                            late[n_late] = (c, t, n);
-                            n_late += 1
+                            // par joueur et par texte : le même effet s'additionne
+                            match late[..n_late].iter_mut().find(|y| y.1 == t && self.cards[y.0 as usize].owner == x.owner) {
+                                Some(y) => y.2 += n,
+                                None => {
+                                    late[n_late] = (c, t, n);
+                                    n_late += 1
+                                }
+                            }
                         } else if matches!(t, k::SERA | k::QUINJET | k::RAVONNA) && n > 0 {
-                            self.aura_n[p][self.auras[p].len()] = n as u8;
-                            self.auras[p].push(c);
-                            self.aura_t[p].push(t)
+                            match self.aura_t[p].iter().position(|&y| y == t) {
+                                Some(i) => self.aura_n[p][i] = self.aura_n[p][i].saturating_add(n as u8),
+                                None => {
+                                    self.aura_n[p][self.auras[p].len()] = n as u8;
+                                    self.auras[p].push(c);
+                                    self.aura_t[p].push(t)
+                                }
+                            }
                         }
                     }
                 }
             }
         }
         for &(c, t, n) in &late[..n_late] {
-            for _ in 0..n {
+            for _ in 0..n.min(16) {
                 self.ongoing_late(c, t)
             }
         }

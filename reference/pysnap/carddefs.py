@@ -178,7 +178,7 @@ def _(g, c, acc):
 
 @hook("ongoing", "ironman")
 def _(g, c, acc):
-    acc.mult[c.loc][c.owner] *= 2
+    acc.mult[c.loc][c.owner] = min(1 << 16, acc.mult[c.loc][c.owner] * 2)
 
 @hook("ongoing", "klaw")
 def _(g, c, acc):

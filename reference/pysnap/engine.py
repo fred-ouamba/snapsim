@@ -347,7 +347,7 @@ class Game:
     def _acc(self):
         if self.dirty:
             acc = Acc(self)
-            late = []
+            late, auras = {}, ({}, {})                   # par joueur et par texte : le même effet s'additionne
             for l in range(3):
                 if self.open[l] and self.locs[l].ongoing:
                     self.locs[l].ongoing(self, l, acc)
@@ -365,11 +365,14 @@ class Game:
                                     for _ in range(n):
                                         t.ongoing(self, c, acc)
                                 if t.ongoing_late:
-                                    late += [(c, t)] * n
+                                    k = (p, t.key)
+                                    late[k] = (c, t, late.get(k, (c, t, 0))[2] + n)
                                 if t.cost_aura and n:
-                                    acc.auras[p].append((c, t, n))
-            for c, t in late:
-                t.ongoing_late(self, c, acc)
+                                    auras[p][t.key] = (c, t, auras[p].get(t.key, (c, t, 0))[2] + n)
+            acc.auras = tuple(list(a.values()) for a in auras)
+            for c, t, n in late.values():
+                for _ in range(min(n, 16)):             # garde-fou : 2^16 suffit largement
+                    t.ongoing_late(self, c, acc)
             for l in range(3):
                 if self.open[l] and self.locs[l].ongoing_late:
                     self.locs[l].ongoing_late(self, l, acc)

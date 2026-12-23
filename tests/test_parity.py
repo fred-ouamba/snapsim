@@ -105,6 +105,13 @@ def test_recent_cards():
     for s in range(N * 2):
         play(rng.sample(pool, 12), rng.sample(pool, 12), s, rng, energy=30 if s % 2 else None, obs=s % 8 == 0)
 
+def test_super_skrulls():
+    """Beaucoup de Super-Skrull face à beaucoup d'effets Continu."""
+    a = "superskrull mystique brood mrsinister ironlad jubilee multipleman sera quinjet ravonna lancelot onslaught".split()
+    rng = Rng(12)
+    for s in range(N // 2):
+        play(a, a, s, rng, locs=["bar_sinister", rng.choice([x for x in DRAFT if x not in ("bar_sinister", "citadel")]), "citadel"], energy=30)
+
 def test_every_location():
     rng = Rng(4)
     for i, l in enumerate(DRAFT * max(1, N // 80)):

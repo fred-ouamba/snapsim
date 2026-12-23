@@ -1592,7 +1592,7 @@ impl Game {
                     self.acc(c, 5)
                 }
             }
-            k::IRONMAN => self.mult[l][p] *= 2,
+            k::IRONMAN => self.mult[l][p] = (self.mult[l][p] * 2).min(1 << 16),
             k::KLAW => {
                 if l < 2 {
                     self.side[l + 1][p] += 6
