@@ -1,0 +1,108 @@
+"""Le moteur Rust et la référence Python doivent donner exactement la même partie, coup par coup."""
+import os
+import numpy as np
+import pytest
+import pysnap
+import snapsim
+from pysnap.agents import GreedyAgent
+from pysnap.carddefs import POOL
+from pysnap.env import SnapEnv
+from pysnap.locations import DRAFT
+from pysnap.rng import Rng
+
+N = int(os.environ.get("PARITY_GAMES", 400))        # par mode ; monte-le pour un contrôle poussé
+
+
+def flat(st):
+    return [[int(v) for v in st[0]]] + [[int(v) for c in z for v in c] for z in st[1:]]
+
+def ref_obs(g, p, snap=True):
+    e = SnapEnv({}, snap=snap)
+    e.g = g
+    return e.obs(p)
+
+def check(a, b, log):
+    x, y = flat(a.state()), b.state()
+    if x != y:
+        names = ["général", "main 0", "main 1", "deck 0", "deck 1", "défausse 0", "défausse 1"] + \
+                [f"lieu {l} j{p}" for l in range(3) for p in (0, 1)]
+        diff = [(n, u, v) for n, u, v in zip(names, x, y) if u != v]
+        pytest.fail(f"divergence {diff}\ncoups : {log}\n{a.board}\n{[l.key for l in a.locs]}")
+
+def play(d0, d1, seed, rng, energy=None, locs=None, obs=False):
+    a, b = pysnap.Game(d0, d1, seed, locs), snapsim.Game(d0, d1, seed, locs)
+    log, turn = [d0, d1, seed], 0
+    check(a, b, log)
+    while not a.done:
+        if energy and a.turn != turn:
+            turn = a.turn
+            a.energy = [energy, energy]
+            b.set_energy(energy)
+        for p in (0, 1):
+            if a.done or a.passed[p]:
+                continue
+            legal = sorted(a.legal_actions(p))
+            assert legal == b.legal_actions(p), log
+            if obs:
+                u, v = ref_obs(a, p), b.obs(p)
+                for k in u:
+                    assert np.array_equal(u[k], v[k][0]), (k, log)
+            acts = [x for x in legal if x >= 24] if rng.random() < 0.3 else []
+            acts = acts or [x for x in legal if x != 23 and (x != 21 or rng.random() < 0.3)] or [21]
+            x = rng.choice(acts)
+            log.append((p, x))
+            a.act(p, x)
+            b.act(p, x)
+            check(a, b, log)
+    return a
+
+
+def test_same_tables():
+    assert snapsim.CARD_KEYS[1:] == list(pysnap.CARDS) and snapsim.LOC_KEYS[1:] == list(pysnap.LOCATIONS)
+    assert snapsim.DRAFT_LOCS == DRAFT
+
+def test_all_cards():
+    rng, seen, locs = Rng(1), set(), set()
+    for s in range(N):
+        g = play(rng.sample(POOL, 12), rng.sample(POOL, 12), s, rng, obs=s % 4 == 0)
+        seen |= {c.d.key for c in g.allies(0) + g.allies(1)}
+        locs |= {x.key for x in g.locs}
+    if N >= 400:
+        assert seen == set(pysnap.CARDS) and set(DRAFT) <= locs
+
+def test_big_combos():
+    """Énergie illimitée : beaucoup d'effets se croisent dans le même tour."""
+    rng = Rng(2)
+    for s in range(N):
+        play(rng.sample(POOL, 12), rng.sample(POOL, 12), s, rng, energy=30)
+
+def test_nasty_cards():
+    """Seulement les cartes qui interagissent le plus."""
+    nasty = ("wong odin mystique absorbingman onslaught ironman blackpanther symbiotespiderman zola cosmo jubilee "
+             "lockjaw maverick arana scarletspider ironfist forge shuri zero hobgoblin titania silk professorx knull "
+             "venom carnage wolverine x23 deadpool bucky multipleman humantorch heimdall juggernaut magneto cerebro "
+             "patriot enchantress rogue hela modok apocalypse swarm dracula captainmarvel storm scarletwitch magik "
+             "taskmaster bishop hulkbuster hellcow").split()
+    rng = Rng(3)
+    for s in range(N * 2):
+        play(rng.sample(nasty, 12), rng.sample(nasty, 12), s, rng, energy=30)
+
+def test_every_location():
+    rng = Rng(4)
+    for i, l in enumerate(DRAFT * max(1, N // 80)):
+        play(rng.sample(POOL, 12), rng.sample(POOL, 12), i, rng, locs=rng.sample([l] + rng.sample([x for x in DRAFT if x != l], 2), 3))
+
+def test_greedy_agent():
+    rng = Rng(5)
+    for s in range(N // 20):
+        d = rng.sample(POOL, 12), rng.sample(POOL, 12)
+        a, b = pysnap.Game(*d, s), snapsim.Game(*d, s)
+        ag = GreedyAgent(s), GreedyAgent(s + 1)
+        b.seed_bots(s, s + 1)
+        while not a.done:
+            p = int(a.passed[0])
+            x = ag[p](a, p, a.legal_actions(p))
+            assert x == b.greedy(p), (d, s)
+            a.act(p, x)
+            b.act(p, x)
+        check(a, b, [d, s])

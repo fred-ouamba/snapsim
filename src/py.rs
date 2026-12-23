@@ -1,0 +1,310 @@
+//! Liaison Python : `Game` (une partie, pour tester ou jouer) et `VecEnv` (des milliers en parallèle).
+use crate::cards::DEFS;
+use crate::engine::{self, Game, N_ACTIONS};
+use crate::env::*;
+use crate::locations::LOCS;
+use crate::util::Rng;
+use numpy::{PyArray1, PyArrayMethods, PyReadonlyArray1};
+use pyo3::exceptions::PyValueError;
+use pyo3::prelude::*;
+use pyo3::types::PyDict;
+use rayon::prelude::*;
+
+fn card_index(key: &str) -> PyResult<u16> {
+    DEFS.iter().skip(1).position(|d| d.key == key).map(|i| i as u16 + 1)
+        .ok_or_else(|| PyValueError::new_err(format!("carte inconnue : {key}")))
+}
+fn deck_index(d: &[String]) -> PyResult<Vec<u16>> {
+    d.iter().map(|k| card_index(k)).collect()
+}
+
+/// Observations de n parties, à plat.
+struct Buf {
+    n: usize,
+    card_ids: Vec<i32>,
+    text_ids: Vec<i32>,
+    card_feats: Vec<f32>,
+    loc_ids: Vec<i32>,
+    loc_feats: Vec<f32>,
+    glob: Vec<f32>,
+    mask: Vec<bool>,
+}
+impl Buf {
+    fn new(n: usize) -> Buf {
+        Buf {
+            n,
+            card_ids: vec![0; n * N_CARDS],
+            text_ids: vec![0; n * N_CARDS],
+            card_feats: vec![0.0; n * N_CARDS * N_FEATS],
+            loc_ids: vec![0; n * 3],
+            loc_feats: vec![0.0; n * 3 * N_LOC_FEATS],
+            glob: vec![0.0; n * N_GLOB],
+            mask: vec![false; n * N_ACTIONS],
+        }
+    }
+    fn rows(&mut self) -> Vec<ObsOut<'_>> {
+        let mut a = self.card_ids.chunks_mut(N_CARDS);
+        let mut b = self.text_ids.chunks_mut(N_CARDS);
+        let mut c = self.card_feats.chunks_mut(N_CARDS * N_FEATS);
+        let mut d = self.loc_ids.chunks_mut(3);
+        let mut e = self.loc_feats.chunks_mut(3 * N_LOC_FEATS);
+        let mut f = self.glob.chunks_mut(N_GLOB);
+        let mut g = self.mask.chunks_mut(N_ACTIONS);
+        (0..self.n)
+            .map(|_| ObsOut {
+                card_ids: a.next().unwrap(), text_ids: b.next().unwrap(), card_feats: c.next().unwrap(),
+                loc_ids: d.next().unwrap(), loc_feats: e.next().unwrap(), glob: f.next().unwrap(), mask: g.next().unwrap(),
+            })
+            .collect()
+    }
+    fn dict<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let (d, n) = (PyDict::new(py), self.n);
+        d.set_item("card_ids", PyArray1::from_slice(py, &self.card_ids).reshape([n, N_CARDS])?)?;
+        d.set_item("text_ids", PyArray1::from_slice(py, &self.text_ids).reshape([n, N_CARDS])?)?;
+        d.set_item("card_feats", PyArray1::from_slice(py, &self.card_feats).reshape([n, N_CARDS, N_FEATS])?)?;
+        d.set_item("loc_ids", PyArray1::from_slice(py, &self.loc_ids).reshape([n, 3])?)?;
+        d.set_item("loc_feats", PyArray1::from_slice(py, &self.loc_feats).reshape([n, 3, N_LOC_FEATS])?)?;
+        d.set_item("glob", PyArray1::from_slice(py, &self.glob).reshape([n, N_GLOB])?)?;
+        d.set_item("mask", PyArray1::from_slice(py, &self.mask).reshape([n, N_ACTIONS])?)?;
+        Ok(d)
+    }
+}
+
+#[pyclass(name = "Game")]
+struct PyGame {
+    g: Game,
+    rng: [Rng; 2],
+}
+
+#[pymethods]
+impl PyGame {
+    #[new]
+    #[pyo3(signature = (deck0, deck1, seed, locations=None))]
+    fn new(deck0: Vec<String>, deck1: Vec<String>, seed: u64, locations: Option<Vec<String>>) -> PyResult<Self> {
+        let locs = match locations {
+            None => None,
+            Some(v) if v.len() == 3 => {
+                let mut o = [0; 3];
+                for (a, key) in o.iter_mut().zip(&v) {
+                    *a = engine::loc_index(key).filter(|&i| i > 0).ok_or_else(|| PyValueError::new_err(format!("lieu inconnu : {key}")))?
+                }
+                Some(o)
+            }
+            _ => return Err(PyValueError::new_err("il faut 3 lieux")),
+        };
+        let g = Game::new([&deck_index(&deck0)?, &deck_index(&deck1)?], seed, locs).map_err(PyValueError::new_err)?;
+        Ok(PyGame { g, rng: [Rng(seed), Rng(!seed)] })
+    }
+    #[pyo3(signature = (p, snap=true))]
+    fn legal_actions(&mut self, p: usize, snap: bool) -> PyResult<Vec<usize>> {
+        check_player(p)?;
+        let m = self.g.legal(p, snap);
+        Ok((0..N_ACTIONS).filter(|&a| m[a]).collect())
+    }
+    fn act(&mut self, p: usize, a: usize) -> PyResult<()> {
+        check_player(p)?;
+        if a >= N_ACTIONS || !self.g.legal(p, true)[a] {
+            return Err(PyValueError::new_err(format!("action illégale {a} pour le joueur {p}")));
+        }
+        self.g.act(p, a);
+        Ok(())
+    }
+    #[pyo3(signature = (p, snap=true))]
+    fn obs<'py>(&mut self, py: Python<'py>, p: usize, snap: bool) -> PyResult<Bound<'py, PyDict>> {
+        check_player(p)?;
+        let mut b = Buf::new(1);
+        observe(&mut self.g, p, snap, &mut b.rows()[0]);
+        b.dict(py)
+    }
+    fn seed_bots(&mut self, a: u64, b: u64) {
+        self.rng = [Rng(a), Rng(b)]
+    }
+    fn greedy(&mut self, p: usize) -> PyResult<usize> {
+        check_player(p)?;
+        Ok(greedy_action(&mut self.g, p, &mut self.rng[p]))
+    }
+    fn random(&mut self, p: usize) -> PyResult<usize> {
+        check_player(p)?;
+        Ok(random_action(&mut self.g, p, &mut self.rng[p]))
+    }
+    /// Pour les tests : état complet, énergie forcée, carte ajoutée en main.
+    fn state(&mut self) -> Vec<Vec<i64>> {
+        self.g.state()
+    }
+    fn set_energy(&mut self, e: i64) {
+        self.g.energy = [e; 2]
+    }
+    fn passed(&self, p: usize) -> bool {
+        self.g.passed[p]
+    }
+    #[getter]
+    fn done(&self) -> bool {
+        self.g.done
+    }
+    #[getter]
+    fn winner(&self) -> Option<usize> {
+        self.g.winner
+    }
+    #[getter]
+    fn turn(&self) -> i32 {
+        self.g.turn
+    }
+    #[getter]
+    fn cubes(&self) -> i64 {
+        self.g.cubes
+    }
+    /// Texte lisible du plateau.
+    fn __str__(&mut self) -> String {
+        let g = &mut self.g;
+        let mut s = format!("Tour {} | cubes {} | énergie {:?}\n", g.turn, g.cubes, g.energy);
+        for l in 0..3 {
+            let name = if g.open[l] { LOCS[g.locs[l] as usize].0 } else { "?" };
+            s += &format!("  {name} : {} - {}\n", g.loc_power(l, 0), g.loc_power(l, 1));
+            for p in 0..2 {
+                let v: Vec<String> = g.board[l][p].iter().copied().collect::<Vec<_>>().into_iter()
+                    .map(|c| { let pw = g.power(c); let x = g.c(c); format!("{}{} {pw}", if x.revealed { "" } else { "?" }, DEFS[x.d as usize].name) }).collect();
+                s += &format!("    J{p} [{}]\n", v.join(", "))
+            }
+        }
+        for p in 0..2 {
+            let v: Vec<&str> = g.hand[p].iter().map(|&c| DEFS[g.c(c).d as usize].name).collect();
+            s += &format!("  main J{p} : {}\n", v.join(", "))
+        }
+        s
+    }
+}
+fn check_player(p: usize) -> PyResult<()> {
+    if p > 1 { Err(PyValueError::new_err("joueur 0 ou 1")) } else { Ok(()) }
+}
+
+#[pyclass]
+struct VecEnv {
+    envs: Vec<Env>,
+    pool: Vec<Vec<u16>>,
+    snap: bool,
+    opp: Opponent,
+    threads: rayon::ThreadPool,
+    buf: Buf,
+}
+
+#[pymethods]
+impl VecEnv {
+    #[new]
+    #[pyo3(signature = (n, decks, snap=false, seed=0, opponent="self", threads=0))]
+    fn new(n: usize, decks: Vec<Vec<String>>, snap: bool, seed: u64, opponent: &str, threads: usize) -> PyResult<Self> {
+        let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        if pool.is_empty() || n == 0 {
+            return Err(PyValueError::new_err("il faut au moins un deck et une partie"));
+        }
+        for d in &pool {
+            Game::new([d, d], 0, None).map_err(PyValueError::new_err)?;
+        }
+        let opp = match opponent {
+            "self" => Opponent::SelfPlay,
+            "greedy" => Opponent::Greedy,
+            "random" => Opponent::Random,
+            _ => return Err(PyValueError::new_err("opponent : self, greedy ou random")),
+        };
+        let threads = rayon::ThreadPoolBuilder::new().num_threads(threads).build().map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let mut r = Rng(seed);
+        let envs = (0..n).map(|_| Env::new(&pool, r.next(), opp)).collect();
+        Ok(VecEnv { envs, pool, snap, opp, threads, buf: Buf::new(n) })
+    }
+    /// Observations actuelles, sans rien changer.
+    fn observe<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        py.detach(|| self.run(None));
+        self.info(py, vec![0.0; self.envs.len() * 2], vec![false; self.envs.len()])
+    }
+    /// Une action par partie. Les parties finies redémarrent toutes seules.
+    fn step<'py>(&mut self, py: Python<'py>, actions: PyReadonlyArray1<'py, i64>) -> PyResult<Bound<'py, PyDict>> {
+        let a = actions.as_slice()?;
+        if a.len() != self.envs.len() {
+            return Err(PyValueError::new_err("il faut une action par partie"));
+        }
+        // vérifié avant de toucher à quoi que ce soit
+        for (i, (e, &x)) in self.envs.iter_mut().zip(a).enumerate() {
+            if x < 0 || x as usize >= N_ACTIONS || !e.g.legal(e.player, self.snap)[x as usize] {
+                return Err(PyValueError::new_err(format!("action illégale {x} dans la partie {i}")));
+            }
+        }
+        let (r, d) = py.detach(|| self.run(Some(a)));
+        self.info(py, r, d)
+    }
+    #[getter]
+    fn n(&self) -> usize {
+        self.envs.len()
+    }
+}
+impl VecEnv {
+    fn run(&mut self, actions: Option<&[i64]>) -> (Vec<f32>, Vec<bool>) {
+        let n = self.envs.len();
+        let (mut rew, mut done) = (vec![0f32; n * 2], vec![false; n]);
+        let (pool, snap, opp) = (&self.pool, self.snap, self.opp);
+        let mut rows = self.buf.rows();
+        let envs = &mut self.envs;
+        self.threads.install(|| {
+            envs.par_iter_mut().zip(rows.par_iter_mut()).zip(rew.par_chunks_mut(2)).zip(done.par_iter_mut()).enumerate().with_min_len(16)
+                .for_each(|(i, (((e, o), r), d))| {
+                    if let Some(a) = actions {
+                        if e.step(a[i] as usize, opp) {
+                            r.copy_from_slice(&e.rewards(snap));
+                            *d = true;
+                            e.reset(pool, opp)
+                        }
+                    }
+                    observe(&mut e.g, e.player, snap, o)
+                })
+        });
+        (rew, done)
+    }
+    fn info<'py>(&self, py: Python<'py>, rew: Vec<f32>, done: Vec<bool>) -> PyResult<Bound<'py, PyDict>> {
+        let (d, n) = (self.buf.dict(py)?, self.envs.len());
+        let player: Vec<i64> = self.envs.iter().map(|e| e.player as i64).collect();
+        let decks: Vec<i64> = self.envs.iter().flat_map(|e| e.decks.map(|x| x as i64)).collect();
+        d.set_item("player", PyArray1::from_vec(py, player))?;
+        d.set_item("decks", PyArray1::from_vec(py, decks).reshape([n, 2])?)?;
+        d.set_item("reward", PyArray1::from_vec(py, rew).reshape([n, 2])?)?;
+        d.set_item("done", PyArray1::from_vec(py, done))?;
+        Ok(d)
+    }
+}
+
+/// Parties entre deux agents (« random » ou « greedy »), en parallèle : [victoires j0, j1, nuls].
+#[pyfunction]
+#[pyo3(signature = (deck0, deck1, agent0, agent1, n, seed=0))]
+fn play_many(py: Python<'_>, deck0: Vec<String>, deck1: Vec<String>, agent0: &str, agent1: &str, n: u64, seed: u64) -> PyResult<[u64; 3]> {
+    let (d0, d1) = (deck_index(&deck0)?, deck_index(&deck1)?);
+    Game::new([&d0, &d1], 0, None).map_err(PyValueError::new_err)?;
+    let greedy = [agent0 == "greedy", agent1 == "greedy"];
+    Ok(py.detach(|| {
+        (0..n).into_par_iter().map(|i| {
+            let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
+            let mut g = Game::new([&d0, &d1], r.next(), None).unwrap();
+            let mut rng = [Rng(r.next()), Rng(r.next())];
+            while !g.done {
+                let p = g.passed[0] as usize;
+                let a = if greedy[p] { greedy_action(&mut g, p, &mut rng[p]) } else { random_action(&mut g, p, &mut rng[p]) };
+                g.act(p, a)
+            }
+            let mut o = [0u64; 3];
+            o[g.winner.unwrap_or(2)] = 1;
+            o
+        }).reduce(|| [0; 3], |a, b| [a[0] + b[0], a[1] + b[1], a[2] + b[2]])
+    }))
+}
+
+#[pymodule]
+fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<PyGame>()?;
+    m.add_class::<VecEnv>()?;
+    m.add_function(wrap_pyfunction!(play_many, m)?)?;
+    m.add("CARD_KEYS", DEFS.iter().map(|d| d.key).collect::<Vec<_>>())?;
+    m.add("LOC_KEYS", LOCS.iter().map(|x| x.0).collect::<Vec<_>>())?;
+    m.add("DRAFT_LOCS", LOCS.iter().filter(|x| x.1).map(|x| x.0).collect::<Vec<_>>())?;
+    m.add("N_ACTIONS", N_ACTIONS)?;
+    m.add("N_CARDS_OBS", N_CARDS)?;
+    m.add("N_FEATS", N_FEATS)?;
+    m.add("N_LOC_FEATS", N_LOC_FEATS)?;
+    m.add("N_GLOB", N_GLOB)?;
+    Ok(())
+}

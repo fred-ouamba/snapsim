@@ -4,31 +4,31 @@ obs = {
   card_ids   (59,)      index de carte (0 = vide) : 7 main, 12 mon plateau, 12 plateau adverse,
                         20 mon deck (trié), 8 dernières cartes que j'ai défaussées
   text_ids   (59,)      index du texte actif (diffère après Mystique, Rogue, Absorbing Man)
-  card_feats (59, 8)    présent, coût, puissance, révélée, neutralisée, jouable, déplaçable, déplacement prévu
+  card_feats (59, 10)   présent, coût, puissance, révélée, neutralisée, jouable, déplaçable, activable,
+                        action déjà prévue ce tour, capacité Activate déjà utilisée
   loc_ids    (3,)       0 = pas encore révélé
   loc_feats  (3, 5)     ma puissance, puissance adverse, mon avance, mes places, places adverses
   glob       (18,)
-  mask       (60,)      actions légales
+  mask       (72,)      actions légales
 }
 Les cartes passent par leur index : utilise un embedding, et ajouter une carte ne change pas la forme de l'obs.
 """
-import random
 import numpy as np
-from .decks import DECKS
-from .engine import Game, N_ACTIONS, MAX_HAND, SLOTS, SNAP, RETREAT, MOVE0
+from .engine import Game, N_ACTIONS, MAX_HAND, SLOTS, SNAP, RETREAT, MOVE0, ACTIVATE0
+from .rng import Rng
 
 DECK_SLOTS, DISCARD_SLOTS = 20, 8
 OFF_OPP, OFF_DECK = MAX_HAND + 12, MAX_HAND + 24
 OFF_DISCARD = OFF_DECK + DECK_SLOTS
-N_CARDS_OBS, N_FEATS, N_GLOB = OFF_DISCARD + DISCARD_SLOTS, 8, 18
+N_CARDS_OBS, N_FEATS, N_GLOB = OFF_DISCARD + DISCARD_SLOTS, 10, 18
 
 
 class SnapEnv:
-    def __init__(self, decks=None, snap=False, seed=None):
+    def __init__(self, decks, snap=False, seed=None):
         """snap=False : récompense ±1. snap=True : snap/fuite actifs, récompense = cubes / 8."""
-        self.decks = list((decks or DECKS).values())
+        self.decks = list((decks).values())
         self.snap = snap
-        self.rng = random.Random(seed)
+        self.rng = Rng(seed)
 
     def reset(self, deck0=None, deck1=None):
         self.g = Game(deck0 or self.rng.choice(self.decks), deck1 or self.rng.choice(self.decks),
@@ -65,9 +65,9 @@ class SnapEnv:
         def clip(x, scale, hi=10.0):            # certaines combos donnent des puissances énormes
             return max(-hi, min(hi, x / scale))
 
-        def put(i, c, cost, power, playable=0.0, movable=0.0, planned=0.0):
+        def put(i, c, cost, power, playable=0.0, movable=0.0, activable=0.0, planned=0.0):
             ids[i], tids[i] = c.d.idx, c.t.idx
-            f[i] = (1, cost / 6, clip(power, 10), c.revealed, c.silenced, playable, movable, planned)
+            f[i] = (1, cost / 6, clip(power, 10), c.revealed, c.silenced, playable, movable, activable, planned, c.used)
 
         for i, c in enumerate(g.hand[p]):
             put(i, c, g.cost(c), c.perm, mask[i * 3:i * 3 + 3].any())
@@ -77,7 +77,8 @@ class SnapEnv:
                 lid[l] = g.locs[l].idx
             for k, c in enumerate(g.board[l][p]):
                 m = MOVE0 + (l * SLOTS + k) * 3
-                put(MAX_HAND + l * SLOTS + k, c, c.cost, g.power(c), 0, mask[m:m + 3].any(), c.uid in moving)
+                put(MAX_HAND + l * SLOTS + k, c, c.cost, g.power(c), 0, mask[m:m + 3].any(),
+                    mask[ACTIVATE0 + l * SLOTS + k], c.uid in moving)
             opp = g.revealed(l, o)              # les cartes adverses non révélées restent cachées
             for k, c in enumerate(opp):
                 put(OFF_OPP + l * SLOTS + k, c, c.cost, g.power(c))

@@ -1,12 +1,12 @@
 """Adversaires de référence. agent(game, joueur, actions_légales) -> action"""
 import math
-import random
 from .engine import END_TURN, SNAP, RETREAT
+from .rng import Rng
 
 
 class RandomAgent:
     def __init__(self, seed=None):
-        self.rng = random.Random(seed)
+        self.rng = Rng(seed)
 
     def __call__(self, g, p, legal):
         a = [x for x in legal if x not in (SNAP, RETREAT)]
@@ -17,7 +17,7 @@ class RandomAgent:
 class GreedyAgent:
     """Joue le coup qui améliore le plus le plateau après sa résolution, sans voir le jeu adverse."""
     def __init__(self, seed=None):
-        self.rng = random.Random(seed)
+        self.rng = Rng(seed)
 
     @staticmethod
     def value(g, p):

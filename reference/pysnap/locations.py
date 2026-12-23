@@ -152,6 +152,7 @@ def _kitchen(g, l, p):
         c = g.rng.choice(pool)
         g.deck[p].remove(c)
         g.hand[p].append(c)
+        g.dirty = True
 
 def _random_hand(cost=None):
     def f(g, l, p):

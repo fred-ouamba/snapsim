@@ -1,11 +1,14 @@
+
 import random
+
 import numpy as np
 import pytest
-from snapsim import *
-from snapsim.carddefs import HOOKS, POOL
-from snapsim.locations import DRAFT
-from snapsim.env import SnapEnv
-from snapsim.agents import RandomAgent, GreedyAgent, play_game
+from snapsim.decks import DECKS
+from pysnap import *
+from pysnap.carddefs import HOOKS, POOL
+from pysnap.locations import DRAFT
+from pysnap.env import SnapEnv
+from pysnap.agents import RandomAgent, GreedyAgent, play_game
 
 
 @pytest.fixture
@@ -185,7 +188,7 @@ def test_every_text_has_an_effect():
             assert not c.is_ongoing or c.ongoing or c.ongoing_late or c.cost_aura or c.rules, c.key
 
 def test_no_hidden_information_leak():
-    env = SnapEnv(seed=5)
+    env = SnapEnv(DECKS, seed=5)
     for _ in range(600):
         env.reset(env.rng.sample(POOL, 12), env.rng.sample(POOL, 12))
         done = False
@@ -424,3 +427,77 @@ def test_more_locations(g):
     g.set_location(2, "bar_sinister")
     play(g, ("wasp", 0, 2))
     assert keys(g, 2) == ["wasp"] * 4
+
+
+# ===================== Activate =====================
+ACT = 60
+
+def test_activate_next_turn_once(g):
+    """Pas le tour où elle est jouée, une seule fois, gratuit."""
+    hand(g, 0, "hellcow", "wasp", "thing"); g.energy[0] = 3
+    g.act(0, 0)
+    assert not [a for a in g.legal_actions(0) if a >= ACT]
+    g.act(0, END_TURN); g.act(1, END_TURN)
+    n, e = len(g.hand[0]), g.energy[0]
+    g.act(0, ACT)
+    assert g.energy[0] == e and ACT not in g.legal_actions(0) and len(g.hand[0]) == n
+    g.act(0, END_TURN); g.act(1, END_TURN)
+    assert g.discard_count[0] == 1 and ACT not in g.legal_actions(0)
+
+def test_activate_order_matters(g):
+    """Se résout dans la file, avant la carte jouée ensuite."""
+    for first in (True, False):
+        h = g.clone()
+        put(h, "maverick").perm = 5
+        w, = hand(h, 0, "wasp")
+        for a in ((ACT, 1) if first else (1, ACT)):
+            h.act(0, a)
+        h.resolve()
+        assert w.perm == (6 if first else 1)
+
+def test_activate_ignores_cosmo_and_dies_with_card(g):
+    put(g, "cosmo", 1, 0); m = put(g, "maverick")
+    g.act(0, ACT); g.resolve()
+    assert g.next_fx[0] == [("maverick", 2)]
+    g.next_fx[0].clear(); m.used = False
+    g.act(0, ACT)
+    g.destroy([m]); g.resolve()
+    assert not g.next_fx[0]
+
+def test_arana_scarlet_lockjaw(g):
+    put(g, "arana"); hand(g, 0, "wasp")
+    g.act(0, ACT); g.act(0, 0); g.resolve()
+    assert keys(g, 1) == ["wasp"] and g.board[1][0][0].perm == 2
+    s = put(g, "scarletspider", 0, 2); s.perm = 9
+    g.act(0, ACT + 8); g.resolve()
+    c, = [x for x in g.allies(0) if x.d.key == "scarletclone"]
+    assert c.perm == 9 and c.loc != 2
+    h = Game(DECKS["zoo"], DECKS["zoo"], 1, ["ruins"] * 3)
+    put(h, "lockjaw"); h.deck[0] = [h.new_card("medusa", 0)]; w, = hand(h, 0, "wasp")
+    h.act(0, ACT); h.act(0, 1); h.resolve()
+    assert keys(h, 1) == ["medusa"] and h.board[1][0][0].perm == 5 and h.deck[0] == [w]
+
+def test_lockjaw_blocked_by_professor_x(g):
+    put(g, "lockjaw"); hand(g, 0, "wasp"); g.priority = 1; n = len(g.deck[0])
+    g.act(0, ACT); g.act(0, 1)
+    play(g, ("professorx", 1, 1))
+    assert keys(g, 1) == ["wasp"] and len(g.deck[0]) == n
+
+def test_symbiote(g):
+    s = put(g, "symbiotespiderman", 0, 1); put(g, "medusa", 0, 1)
+    g.act(0, ACT + 4); g.resolve()
+    assert keys(g, 1) == ["symbiotespiderman"] and s.perm == 7 + 2 + 3 and g.destroyed_count == 0
+    put(g, "arana", 0, 1); s.used = False; s.t = s.d
+    g.act(0, ACT + 4); g.resolve()
+    assert s.t.key == "arana" and not [a for a in g.legal_actions(0) if a == ACT + 4]
+
+def test_bishop_counts_cards_that_leave(g):
+    b = put(g, "bishop", 0, 1)
+    play(g, ("hobgoblin", 0, 0))
+    assert b.perm == 2
+
+def test_text_prefix_matches_hooks():
+    """Le moteur Rust lit la nature de l'effet dans le début du texte."""
+    for c in CARDS.values():
+        assert c.text.startswith("Révélation") == bool(c.on_reveal), c.key
+        assert c.text.startswith("Activation") == bool(c.on_activate), c.key

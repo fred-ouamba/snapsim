@@ -1,0 +1,18 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "snapsim"
+version = "0.3.0"
+description = "Simulateur façon Marvel Snap pour entraîner une IA en self-play"
+requires-python = ">=3.9"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "snapsim._core"
+features = ["python"]

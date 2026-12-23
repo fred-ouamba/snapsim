@@ -165,5 +165,12 @@
 {"key": "doombot", "name": "DoomBot", "cost": 6, "power": 5, "text": "jeton", "token": true, "stats_source": "snap.fan, fiche consultée déc. 2026"},
 {"key": "drone", "name": "Drone", "cost": 1, "power": 2, "text": "jeton", "token": true, "stats_source": "snap.fan, fiche consultée déc. 2026"},
 {"key": "monster", "name": "Monster", "cost": 1, "power": 9, "text": "jeton", "token": true, "stats_source": "mémoire"},
-{"key": "ninja", "name": "Ninja", "cost": 1, "power": -2, "text": "jeton", "token": true, "stats_source": "mémoire"}
+{"key": "ninja", "name": "Ninja", "cost": 1, "power": -2, "text": "jeton", "token": true, "stats_source": "mémoire"},
+{"key": "arana", "name": "Araña", "cost": 1, "power": 2, "text": "Activation : ta prochaine carte jouée gagne +1 et se déplace d'un lieu à droite", "token": false, "stats_source": "snap.fan, fiche consultée déc. 2026"},
+{"key": "scarletspider", "name": "Scarlet Spider", "cost": 4, "power": 5, "text": "Activation : ajoute un clone sur un autre lieu", "token": false, "stats_source": "snap.fan, fiche consultée déc. 2026"},
+{"key": "symbiotespiderman", "name": "Symbiote Spider-Man", "cost": 4, "power": 7, "text": "Activation : absorbe ta carte la moins chère ici et copie son texte", "token": false, "stats_source": "snap.fan, fiche consultée déc. 2026"},
+{"key": "hellcow", "name": "Hellcow", "cost": 3, "power": 5, "text": "Activation : défausse une carte de ta main", "token": false, "stats_source": "snap.fan, fiche consultée déc. 2026"},
+{"key": "maverick", "name": "Maverick", "cost": 3, "power": 2, "text": "Activation : ta prochaine carte jouée gagne la puissance de Maverick", "token": false, "stats_source": "snap.fan, fiche consultée déc. 2026"},
+{"key": "lockjaw", "name": "Lockjaw", "cost": 2, "power": 3, "text": "Activation : ta prochaine carte jouée est échangée avec une carte de ton deck", "token": false, "stats_source": "snap.fan, fiche consultée déc. 2026"},
+{"key": "scarletclone", "name": "Scarlet Spider Clone", "cost": 4, "power": 5, "text": "jeton", "token": true, "stats_source": "snap.fan, notes de patch juin 2024"}
 ]

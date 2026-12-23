@@ -2,8 +2,9 @@
 
 Hooks (g = partie, c = la carte qui porte l'effet) :
   on_reveal(g, c)            on_destroy(g, c)          on_discard(g, c)
-  end_turn(g, c)             game_end(g, c)            after_play(g, c, jouee)   carte jouée par n'importe qui
+  end_turn(g, c)             game_end(g, c)            after_play(g, c, x, p, l)  x jouée par p sur le lieu l
   on_move(g, c, origine)     on_arrival(g, c, autre)   une autre carte se déplace sur ce lieu
+  on_activate(g, c)          capacité Activate, une fois par partie
   on_hand_add(g, c)          une carte entre dans ta main sans venir de ton deck
   ongoing(g, c, acc)         ongoing_late(g, c, acc)   après les autres Continu (dépend des puissances)
   cost_fn(g, c) -> int       cost_aura(g, c, carte, cout) -> cout   Continu qui change le coût de ta main
@@ -14,8 +15,9 @@ Effets sur « ta prochaine carte » : NEXT_FX.
 import json
 from pathlib import Path
 
+CAP = 10 ** 9            # plafond de puissance (les combos Wong + Black Panther explosent)
 HOOKS = ("on_reveal", "on_destroy", "on_discard", "end_turn", "game_end", "after_play", "on_move", "on_arrival",
-         "on_hand_add", "ongoing", "ongoing_late", "cost_fn", "cost_aura", "can_play")
+         "on_hand_add", "on_activate", "ongoing", "ongoing_late", "cost_fn", "cost_aura", "can_play")
 
 
 class CardDef:
@@ -31,7 +33,7 @@ class CardDef:
 
 # L'index 0 est réservé (« vide / inconnu »). Ajoute les cartes À LA FIN du JSON
 # pour ne pas décaler les index d'un modèle déjà entraîné.
-_raw = json.loads((Path(__file__).parent / "cards.json").read_text(encoding="utf-8"))
+_raw = json.loads((Path(__file__).parents[2] / "python/snapsim/cards.json").read_text(encoding="utf-8"))
 CARDS = {r["key"]: CardDef(i + 1, **r) for i, r in enumerate(_raw)}
 N_CARD_IDS = len(CARDS) + 1
 
@@ -67,7 +69,7 @@ for _k, _r in RULES.items():
 # ---------- Destroy ----------
 @hook("on_destroy", "deadpool")
 def _(g, c):
-    c.perm *= 2
+    c.perm = min(CAP, c.perm * 2)
     g.to_hand(c)
 
 @hook("on_destroy", "nova")
@@ -432,8 +434,8 @@ def _(g, c):
     return 1 - c.base if g.moved_turn == g.turn - 1 else 0
 
 @hook("after_play", "silk")
-def _(g, c, x):
-    if x.loc == c.loc:
+def _(g, c, x, p, l):
+    if l == c.loc:
         g.move_random(c)
 
 @hook("game_end", "captainmarvel")
@@ -456,8 +458,8 @@ def _count(g, c):
 hook("on_reveal", "hawkeye", "jessicajones")(_count)
 
 @hook("after_play", "hawkeye")
-def _(g, c, x):
-    if x.owner == c.owner and x.loc == c.loc and c.mark == g.turn - 1 and c.n:
+def _(g, c, x, p, l):
+    if p == c.owner and l == c.loc and c.mark == g.turn - 1 and c.n:
         g.buff(c, 4 * c.n)
         c.n = 0
 
@@ -466,18 +468,37 @@ def _(g, c):
     if c.mark == g.turn - 1 and not g.played_here[c.loc][c.owner]:
         g.buff(c, 5 * c.n)
 
-def _shuri(g, c, loc):
-    if c.loc == loc:
+def _shuri(g, c, v):
+    if c.loc == v:
         g.buff(c, c.perm)
 
-def _zero(g, c, loc):
+def _zero(g, c, v):
     c.silenced = True
 
-NEXT_FX = {     # clé : (moment, effet(g, carte jouée, lieu d'origine de l'effet))
-    "forge": ("avant", lambda g, c, loc: g.buff(c, 2)),
+def _arana(g, c, v):
+    g.buff(c, 1)
+    if c.loc < 2:
+        g.move(c, c.loc + 1)
+
+def _lockjaw(g, c, v):
+    d, l = g.deck[c.owner], c.loc
+    if d and not g.has_rule(l, "lock_here"):     # Professor X : rien n'entre ni ne sort
+        x = g.rng.choice(d)
+        d.remove(x)
+        g.remove(c)
+        c.loc, c.revealed = -1, False
+        d.insert(g.rng.randint(0, len(d)), c)
+        g.place(x, l)
+        g.trigger_reveal(x)
+
+NEXT_FX = {     # clé : (moment, effet(g, carte jouée, valeur mémorisée))
+    "forge": ("avant", lambda g, c, v: g.buff(c, 2)),
     "shuri": ("avant", _shuri),
     "zero": ("avant", _zero),
-    "ironfist": ("après", lambda g, c, loc: c.loc > 0 and g.move(c, c.loc - 1)),
+    "ironfist": ("après", lambda g, c, v: c.loc > 0 and g.move(c, c.loc - 1)),
+    "maverick": ("avant", lambda g, c, v: g.buff(c, v)),
+    "arana": ("après", _arana),
+    "lockjaw": ("après", _lockjaw),
 }
 
 def _next(key):
@@ -485,7 +506,7 @@ def _next(key):
         g.next_fx[c.owner].append((key, c.loc))
     return f
 
-for _k in NEXT_FX:
+for _k in ("forge", "shuri", "zero", "ironfist"):
     hook("on_reveal", _k)(_next(_k))
 
 @hook("on_reveal", "psylocke")
@@ -516,23 +537,23 @@ def _(g, c):
 
 # ---------- Quand on joue une carte ----------
 @hook("after_play", "bishop")
-def _(g, c, x):
-    if x.owner == c.owner:
+def _(g, c, x, p, l):
+    if p == c.owner:
         g.buff(c, 1)
 
 @hook("after_play", "angela")
-def _(g, c, x):
-    if x.owner == c.owner and x.loc == c.loc:
+def _(g, c, x, p, l):
+    if p == c.owner and l == c.loc:
         g.buff(c, 1)
 
 @hook("after_play", "hopesummers")
-def _(g, c, x):
-    if x.owner == c.owner and x.loc == c.loc:
+def _(g, c, x, p, l):
+    if p == c.owner and l == c.loc:
         g.next_energy[c.owner] += 1
 
 @hook("after_play", "titania")
-def _(g, c, x):
-    if x.loc == c.loc:
+def _(g, c, x, p, l):
+    if l == c.loc:
         g.switch_side(c)
 
 @hook("end_turn", "sunspot")
@@ -816,6 +837,32 @@ def _(g, c, acc):
 def _(g, c, acc):
     for x in g.others_here(c):
         acc.card(x, -2)
+
+
+# ---------- Activate ----------
+@hook("on_activate", "arana", "lockjaw", "maverick")
+def _(g, c):
+    g.next_fx[c.owner].append((c.t.key, g.power(c)))
+
+@hook("on_activate", "hellcow")
+def _(g, c):
+    if g.hand[c.owner]:
+        g.discard(c.owner, [g.rng.choice(g.hand[c.owner])])
+
+@hook("on_activate", "scarletspider")
+def _(g, c):
+    locs = [l for l in range(3) if l != c.loc and g.can_add(l, c.owner)]
+    if locs:
+        g.spawn("scarletclone", c.owner, g.rng.choice(locs), c.perm)
+
+@hook("on_activate", "symbiotespiderman")
+def _(g, c):
+    for x in _pick(g, g.others_here(c), lambda x: x.base):
+        g.remove(x)                         # fusion : pas une destruction
+        g.buff(c, x.perm)
+        if not x.silenced:
+            c.t = x.t
+            g.trigger_reveal(c)
 
 
 POOL = [k for k, d in CARDS.items() if not d.token]

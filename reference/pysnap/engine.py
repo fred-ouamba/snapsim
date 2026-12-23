@@ -1,26 +1,28 @@
 """Moteur de règles. Aucune dépendance. L'ordre de résolution est décrit dans RULES.md."""
-import random
-from .carddefs import CARDS, NEXT_FX
+from .carddefs import CAP, CARDS, NEXT_FX
 from .locations import LOCATIONS, DRAFT
+from .rng import Rng
 
 MAX_HAND, SLOTS = 7, 4
 # 0..20  : jouer la carte de main i sur le lieu l  (i*3 + l)
 # 24..59 : déplacer ma carte k du lieu s vers le lieu l  (24 + (s*4 + k)*3 + l)
-END_TURN, SNAP, RETREAT, MOVE0 = 21, 22, 23, 24
-N_ACTIONS = MOVE0 + 36
+# 60..71 : activer ma carte k du lieu s  (60 + s*4 + k)
+END_TURN, SNAP, RETREAT, MOVE0, ACTIVATE0 = 21, 22, 23, 24, 60
+N_ACTIONS = ACTIVATE0 + 12
+ACTIVATE = 3            # dans staged : (carte, None) = jouée, (carte, 0-2) = déplacée, (carte, 3) = activée
 MAX_REVEALS = 300       # garde-fou contre les boucles de Révélations dans un même tour
 
 
 class Card:
     """d = carte d'origine, t = texte actif (diffère après Mystique, Rogue, Absorbing Man)."""
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
-                 "created", "moved", "displaced", "mordo", "mark", "n")
+                 "created", "moved", "used", "displaced", "mordo", "mark", "n")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
         self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
         self.loc, self.seq, self.mark, self.n = -1, 0, -9, 0
-        self.revealed = self.silenced = self.created = self.moved = self.displaced = self.mordo = False
+        self.revealed = self.silenced = self.created = self.moved = self.displaced = self.mordo = self.used = False
 
     @property
     def cost(self):
@@ -67,7 +69,7 @@ class Acc:
 
 class Game:
     def __init__(self, deck0, deck1, seed=None, locations=None):
-        self.rng = random.Random(seed)
+        self.rng = Rng(seed)
         self._uid = self._seq = 0
         self.dirty, self._cache = True, None
         self.deck = [[self.new_card(k, p) for k in d] for p, d in enumerate((deck0, deck1))]
@@ -137,7 +139,7 @@ class Game:
             self.discarded[c.owner].remove(c)
         if len(h) >= MAX_HAND:
             return False
-        c.loc, c.revealed, c.moved, c.displaced = -1, False, False, False
+        c.loc, c.revealed, c.moved, c.displaced, c.used = -1, False, False, False, False
         h.append(c)
         self.dirty = True
         for a in self.allies(c.owner):
@@ -308,7 +310,7 @@ class Game:
     def buff(self, c, v):
         if v < 0 and c.has("no_reduce"):
             return
-        c.perm += v
+        c.perm = max(-CAP, min(CAP, c.perm + v))
         self.dirty = True
 
     def destroy(self, targets):
@@ -321,7 +323,7 @@ class Game:
         for c, pw in hit:
             self.remove(c)
             self.destroyed_count += 1
-            self.destroyed_power += pw
+            self.destroyed_power = max(-CAP, min(CAP, self.destroyed_power + pw))
         for c, _ in hit:
             if c.t.on_destroy and c.revealed and not c.silenced:
                 c.t.on_destroy(self, c)
@@ -462,11 +464,16 @@ class Game:
             if not self.snapped[p]:
                 out.append(SNAP)
             out.append(RETREAT)
-        moving = {c.uid for c, to in self.staged[p] if to is not None}
+        moving = {c.uid for c, to in self.staged[p] if to in (0, 1, 2)}
+        used = {c.uid for c, to in self.staged[p] if to == ACTIVATE}
         for s in range(3):
             for k, c in enumerate(self.board[s][p]):
                 if c.uid not in moving:
                     out += [MOVE0 + (s * 4 + k) * 3 + l for l in self._move_targets(c) if self.free(l, p) > 0]
+        for s in range(3):
+            for k, c in enumerate(self.board[s][p]):
+                if c.t.on_activate and c.revealed and not c.silenced and not c.used and c.uid not in used:
+                    out.append(ACTIVATE0 + s * 4 + k)
         return out
 
     def act(self, p, a):
@@ -483,6 +490,9 @@ class Game:
             self.pending += 1
         elif a == RETREAT:
             self.done, self.winner, self.retreated = True, 1 - p, p
+        elif a >= ACTIVATE0:
+            s, k = divmod(a - ACTIVATE0, 4)
+            self.staged[p].append((self.board[s][p][k], ACTIVATE))
         elif a >= MOVE0:
             slot, l = divmod(a - MOVE0, 3)
             self.staged[p].append((self.board[slot // 4][p][slot % 4], l))
@@ -496,23 +506,24 @@ class Game:
             self.staged[p].append((c, None))
 
     def _reveal(self, p, c):
+        where = c.loc
         fx, self.next_fx[p] = self.next_fx[p], []
-        for key, loc in fx:
+        for key, v in fx:
             if NEXT_FX[key][0] == "avant":
-                NEXT_FX[key][1](self, c, loc)
+                NEXT_FX[key][1](self, c, v)
         self._seq += 1
         c.revealed, c.seq = True, self._seq
         self.dirty = True
         self.trigger_reveal(c)
-        for key, loc in fx:
+        for key, v in fx:
             if NEXT_FX[key][0] == "après" and self.on_board(c):
-                NEXT_FX[key][1](self, c, loc)
+                NEXT_FX[key][1](self, c, v)
         if not c.displaced:
             for o in self.in_play():
-                if o is not c and o.t.after_play and not o.silenced and self.on_board(o) and self.on_board(c):
-                    o.t.after_play(self, o, c)
-            if self.on_board(c) and self.open[c.loc] and self.locs[c.loc].after_play:
-                self.locs[c.loc].after_play(self, c.loc, c)
+                if o is not c and o.t.after_play and not o.silenced and self.on_board(o):
+                    o.t.after_play(self, o, c, p, where)
+            if self.on_board(c) and c.loc == where and self.open[where] and self.locs[where].after_play:
+                self.locs[where].after_play(self, where, c)
         self.last_played[p] = c
 
     def resolve(self):
@@ -524,7 +535,13 @@ class Game:
             for c, to in self.staged[p]:
                 if to is None:
                     self._reveal(p, c)
-                elif self.on_board(c) and c.owner == p and self.move(c, to):
+                elif not self.on_board(c) or c.owner != p:
+                    pass
+                elif to == ACTIVATE:                # ni Cosmo ni Wong n'agissent sur Activate
+                    if c.t.on_activate and not c.silenced:
+                        c.used = True
+                        c.t.on_activate(self, c)
+                elif self.move(c, to):
                     c.moved = True
         for l in range(3):                              # fin de tour : lieux d'abord...
             if self.open[l] and self.locs[l].end_turn:
@@ -572,9 +589,9 @@ class Game:
         for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn",
                   "discard_count"):
             setattr(g, k, getattr(self, k)[:])
-        g.rng = random.Random(seed)
+        g.rng = Rng(seed)
         if seed is None:
-            g.rng.setstate(self.rng.getstate())
+            g.rng.s = self.rng.s
         g.dirty, g._cache = True, None
         return g
 
@@ -600,3 +617,16 @@ class Game:
                 g.locs[l] = LOCATIONS[rest[l]]
         g.dirty = True
         return g
+
+    def state(self):
+        """État complet en entiers, pour comparer avec le moteur Rust."""
+        def cs(z):
+            return [[c.d.idx, c.t.idx, c.owner, c.loc, c.perm, c.base, c.cost_mod, self.power(c), self.cost(c),
+                     int(c.revealed) | c.silenced << 1 | c.created << 2 | c.moved << 3 | c.displaced << 4
+                     | c.mordo << 5 | c.used << 6] for c in z]
+        w = -1 if self.winner is None else self.winner
+        return [[self.turn, self.last_turn, *self.energy, *self.next_energy, self.priority, self.cubes, self.pending,
+                 self.destroyed_count, self.destroyed_power, *self.discard_count, self.fuel, self.done, w,
+                 *(x.idx for x in self.locs), *self.open, *(self.loc_power(l, p) for l in range(3) for p in (0, 1)),
+                 *(self.margin(l, 0) for l in range(3)), *(len(x) for x in self.next_fx), self.rng.s >> 1]] \
+            + [cs(z) for z in self.hand + self.deck + self.discarded + [s for l in self.board for s in l]]

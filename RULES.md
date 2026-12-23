@@ -16,9 +16,20 @@ Il n'existe pas, à ma connaissance, de règlement officiel complet : ces source
 2. La carte se retourne : son Continu s'applique tout de suite.
 3. Sa Révélation, répétée si besoin.
 4. Iron Fist la déplace. *(choix pour la place exacte)*
-5. Effets « après avoir joué une carte » : cartes, puis lieu. *(choix pour cet ordre)*
+5. Effets « après avoir joué une carte » : cartes, puis lieu. *(choix pour cet ordre)* « Ici » désigne le lieu où la
+   carte a été jouée, même si elle est partie depuis. *(choix)*
 
 Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carnage, Venom ou Deathlok ne la touchent pas. *(sourcé)*
+
+## Activate
+- Utilisable à partir du tour qui suit la pose, une seule fois, sans coût. *(sourcé, site officiel)*
+- Se met dans la file avec les cartes jouées : l'ordre compte, et l'effet passe avant la carte jouée ensuite. *(sourcé)*
+- Cosmo n'y peut rien. Si la carte est détruite avant, l'effet n'a pas lieu. *(sourcé)*
+- Wong et Odin n'agissent pas dessus. *(choix)* Une carte revenue en main puis rejouée peut resservir. *(choix)*
+- Symbiote Spider-Man rejoue la Révélation du texte absorbé, mais ne peut pas réactiver un Activate absorbé. *(sourcé)*
+- Le clone de Scarlet Spider n'a pas de capacité. *(sourcé, notes de patch 2024)*
+- Lockjaw : la carte jouée fait sa Révélation, retourne dans le deck, puis la nouvelle fait la sienne. *(sourcé pour
+  la première moitié, choix pour la seconde)* Sans effet sous Professor X. *(choix)*
 
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
@@ -42,9 +53,11 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
 - La place d'une carte qu'on prévoit de déplacer n'est libérée qu'à la résolution. *(simplification)*
 
 ## Garde-fou
-300 Révélations maximum par tour, pour qu'une combo en boucle ne bloque pas l'entraînement.
+300 Révélations maximum par tour et puissance plafonnée à 1 milliard, pour qu'une combo en boucle ne bloque pas l'entraînement.
 
 ## Sources
+- https://marvelsnap.com/our-first-brand-new-ability-activate/ (officiel)
+- https://www.escapistmagazine.com/best-scarlet-spider-decks-in-marvel-snap/
 - https://gameplay.tips/guides/marvel-snap-ultimate-guide-to-card-interactions.html
 - https://blog.snap.untapped.gg/marvel-snap-wiki-how-priority-works
 - https://steamcommunity.com/app/1997040/discussions/0/6039921111944254351 (Zola et Wong)

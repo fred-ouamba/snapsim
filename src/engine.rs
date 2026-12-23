@@ -1,0 +1,938 @@
+//! Moteur de règles. L'ordre de résolution est décrit dans RULES.md.
+//! Une carte est désignée par son index (Id) dans `Game::cards` et le garde toute la partie.
+use crate::cards::{k, rule, rules, DEFS, POOL};
+use crate::locations::{self as loc, DRAFT, LOCS};
+use crate::util::{List, Rng};
+
+pub type Id = u16;
+pub const MAX_HAND: usize = 7;
+pub const SLOTS: usize = 4;
+pub const CAP: i64 = 1_000_000_000;
+pub const MAX_REVEALS: i32 = 300;
+// 0..20 jouer (main*3 + lieu) | 24..59 déplacer ((lieu*4 + place)*3 + cible) | 60..71 activer (lieu*4 + place)
+pub const END_TURN: usize = 21;
+pub const SNAP: usize = 22;
+pub const RETREAT: usize = 23;
+pub const MOVE0: usize = 24;
+pub const ACTIVATE0: usize = 60;
+pub const N_ACTIONS: usize = ACTIVATE0 + 12;
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Plan {
+    Play,
+    Move(u8),
+    Activate,
+}
+
+/// d = carte d'origine, t = texte actif (diffère après Mystique, Rogue, Absorbing Man, Symbiote).
+#[derive(Clone, Copy)]
+pub struct Card {
+    pub d: u16,
+    pub t: u16,
+    pub owner: u8,
+    pub loc: i8,
+    pub mark: i8,
+    pub n: u16,
+    pub seq: u32,
+    pub perm: i64,
+    pub base: i64,
+    pub cost_mod: i64,
+    /// Bonus continus, recalculés par `ensure`.
+    pub add: i64,
+    pub revealed: bool,
+    pub silenced: bool,
+    pub created: bool,
+    pub moved: bool,
+    pub used: bool,
+    pub displaced: bool,
+    pub mordo: bool,
+}
+
+impl Card {
+    pub fn new(d: u16, owner: usize) -> Card {
+        let x = &DEFS[d as usize];
+        Card {
+            d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
+            cost_mod: 0, add: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
+            displaced: false, mordo: false,
+        }
+    }
+    #[inline]
+    pub fn p(&self) -> usize {
+        self.owner as usize
+    }
+    #[inline]
+    pub fn l(&self) -> usize {
+        self.loc as usize
+    }
+    pub fn cost(&self) -> i64 {
+        (self.base + self.cost_mod).max(0)
+    }
+    #[inline]
+    pub fn has(&self, r: u32) -> bool {
+        !self.silenced && rules(self.t) & r != 0
+    }
+    pub fn is_ongoing(&self) -> bool {
+        !self.silenced && DEFS[self.t as usize].ongoing
+    }
+    pub fn vanilla(&self) -> bool {
+        self.silenced || !DEFS[self.t as usize].ability
+    }
+}
+
+#[derive(Clone)]
+pub struct Game {
+    pub rng: Rng,
+    pub cards: Vec<Card>,
+    pub deck: [Vec<Id>; 2],
+    pub hand: [List<MAX_HAND>; 2],
+    pub discarded: [Vec<Id>; 2],
+    pub staged: [Vec<(Id, Plan)>; 2],
+    pub board: [[List<SLOTS>; 2]; 3],
+    pub locs: [u8; 3],
+    pub open: [bool; 3],
+    pub loc_mark: [i32; 3],
+    pub turn: i32,
+    pub energy: [i64; 2],
+    pub next_energy: [i64; 2],
+    pub passed: [bool; 2],
+    pub resolving: bool,
+    pub played_here: [[i32; 2]; 3],
+    pub played_last_turn: [i32; 2],
+    pub last_played: [Option<Id>; 2],
+    pub next_fx: [Vec<(u16, i64)>; 2],
+    pub sandman: i32,
+    pub wave: i32,
+    pub cloak: (i32, i32),
+    pub moved_turn: i32,
+    pub discard_count: [i64; 2],
+    pub destroyed_count: i64,
+    pub destroyed_power: i64,
+    pub fuel: i32,
+    pub priority: usize,
+    pub cubes: i64,
+    pub pending: i64,
+    pub snapped: [bool; 2],
+    pub done: bool,
+    pub winner: Option<usize>,
+    pub retreated: Option<usize>,
+    seq: u32,
+    pub dirty: bool,
+    pub side: [[i64; 2]; 3],
+    pub mult: [[i64; 2]; 3],
+    auras: [List<12>; 2],
+    aura_n: [[u8; 12]; 2],
+}
+
+impl Game {
+    /// deck0/deck1 : 12 index de cartes différents, sans jeton.
+    pub fn new(decks: [&[u16]; 2], seed: u64, locs: Option<[u8; 3]>) -> Result<Game, String> {
+        for d in decks {
+            let ok = d.len() == 12
+                && d.iter().enumerate().all(|(i, x)| {
+                    DEFS.get(*x as usize).is_some_and(|c| !c.token) && !d[..i].contains(x)
+                });
+            if !ok {
+                return Err("un deck = 12 cartes différentes, sans jeton".into());
+            }
+        }
+        let mut g = Game {
+            rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
+            discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
+            open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], last_played: [None; 2],
+            next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
+            discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, priority: 0,
+            cubes: 1, pending: 0, snapped: [false; 2], done: false, winner: None, retreated: None, seq: 0,
+            dirty: true, side: [[0; 2]; 3], mult: [[1; 2]; 3], auras: Default::default(), aura_n: [[0; 12]; 2],
+        };
+        for p in 0..2 {
+            g.deck[p] = decks[p].iter().map(|&d| g.new_card(d, p)).collect();
+        }
+        for p in 0..2 {
+            let mut d = std::mem::take(&mut g.deck[p]);
+            g.rng.shuffle(&mut d);
+            d.sort_by_key(|&c| rules(g.cards[c as usize].d) & rule::OPENING_HAND != 0); // le dessus est à la fin
+            g.deck[p] = d;
+        }
+        g.locs = locs.unwrap_or_else(|| g.sample_locs(DRAFT.to_vec()));
+        g.priority = g.rng.below(2);
+        for p in 0..2 {
+            for _ in 0..3 {
+                g.draw(p)
+            }
+        }
+        g.start_turn();
+        Ok(g)
+    }
+
+    fn sample_locs(&mut self, mut pool: Vec<u8>) -> [u8; 3] {
+        self.rng.sample(&mut pool, 3);
+        [pool[0], pool[1], pool[2]]
+    }
+
+    // ================= cartes et zones =================
+    #[inline]
+    pub fn c(&self, id: Id) -> &Card {
+        &self.cards[id as usize]
+    }
+    #[inline]
+    pub fn m(&mut self, id: Id) -> &mut Card {
+        &mut self.cards[id as usize]
+    }
+    pub fn new_card(&mut self, d: u16, owner: usize) -> Id {
+        self.cards.push(Card::new(d, owner));
+        (self.cards.len() - 1) as Id
+    }
+    pub fn created(&mut self, d: u16, owner: usize) -> Id {
+        let x = self.new_card(d, owner);
+        self.m(x).created = true;
+        x
+    }
+    /// Copie avec sa puissance et son coût actuels.
+    pub fn copy_card(&mut self, c: Id, owner: usize) -> Id {
+        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, ..*self.c(c) };
+        self.cards.push(x);
+        (self.cards.len() - 1) as Id
+    }
+
+    pub fn draw(&mut self, p: usize) {
+        if self.deck[p].is_empty() || self.hand[p].len() >= MAX_HAND {
+            return;
+        }
+        let mut i = self.deck[p].len() - 1;
+        if self.turn < 2 {
+            while i > 0 && rules(self.c(self.deck[p][i]).d) & rule::DRAW_TURN_2 != 0 {
+                i -= 1
+            }
+        }
+        let c = self.deck[p].remove(i);
+        self.hand[p].push(c);
+        self.dirty = true;
+    }
+
+    fn undiscard(&mut self, c: Id) {
+        let p = self.c(c).p();
+        if let Some(i) = self.discarded[p].iter().position(|&x| x == c) {
+            self.discarded[p].remove(i);
+        }
+    }
+
+    /// Ajoute une carte qui ne vient pas de ton deck. Perdue si la main est pleine.
+    pub fn to_hand(&mut self, c: Id) {
+        self.undiscard(c);
+        let p = self.c(c).p();
+        if self.hand[p].len() >= MAX_HAND {
+            return;
+        }
+        let x = self.m(c);
+        (x.loc, x.revealed, x.moved, x.displaced, x.used) = (-1, false, false, false, false);
+        self.hand[p].push(c);
+        self.dirty = true;
+        for &a in self.allies(p).iter() {
+            if self.c(a).t == k::COLLECTOR && !self.c(a).silenced {
+                self.buff(a, 1)
+            }
+        }
+    }
+    pub fn create_in_hand(&mut self, d: u16, p: usize) {
+        let c = self.created(d, p);
+        self.to_hand(c)
+    }
+    pub fn shuffle_in(&mut self, d: u16, p: usize, n: usize) {
+        for _ in 0..n {
+            let c = self.created(d, p);
+            let i = self.rng.below(self.deck[p].len() + 1);
+            self.deck[p].insert(i, c);
+        }
+    }
+
+    /// Places libres, en réservant celles des déplacements prévus.
+    pub fn free(&self, l: usize, p: usize) -> i32 {
+        let moving = self.staged[p].iter().filter(|x| x.1 == Plan::Move(l as u8)).count();
+        SLOTS as i32 - self.board[l][p].len() as i32 - moving as i32
+    }
+    pub fn can_add(&self, l: usize, p: usize) -> bool {
+        self.board[l][p].len() < SLOTS && !self.has_rule(l, rule::LOCK)
+    }
+    /// Ajoute une carte déjà révélée, sans la « jouer » ni déclencher sa Révélation.
+    pub fn place(&mut self, c: Id, l: usize) -> bool {
+        let p = self.c(c).p();
+        if !self.can_add(l, p) {
+            return false;
+        }
+        self.undiscard(c);
+        self.seq += 1;
+        let seq = self.seq;
+        let x = self.m(c);
+        (x.loc, x.revealed, x.seq) = (l as i8, true, seq);
+        self.board[l][p].push(c);
+        self.dirty = true;
+        true
+    }
+    pub fn place_random(&mut self, c: Id) -> bool {
+        let p = self.c(c).p();
+        let ls: List<3> = (0..3).filter(|&l| self.can_add(l, p)).map(|l| l as u16).collect();
+        !ls.is_empty() && {
+            let l = self.rng.choice(&ls);
+            self.place(c, l as usize)
+        }
+    }
+    pub fn spawn(&mut self, d: u16, owner: usize, l: usize, perm: Option<i64>) {
+        if self.can_add(l, owner) {
+            let c = self.created(d, owner);
+            if let Some(v) = perm {
+                self.m(c).perm = v
+            }
+            self.place(c, l);
+        }
+    }
+    pub fn remove(&mut self, c: Id) {
+        let (l, p) = (self.c(c).l(), self.c(c).p());
+        self.board[l][p].remove_val(c);
+        self.m(c).add = 0;
+        self.dirty = true;
+    }
+
+    // ================= requêtes =================
+    pub fn on_board(&self, c: Id) -> bool {
+        let x = self.c(c);
+        x.loc >= 0 && self.board[x.l()][x.p()].contains(&c)
+    }
+    pub fn revealed(&self, l: usize, p: usize) -> List<SLOTS> {
+        self.board[l][p].iter().copied().filter(|&c| self.c(c).revealed).collect()
+    }
+    pub fn here(&self, l: usize) -> List<8> {
+        (0..2).flat_map(|p| self.board[l][p].iter().copied()).filter(|&c| self.c(c).revealed).collect()
+    }
+    pub fn allies(&self, p: usize) -> List<12> {
+        (0..3).flat_map(|l| self.board[l][p].iter().copied()).filter(|&c| self.c(c).revealed).collect()
+    }
+    /// Toutes les cartes révélées, dans l'ordre d'arrivée en jeu.
+    pub fn in_play(&self) -> List<24> {
+        let mut v: List<24> = (0..2)
+            .flat_map(|p| (0..3).flat_map(move |l| self.board[l][p].iter().copied()))
+            .filter(|&c| self.c(c).revealed)
+            .collect();
+        v.sort_unstable_by_key(|&c| self.c(c).seq);
+        v
+    }
+    pub fn others_here(&self, c: Id) -> List<SLOTS> {
+        let x = self.c(c);
+        self.board[x.l()][x.p()].iter().copied().filter(|&o| o != c && self.c(o).revealed).collect()
+    }
+    /// Cartes jouées ce tour, révélées ou non.
+    pub fn played_cards(&self, p: usize) -> List<16> {
+        self.staged[p].iter().filter(|x| x.1 == Plan::Play).map(|x| x.0).collect()
+    }
+    /// Pendant la planification, les cartes posées comptent encore : l'adversaire ne doit rien deviner.
+    pub fn hand_size(&self, p: usize) -> i64 {
+        (self.hand[p].len() + if self.resolving { 0 } else { self.played_cards(p).len() }) as i64
+    }
+    pub fn loc_is(&self, l: usize, key: u8) -> bool {
+        self.open[l] && self.locs[l] == key
+    }
+    fn loc_mult(&self, l: usize) -> i64 {
+        if self.open[l] { loc::ongoing_mult(self.locs[l]) } else { 1 }
+    }
+    pub fn side_rule(&self, l: usize, r: u32, p: usize) -> bool {
+        self.board[l][p].iter().any(|&c| {
+            let x = self.c(c);
+            x.has(r) && x.revealed && (!DEFS[x.t as usize].ongoing || self.loc_mult(l) > 0)
+        })
+    }
+    pub fn has_rule(&self, l: usize, r: u32) -> bool {
+        (self.open[l] && loc::rules(self.locs[l]) & r != 0) || self.side_rule(l, r, 0) || self.side_rule(l, r, 1)
+    }
+    /// Citadelle d'abord, puis chaque autre Onslaught double le total.
+    fn ongoing_times(&self, c: Id) -> i64 {
+        let x = self.c(c);
+        self.board[x.l()][x.p()].iter().fold(self.loc_mult(x.l()), |n, &o| {
+            if o != c && self.c(o).revealed && self.c(o).has(rule::EXTRA_ONGOING) { n * 2 } else { n }
+        })
+    }
+
+    pub fn cost(&mut self, c: Id) -> i64 {
+        self.ensure();
+        let x = *self.c(c);
+        let mut v = x.base + x.cost_mod;
+        if !x.silenced {
+            v += self.cost_fn(&x);
+        }
+        for l in 0..3 {
+            if self.open[l] {
+                v += self.loc_cost_mod(self.locs[l], &x)
+            }
+        }
+        v = v.max(0);
+        if self.sandman == self.turn && v < 6 {
+            v += 1
+        }
+        let p = x.p();
+        for i in 0..self.auras[p].len() {
+            let t = self.c(self.auras[p][i]).t;
+            for _ in 0..self.aura_n[p][i] {
+                v = self.cost_aura(t, &x, v)
+            }
+        }
+        if x.mordo && self.turn < 6 {
+            v = 6
+        }
+        if self.wave >= self.turn { v.min(4) } else { v }
+    }
+
+    /// Recalcule les effets continus si quelque chose a changé.
+    pub fn ensure(&mut self) {
+        if !self.dirty {
+            return;
+        }
+        self.dirty = false;
+        self.side = [[0; 2]; 3];
+        self.mult = [[1; 2]; 3];
+        self.auras = Default::default();
+        for l in 0..3 {
+            for p in 0..2 {
+                for c in self.board[l][p] .iter() {
+                    self.cards[*c as usize].add = 0
+                }
+            }
+        }
+        let mut late: [(Id, i64); 24] = [(0, 0); 24];
+        let mut n_late = 0;
+        for l in 0..3 {
+            if self.open[l] {
+                self.loc_ongoing(l)
+            }
+            for p in 0..2 {
+                let b = self.board[l][p];
+                for &c in b.iter() {
+                    let x = *self.c(c);
+                    if !x.revealed || !x.is_ongoing() {
+                        continue;
+                    }
+                    let n = self.ongoing_times(c);
+                    for _ in 0..n {
+                        self.ongoing(c)
+                    }
+                    if x.t == k::CEREBRO {
+                        late[n_late] = (c, n);
+                        n_late += 1
+                    } else if (x.t == k::SERA || x.t == k::QUINJET) && n > 0 {
+                        self.aura_n[p][self.auras[p].len()] = n as u8;
+                        self.auras[p].push(c)
+                    }
+                }
+            }
+        }
+        for &(c, n) in &late[..n_late] {
+            for _ in 0..n {
+                self.ongoing_late(c)
+            }
+        }
+        for l in 0..3 {
+            if self.open[l] {
+                self.loc_ongoing_late(l)
+            }
+        }
+    }
+    /// Bonus continu, depuis `ongoing` seulement.
+    #[inline]
+    pub fn acc(&mut self, c: Id, v: i64) {
+        if v < 0 && self.c(c).has(rule::NO_REDUCE) {
+            return;
+        }
+        self.m(c).add += v
+    }
+    /// Total d'un camp avec le cache actuel (utilisable pendant `ensure`).
+    pub fn raw_total(&self, l: usize, p: usize) -> i64 {
+        let s: i64 = self.board[l][p].iter().map(|&c| self.c(c)).filter(|x| x.revealed).map(|x| x.perm + x.add).sum();
+        (s + self.side[l][p]) * self.mult[l][p]
+    }
+    pub fn power(&mut self, c: Id) -> i64 {
+        self.ensure();
+        let x = self.c(c);
+        x.perm + if x.loc >= 0 { x.add } else { 0 }
+    }
+    pub fn loc_power(&mut self, l: usize, p: usize) -> i64 {
+        self.ensure();
+        self.raw_total(l, p)
+    }
+    /// Avance de p sur le lieu (> 0 = il le gagne).
+    pub fn margin(&mut self, l: usize, p: usize) -> i64 {
+        let d = self.loc_power(l, p) - self.loc_power(l, 1 - p);
+        if self.has_rule(l, rule::INVERTED) { -d } else { d }
+    }
+    /// 2 lieux sur 3, puis puissance totale, sinon None.
+    pub fn leader(&mut self) -> Option<usize> {
+        let (mut w, mut tot) = (0, 0);
+        for l in 0..3 {
+            w += self.margin(l, 0).signum();
+            tot += self.loc_power(l, 0) - self.loc_power(l, 1);
+        }
+        match if w != 0 { w } else { tot }.signum() {
+            1 => Some(0),
+            -1 => Some(1),
+            _ => None,
+        }
+    }
+
+    // ================= effets =================
+    pub fn buff(&mut self, c: Id, v: i64) {
+        let x = self.m(c);
+        if v < 0 && x.has(rule::NO_REDUCE) {
+            return;
+        }
+        x.perm = (x.perm + v).clamp(-CAP, CAP);
+        self.dirty = true;
+    }
+
+    /// Destruction simultanée, puis déclencheurs dans l'ordre. Renvoie les cartes détruites.
+    pub fn destroy(&mut self, targets: &[Id]) -> List<24> {
+        let mut hit = List::<24>::default();
+        let mut pw = [0i64; 24];
+        for &c in targets {
+            if self.on_board(c) && !self.c(c).has(rule::INDESTRUCTIBLE) && !self.has_rule(self.c(c).l(), rule::PROTECT | rule::LOCK) {
+                pw[hit.len()] = self.power(c);
+                hit.push(c)
+            }
+        }
+        for (i, &c) in hit.iter().enumerate() {
+            self.remove(c);
+            self.destroyed_count += 1;
+            self.destroyed_power = (self.destroyed_power + pw[i]).clamp(-CAP, CAP);
+        }
+        for &c in hit.iter() {
+            if self.c(c).revealed && !self.c(c).silenced {
+                self.on_destroy(c)
+            }
+        }
+        hit
+    }
+
+    /// Défausse simultanée, puis déclencheurs.
+    pub fn discard(&mut self, p: usize, cards: &[Id]) {
+        for &c in cards {
+            self.hand[p].remove_val(c);
+            self.discarded[p].push(c);
+            self.discard_count[p] += 1;
+        }
+        self.dirty = true;
+        for &c in cards {
+            if !self.c(c).silenced {
+                self.on_discard(c)
+            }
+        }
+    }
+
+    pub fn shift(&mut self, c: Id, l: usize, quiet: bool) -> bool {
+        let x = *self.c(c);
+        if l == x.l() || self.board[l][x.p()].len() >= SLOTS || x.has(rule::IMMOVABLE) {
+            return false;
+        }
+        self.remove(c);
+        self.m(c).loc = l as i8;
+        self.board[l][x.p()].push(c);
+        if quiet {
+            return true;
+        }
+        self.moved_turn = self.turn;
+        if x.revealed {
+            if !x.silenced {
+                self.on_move(c, x.l())
+            }
+            for p in 0..2 {
+                for &o in self.revealed(l, p).iter() {
+                    if o != c && self.c(o).t == k::KRAVEN && !self.c(o).silenced {
+                        self.buff(o, 2)
+                    }
+                }
+            }
+        }
+        if self.open[l] && self.on_board(c) {
+            self.loc_arrival(l, c)
+        }
+        true
+    }
+    pub fn move_to(&mut self, c: Id, l: usize) -> bool {
+        self.shift(c, l, false)
+    }
+    pub fn move_random(&mut self, c: Id) {
+        let x = *self.c(c);
+        let ls: List<3> = (0..3).filter(|&l| l != x.l() && self.board[l][x.p()].len() < SLOTS).map(|l| l as u16).collect();
+        if !ls.is_empty() {
+            let l = self.rng.choice(&ls);
+            self.move_to(c, l as usize);
+        }
+    }
+    pub fn switch_side(&mut self, c: Id) {
+        let (l, o) = (self.c(c).l(), 1 - self.c(c).p());
+        if self.board[l][o].len() < SLOTS {
+            self.remove(c);
+            self.m(c).owner = o as u8;
+            self.board[l][o].push(c)
+        }
+    }
+
+    pub fn set_location(&mut self, l: usize, key: u8) {
+        (self.locs[l], self.open[l], self.loc_mark[l]) = (key, true, self.turn);
+        self.dirty = true;
+        self.loc_open(l)
+    }
+    pub fn random_location(&mut self, l: usize) {
+        let pool: Vec<u8> = DRAFT.iter().copied().filter(|x| !self.locs.contains(x)).collect();
+        let key = self.rng.choice(&pool);
+        self.set_location(l, key)
+    }
+
+    pub fn trigger_reveal(&mut self, c: Id) {
+        let x = *self.c(c);
+        if !DEFS[x.t as usize].on_reveal || x.silenced || self.has_rule(x.l(), rule::NO_REVEAL) {
+            return;
+        }
+        // Wong, ses copies et Kamar-Taj s'additionnent (1 -> 2 fois, 2 -> 4, 3 -> 6). Le nombre est fixé ici.
+        let mut n = (self.open[x.l()] && loc::rules(self.locs[x.l()]) & rule::REPEAT_REVEAL != 0) as i64;
+        for &w in self.board[x.l()][x.p()].iter() {
+            if self.c(w).revealed && self.c(w).has(rule::REPEAT_REVEAL) {
+                n += self.ongoing_times(w)
+            }
+        }
+        for _ in 0..(2 * n).max(1) {
+            if self.fuel <= 0 || !self.on_board(c) || !DEFS[self.c(c).t as usize].on_reveal {
+                return;
+            }
+            self.fuel -= 1;
+            self.on_reveal(c)
+        }
+    }
+
+    // ================= déroulement =================
+    pub fn last_turn(&self) -> i32 {
+        if self.turn <= 4 && (0..3).any(|l| self.loc_is(l, loc::TVA)) {
+            4
+        } else if (0..3).any(|l| self.loc_is(l, loc::LIMBO)) {
+            7
+        } else {
+            6
+        }
+    }
+
+    pub fn start_turn(&mut self) {
+        self.turn += 1;
+        self.cubes <<= self.pending;
+        self.pending = 0;
+        for p in 0..2 {
+            self.energy[p] = self.turn as i64 + self.next_energy[p]
+        }
+        self.next_energy = [0; 2];
+        self.passed = [false; 2];
+        self.played_here = [[0; 2]; 3];
+        self.fuel = MAX_REVEALS;
+        self.dirty = true;
+        // La priorité est fixée avant la révélation du lieu et la pioche.
+        self.priority = match self.leader() {
+            Some(p) => p,
+            None => self.rng.below(2),
+        };
+        for l in 0..3 {
+            if self.open[l] {
+                self.loc_start_turn(l)
+            }
+        }
+        let l = (self.turn - 1) as usize;
+        if l < 3 && !self.open[l] {
+            self.set_location(l, self.locs[l])
+        }
+        for p in 0..2 {
+            if self.turn == 2 {
+                let cards = &self.cards;
+                self.deck[p].sort_by_key(|&c| rules(cards[c as usize].d) & rule::DRAW_TURN_2 != 0)
+            }
+            self.draw(p)
+        }
+        self.dirty = true;
+    }
+
+    fn can_move_to(&self, x: &Card, l: usize) -> bool {
+        l != x.l()
+            && (x.has(rule::MOVE_ALWAYS)
+                || (x.has(rule::MOVE_ONCE) && !x.moved)
+                || (self.loc_is(l, loc::NEW_YORK) && self.turn == 6)
+                || self.cloak == (self.turn, l as i32))
+    }
+
+    pub fn can_play(&mut self, p: usize, c: Id, l: usize) -> bool {
+        let x = *self.c(c);
+        if self.free(l, p) <= 0 || (!x.silenced && !self.card_can_play(&x)) {
+            return false;
+        }
+        if x.has(rule::FREE_ENTRY) {
+            return true;
+        }
+        let cost = self.cost(c);
+        if self.open[l] && !self.loc_can_play(self.locs[l], &x, cost) {
+            return false;
+        }
+        !(self.has_rule(l, rule::LOCK) || self.side_rule(l, rule::NO_OWN_PLAY, p) || (cost >= 4 && self.has_rule(l, rule::NO_BIG)))
+    }
+
+    pub fn legal(&mut self, p: usize, snap: bool) -> [bool; N_ACTIONS] {
+        let mut out = [false; N_ACTIONS];
+        if self.done || self.passed[p] {
+            return out;
+        }
+        for i in 0..self.hand[p].len() {
+            let c = self.hand[p][i];
+            if self.cost(c) <= self.energy[p] {
+                for l in 0..3 {
+                    out[i * 3 + l] = self.can_play(p, c, l)
+                }
+            }
+        }
+        out[END_TURN] = true;
+        out[SNAP] = snap && !self.snapped[p];
+        out[RETREAT] = snap;
+        let free = [self.free(0, p), self.free(1, p), self.free(2, p)];
+        for s in 0..3 {
+            for (i, &c) in self.board[s][p].iter().enumerate() {
+                let x = self.c(c);
+                if !x.revealed {
+                    continue;
+                }
+                if !x.has(rule::IMMOVABLE) && !self.staged[p].iter().any(|y| y.0 == c && matches!(y.1, Plan::Move(_))) {
+                    for l in 0..3 {
+                        out[MOVE0 + (s * 4 + i) * 3 + l] = free[l] > 0 && self.can_move_to(x, l)
+                    }
+                }
+                out[ACTIVATE0 + s * 4 + i] = DEFS[x.t as usize].activate && !x.silenced && !x.used
+                    && !self.staged[p].contains(&(c, Plan::Activate));
+            }
+        }
+        out
+    }
+
+    /// Chacun planifie de son côté ; tout se résout quand les deux ont fini. L'action doit être légale.
+    pub fn act(&mut self, p: usize, a: usize) {
+        match a {
+            END_TURN => {
+                self.passed[p] = true;
+                if self.passed[1 - p] {
+                    self.resolve();
+                    self.advance()
+                }
+            }
+            SNAP => {
+                self.snapped[p] = true;
+                self.pending += 1
+            }
+            RETREAT => {
+                self.done = true;
+                self.winner = Some(1 - p);
+                self.retreated = Some(p)
+            }
+            _ if a >= ACTIVATE0 => {
+                let i = a - ACTIVATE0;
+                self.staged[p].push((self.board[i / 4][p][i % 4], Plan::Activate))
+            }
+            _ if a >= MOVE0 => {
+                let (i, l) = ((a - MOVE0) / 3, (a - MOVE0) % 3);
+                self.staged[p].push((self.board[i / 4][p][i % 4], Plan::Move(l as u8)))
+            }
+            _ => {
+                let (i, l) = (a / 3, a % 3);
+                let c = self.hand[p][i];
+                self.energy[p] -= self.cost(c);
+                self.hand[p].remove(i);
+                let x = self.m(c);
+                (x.loc, x.displaced) = (l as i8, false);
+                self.board[l][p].push(c);
+                self.staged[p].push((c, Plan::Play));
+            }
+        }
+    }
+
+    fn reveal(&mut self, p: usize, c: Id) {
+        let place = self.c(c).l();
+        let fx = std::mem::take(&mut self.next_fx[p]);
+        for &(key, v) in &fx {
+            self.next_before(key, c, v)
+        }
+        self.seq += 1;
+        let seq = self.seq;
+        let x = self.m(c);
+        (x.revealed, x.seq) = (true, seq);
+        self.dirty = true;
+        self.trigger_reveal(c);
+        for &(key, v) in &fx {
+            if self.on_board(c) {
+                self.next_after(key, c, v)
+            }
+        }
+        if !self.c(c).displaced {
+            for &o in self.in_play().iter() {
+                if o != c && !self.c(o).silenced && self.on_board(o) {
+                    self.after_play(o, p, place)
+                }
+            }
+            if self.open[place] && self.on_board(c) && self.c(c).l() == place {
+                self.loc_after_play(place, c)
+            }
+        }
+        self.last_played[p] = Some(c);
+    }
+
+    pub fn resolve(&mut self) {
+        self.resolving = true;
+        self.dirty = true;
+        for p in 0..2 {
+            for &c in self.played_cards(p).iter() {
+                self.played_here[self.c(c).l()][p] += 1
+            }
+        }
+        for p in [self.priority, 1 - self.priority] {
+            for i in 0..self.staged[p].len() {
+                let (c, plan) = self.staged[p][i];
+                if plan == Plan::Play {
+                    self.reveal(p, c);
+                    continue;
+                }
+                if !self.on_board(c) || self.c(c).p() != p {
+                    continue;
+                }
+                match plan {
+                    Plan::Move(l) => {
+                        if self.move_to(c, l as usize) {
+                            self.m(c).moved = true
+                        }
+                    }
+                    _ => {
+                        // ni Cosmo ni Wong n'agissent sur Activate
+                        if DEFS[self.c(c).t as usize].activate && !self.c(c).silenced {
+                            self.m(c).used = true;
+                            self.on_activate(c)
+                        }
+                    }
+                }
+            }
+        }
+        for l in 0..3 {
+            if self.open[l] {
+                self.loc_end_turn(l)
+            }
+        }
+        for &c in self.in_play().iter() {
+            if !self.c(c).silenced && self.on_board(c) {
+                self.end_turn(c)
+            }
+        }
+        for p in 0..2 {
+            self.played_last_turn[p] = self.played_cards(p).len() as i32;
+            self.staged[p].clear()
+        }
+        self.resolving = false;
+        self.dirty = true;
+    }
+
+    pub fn advance(&mut self) {
+        if self.turn < self.last_turn() {
+            return self.start_turn();
+        }
+        self.resolving = true;
+        let all = self.in_play();
+        for p in [self.priority, 1 - self.priority] {
+            let mine: List<24> = all.iter().copied().filter(|&c| self.c(c).p() == p).collect();
+            for &c in mine.iter() {
+                if !self.c(c).silenced && self.on_board(c) {
+                    self.game_end(c)
+                }
+            }
+        }
+        self.cubes <<= self.pending + 1; // la mise double au dernier tour
+        self.pending = 0;
+        self.done = true;
+        self.winner = self.leader();
+    }
+
+    // ================= recherche =================
+    /// Copie où tout ce que p ne voit pas est retiré ou rebattu : pas de triche en recherche.
+    /// Suppose que p connaît la liste du deck adverse, pas sa main.
+    pub fn determinize(&self, p: usize, seed: u64) -> Game {
+        let mut g = self.clone();
+        g.rng = Rng(seed);
+        let o = 1 - p;
+        let played = g.played_cards(o);
+        for &c in played.iter() {
+            let l = g.c(c).l();
+            g.board[l][o].remove_val(c);
+            g.m(c).loc = -1
+        }
+        let n = g.hand[o].len() + played.len();
+        let mut pool: Vec<Id> = g.hand[o].iter().chain(played.iter()).chain(g.deck[o].iter()).copied().collect();
+        g.rng.shuffle(&mut pool);
+        g.hand[o] = pool[..n].iter().copied().collect();
+        g.deck[o] = pool[n..].to_vec();
+        g.staged[o].clear();
+        g.energy[o] = g.turn as i64;
+        g.passed[o] = false;
+        let mut d = std::mem::take(&mut g.deck[p]);
+        g.rng.shuffle(&mut d);
+        g.deck[p] = d;
+        let seen: Vec<u8> = (0..3).filter(|&l| g.open[l]).map(|l| g.locs[l]).collect();
+        let rest = g.sample_locs(DRAFT.iter().copied().filter(|x| !seen.contains(x)).collect());
+        for l in 0..3 {
+            if !g.open[l] {
+                g.locs[l] = rest[l]
+            }
+        }
+        g.dirty = true;
+        g
+    }
+
+    pub fn random_card(&mut self, cost: Option<i64>) -> u16 {
+        match cost {
+            None => self.rng.choice(&POOL),
+            Some(v) => {
+                let pool: Vec<u16> = POOL.iter().copied().filter(|&d| DEFS[d as usize].cost == v).collect();
+                self.rng.choice(&pool)
+            }
+        }
+    }
+
+    /// Même format que Game.state() du moteur de référence.
+    pub fn state(&mut self) -> Vec<Vec<i64>> {
+        let mut h: Vec<i64> = vec![self.turn as i64, self.last_turn() as i64];
+        h.extend(self.energy.iter().chain(&self.next_energy));
+        h.extend([self.priority as i64, self.cubes, self.pending, self.destroyed_count, self.destroyed_power]);
+        h.extend(self.discard_count);
+        h.extend([self.fuel as i64, self.done as i64, self.winner.map_or(-1, |w| w as i64)]);
+        h.extend(self.locs.map(|x| x as i64));
+        h.extend(self.open.map(|x| x as i64));
+        for l in 0..3 {
+            for p in 0..2 {
+                h.push(self.loc_power(l, p))
+            }
+        }
+        for l in 0..3 {
+            h.push(self.margin(l, 0))
+        }
+        h.extend([self.next_fx[0].len() as i64, self.next_fx[1].len() as i64, (self.rng.0 >> 1) as i64]);
+        let mut zones: Vec<Vec<Id>> = vec![self.hand[0].to_vec(), self.hand[1].to_vec()];
+        zones.extend(self.deck.iter().chain(&self.discarded).cloned());
+        zones.extend(self.board.iter().flatten().map(|s| s.to_vec()));
+        let mut out = vec![h];
+        for z in zones {
+            let mut v = vec![];
+            for c in z {
+                let (pw, cost, x) = (self.power(c), self.cost(c), *self.c(c));
+                let f = [x.revealed, x.silenced, x.created, x.moved, x.displaced, x.mordo, x.used];
+                let bits = f.iter().enumerate().map(|(i, &b)| (b as i64) << i).sum();
+                v.extend([x.d as i64, x.t as i64, x.owner as i64, x.loc as i64, x.perm, x.base, x.cost_mod, pw, cost, bits])
+            }
+            out.push(v)
+        }
+        out
+    }
+}
+
+pub fn loc_index(key: &str) -> Option<u8> {
+    LOCS.iter().position(|x| x.0 == key).map(|i| i as u8)
+}
