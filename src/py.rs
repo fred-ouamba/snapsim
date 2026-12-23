@@ -416,7 +416,11 @@ impl VecEnv {
                             e.reset(pool, mix, how)
                         }
                     }
-                    observe(&mut e.g, e.player, snap, o)
+                    observe(&mut e.g, e.player, snap, o);
+                    if !e.g.staged[e.player].is_empty() {
+                        // snap et fuite se décident au début du tour, avant de poser quoi que ce soit
+                        (o.mask[engine::SNAP], o.mask[engine::RETREAT]) = (false, false)
+                    }
                 })
         });
         if self.look > 0 {
@@ -435,6 +439,7 @@ impl VecEnv {
         d.set_item("player", PyArray1::from_vec(py, player))?;
         d.set_item("bot", PyArray1::from_vec(py, self.envs.iter().map(|e| e.opp != Opponent::SelfPlay).collect()))?;
         d.set_item("decks", PyArray1::from_vec(py, decks).reshape([n, 2])?)?;
+        d.set_item("cubes", PyArray1::from_vec(py, self.envs.iter().map(|e| e.g.cubes).collect()))?;
         d.set_item("reward", PyArray1::from_vec(py, rew).reshape([n, 2])?)?;
         d.set_item("done", PyArray1::from_vec(py, done))?;
         Ok(d)
@@ -456,6 +461,60 @@ impl Brain {
         check_player(p)?;
         let (l, v) = self.net.eval(&mut g.g, p, true, true);
         Ok((l.to_vec(), v))
+    }
+    /// Chances de snapper et de fuir pour p, au début de son tour.
+    fn stake(&self, g: &mut PyGame, p: usize) -> PyResult<(f64, f64)> {
+        check_player(p)?;
+        Ok(self.net.stake(&mut g.g, p))
+    }
+    /// Cubes gagnés contre une autre IA, les deux avec réflexion, deck adverse à deviner. `cards` : le modèle qui choisit
+    /// les cartes, si ce n'est pas celui qui mise. `rule` : (snap, fuite), des seuils sur la note du meilleur plan.
+    /// Chaque côté = (modèle qui mise, modèle des cartes, règle ou None).
+    #[pyo3(signature = (cards, rule, other, other_cards, other_rule, decks, known, n, plans=16, worlds=16, changed=3, seed=0))]
+    #[allow(clippy::too_many_arguments)]
+    fn cubes(&self, py: Python<'_>, cards: PyRef<'_, Brain>, rule: Option<(f64, f64)>, other: PyRef<'_, Brain>, other_cards: PyRef<'_, Brain>, other_rule: Option<(f64, f64)>,
+             decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, changed: usize, seed: u64) -> PyResult<Vec<f32>> {
+        let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        if pool.is_empty() || plans == 0 || worlds == 0 || changed > 12 {
+            return Err(PyValueError::new_err("réglages invalides"));
+        }
+        let b = crate::search::Budget { plans, worlds, rollouts: 1, temp: 1.3, beam: 6 };
+        let sides = [(&self.net, &cards.net, rule), (&other.net, &other_cards.net, other_rule)];
+        Ok(py.detach(|| (0..n).into_par_iter().map(|i| {
+            let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
+            let me = (i % 2) as usize;
+            let mut d = [pool[r.below(pool.len())].clone(), pool[r.below(pool.len())].clone()];
+            for x in &mut d {
+                for _ in 0..changed {
+                    let k = r.below(12);
+                    let c = r.choice(&crate::cards::POOL);
+                    if !x.contains(&c) { x[k] = c }
+                }
+            }
+            let mut g = Game::new([&d[0], &d[1]], r.next(), None).unwrap();
+            while !g.done {
+                let first = r.below(2);
+                let mut plan = [vec![], vec![]];
+                for p in [first, 1 - first] {
+                    let (bet, net, rule) = sides[(p != me) as usize];
+                    let t = crate::search::think(net, &g, p, b, Some(&known[..]), r.next());
+                    let m = g.legal(p, true);
+                    let u = r.random();
+                    let (s, f) = match rule {
+                        Some((s, f)) => (t.plans[0].1 > s, t.plans[0].1 < f),
+                        None => { let (s, f) = bet.stake(&mut g, p); let _ = u; (s > 0.5, f > 0.5) }
+                    };
+                    if f { g.act(p, engine::RETREAT); break }
+                    if s && m[engine::SNAP] { g.act(p, engine::SNAP) }
+                    plan[p] = t.plans[0].0.clone()
+                }
+                if !g.done {
+                    for p in 0..2 { for &a in &plan[p] { g.act(p, a) } }
+                }
+            }
+            match g.winner { Some(w) if w == me => g.cubes as f32, Some(_) => -g.cubes as f32, None => 0.0 }
+        }).collect()))
     }
     /// Parties contre un bot : 1 gagnée, 0 perdue, 0,5 nulle, une par partie.
     /// known vide : l'IA connaît la liste adverse ; sinon elle devine à partir de ces decks.

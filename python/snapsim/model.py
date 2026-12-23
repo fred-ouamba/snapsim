@@ -20,9 +20,10 @@ def mlp(*d):
 
 
 class Net(nn.Module):
-    def __init__(self, d=64, h=256, look=0):
+    def __init__(self, d=64, h=256, look=0, cubes=False):
         super().__init__()
-        self.cfg = dict(d=d, h=h, look=look)
+        self.cfg = dict(d=d, h=h, look=look, cubes=cubes)
+        self.cubes = cubes                                      # valeur en demi-cubes au lieu de victoires (±1 = 2 cubes)
         self.look = look                                        # 0 : rien, 1 : aperçu de chaque coup, 2 : aperçu et plan
         self.card = nn.Embedding(N_CARD_IDS, d, padding_idx=0)
         self.text = nn.Embedding(N_CARD_IDS, d, padding_idx=0)
@@ -54,6 +55,11 @@ class Net(nn.Module):
             for m in (self.look_h, self.look_a):
                 nn.init.zeros_(m[-1].weight)
                 nn.init.zeros_(m[-1].bias)
+        if cubes:                                               # snap, fuite : à partir de la situation et de la valeur estimée
+            self.bet = mlp(h + 1, 64, 2)
+            with torch.no_grad():
+                self.bet[-1].weight.zero_()
+                self.bet[-1].bias.copy_(torch.tensor([-3.0, -5.0]))
         self.register_buffer("pos", torch.eye(3))
         self.register_buffer("tags", torch.from_numpy(TAG_MATRIX), persistent=False)
         self.register_buffer("known", torch.ones(N_CARD_IDS, 1), persistent=False)
@@ -104,7 +110,13 @@ class Net(nn.Module):
             i, a = o["mask"].nonzero(as_tuple=True)
             s = see[i, a]
             logits = logits.index_put((i, a), self.look_a(torch.cat([s, s - end[i], self.q_look(h)[i]], -1))[:, 0], accumulate=True)
-        return logits.masked_fill(~o["mask"], -1e9), self.value(h).squeeze(-1)
+        v = self.value(h).squeeze(-1)
+        if self.cubes:                                          # chances de snapper ou de fuir, quelles que soient les notes des cartes
+            m = o["mask"].clone()
+            m[:, 22:24] = False
+            rest = logits.masked_fill(~m, -1e9).logsumexp(1, keepdim=True)
+            logits = torch.cat([logits[:, :22], rest + self.bet(torch.cat([h, v.detach()[:, None]], -1)), logits[:, 24:]], 1)
+        return logits.masked_fill(~o["mask"], -1e9), v
 
 
 def to_torch(o):
@@ -124,8 +136,8 @@ def save(net, path, **extra):
     torch.save(dict(cfg=net.cfg, state=net.state_dict(), cards=CARD_KEYS, locs=LOC_KEYS, tags=TAGS, **extra), path)
 
 
-def load(path, look=None):
-    """`look` : ajoute l'aperçu à un modèle qui ne l'a pas. Recharge un modèle, même si des cartes ou des lieux ont été ajoutés depuis (à la fin des listes)."""
+def load(path, look=None, cubes=False):
+    """`cubes` : ajoute de quoi miser à un modèle entraîné sans snap ni fuite. `look` : ajoute l'aperçu à un modèle qui ne l'a pas. Recharge un modèle, même si des cartes ou des lieux ont été ajoutés depuis (à la fin des listes)."""
     ck = torch.load(path, weights_only=True)
     if CARD_KEYS[:len(ck["cards"])] != ck["cards"] or LOC_KEYS[:len(ck["locs"])] != ck["locs"]:
         raise ValueError("l'ordre des cartes ou des lieux a changé depuis l'entraînement")
@@ -133,6 +145,8 @@ def load(path, look=None):
     if look and look != cfg.get("look", 0):
         assert not cfg.get("look"), "ce modèle a déjà un autre type d'aperçu"
         cfg["look"] = look
+    first = cubes and not cfg.get("cubes")
+    cfg["cubes"] = cfg.get("cubes", False) or cubes
     net = Net(**cfg)
     new = net.state_dict()
     n = len(ck["cards"])
@@ -146,6 +160,10 @@ def load(path, look=None):
                     new[k][TAGS.index(t)] = row
             continue
         new[k][tuple(slice(0, s) for s in v.shape)] = v
+    if first:                                                   # jusqu'ici la mise valait toujours 1, sans snap
+        w = new["trunk.0.0.weight"]
+        new["trunk.0.0.bias"] += w[:, -4] / 8
+        w[:, -4:] = 0
     net.load_state_dict(new)
     return net, ck
 
@@ -159,8 +177,10 @@ def export(net, path):
            "pair.0", "pair.2", "move.0", "move.2", "act.0", "act.2", "misc", "value.0", "value.2"]
     if net.look:
         lin += ["look_h.0", "look_h.2", "look_a.0", "look_a.2", "q_look"]
+    if net.cubes:
+        lin += ["bet.0", "bet.2"]
     parts = [s[k] for k in order] + [x for k in lin for x in (s[k + ".weight"].T, s[k + ".bias"])]
-    head = np.array([net.cfg["d"] + 65536 * net.look, net.cfg["h"], N_CARD_IDS, N_LOC_IDS], "<u4")
+    head = np.array([net.cfg["d"] + 65536 * net.look + (net.cubes << 24), net.cfg["h"], N_CARD_IDS, N_LOC_IDS], "<u4")
     data = head.tobytes() + b"".join(np.ascontiguousarray(p).astype("<f2").tobytes() for p in parts)
     if path:
         open(path, "wb").write(data)

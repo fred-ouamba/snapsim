@@ -79,6 +79,19 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
 
 - Si on interdit à v1 d'activer ses cartes, le deck Activate tombe de 57 % à 46 %.
 
+## Snap et fuite (cubes)
+Snap et fuite se décident au début du tour. `cubes.py` fait des matchs où l'on compte les cubes. Tout est sans réflexion ici,
+sur les 10 decks d'entraînement (8 000 parties par ligne) :
+
+| Match | cubes par partie |
+|---|---|
+| v5 + règle simple, contre v5 qui ne mise jamais | +0,50 ±0,06 |
+| `v6.pt` (v5 + 5,5 M de décisions récompensées en cubes, `run_v6.py`), contre v5 qui ne mise jamais | +0,44 ±0,08 |
+| v6 contre v5 + règle simple | −0,05 ±0,09 |
+
+La règle : snapper au-dessus de 70 % de chances de gagner, fuir sous 25 %. Avec réflexion, v6 fait un peu moins bien que v5 +
+règle (−0,28 ±0,26, 1 000 parties, 16 decks avec cartes changées). La page utilise donc v5 et la règle.
+
 ## Jouer contre l'IA
 `web/build.sh` compile le moteur et le modèle v5 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
 serveur local, par exemple `python -m http.server -d web/dist`). Tout tourne dans la page. L'IA n'y connaît pas le deck

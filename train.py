@@ -54,6 +54,7 @@ def main():
     ap.add_argument("--random-decks", type=float, default=0.0, help="part de decks entièrement au hasard")
     ap.add_argument("--mutate-decks", type=float, default=0.0, help="part de decks connus avec 1 à 6 cartes changées")
     ap.add_argument("--look", type=int, default=0, help="1 : le modèle voit l'aperçu de chaque coup, 2 : aussi le meilleur tour qui commence par ce coup")
+    ap.add_argument("--cubes", action="store_true", help="joue pour les cubes : snap et fuite permis")
     ap.add_argument("--past", type=float, default=0.25, help="part des parties contre d'anciennes versions")
     ap.add_argument("--eval-every", type=float, default=150, help="secondes")
     ap.add_argument("--eval-only", action="store_true")
@@ -67,7 +68,7 @@ def main():
         st = ck["st"]
     else:
         torch.manual_seed(0)
-        net = load(a.start, a.look)[0] if a.start else Net(look=a.look)
+        net = load(a.start, a.look, a.cubes)[0] if a.start else Net(look=a.look, cubes=a.cubes)
     if a.eval_only:
         for opp in ("random", "greedy", "planner", "finisher"):
             print(opp, evaluate(net, decks, opp, 4000))
@@ -84,7 +85,7 @@ def main():
     past = [load(p)[0] for p in sorted(d.glob("past_*.pt"))[-8:]]
     seed = int(time.time()) % 2 ** 31
     env, rng = VecEnv(a.envs, list(decks.values()), seed=seed, opponent=a.bots or "self",
-                      random_decks=a.random_decks, mutate_decks=a.mutate_decks, look=net.look), np.random.default_rng(seed)
+                      random_decks=a.random_decks, mutate_decks=a.mutate_decks, look=net.look, snap=a.cubes), np.random.default_rng(seed)
     n, T = a.envs, a.steps
     n_old = int(n * a.past)                     # ces parties-là : un des deux joueurs est une ancienne version
     old_seat = rng.integers(0, 2, n)
@@ -119,7 +120,7 @@ def main():
             OLD.append((o["player"] == old_seat) & ~o["bot"])
             P.append(o["player"]); A.append(act); LP.append(lp); V.append(v.numpy())
             o = env.step(act.numpy())
-            R.append(o["reward"]); D.append(o["done"])
+            R.append(o["reward"] * (4 if a.cubes else 1)); D.append(o["done"])
         # ---- avantages : une trajectoire par joueur, entrelacées dans la même partie
         with torch.no_grad():
             v = net(to_torch(o))[1].numpy()
@@ -145,6 +146,12 @@ def main():
         for g in opt.param_groups:
             g["lr"] = a.lr * max(0.1, 1 - 0.9 * frac)
         # ---- mise à jour
+        if a.cubes and st["it"] % 10 == 0:                      # à quoi ressemblent les parties ?
+            end = np.abs(np.stack(R)[np.stack(D)][:, 0]) * 2
+            act = A.numpy()
+            can = data["mask"][:, 22].numpy(), data["mask"][:, 23].numpy()
+            print(f"  it {st['it']} : {end.mean():.2f} cubes par partie ; fuites {(act == 23).sum() / max(1, len(end)):.0%} des parties ;"
+                  f" snap {(act == 22).sum() / max(1, can[0].sum()):.1%} des tours possibles", flush=True)
         S = []
         for _ in range(a.epochs):
             for b in idx[torch.randperm(len(idx))].split(a.batch):

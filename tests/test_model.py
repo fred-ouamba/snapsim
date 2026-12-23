@@ -88,3 +88,39 @@ def test_adding_look_changes_nothing_at_first():
         x, y = a(M.to_torch(o)), b(M.to_torch(o))
         assert torch.allclose(x[0], y[0], atol=1e-5) and torch.allclose(x[1], y[1], atol=1e-5)
         o = env.step(M.choose(a, o))
+
+
+def test_betting_matches_pytorch():
+    """Chances de snapper et de fuir : les mêmes en Rust et en PyTorch."""
+    from snapsim import Brain, DECKS, Game
+    net = M.load(V1.with_name("v6.pt"))[0]
+    brain, r, ds, n = Brain(list(M.export(net, None))), np.random.default_rng(3), list(DECKS.values()), 0
+    for s in range(30):
+        g = Game(ds[s % 16], ds[(s * 7 + 3) % 16], s)
+        while not g.done:
+            p = int(g.passed(0))
+            if 22 in g.legal_actions(p) and r.random() < 0.15:
+                g.act(p, 22)
+            with torch.no_grad():
+                lg = net(M.to_torch({**g.obs(p, True), "look": g.look(p)[None]}))[0]
+            q = torch.softmax(lg, 1)[0, 22:24].tolist()
+            assert np.allclose(brain.stake(g, p), q, atol=0.01)
+            n += 1
+            g.act(p, int(r.choice(g.legal_actions(p, False))))
+    assert n > 300
+
+
+def test_snap_and_retreat_only_at_the_start_of_a_turn():
+    from snapsim import TRAIN
+    env = VecEnv(300, list(TRAIN.values()), seed=4, snap=True)
+    o, r, seen = env.observe(), np.random.default_rng(0), 0
+    for _ in range(60):
+        m = o["mask"]
+        a = np.where(m[:, :21].any(1), (r.random((300, 21)) * m[:, :21]).argmax(1), 21)
+        who = o["player"].copy()
+        o = env.step(a)
+        same = (a < 21) & (o["player"] == who) & ~o["done"]
+        assert not o["mask"][same][:, 22:24].any()
+        seen += same.sum()
+        assert o["mask"][o["done"]][:, 23].all()
+    assert seen > 500

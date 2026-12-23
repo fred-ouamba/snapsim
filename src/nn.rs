@@ -1,6 +1,6 @@
 //! Le réseau de python/snapsim/model.py, en Rust, pour réfléchir sans PyTorch (page web, lots de parties).
 //! Les poids sont stockés par colonne : y += x[j] * colonne j, ce que le compilateur vectorise bien.
-use crate::engine::{Game, ACTIVATE0, END_TURN, MOVE0, N_ACTIONS};
+use crate::engine::{Game, ACTIVATE0, END_TURN, MOVE0, N_ACTIONS, RETREAT, SNAP};
 use crate::env::*;
 use crate::look::{look, BLOCK, N_LOOK};
 
@@ -53,6 +53,8 @@ pub struct Net {
     value: [Lin; 2],
     /// Aperçu des coups, si le modèle en a un.
     look: Option<Look>,
+    /// Snap et fuite, si le modèle a appris à miser. Sa valeur est alors en cubes (±1 = 8 cubes).
+    bet: Option<[Lin; 2]>,
 }
 struct Look {
     depth: u8,
@@ -71,11 +73,11 @@ fn half(b: [u8; 2]) -> f32 {
 }
 
 impl Net {
-    /// Format écrit par snapsim.model.export : 4 entiers u32 (d + 65536 x aperçu, h, cartes, lieux), puis les poids en demi-précision.
+    /// Format écrit par snapsim.model.export : 4 entiers u32 (d + 65536 x aperçu + 2^24 si mise, h, cartes, lieux), puis les poids en demi-précision.
     pub fn parse(bytes: &[u8]) -> Option<Net> {
         let int = |i: usize| Some(u32::from_le_bytes(bytes.get(i * 4..i * 4 + 4)?.try_into().ok()?) as usize);
         let (d, h, nc, nl) = (int(0)?, int(1)?, int(2)?, int(3)?);
-        let (d, depth) = (d & 0xffff, d >> 16);
+        let (d, depth, cubes) = (d & 0xffff, d >> 16 & 0xff, d >> 24 > 0);
         let mut it = bytes[16..].chunks_exact(2).map(|b| half([b[0], b[1]]));
         let mut take = |n: usize| -> Option<Vec<f32>> {
             let v: Vec<f32> = it.by_ref().take(n).collect();
@@ -102,15 +104,30 @@ impl Net {
         } else {
             None
         };
-        Some(Net { d, card, text, loc, zone, feat, card_mlp, loc_mlp, trunk, q, pair, mv, act, misc, value, look })
+        let bet = if cubes { Some([lin(h + 1, 64)?, lin(64, 2)?]) } else { None };
+        Some(Net { d, card, text, loc, zone, feat, card_mlp, loc_mlp, trunk, q, pair, mv, act, misc, value, look, bet })
+    }
+    pub fn bets(&self) -> bool {
+        self.bet.is_some()
+    }
+    /// Chances que le modèle snappe, et qu'il fuie, au début du tour de p.
+    pub fn stake(&self, g: &mut Game, p: usize) -> (f64, f64) {
+        let (lg, _) = self.run(g, p, true, true, true);
+        let top = lg.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        let w = |x: f32| ((x - top) as f64).exp();
+        let all: f64 = lg.iter().map(|&x| w(x)).sum();
+        (w(lg[SNAP]) / all, w(lg[RETREAT]) / all)
     }
 
     /// Notes des actions (illégales : -inf) et valeur entre -1 et 1. Calcule seulement ce qui est demandé.
     pub fn eval(&self, g: &mut Game, p: usize, policy: bool, value: bool) -> ([f32; N_ACTIONS], f32) {
+        self.run(g, p, policy, value, false)
+    }
+    fn run(&self, g: &mut Game, p: usize, policy: bool, value: bool, snap: bool) -> ([f32; N_ACTIONS], f32) {
         let d = self.d;
         let (mut ids, mut tids, mut f) = ([0i32; N_CARDS], [0i32; N_CARDS], [0f32; N_CARDS * N_FEATS]);
         let (mut lids, mut lf, mut gl, mut mask) = ([0i32; 3], [0f32; 3 * N_LOC_FEATS], [0f32; N_GLOB], [false; N_ACTIONS]);
-        observe(g, p, false, &mut ObsOut {
+        observe(g, p, snap, &mut ObsOut {
             card_ids: &mut ids, text_ids: &mut tids, card_feats: &mut f, loc_ids: &mut lids, loc_feats: &mut lf,
             glob: &mut gl, mask: &mut mask,
         });
@@ -197,7 +214,7 @@ impl Net {
         let v = if value {
             let mut y = self.value[0].run(&h);
             relu(&mut y);
-            self.value[1].run(&y)[0].clamp(-1.0, 1.0)
+            self.value[1].run(&y)[0]
         } else {
             0.0
         };
@@ -253,6 +270,21 @@ impl Net {
                 }
             }
         }
-        (lg, v)
+        if let (Some(k), true) = (&self.bet, snap) {
+            (lg[SNAP], lg[RETREAT]) = (f32::NEG_INFINITY, f32::NEG_INFINITY);
+            let top = lg.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+            let rest = top + lg.iter().map(|&x| (x - top).exp()).sum::<f32>().ln();
+            h.push(v);
+            let mut y = k[0].run(&h);
+            relu(&mut y);
+            let y = k[1].run(&y);
+            for i in 0..2 {
+                if mask[SNAP + i] {
+                    lg[SNAP + i] = rest + y[i]
+                }
+            }
+        }
+        let v = if self.bet.is_some() { v / 4.0 } else { v };
+        (lg, v.clamp(-1.0, 1.0))
     }
 }

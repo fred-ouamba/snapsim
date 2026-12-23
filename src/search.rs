@@ -15,7 +15,7 @@ pub struct Budget {
     pub beam: usize,
 }
 pub struct Thought {
-    /// (plan, note moyenne entre -1 et 1), du meilleur au moins bon.
+    /// (plan, note moyenne entre -1 et 1 : victoires, ou huitièmes de cubes si le modèle sait miser), du meilleur au moins bon.
     pub plans: Vec<(Vec<usize>, f64)>,
 }
 
@@ -76,8 +76,9 @@ pub fn think(net: &Net, g: &Game, p: usize, b: Budget, known: Option<&[Vec<u16>]
                     play_turn(net, &mut x, 1 - p, &mut rng, 1.0);
                 }
             }
+            let stake = if net.bets() { x.cubes as f64 / 8.0 } else { 1.0 };
             *s += match (x.done, x.winner) {
-                (true, Some(q)) => if q == p { 1.0 } else { -1.0 },
+                (true, Some(q)) => if q == p { stake } else { -stake },
                 (true, None) => 0.0,
                 _ => (net.eval(&mut x, p, false, true).1 - net.eval(&mut x, 1 - p, false, true).1) as f64 / 2.0,
             }
@@ -92,9 +93,10 @@ pub fn think(net: &Net, g: &Game, p: usize, b: Budget, known: Option<&[Vec<u16>]
 pub fn view(g: &mut Game) -> String {
     let legal = g.legal(0, false);
     let mut s = format!(
-        "{{\"turn\":{},\"last\":{},\"energy\":{},\"next\":{},\"prio\":{},\"oppHand\":{},\"oppDeck\":{},\"deck\":{},\"dest\":{},\"done\":{},\"winner\":{}",
+        "{{\"turn\":{},\"last\":{},\"energy\":{},\"next\":{},\"prio\":{},\"oppHand\":{},\"oppDeck\":{},\"deck\":{},\"dest\":{},\"done\":{},\"winner\":{},\"cubes\":{},\"pending\":{},\"snapped\":[{},{}],\"fled\":{}",
         g.turn, g.last_turn(), g.energy[0], g.next_energy[0], g.priority, g.hand[1].len(), g.deck[1].len(), g.deck[0].len(),
         g.destroyed_count, g.done, g.winner.map_or(-1, |w| w as i64),
+        g.cubes, g.pending, g.snapped[0], g.snapped[1], g.retreated.map_or(-1, |w| w as i64),
     );
     let card = |g: &mut Game, c: Id, cost: i64, extra: String| {
         let (pw, x) = (g.power(c), *g.c(c));

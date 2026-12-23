@@ -23,7 +23,7 @@ main,header,footer{max-width:1240px;margin:auto;padding:0 16px}
 <style>
 header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:14px;padding-bottom:10px}
 h1{font:400 clamp(22px,4vw,32px)/1.05 "Bowlby One",Impact,sans-serif;margin:0 auto 0 0}
-#stat{display:flex;gap:16px;font-weight:600}#stat b{font-size:20px;color:var(--sun)}
+#stat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-weight:600}#stat b{font-size:20px;color:var(--sun)}
 #setup{display:none;gap:10px;flex-wrap:wrap;align-items:end;width:100%;background:var(--deep);padding:14px;border-radius:10px}
 #setup.on{display:flex}#setup label{flex:1 1 200px;font-size:14px;color:var(--soft)}
 select,input{display:block;width:100%;min-height:44px;margin-top:4px;border:0;border-radius:8px;padding:0 10px;background:#fff;color:var(--ink)}
@@ -111,6 +111,8 @@ main{display:grid;gap:14px;padding-bottom:28px}
 @media(max-width:560px){.c,.slot{aspect-ratio:.86}.side .c .n{font-size:11.5px;height:40%}.side .c svg{height:60%}.plate{min-height:112px}#hand{grid-template-columns:repeat(4,minmax(0,1fr))}.c .n{font-size:12px}#hand .c{aspect-ratio:1.1}#hand .c .n{font-size:14px}}
 @media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.play{grid-column:1}aside{grid-column:2;grid-row:1}.c,.slot{aspect-ratio:1.62}#hand .c{aspect-ratio:1.15}}
 .play{display:grid;gap:10px}
+.big.snap{background:var(--sun);color:var(--ink)}#flee.sure{background:#fff;color:#b3180a}
+#stake em{font-style:normal;font-weight:500;color:var(--soft);margin-left:6px}
 </style>
 <main>
 <section class="play" aria-label="Plateau">
@@ -118,7 +120,7 @@ main{display:grid;gap:14px;padding-bottom:28px}
   <div id="say" role="status">Chargement du moteur…</div>
   <div id="info"></div>
   <div id="hand" aria-label="Ta main"></div>
-  <div id="go"><button class="big" id="undo">Annuler mes coups</button><button class="big go" id="end">Fin du tour</button></div>
+  <div id="go"><button class="big snap" id="snap">Snap</button><button class="big" id="flee">Fuir</button><button class="big" id="undo">Annuler mes coups</button><button class="big go" id="end">Fin du tour</button></div>
 </section>
 
 <style>
@@ -143,7 +145,7 @@ footer{padding-bottom:30px;color:var(--soft);font-size:14px}
     <button class="big" id="copy">Copier le rapport</button></section>
 </aside>
 </main>
-<footer>L'IA s'est entraînée avec les 189 cartes, sur 10 decks et des decks au hasard, sans snap ni fuite. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 16 decks proposés. Certaines puissances et certains coûts datent de 2024. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer>L'IA s'est entraînée avec les 189 cartes, sur 10 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 16 decks proposés. Certaines puissances et certains coûts datent de 2024. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -199,7 +201,7 @@ const target=l=>{if(!sel||busy)return null;const a=(sel.to||sel.mv||[]).find(a=>
 function draw(){
   if(!view)return;
   const v=view;
-  $('stat').innerHTML=`<span>Tour <b>${Math.min(v.turn,v.last)}/${v.last}</b></span><span>Énergie <b>${v.energy}</b></span><span>IA : <b>${v.oppHand}</b> en main</span>`;
+  $('stat').innerHTML=`<span>Tour <b>${Math.min(v.turn,v.last)}/${v.last}</b></span><span>Énergie <b>${v.energy}</b></span><span>IA : <b>${v.oppHand}</b> en main${v.snapped[1]?', a snappé':''}</span><span id="stake">Mise <b>${v.cubes}</b>${next(v)}</span><span>Ton total <b>${signed(store.get('cubes')||0)}</b></span>`;
   $('board').innerHTML=v.locs.map((l,i)=>{
     const [n,t]=LOCS[l.k],opp=l.b[1].map(c=>card(c,'opp')),me=l.b[0].map(c=>card(c,'me')),a=target(i);
     while(opp.length<4)opp.unshift('<div class="slot"></div>');
@@ -207,8 +209,9 @@ function draw(){
     while(me.length<4)me.push('<div class="slot"></div>');
     return `<div class="loc"><div class="side">${opp.join('')}</div><button class="plate ${l.k?'':'shut'}" data-l="${i}"><i class="${l.lead<0?'lead':''}" aria-label="IA">${l.pw[1]}</i><b>${esc(n)}</b><span>${esc(t)}</span><i class="me ${l.lead>0?'lead':''}" aria-label="Toi">${l.pw[0]}</i></button><div class="side">${me.join('')}</div></div>`}).join('');
   $('hand').innerHTML=v.hand.map(c=>card(c,'hand')).join('');
-  $('end').disabled=$('undo').disabled=busy||v.done;
-  if(busy&&!v.done&&hist.length){$('end').disabled=false;$('end').textContent='Passer l\'animation'}else $('end').textContent='Fin du tour';
+  $('end').disabled=$('undo').disabled=$('flee').disabled=busy||v.done;$('snap').disabled=busy||v.done||v.snapped[0];
+  $('snap').textContent=v.snapped[0]?'Tu as snappé':'Snap';if(busy)calm();
+  if(busy&&!v.done&&hist.length>1){$('end').disabled=false;$('end').textContent='Passer l\'animation'}else $('end').textContent='Fin du tour';
 }
 function info(c,l){
   let h='';
@@ -222,6 +225,13 @@ function info(c,l){
   $('info').innerHTML=h}
 const say=t=>{$('say').textContent=t};
 function drawLog(){$('log').innerHTML=log.map(t=>`<h3>Tour ${t.n}</h3>`+t.x.map(s=>`<p>${esc(s)}</p>`).join('')).join('');$('log').scrollTop=1e6}
+const signed=n=>(n>0?'+':n<0?'−':'')+String(Math.abs(n)).replace('.',',');
+const cubesWord=n=>`${n} cube${n>1?'s':''}`;
+function next(v){                          // ce que devient la mise
+  if(v.done)return '';
+  const last=v.turn>=v.last,n=v.cubes*2**(v.pending+(last?1:0));
+  return n===v.cubes?'':`<em>${n} ${last?'à la fin':'au prochain tour'}</em>`}
+const SNAP_AT=.4,FLEE_AT=-.5;               // l'IA snappe au-dessus de 70 % de chances de gagner, fuit sous 25 %
 const pct=q=>Math.round((q+1)*50)+' %';
 function drawMind(){if(mind)$('mind').innerHTML='<ol>'+mind.map(p=>`<li><b>${pct(p.q)}</b><span>${esc(locName(p.x))}</span></li>`).join('')+'</ol>'}
 
@@ -229,13 +239,31 @@ function drawMind(){if(mind)$('mind').innerHTML='<ol>'+mind.map(p=>`<li><b>${pct
 const mark=()=>{seen={};for(const c of view.locs.flatMap(l=>l.b.flat()))if(!c.h)seen[c.u]=c.r?c.p:'x'};
 const keep=()=>{store.set('game',hist)};
 function turnText(){
-  if(view.done){const w=view.winner;say(w===0?'Gagné ! Tu tiens le plus de lieux.':w===1?'Perdu. L\'IA l\'emporte.':'Égalité parfaite.');$('setup').classList.add('on');$('menu').setAttribute('aria-expanded',true);return}
-  say(`À toi. ${view.prio===0?'Tu révèles en premier.':'L\'IA révèle en premier.'}`)}
+  if(view.done){const w=view.winner,c=cubesWord(view.cubes);say(view.fled===1?`Gagné ! L'IA fuit : +${c}.`:view.fled===0?`Perdu. Tu as fui : −${c}.`:w===0?`Gagné ! Tu tiens le plus de lieux : +${c}.`:w===1?`Perdu. L'IA l'emporte : −${c}.`:'Égalité parfaite.');$('setup').classList.add('on');$('menu').setAttribute('aria-expanded',true);return}
+  say(`${view.pending&&view.snapped[1]?'L\'IA snappe ! ':''}À toi. ${view.prio===0?'Tu révèles en premier.':'L\'IA révèle en premier.'}`)}
+
+/* ---- mise ---- */
+const calm=()=>{$('flee').classList.remove('sure');$('flee').textContent='Fuir'};
+async function bet(c){const r=await cmd(c);hist.push(c);view=r.view;keep()}
+function count(){                         // partie finie : score et total de cubes
+  const s=store.get('score')||[0,0,0];s[view.winner<0?2:view.winner]++;store.set('score',s);
+  store.set('cubes',(store.get('cubes')||0)+(view.winner===0?view.cubes:view.winner===1?-view.cubes:0))}
+async function snap(){
+  if(busy||view.snapped[0])return;busy=true;await bet('snap 0');busy=false;draw();
+  say(`Tu snappes : si l'IA ne fuit pas, la mise passe à ${cubesWord(view.cubes*2**(view.pending+(view.turn>=view.last?1:0)))} ${view.turn>=view.last?'à la fin':'au prochain tour'}.`)}
+async function flee(){                    // deux clics, pour éviter une fuite par erreur
+  if(busy||view.done)return;
+  if(!$('flee').classList.contains('sure')){$('flee').classList.add('sure');$('flee').textContent=`Perdre ${cubesWord(view.cubes)} ?`;return}
+  busy=true;await bet('flee 0');busy=false;count();sel=null;draw();info();turnText()}
+async function botSnap(){                 // au début du tour, avant que tu joues
+  if(view.done||view.snapped[1])return;
+  const t=await cmd('think 16 24 1');if(t.plans[0].q>SNAP_AT)await bet('snap 1')}
 async function play(a){
   busy=true;const r=await cmd('act '+a);hist.push('act '+a);view=r.view;busy=false;sel=null;mark();keep();draw();info()}
 async function undo(){
   if(busy)return;busy=true;const r=await cmd('undo');
-  while(/^act/.test(hist.at(-1)))hist.pop();
+  const bets=[];while(/^(act|snap)/.test(hist.at(-1))){const c=hist.pop();if(c[0]==='s')bets.unshift(c)}
+  hist.push(...bets);   // un snap ne s'annule pas
   view=r.view;busy=false;sel=null;mark();keep();draw();info()}
 const nap=ms=>new Promise(r=>{const t=Date.now(),f=()=>skip||Date.now()-t>=ms?r():setTimeout(f,30);f()});
 async function endTurn(){
@@ -243,6 +271,7 @@ async function endTurn(){
   if(Date.now()-idle<600)return;          // un clic sur « Passer » arrivé trop tard ne finit pas le tour
   busy=true;sel=null;skip=false;mark();draw();info();say('L\'IA réfléchit…');
   const th=await cmd('think 32 48 1');
+  if(th.plans[0].q<FLEE_AT){mind=th.plans;drawMind();await bet('flee 1');busy=false;count();draw();info();turnText();return}
   await finish(th.plans[0].plan.join(','),th.plans)}
 async function finish(plan,plans){
   const n=view.turn,r=await cmd('end '+plan);hist.push('end '+plan);keep();
@@ -251,8 +280,8 @@ async function finish(plan,plans){
     if(s.x){const x=locName(s.x);t.x.push(x);say(x);drawLog();await nap(s.v?250:520)}
     if(s.v){view=s.v;draw();mark();await nap(s.x?750:350)}
   }
-  view=r.view;mind=plans;drawMind();busy=false;skip=false;idle=Date.now();
-  if(view.done){const s=store.get('score')||[0,0,0];s[view.winner<0?2:view.winner]++;store.set('score',s)}
+  view=r.view;mind=plans;drawMind();await botSnap();busy=false;skip=false;idle=Date.now();
+  if(view.done)count();
   draw();mark();info();turnText()}
 
 /* ---- créateur de deck ---- */
@@ -316,6 +345,7 @@ async function start(){
   if(m==='hasard'){const p=CARDS.map((c,i)=>i).filter(i=>i&&!CARDS[i][5]).sort(()=>Math.random()-.5).slice(0,12);m=p.map(i=>CARDS[i][4]).join(',')}else m=deckOf(m).join(',');
   t=DECKS[t==='hasard'?pick(TRAINED):t].join(',');
   await replay([`new ${m} ${t} ${Math.floor(Math.random()*2**48)}`]);
+  busy=true;draw();say('L\'IA regarde sa main…');await botSnap();busy=false;draw();turnText();
   store.set('decks',[$('mine').value,$('theirs').value]);
   $('setup').classList.remove('on');$('menu').setAttribute('aria-expanded',false);openBuilder(false)}
 async function replay(list){               // sert aussi à reprendre une partie
@@ -326,13 +356,14 @@ async function replay(list){               // sert aussi à reprendre une partie
   busy=false;mark();keep();drawLog();draw();info();turnText()}
 
 document.addEventListener('click',e=>{
+  if(e.target.id!=='flee')calm();
   const b=e.target.closest('[data-a],[data-u],[data-l]');if(!b||!view)return;
   if(b.dataset.a){if(!busy)play(+b.dataset.a);return}
   if(b.dataset.l){sel=null;draw();info(null,+b.dataset.l);return}
   const c=all().find(c=>c.u===+b.dataset.u);if(!c)return;
   sel=sel&&sel.u===c.u?null:c;draw();info(sel);
   document.querySelector(`[data-u="${c.u}"]`)?.focus({preventScroll:true})});
-$('end').onclick=()=>endTurn().catch(fail);$('undo').onclick=()=>undo().catch(fail);$('start').onclick=()=>start().catch(fail);
+$('end').onclick=()=>endTurn().catch(fail);$('undo').onclick=()=>undo().catch(fail);$('snap').onclick=()=>snap().catch(fail);$('flee').onclick=()=>flee().catch(fail);$('start').onclick=()=>start().catch(fail);
 $('menu').onclick=()=>{const on=$('setup').classList.toggle('on');$('menu').setAttribute('aria-expanded',on);if(!on)openBuilder(false)};
 $('copy').onclick=async()=>{
   const t=['Rapport de partie, duel contre l\'IA','Problème : '+($('note').value||'(non précisé)'),'Coups :',...hist,'Journal :',...log.flatMap(l=>['Tour '+l.n,...l.x.map(x=>'- '+x)])].join('\n');

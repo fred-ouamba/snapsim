@@ -85,6 +85,20 @@ fn run(a: &mut App, cmd: &str) -> Option<String> {
             g.act(0, x);
             Some(format!("{{\"view\":{}}}", view(g)))
         }
+        // snap joueur, flee joueur : 0 = toi, 1 = l'IA. Un snap ne s'annule pas.
+        "snap" | "flee" => {
+            let p: usize = w[1].parse().ok()?;
+            let x = if w[0] == "snap" { SNAP } else { RETREAT };
+            let g = a.g.as_mut()?;
+            if p > 1 || !g.legal(p, true)[x] {
+                return None;
+            }
+            g.act(p, x);
+            if let Some(s) = &mut a.start {
+                s.act(p, x)
+            }
+            Some(format!("{{\"view\":{}}}", view(g)))
+        }
         "undo" => {
             a.g = a.start.clone();
             Some(format!("{{\"view\":{}}}", view(a.g.as_mut()?)))
