@@ -119,9 +119,8 @@ Textes : jetpunk.com, snap.fan, untapped.gg, marvelsnapzone.com, 23 déc. 2026. 
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*
 - Onslaught : l'effet compte 2 fois, 6 fois avec une copie (Onslaught double la copie, pas l'inverse : 2 + 4), 18 avec deux copies ; la Citadelle
-  double ensuite. Un effet « double » (Iron Man, Scorpion Brand New Day) répété n fois multiplie par 2n : x4, puis x12. *(confirmé par un joueur, déc. 2026)* Un Onslaught ne renforce pas
-  l'autre *(choix : les joueurs ne sont pas d'accord entre eux)*
-- Iron Man double le total du lieu, bonus de lieu compris. *(sourcé)* Appliqué plusieurs fois, il multiplie : x2, x4, x8 *(choix)*
+  double ensuite. Un effet « double » (Iron Man, Scorpion Brand New Day) répété n fois multiplie par 2n : x4, puis x12. *(confirmé par un joueur, déc. 2026)*
+- Iron Man double le total du lieu, bonus de lieu compris. *(sourcé)* Avec Onslaught, même calcul que ci-dessus. Deux cartes différentes (Iron Man et sa copie) se multiplient entre elles : x4 *(choix)*
 - Odin ne se relance pas. *(sourcé)*
 
 ## Destruction, défausse, déplacement
