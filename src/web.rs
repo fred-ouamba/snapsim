@@ -92,7 +92,7 @@ fn run(a: &mut App, cmd: &str) -> Option<String> {
         // think plans mondes tours : l'IA choisit, sans voir ce qui est posé face cachée
         "think" => {
             let g = a.g.as_ref()?;
-            let b = Budget { plans: w[1].parse().ok()?, worlds: w[2].parse().ok()?, rollouts: w[3].parse().ok()?, temp: 1.3 };
+            let b = Budget { plans: w[1].parse().ok()?, worlds: w[2].parse().ok()?, rollouts: w[3].parse().ok()?, temp: 1.3, beam: 6 };
             let t = think(a.net.as_ref()?, g, 1, b, Some(&a.known), a.seed ^ (g.turn as u64) << 40);
             let v: Vec<String> = t.plans.iter().take(4).map(|(p, q)| format!("{{\"q\":{q:.3},\"plan\":{p:?},\"x\":\"{}\"}}", describe(g, 1, p))).collect();
             Some(format!("{{\"plans\":[{}],\"n\":{}}}", v.join(","), t.plans.len()))

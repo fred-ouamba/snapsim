@@ -1,6 +1,6 @@
 # snapsim : un simulateur façon Marvel Snap pour entraîner une IA
 
-Moteur en Rust, utilisable depuis Python. 163 cartes jouables + 11 jetons, 69 lieux, 10 decks de 12.
+Moteur en Rust, utilisable depuis Python. 170 cartes jouables + 12 jetons, 69 lieux, 15 decks de 12.
 Projet de fan, sans lien avec Marvel ni Second Dinner.
 
 ## Installer
@@ -58,8 +58,21 @@ Victoires (nul = 0,5), sur les 4 decks de `STARTER` (47 cartes), tous les lieux,
 ## Jouer contre l'IA
 `web/build.sh` compile le moteur et le modèle v2 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
 serveur local, par exemple `python -m http.server -d web/dist`). Tout tourne dans la page. L'IA n'y connaît pas le deck
-adverse : elle le devine parmi les decks de `decks.py` et les cartes déjà vues. Contre le bot glouton, ça lui coûte peu :
-69,8 % de victoires au lieu de 71,4 % sur 2 500 parties (16 plans, 16 mondes, ±1,8).
+adverse.
+
+## Mesure réaliste
+`realistic.py` : contre le bot le plus fort (finisher), avec 3 cartes changées au hasard dans chaque deck adverse, donc
+jamais dans la liste de l'IA. Modèle v2, 16 plans, 16 mondes, 800 parties par ligne (marge ±3,4), mêmes parties partout.
+
+| Réflexion | 9 decks de TRAIN | 6 decks de HELD_OUT |
+|---|---|---|
+| plans du modèle, deck deviné | 52,7 % | 46,6 % |
+| + plans du bot planner, deck deviné | 60,8 % | 53,1 % |
+| + plans du planner, aucune idée du deck | 57,7 % | |
+| + plans du planner, liste connue (triche) | 60,8 % | |
+
+Le deck est deviné par ressemblance avec les decks de `decks.py` ; un test vérifie que rien ne dépend des cartes cachées.
+Ces améliorations sont dans la réflexion en Rust (`src/search.rs`), pas encore dans `python/snapsim/search.py`.
 
 ## Fichiers
 - `RULES.md` : ordre de résolution, avec ce qui est sourcé et ce qui est un choix
@@ -80,7 +93,7 @@ adverse : elle le devine parmi les decks de `decks.py` et les cartes déjà vues
 4. `pip install . && PARITY_GAMES=3000 python -m pytest -q`. Si les deux versions diffèrent, le test montre où.
 
 ## Limites connues
-- Stats : 11 cartes vérifiées sur leur fiche snap.fan (voir `stats_source`). Les autres viennent surtout d'une liste de
+- Stats : 79 cartes à jour (Untapped ou snap.fan, voir `stats_source`). Les autres viennent surtout d'une liste de
   juillet 2024. Elles se corrigent dans le JSON, sans toucher au code.
 - Les deux moteurs partagent la même lecture des règles : la comparaison détecte les bugs, pas une règle mal comprise.
 - Les cartes récentes manquent : sur 11 decks classés relevés en décembre 2026, 29 des 86 cartes différentes sont codées.

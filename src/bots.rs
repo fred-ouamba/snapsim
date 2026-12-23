@@ -9,8 +9,8 @@ use crate::env::{greedy_action, value};
 use crate::util::Rng;
 
 /// Tours complets prometteurs (recherche en faisceau), du meilleur au moins bon plateau.
-fn plans(g: &Game, p: usize, seed: u64, width: usize, keep: usize) -> Vec<Vec<usize>> {
-    let base = g.determinize(p, seed);
+/// `base` est un monde imaginé où l'adversaire n'a encore rien posé.
+pub fn plans(base: Game, p: usize, width: usize, keep: usize) -> Vec<Vec<usize>> {
     let score = |g: &Game| {
         let mut s = g.clone();
         s.rng = Rng(1);
@@ -86,7 +86,7 @@ fn best_plan(cands: Vec<Vec<usize>>, worlds: usize, mut eval: impl FnMut(&[usize
 }
 
 pub fn planner_turn(g: &Game, p: usize, rng: &mut Rng) -> Vec<usize> {
-    let c = plans(g, p, rng.next(), 5, 8);
+    let c = plans(g.determinize(p, rng.next()), p, 5, 8);
     if c.len() == 1 {
         return c.into_iter().next().unwrap();
     }
@@ -110,7 +110,7 @@ pub fn planner_turn(g: &Game, p: usize, rng: &mut Rng) -> Vec<usize> {
 }
 
 pub fn finisher_turn(g: &Game, p: usize, rng: &mut Rng) -> Vec<usize> {
-    let c = plans(g, p, rng.next(), 5, 8);
+    let c = plans(g.determinize(p, rng.next()), p, 5, 8);
     if c.len() == 1 {
         return c.into_iter().next().unwrap();
     }

@@ -966,19 +966,31 @@ impl Game {
         g
     }
 
-    /// Comme `determinize`, mais sans connaître le deck adverse : on suppose un deck de `known` compatible avec les
-    /// cartes déjà vues, ou des cartes au hasard si aucun ne colle.
+    /// Comme `determinize`, mais sans connaître le deck adverse. On suppose qu'il ressemble à un deck de `known`, avec
+    /// quelques cartes changées : plus un deck contient de cartes déjà vues, plus il a de chances d'être tiré. Si rien ne
+    /// ressemble, les cartes cachées sont tirées au hasard. Rien ne dépend des vraies cartes cachées.
     pub fn guess(&self, p: usize, seed: u64, known: &[Vec<u16>]) -> Game {
+        const KEPT: f64 = 0.8; // part supposée de cartes gardées telles quelles dans un deck connu
+        const UNKNOWN: f64 = 0.05; // chance de départ que le deck ne ressemble à rien de connu
         let mut g = self.determinize(p, seed);
         let o = 1 - p;
         let own = (o * 12) as Id..(o * 12 + 12) as Id; // les 24 premières cartes sont les deux decks
         let seen: Vec<u16> = own.clone().filter(|&c| g.c(c).seen).map(|c| g.c(c).d).collect();
         let slots: Vec<Id> = own.filter(|&c| !g.c(c).seen && (g.hand[o].contains(&c) || g.deck[o].contains(&c))).collect();
-        let fit: Vec<&Vec<u16>> = known.iter().filter(|d| seen.iter().all(|s| d.contains(s))).collect();
-        let mut rest: Vec<u16> = if fit.is_empty() { POOL.clone() } else { g.rng.choice(&fit).clone() };
+        let n = POOL.len() as f64;
+        let (hit, miss, any) = (KEPT / 12.0 + (1.0 - KEPT) / n, (1.0 - KEPT) / n, 1.0 / n);
+        // vraisemblance de chaque deck par rapport à « deck inconnu »
+        let w: Vec<f64> = known.iter().map(|d| {
+            let k = seen.iter().filter(|s| d.contains(s)).count() as i32;
+            (1.0 - UNKNOWN) / known.len() as f64 * (hit / any).powi(k) * (miss / any).powi(seen.len() as i32 - k)
+        }).collect();
+        let mut x = g.rng.random() * (w.iter().sum::<f64>() + UNKNOWN);
+        let pick = w.iter().position(|v| { x -= v; x < 0.0 });
+        let mut rest: Vec<u16> = pick.map_or_else(|| POOL.clone(), |i| known[i].clone());
         rest.retain(|d| !seen.contains(d));
         g.rng.shuffle(&mut rest);
-        for (&c, &d) in slots.iter().zip(&rest) {
+        for &c in &slots {
+            let d = rest.pop().unwrap_or_else(|| g.random_card(None));
             *g.m(c) = Card::new(d, o)
         }
         g.dirty = true;

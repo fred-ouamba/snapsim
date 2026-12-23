@@ -402,27 +402,42 @@ impl Brain {
         let (l, v) = self.net.eval(&mut g.g, p, true, true);
         Ok((l.to_vec(), v))
     }
-    /// Victoires, défaites et nuls contre un bot. known vide : l'IA connaît la liste adverse ; sinon elle devine.
-    #[pyo3(signature = (decks, known, n, plans=16, worlds=16, rollouts=1, seed=0, bot="greedy"))]
+    /// Parties contre un bot : 1 gagnée, 0 perdue, 0,5 nulle, une par partie.
+    /// known vide : l'IA connaît la liste adverse ; sinon elle devine à partir de ces decks.
+    /// changed : nombre de cartes du deck adverse remplacées au hasard (même coût à 1 près), pour qu'il soit inconnu.
+    #[pyo3(signature = (decks, known, n, plans=16, worlds=16, rollouts=1, beam=6, changed=0, seed=0, bot="greedy"))]
     #[allow(clippy::too_many_arguments)]
-    fn versus(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, rollouts: usize, seed: u64, bot: &str) -> PyResult<[u64; 3]> {
+    fn versus(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, rollouts: usize, beam: usize, changed: usize, seed: u64, bot: &str) -> PyResult<Vec<f32>> {
         let bot = Opponent::parse(bot).filter(|&o| o != Opponent::SelfPlay).ok_or_else(|| PyValueError::new_err("bot inconnu"))?;
         let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
         let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
-        let b = crate::search::Budget { plans, worlds, rollouts, temp: 1.3 };
-        let r: Vec<usize> = py.detach(|| (0..n).into_par_iter().map(|i| {
+        if pool.is_empty() || plans == 0 || worlds == 0 || changed > 12 {
+            return Err(PyValueError::new_err("réglages invalides"));
+        }
+        let b = crate::search::Budget { plans, worlds, rollouts, temp: 1.3, beam };
+        Ok(py.detach(|| (0..n).into_par_iter().map(|i| {
             let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
-            let (d0, d1) = (r.below(pool.len()), r.below(pool.len()));
-            let mut g = Game::new([&pool[d0], &pool[d1]], r.next(), None).unwrap();
             let me = (i % 2) as usize;
-            while !g.done {
-                let t = crate::search::think(&self.net, &g, me, b, (!known.is_empty()).then_some(&known[..]), r.next());
-                for &a in &t.plans[0].0 { g.act(me, a) }
-                bot.turn(&mut g, 1 - me, &mut r)
+            let mut d = [pool[r.below(pool.len())].clone(), pool[r.below(pool.len())].clone()];
+            let foe = &mut d[1 - me];
+            r.shuffle(foe);
+            for k in 0..changed {
+                let cost = DEFS[foe[k] as usize].cost;
+                // même coût à 1 près, ou le plus proche possible (Death est la seule carte à 8)
+                let near = (1..).map(|gap| crate::cards::POOL.iter().copied()
+                    .filter(|&c| (DEFS[c as usize].cost - cost).abs() <= gap && !foe.contains(&c)).collect::<Vec<u16>>())
+                    .find(|v| !v.is_empty()).unwrap();
+                foe[k] = r.choice(&near)
             }
-            match g.winner { Some(w) if w == me => 0, Some(_) => 1, None => 2 }
-        }).collect());
-        Ok([0, 1, 2].map(|k| r.iter().filter(|&&x| x == k).count() as u64))
+            let mut g = Game::new([&d[0], &d[1]], r.next(), None).unwrap();
+            let (mut mine, mut theirs) = (Rng(r.next()), Rng(r.next()));
+            while !g.done {
+                let t = crate::search::think(&self.net, &g, me, b, (!known.is_empty()).then_some(&known[..]), mine.next());
+                for &a in &t.plans[0].0 { g.act(me, a) }
+                bot.turn(&mut g, 1 - me, &mut theirs)
+            }
+            match g.winner { Some(w) if w == me => 1.0, Some(_) => 0.0, None => 0.5 }
+        }).collect()))
     }
 }
 

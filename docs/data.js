@@ -39,7 +39,7 @@ window.DATA={
 "Wolverine",
 "Détruit/défaussé : réapparaît sur un lieu au hasard avec +2",
 2,
-2,
+3,
 "wolverine"
 ],
 [
@@ -60,7 +60,7 @@ window.DATA={
 "Deathlok",
 "Révélation : détruit tes autres cartes ici",
 3,
-5,
+6,
 "deathlok"
 ],
 [
@@ -123,7 +123,7 @@ window.DATA={
 "Mister Fantastic",
 "Continu : +3 aux lieux adjacents",
 3,
-2,
+1,
 "mrfantastic"
 ],
 [
@@ -220,8 +220,8 @@ window.DATA={
 [
 "Enchantress",
 "Révélation : retire les capacités des cartes Continu ici",
-4,
 5,
+8,
 "enchantress"
 ],
 [
@@ -249,7 +249,7 @@ window.DATA={
 "Odin",
 "Révélation : répète les effets Révélation de tes autres cartes ici",
 6,
-8,
+10,
 "odin"
 ],
 [
@@ -270,7 +270,7 @@ window.DATA={
 "Ka-Zar",
 "Continu : +1 à tes cartes à 1",
 4,
-4,
+6,
 "kazar"
 ],
 [
@@ -291,7 +291,7 @@ window.DATA={
 "Blue Marvel",
 "Continu : +1 à tes autres cartes",
 5,
-3,
+4,
 "bluemarvel"
 ],
 [
@@ -312,28 +312,28 @@ window.DATA={
 "Misty Knight",
 "",
 1,
-2,
+3,
 "mistyknight"
 ],
 [
 "Shocker",
 "",
 2,
-3,
+4,
 "shocker"
 ],
 [
 "Cyclops",
 "",
 3,
-4,
+5,
 "cyclops"
 ],
 [
 "The Thing",
 "",
 4,
-6,
+7,
 "thing"
 ],
 [
@@ -347,7 +347,7 @@ window.DATA={
 "Hulk",
 "",
 6,
-12,
+14,
 "hulk"
 ],
 [
@@ -557,14 +557,14 @@ window.DATA={
 "Green Goblin",
 "Révélation : change de camp",
 3,
--3,
+-4,
 "greengoblin"
 ],
 [
 "Groot",
 "Révélation : +4 si l'adversaire a joué ici ce tour",
 3,
-4,
+5,
 "groot"
 ],
 [
@@ -577,8 +577,8 @@ window.DATA={
 [
 "Hazmat",
 "Révélation : -1 à toutes les autres cartes",
-2,
-2,
+3,
+3,
 "hazmat"
 ],
 [
@@ -725,7 +725,7 @@ window.DATA={
 "Mister Sinister",
 "Révélation : ajoute ici un clone de même puissance",
 2,
-2,
+3,
 "mrsinister"
 ],
 [
@@ -767,7 +767,7 @@ window.DATA={
 "Mystique",
 "Révélation : copie le Continu de ta dernière carte jouée",
 3,
-0,
+1,
 "mystique"
 ],
 [
@@ -781,7 +781,7 @@ window.DATA={
 "Nightcrawler",
 "Déplaçable une fois",
 1,
-2,
+3,
 "nightcrawler"
 ],
 [
@@ -795,7 +795,7 @@ window.DATA={
 "Patriot",
 "Continu : +2 à tes cartes sans capacité",
 3,
-1,
+2,
 "patriot"
 ],
 [
@@ -836,8 +836,8 @@ window.DATA={
 [
 "Rockslide",
 "Révélation : mélange 2 rochers au deck adverse",
-3,
-3,
+4,
+5,
 "rockslide"
 ],
 [
@@ -851,7 +851,7 @@ window.DATA={
 "Rogue",
 "Révélation : vole le texte d'une carte Continu adverse ici",
 3,
-2,
+3,
 "rogue"
 ],
 [
@@ -872,7 +872,7 @@ window.DATA={
 "Scorpion",
 "Révélation : -1 aux cartes de la main adverse",
 2,
-2,
+3,
 "scorpion"
 ],
 [
@@ -1012,7 +1012,7 @@ window.DATA={
 "Wolfsbane",
 "Révélation : +2 par autre carte à toi ici",
 3,
-1,
+2,
 "wolfsbane"
 ],
 [
@@ -1040,7 +1040,7 @@ window.DATA={
 "Absorbing Man",
 "Révélation : copie la Révélation de ta dernière carte jouée",
 4,
-4,
+5,
 "absorbingman"
 ],
 [
@@ -1224,6 +1224,62 @@ window.DATA={
 4,
 5,
 "scarletclone"
+],
+[
+"Nico Minoru",
+"Révélation : lance un sort après ta prochaine carte. Tour 1 démon, 2 détruit et pioche 2, 3 déplace à droite, 4 +2, 5 change le lieu, 6 copie en main, 7 double Nico",
+1,
+2,
+"nicominoru"
+],
+[
+"Luke Cage",
+"Continu : tes cartes au premier rang ne peuvent pas perdre de puissance",
+2,
+2,
+"lukecage"
+],
+[
+"Cassandra Nova",
+"Révélation : vole 1 de puissance à chaque carte du deck adverse",
+3,
+0,
+"cassandranova"
+],
+[
+"Gorr the God Butcher",
+"Continu : +2 par carte Révélation en jeu, des deux côtés",
+6,
+1,
+"gorr"
+],
+[
+"Jane Foster Mighty Thor",
+"Révélation : pioche toutes les cartes à 0 de ton deck",
+5,
+9,
+"janefoster"
+],
+[
+"Ravonna Renslayer",
+"Continu : tes cartes à 1 de puissance ou moins coûtent 1 de moins (min 1)",
+2,
+2,
+"ravonna"
+],
+[
+"She-Hulk",
+"Coûte 1 de moins par énergie non dépensée au tour précédent",
+6,
+10,
+"shehulk"
+],
+[
+"Demon",
+"jeton",
+1,
+6,
+"demon"
 ]
 ],
 "LOCS": [
@@ -1648,6 +1704,76 @@ window.DATA={
 "shangchi",
 "whitetiger",
 "odin"
+],
+"deadpool": [
+"deadpool",
+"x23",
+"nicominoru",
+"carnage",
+"hulkbuster",
+"wolverine",
+"killmonger",
+"venom",
+"deathlok",
+"zola",
+"knull",
+"death"
+],
+"serasurfer": [
+"lukecage",
+"ironheart",
+"mystique",
+"brood",
+"magik",
+"silversurfer",
+"hazmat",
+"rogue",
+"wong",
+"absorbingman",
+"sera",
+"odin"
+],
+"negative": [
+"psylocke",
+"ravonna",
+"cassandranova",
+"mystique",
+"magik",
+"mrnegative",
+"shangchi",
+"ironman",
+"janefoster",
+"zola",
+"knull",
+"gorr"
+],
+"shuri": [
+"shuri",
+"zero",
+"armor",
+"sunspot",
+"aero",
+"cosmo",
+"typhoidmary",
+"vision",
+"redskull",
+"taskmaster",
+"shehulk",
+"zola"
+],
+"hela": [
+"zabu",
+"ladysif",
+"swordmaster",
+"jubilee",
+"sandman",
+"ghostrider",
+"hellcow",
+"captainmarvel",
+"hela",
+"infinaut",
+"death",
+"magneto"
 ]
 },
 "TRAINED": [

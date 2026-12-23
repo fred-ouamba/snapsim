@@ -11,6 +11,8 @@ pub struct Budget {
     pub worlds: usize,
     pub rollouts: usize,
     pub temp: f32,
+    /// Plans supplémentaires proposés par la recherche en faisceau du bot planner (0 = le modèle seul).
+    pub beam: usize,
 }
 pub struct Thought {
     /// (plan, note moyenne entre -1 et 1), du meilleur au moins bon.
@@ -50,6 +52,13 @@ pub fn think(net: &Net, g: &Game, p: usize, b: Budget, known: Option<&[Vec<u16>]
         let plan = play_turn(net, &mut w, p, &mut rng, if i == 0 { 0.0 } else { b.temp });
         if !plans.contains(&plan) {
             plans.push(plan)
+        }
+    }
+    if b.beam > 0 {
+        for plan in crate::bots::plans(world(&mut rng), p, 5, b.beam) {
+            if !plans.contains(&plan) {
+                plans.push(plan)
+            }
         }
     }
     let mut sum = vec![0f64; plans.len()];
@@ -154,4 +163,62 @@ pub fn describe(g: &Game, p: usize, plan: &[usize]) -> String {
         g.act(p, a)
     }
     if v.is_empty() { "ne rien jouer".into() } else { v.join(", puis ") }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::cards::DEFS;
+
+    fn deck(s: &str) -> Vec<u16> {
+        s.split(' ').map(|k| DEFS.iter().position(|d| d.key == k).unwrap() as u16).collect()
+    }
+    const ME: &str = "antman armor lizard colossus mrfantastic captain cosmo warpath ironman klaw onslaught spectrum";
+    const A: &str = "wasp mistyknight squirrelgirl shocker mrsinister patriot brood mystique thing bluemarvel ultron doctordoom";
+    const B: &str = "yondu elektra medusa starlord sentinel ironheart shangchi enchantress wong whitetiger gamora odin";
+
+    /// Deux parties identiques aux yeux du joueur 0, avec des decks adverses différents : mêmes mondes imaginés.
+    #[test]
+    fn guess_never_depends_on_hidden_cards() {
+        let known = [deck(ME), deck(A)];
+        for seed in 0..50 {
+            let l = Some([1u8; 3]);
+            let mut a = Game::new([&deck(ME), &deck(A)], seed, l).unwrap();
+            let mut b = Game::new([&deck(ME), &deck(B)], seed, l).unwrap();
+            for turn in 0..5 {
+                for s in 0..10 {
+                    assert_eq!(a.guess(0, s, &known).state(), b.guess(0, s, &known).state(), "graine {seed} tour {turn}");
+                }
+                for g in [&mut a, &mut b] {
+                    let m = g.legal(0, false);
+                    let x = (0..21).find(|&x| m[x]).unwrap_or(END_TURN);
+                    g.act(0, x);
+                    if x != END_TURN {
+                        g.act(0, END_TURN)
+                    }
+                    g.act(1, END_TURN) // l'adversaire ne montre rien
+                }
+            }
+        }
+    }
+
+    /// Un deck connu avec 3 cartes changées reste reconnu, même quand une carte étrangère est vue.
+    #[test]
+    fn guess_tolerates_changed_cards() {
+        let mut d = deck(A);
+        let (x, y) = (deck(ME), deck(B));
+        (d[0], d[1], d[2]) = (y[0], y[1], y[2]);
+        let mut g = Game::new([&x, &d], 3, Some([1; 3])).unwrap();
+        for c in 0..12u16 {
+            let id = 12 + c;
+            let k = g.c(id).d;
+            g.m(id).seen = k == y[0] || k == d[5] || k == d[6];
+        }
+        let hits = (0..200).filter(|&s| {
+            let w = g.guess(0, s, &[x.clone(), deck(A), y.clone()]);
+            let hidden: Vec<u16> = (12..24).filter(|&c| !w.c(c).seen).map(|c| w.c(c).d).collect();
+            hidden.iter().all(|h| deck(A).contains(h))
+        }).count();
+        assert!(hits > 180, "{hits}/200");
+    }
 }
