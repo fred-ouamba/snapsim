@@ -1597,7 +1597,6 @@ impl Game {
                     self.acc(c, 5)
                 }
             }
-            k::IRONMAN => self.mult[l][p] = (self.mult[l][p] * 2).min(1 << 16),
             k::KLAW => {
                 if l < 2 {
                     self.side[l + 1][p] += 6
@@ -1673,17 +1672,16 @@ impl Game {
         }
     }
     /// Après tous les autres Continu : dépend des puissances (Cerebro).
-    pub fn ongoing_late(&mut self, c: Id, t: u16) {
-        if t == k::SCORPIONBND {
-            // chaque passage double le total des pertes
-            for &a in self.allies(1 - self.c(c).p()).iter() {
-                let v = self.c(a).cut + self.c(a).neg;
-                if v > 0 {
-                    self.acc(a, -v)
-                }
+    /// Scorpion Brand New Day : les pertes des cartes de `o` sont multipliées par `n`.
+    pub fn worsen(&mut self, o: usize, n: i64) {
+        for &a in self.allies(o).iter() {
+            let v = self.c(a).cut + self.c(a).neg;
+            if v > 0 {
+                self.acc(a, -v * (n - 1))
             }
-            return;
         }
+    }
+    pub fn ongoing_late(&mut self, c: Id, t: u16) {
         if t == k::LANCELOT {
             for &a in self.allies(self.c(c).p()).iter() {
                 let x = self.c(a);

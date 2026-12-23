@@ -1076,3 +1076,10 @@ def test_werewolf_follows_evolved_reveal(g):
 def test_superskrulls_do_not_loop(g):
     a, b = put(g, "superskrull"), put(g, "superskrull", 1, 0); put(g, "ironman", 1, 0)
     assert g.loc_power(0, 0) == 2 * a.perm
+
+def test_onslaught_copies_do_not_feed_back(g):
+    e = put(g, "hulk", 1, 0); w = e.perm; g.buff(e, -2); put(g, "scorpionbnd", 0, 1); assert g.power(e) == w - 4
+    put(g, "onslaught", 0, 1); assert g.power(e) == w - 8
+    m = put(g, "mystique", 0, 1); m.t = CARDS["onslaught"]; g.dirty = True; assert g.power(e) == w - 24
+    i = put(g, "ironman", 0, 2); h = put(g, "hulk", 0, 2); assert g.loc_power(2, 0) == 2 * (i.perm + h.perm)
+    put(g, "onslaught", 0, 2); assert g.loc_power(2, 0) == 4 * (i.perm + h.perm + g.board[2][0][2].perm)

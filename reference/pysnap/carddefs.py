@@ -1458,11 +1458,11 @@ def _(g, c):
         g.destroy([c])
 
 @hook("ongoing_late", "scorpionbnd")
-def _(g, c, acc):                                       # chaque passage double le total des pertes
+def _(g, c, acc):                                       # total des pertes x acc.times
     for x in g.allies(1 - c.owner):
         v = x.cut + acc.neg.get(x.uid, 0)
         if v > 0:
-            acc.card(x, -v)
+            acc.card(x, -v * (acc.times - 1))
 
 
 # ---------- v10 : High Evolutionary, First Steps et leurs decks

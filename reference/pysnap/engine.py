@@ -53,7 +53,7 @@ class Card:
 
 class Acc:
     """Accumulateur des effets continus."""
-    __slots__ = ("g", "add", "neg", "side", "mult", "auras", "front")
+    __slots__ = ("g", "add", "neg", "times", "side", "mult", "auras", "front")
 
     def __init__(self, g):
         self.g, self.add, self.neg, self.auras = g, {}, {}, ([], [])
@@ -318,12 +318,11 @@ class Game:
         return self.locs[l].ongoing_mult if self.open[l] else 1
 
     def ongoing_times(self, c):
-        """Citadelle d'abord, puis chaque autre Onslaught double le total."""
-        n = self.loc_mult(c.loc)
-        for o in self.board[c.loc][c.owner]:
-            if o is not c and o.revealed and not o.silenced and "extra_ongoing_here" in self.rules_of(o):
-                n *= 2
-        return n
+        """Citadelle, puis les autres Onslaught d'ici : 1 -> 2 fois, 2 -> 6 (2 + 4, le premier double la copie mais pas
+        l'inverse), 3 -> 18."""
+        k = sum(o is not c and o.revealed and not o.silenced and "extra_ongoing_here" in self.rules_of(o)
+                for o in self.board[c.loc][c.owner])
+        return self.loc_mult(c.loc) * (2 * 3 ** (k - 1) if k else 1)
 
     def cost(self, c):
         v = c.base + c.cost_mod
@@ -361,17 +360,26 @@ class Game:
                             if c.t.key == "superskrull":
                                 texts = [a.t for a in self.allies(1 - p) if a.is_ongoing and a.t.key not in ("superskrull", "moonstone")]
                             for t in texts:
-                                if t.ongoing:
+                                if t.key == "ironman" and n:             # un effet « double » répété n fois : x 2n
+                                    acc.mult[l][p] = min(1 << 16, acc.mult[l][p] * 2 * n)
+                                elif t.ongoing:
                                     for _ in range(n):
                                         t.ongoing(self, c, acc)
                                 if t.ongoing_late:
                                     k = (p, t.key)
-                                    late[k] = (c, t, late.get(k, (c, t, 0))[2] + n)
+                                    if t.key == "scorpionbnd":           # chaque Scorpion multiplie les pertes par 2n
+                                        m = min(1 << 16, late.get(k, (c, t, 1))[2] * (2 * n or 1))
+                                    else:
+                                        m = late.get(k, (c, t, 0))[2] + n
+                                    late[k] = (c, t, m)
                                 if t.cost_aura and n:
                                     auras[p][t.key] = (c, t, auras[p].get(t.key, (c, t, 0))[2] + n)
             acc.auras = tuple(list(a.values()) for a in auras)
             for c, t, n in late.values():
-                for _ in range(min(n, 16)):             # garde-fou : 2^16 suffit largement
+                if t.key == "scorpionbnd":
+                    acc.times = n
+                    n = 1
+                for _ in range(n):
                     t.ongoing_late(self, c, acc)
             for l in range(3):
                 if self.open[l] and self.locs[l].ongoing_late:

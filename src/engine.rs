@@ -520,12 +520,12 @@ impl Game {
     pub fn has_rule(&self, l: usize, r: u32) -> bool {
         (self.open[l] && loc::rules(self.locs[l]) & r != 0) || self.side_rule(l, r, 0) || self.side_rule(l, r, 1)
     }
-    /// Citadelle d'abord, puis chaque autre Onslaught double le total.
+    /// Citadelle, puis les autres Onslaught d'ici : 1 -> 2 fois, 2 -> 6 (2 + 4, le premier double la copie mais pas
+    /// l'inverse), 3 -> 18.
     fn ongoing_times(&self, c: Id) -> i64 {
         let x = self.c(c);
-        self.board[x.l()][x.p()].iter().fold(self.loc_mult(x.l()), |n, &o| {
-            if o != c && self.c(o).revealed && self.has(o, rule::EXTRA_ONGOING) { n * 2 } else { n }
-        })
+        let k = self.board[x.l()][x.p()].iter().filter(|&&o| o != c && self.c(o).revealed && self.has(o, rule::EXTRA_ONGOING)).count();
+        self.loc_mult(x.l()) * if k > 0 { 2 * 3i64.pow(k as u32 - 1) } else { 1 }
     }
 
     pub fn cost(&mut self, c: Id) -> i64 {
@@ -609,15 +609,21 @@ impl Game {
                         texts.push(x.t)
                     }
                     for &t in texts.iter() {
-                        for _ in 0..n {
-                            self.ongoing(c, t)
+                        if t == k::IRONMAN && n > 0 {
+                            // un effet « double » répété n fois : x 2n
+                            self.mult[l][p] = (self.mult[l][p] * 2 * n).min(1 << 16)
+                        } else {
+                            for _ in 0..n {
+                                self.ongoing(c, t)
+                            }
                         }
                         if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT) {
                             // par joueur et par texte : le même effet s'additionne
                             match late[..n_late].iter_mut().find(|y| y.1 == t && self.cards[y.0 as usize].owner == x.owner) {
+                                Some(y) if t == k::SCORPIONBND => y.2 = (y.2 * (2 * n).max(1)).min(1 << 16), // pertes x 2n
                                 Some(y) => y.2 += n,
                                 None => {
-                                    late[n_late] = (c, t, n);
+                                    late[n_late] = (c, t, if t == k::SCORPIONBND { (2 * n).max(1) } else { n });
                                     n_late += 1
                                 }
                             }
@@ -636,7 +642,11 @@ impl Game {
             }
         }
         for &(c, t, n) in &late[..n_late] {
-            for _ in 0..n.min(16) {
+            if t == k::SCORPIONBND {
+                self.worsen(1 - self.c(c).p(), n);
+                continue;
+            }
+            for _ in 0..n {
                 self.ongoing_late(c, t)
             }
         }

@@ -88,7 +88,7 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
 Textes : jetpunk.com, snapcomplete.com et snap.fan, 23 déc. 2026. Ce que les textes ne précisent pas, donc nos choix :
 - **Bullseye** compte les cartes à leur coût actuel, défausse d'abord, puis -2 à des cartes adverses révélées, n'importe où.
 - **Scorpion Brand New Day** double toutes les pertes subies par chaque carte adverse (permanentes et continues), pas les gains
-  reçus entre-temps : une carte à +3 puis -2 passe de +1 à -1. Deux doublements (Onslaught, Mystique) font quatre fois les pertes. Une carte
+  reçus entre-temps : une carte à +3 puis -2 passe de +1 à -1. Avec Onslaught : x4 ; avec Onslaught et Mystique qui le copie : x12. Une carte
   dont la puissance est remplacée (transformée, inversée) repart sans perte.
 - **Miek** est déplaçable une fois, au tour qui suit une défausse.
 - **Prodigy** : le second rang, ce sont les 3e et 4e places du lieu ; devant lui, la carte posée deux places plus tôt. Il joue aussi la Révélation copiée.
@@ -118,7 +118,8 @@ Textes : jetpunk.com, snap.fan, untapped.gg, marvelsnapzone.com, 23 déc. 2026. 
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*
-- Onslaught : la Citadelle d'abord, puis chaque Onslaught double le total. *(sourcé)* Un Onslaught ne renforce pas
+- Onslaught : l'effet compte 2 fois, 6 fois avec une copie (Onslaught double la copie, pas l'inverse : 2 + 4), 18 avec deux copies ; la Citadelle
+  double ensuite. Un effet « double » (Iron Man, Scorpion Brand New Day) répété n fois multiplie par 2n : x4, puis x12. *(confirmé par un joueur, déc. 2026)* Un Onslaught ne renforce pas
   l'autre *(choix : les joueurs ne sont pas d'accord entre eux)*
 - Iron Man double le total du lieu, bonus de lieu compris. *(sourcé)* Appliqué plusieurs fois, il multiplie : x2, x4, x8 *(choix)*
 - Odin ne se relance pas. *(sourcé)*
