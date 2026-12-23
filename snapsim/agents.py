@@ -23,7 +23,7 @@ class GreedyAgent:
     def value(g, p):
         v = 0.0
         for l in range(3):
-            d = g.loc_power(l, p) - g.loc_power(l, 1 - p)
+            d = max(-200, min(200, g.margin(l, p)))
             v += 1 / (1 + math.exp(-max(-60, min(60, d / 4)))) + 0.005 * d
         return v
 

@@ -2,6 +2,8 @@ import random
 import numpy as np
 import pytest
 from snapsim import *
+from snapsim.carddefs import HOOKS, POOL
+from snapsim.locations import DRAFT
 from snapsim.env import SnapEnv
 from snapsim.agents import RandomAgent, GreedyAgent, play_game
 
@@ -25,8 +27,9 @@ def play(g, *cards):
         c = g.new_card(key, p)
         c.loc = l
         g.board[l][p].append(c)
-        g.staged[p].append(c)
+        g.staged[p].append((c, None))
         out.append(c)
+    g.fuel = 300
     g.resolve()
     return out[0]
 
@@ -82,7 +85,7 @@ def test_ongoing_stack(g):
     put(g, "ironman"); put(g, "thing"); put(g, "mrfantastic", 0, 1)
     assert g.loc_power(0, 0) == (6 + 3) * 2
     put(g, "onslaught")
-    assert g.loc_power(0, 0) == (6 + 7 + 3) * 4
+    assert g.loc_power(0, 0) == (6 + 9 + 3) * 4
 
 def test_antman_captain_warpath_klaw(g):
     a = put(g, "antman"); put(g, "captain"); w = put(g, "warpath"); put(g, "klaw")
@@ -178,12 +181,13 @@ def test_cubes():
 def test_every_text_has_an_effect():
     for c in CARDS.values():
         if c.text and not c.token:
-            assert c.on_reveal or c.on_destroy or c.end_turn or c.cost_fn or c.ongoing or c.rules, c.key
+            assert c.rules or any(getattr(c, h) for h in HOOKS), c.key
+            assert not c.is_ongoing or c.ongoing or c.ongoing_late or c.cost_aura or c.rules, c.key
 
 def test_no_hidden_information_leak():
     env = SnapEnv(seed=5)
-    for _ in range(200):
-        env.reset()
+    for _ in range(600):
+        env.reset(env.rng.sample(POOL, 12), env.rng.sample(POOL, 12))
         done = False
         while not done:
             p = env.player
@@ -198,8 +202,9 @@ def test_no_hidden_information_leak():
                     assert np.array_equal(ref[k], new[k]), k
 
 def test_fuzz_all_cards_and_clone():
-    pool, rng = [k for k, c in CARDS.items() if not c.token], random.Random(0)
-    for s in range(1500):
+    pool, rng = POOL, random.Random(0)
+    seen_cards, seen_locs = set(), set()
+    for s in range(3000):
         g = Game(rng.sample(pool, 12), rng.sample(pool, 12), s)
         while not g.done:
             for p in (0, 1):
@@ -213,8 +218,209 @@ def test_fuzz_all_cards_and_clone():
             assert len(uids) == len(set(uids))
             assert all(len(h) <= 7 for h in g.hand) and all(len(x) <= 4 for l in g.board for x in l)
             assert min(g.energy) >= 0
+            assert all(c.owner == p and c.loc == l for l in range(3) for p in (0, 1) for c in g.board[l][p])
+            seen_cards |= {c.d.key for c in g.allies(0) + g.allies(1)}
+            seen_locs |= {x.key for x, o in zip(g.locs, g.open) if o}
+    assert seen_cards == set(CARDS) and set(DRAFT) <= seen_locs
 
 def test_greedy_beats_random():
     wins = sum(play_game(DECKS["ongoing"], DECKS["ongoing"], GreedyAgent(s), RandomAgent(s), s).winner == 0
                for s in range(60))
     assert wins > 40
+
+
+# ===================== règles d'ordre =====================
+def test_wongs_add_up(g):
+    """1 Wong = 2 fois, 2 = 4, 3 = 6 ; Kamar-Taj compte pour un Wong."""
+    for n, times in ((1, 2), (2, 4), (3, 6)):
+        h = g.clone()
+        for _ in range(n):
+            put(h, "wong", 0, 1)
+        assert play(h, ("medusa", 0, 1)).perm == 2 + 3 * times
+    g.set_location(1, "kamar_taj")
+    put(g, "wong", 0, 1)
+    assert play(g, ("medusa", 0, 1)).perm == 2 + 3 * 4
+
+def test_zola_on_wong_still_repeats(g):
+    put(g, "wong"); put(g, "thing")
+    play(g, ("zola", 0, 0))
+    assert keys(g) == ["zola"] and sorted(keys(g, 1)) == sorted(keys(g, 2)) == ["thing", "wong"]
+
+def test_onslaught_multiplies_with_citadel(g):
+    g.set_location(0, "citadel")
+    put(g, "mrfantastic"); put(g, "onslaught")
+    assert g.loc_power(1, 0) == 12
+
+def test_killmonger_uses_base_cost(g):
+    s, d = put(g, "sabretooth"), put(g, "deadpool")
+    s.cost_mod, d.cost_mod = -2, -1
+    play(g, ("killmonger", 1, 1))
+    assert keys(g) == ["sabretooth"]
+
+def test_end_of_turn_locations_then_play_order(g):
+    g.set_location(0, "warrior_falls")
+    put(g, "attuma"); put(g, "thing"); put(g, "shocker")
+    play(g, ("wasp", 1, 2))
+    assert keys(g) == ["attuma"] and g.destroyed_count == 2   # Shocker par le lieu, puis The Thing par Attuma
+
+def test_priority_fixed_before_location_opens():
+    g = Game(DECKS["zoo"], DECKS["zoo"], 2, ["ruins", "monster_island", "ruins"])
+    put(g, "thing", 1, 0)
+    g.act(0, END_TURN); g.act(1, END_TURN)
+    assert g.priority == 1
+
+
+# ===================== nouvelles mécaniques =====================
+def hand(g, p, *ks):
+    g.hand[p] = [g.new_card(k, p) for k in ks]
+    return g.hand[p]
+
+def test_discard_package(g):
+    a, s = hand(g, 0, "apocalypse", "swarm")
+    play(g, ("blade", 0, 0))
+    assert [c.d.key for c in g.hand[0]] == ["apocalypse", "swarm", "swarm"] and g.cost(g.hand[0][1]) == 0
+    play(g, ("modok", 0, 0))
+    assert g.power(put(g, "morbius")) == 8 and a.perm == 12
+    assert len(g.hand[0]) == 5 and s in g.discarded[0]
+    d = put(g, "dracula", 0, 1)
+    g.hand[0] = [a]
+    g.turn = 6
+    g.advance()
+    assert d.perm == 1 + 16
+
+def test_ghostrider_hela(g):
+    t, h = hand(g, 0, "thing", "hulk")
+    g.discard(0, [t])
+    play(g, ("ghostrider", 0, 0))
+    assert t in g.board[0][0] and not g.discarded[0]
+    g.discard(0, [h])
+    play(g, ("hela", 0, 1))
+    assert h in g.allies(0)
+
+def test_wolverine_discard(g):
+    w, = hand(g, 0, "wolverine")
+    g.discard(0, [w])
+    assert w in g.allies(0) and w.perm == 4 and not g.discarded[0]
+
+def test_move_actions(g):
+    v = put(g, "vulture"); put(g, "kraven", 0, 1)
+    assert not [a for a in g.legal_actions(0) if a >= 24]
+    play(g, ("cloak", 0, 1))
+    g.advance()
+    a = 24 + 0 * 3 + 1
+    assert a in g.legal_actions(0)
+    g.act(0, a)
+    assert v.loc == 0 and a not in g.legal_actions(0)
+    g.resolve()
+    assert v.loc == 1 and v.perm == 7 and g.board[1][0][0].perm == 4
+    g.moved_turn = g.turn - 1
+    assert g.cost(g.new_card("miles", 0)) == 1
+
+def test_nightcrawler_once(g):
+    n = put(g, "nightcrawler")
+    g.act(0, 24 + 2)
+    g.resolve()
+    assert n.loc == 2 and n.moved and not [a for a in g.legal_actions(0) if a >= 24]
+
+def test_heimdall_multiple_man_torch(g):
+    t, m = put(g, "humantorch", 0, 1), put(g, "multipleman", 0, 2)
+    play(g, ("heimdall", 0, 2))
+    assert t.loc == 0 and t.perm == 4 and m.loc == 1 and "multipleman" in keys(g, 2)
+
+def test_ironfist_forge_shuri_zero(g):
+    play(g, ("forge", 0, 2), ("shuri", 0, 1), ("thing", 0, 1))
+    assert g.board[1][0][1].perm == 12 and g.board[1][0][0].perm == 3
+    t = play(g, ("ironfist", 0, 2), ("vulture", 0, 2))
+    assert keys(g, 1)[-1] == "vulture" and g.board[1][0][-1].perm == 7
+    play(g, ("zero", 0, 0), ("typhoidmary", 0, 0))
+    assert g.board[0][0][-1].silenced and g.power(g.board[0][0][0]) == 3
+
+def test_side_switch(g):
+    play(g, ("hobgoblin", 0, 0), ("titania", 0, 0), ("wasp", 0, 0))
+    assert keys(g, 0, 0) == ["wasp"] and keys(g, 0, 1) == ["hobgoblin", "titania"]
+
+def test_mystique_absorbing_rogue_taskmaster(g):
+    play(g, ("ironman", 0, 0), ("mystique", 0, 0), ("thing", 0, 0))
+    assert g.loc_power(0, 0) == 24
+    r = play(g, ("rogue", 1, 0))
+    assert g.loc_power(0, 0) == 12 and g.loc_power(0, 1) == 4
+    play(g, ("blackpanther", 0, 1), ("absorbingman", 0, 1), ("taskmaster", 0, 1))
+    assert [c.perm for c in g.board[1][0]] == [8, 8, 8]
+
+def test_storm_and_locks(g):
+    hand(g, 0, "wasp", "thing", "jeff")
+    g.energy = [9, 9]
+    put(g, "goose", 1, 0); put(g, "professorx", 1, 2)
+    play(g, ("storm", 1, 1))
+    g.advance(); g.energy = [9, 9]
+    assert {0, 1, 4, 6, 7, 8} == {a for a in g.legal_actions(0) if a < 9}
+    g.act(0, END_TURN); g.act(1, END_TURN); g.energy = [9, 9]
+    assert g.locs[1].key == "flooded" and {0, 6, 7, 8} == {a for a in g.legal_actions(0) if a < 9}
+
+def test_costs(g):
+    t, w = hand(g, 0, "thing", "wasp")
+    put(g, "sera")
+    assert g.cost(t) == 3 and g.cost(w) == 0
+    h = g.new_card("hulk", 0)
+    g.flags["wave"] = g.turn
+    assert g.cost(h) == 4
+    g.flags.clear(); t.mordo = True
+    assert g.cost(t) == 6
+    g.deck[0] = [g.new_card("hulk", 0)]
+    play(g, ("mrnegative", 0, 1))
+    assert (g.deck[0][0].cost, g.deck[0][0].perm) == (12, 6)
+
+def test_dino_strongguy_hand(g):
+    d = put(g, "devildino"); s = put(g, "strongguy")
+    hand(g, 0, "wasp", "wasp"); g.dirty = True
+    assert g.power(d) == 7 and g.power(s) == 3
+    g.act(0, 0 * 3 + 1)
+    assert g.power(d) == 7                      # la main réelle n'est comptée qu'à la résolution
+    g.resolve()
+    assert g.power(d) == 5 and g.power(s) == 9
+
+def test_cerebro_patriot(g):
+    a, b = put(g, "wasp"), put(g, "wasp"); c = put(g, "cerebro", 0, 1)
+    assert g.power(a) == g.power(b) == 4 and g.power(c) == 0
+    put(g, "patriot", 0, 1)
+    assert g.power(a) == 6
+
+def test_hawkeye_jessica(g):
+    h = play(g, ("hawkeye", 0, 0), ("jessicajones", 0, 1))
+    j = g.board[1][0][0]
+    g.turn += 1
+    play(g, ("wasp", 0, 0))
+    assert h.perm == 5 and j.perm == 10
+
+def test_juggernaut_unrevealed(g):
+    g.priority = 0
+    put(g, "angela", 1, 0)
+    play(g, ("juggernaut", 0, 0), ("thing", 1, 0))
+    assert keys(g, 0, 1) == ["angela"] and g.board[0][1][0].perm == 3
+
+def test_captain_marvel(g):
+    put(g, "hulk", 1, 0); put(g, "wasp", 1, 1); put(g, "thing", 0, 2); c = put(g, "captainmarvel", 0, 2)
+    g.turn = 6; g.advance()
+    assert c.loc == 1 and g.winner == 0
+
+def test_opening_hand_and_domino():
+    d = "quicksilver domino".split() + DECKS["ongoing"][:10]
+    for s in range(60):
+        g = Game(d, DECKS["zoo"], s, ["ruins", "ruins", "ruins"])
+        ks = [c.d.key for c in g.hand[0]]
+        assert "quicksilver" in ks and "domino" not in ks
+        g.act(0, END_TURN); g.act(1, END_TURN)
+        assert g.hand[0][-1].d.key == "domino"
+
+def test_more_locations(g):
+    g.set_location(0, "bar_no_name"); put(g, "thing"); put(g, "wasp", 1)
+    assert g.margin(0, 1) > 0
+    g.set_location(1, "limbo"); assert g.last_turn == 7
+    g.set_location(1, "isle_of_silence"); put(g, "ironman", 0, 1); put(g, "thing", 0, 1)
+    assert g.loc_power(1, 0) == 6
+    g.set_location(2, "oscorp"); put(g, "thing", 0, 2); g.turn = 3
+    g.resolve()
+    assert keys(g, 2, 1) == ["thing"]
+    g.set_location(2, "bar_sinister")
+    play(g, ("wasp", 0, 2))
+    assert keys(g, 2) == ["wasp"] * 4

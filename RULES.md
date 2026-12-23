@@ -1,0 +1,51 @@
+# Ordre de résolution
+
+**Sourcé** = trouvé dans une des sources en bas. **Choix** = rien trouvé de clair, à vérifier en jeu.
+Il n'existe pas, à ma connaissance, de règlement officiel complet : ces sources sont communautaires et en partie anciennes.
+
+## Déroulé d'un tour
+1. Priorité : le joueur qui gagne le plus de lieux, sinon le plus de puissance totale, sinon au hasard. Fixée au début
+   du tour, elle ne change plus. *(sourcé)*
+2. Effets de début de tour des lieux, révélation du lieu (tours 1 à 3), puis pioche. *(choix)*
+3. Les deux joueurs planifient en secret.
+4. Le joueur prioritaire résout toutes ses actions dans l'ordre où il les a faites, puis l'autre. *(sourcé)*
+5. Fin de tour : les lieux d'abord, puis les cartes dans l'ordre où elles sont arrivées en jeu. *(sourcé)*
+
+## Pour chaque carte jouée
+1. Effets « ta prochaine carte » d'avant révélation : Forge, Shuri. *(sourcé)* Zero *(choix)*
+2. La carte se retourne : son Continu s'applique tout de suite.
+3. Sa Révélation, répétée si besoin.
+4. Iron Fist la déplace. *(choix pour la place exacte)*
+5. Effets « après avoir joué une carte » : cartes, puis lieu. *(choix pour cet ordre)*
+
+Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carnage, Venom ou Deathlok ne la touchent pas. *(sourcé)*
+
+## Multiplicateurs
+- Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
+- Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*
+- Onslaught : la Citadelle d'abord, puis chaque Onslaught double le total. *(sourcé)* Un Onslaught ne renforce pas
+  l'autre *(choix : les joueurs ne sont pas d'accord entre eux)*
+- Iron Man double le total du lieu, bonus de lieu compris. *(sourcé)* Appliqué plusieurs fois, il multiplie : x2, x4, x8 *(choix)*
+- Odin ne se relance pas. *(sourcé)*
+
+## Destruction, défausse, déplacement
+- Destruction simultanée, puis déclencheurs un par un. *(choix)*
+- Venom et Knull comptent la puissance actuelle, bonus continus compris. *(sourcé)*
+- Killmonger regarde le coût de base et suit l'ordre de révélation. *(sourcé)* Même coût de base pour Elektra, Ka-Zar,
+  Silver Surfer et Polaris *(choix)*, et pour Magneto *(sourcé)*
+- Défausse simultanée (M.O.D.O.K.) ; les cartes créées pendant l'effet ne sont pas défaussées. *(sourcé)*
+- Hela et Ghost Rider ne ramènent que des cartes qui ne sont pas revenues entre-temps. *(sourcé)*
+- Dracula lit la puissance après la défausse : le +4 d'Apocalypse compte. *(sourcé)*
+- Human Torch double sa puissance permanente, sans les bonus continus. *(sourcé)*
+- Professor X bloque ajout et destruction, pas les déplacements ni les changements de camp. *(sourcé)*
+- Une carte chassée face cachée par Juggernaut ne compte plus comme « jouée ici ». *(sourcé)*
+- La place d'une carte qu'on prévoit de déplacer n'est libérée qu'à la résolution. *(simplification)*
+
+## Garde-fou
+300 Révélations maximum par tour, pour qu'une combo en boucle ne bloque pas l'entraînement.
+
+## Sources
+- https://gameplay.tips/guides/marvel-snap-ultimate-guide-to-card-interactions.html
+- https://blog.snap.untapped.gg/marvel-snap-wiki-how-priority-works
+- https://steamcommunity.com/app/1997040/discussions/0/6039921111944254351 (Zola et Wong)
+- https://snap.fan/cards/ (textes actuels) ; https://dexerto.com (stats 2024, lieux 2023)

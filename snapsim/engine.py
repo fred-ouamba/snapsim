@@ -1,29 +1,37 @@
-"""Moteur de règles. Aucune dépendance."""
+"""Moteur de règles. Aucune dépendance. L'ordre de résolution est décrit dans RULES.md."""
 import random
-from .carddefs import CARDS
-from .locations import LOCATIONS
+from .carddefs import CARDS, NEXT_FX
+from .locations import LOCATIONS, DRAFT
 
-MAX_HAND, SLOTS, LAST_TURN = 7, 4, 6
-# Actions : 0..20 = jouer la carte de main i sur le lieu l (i*3+l)
-END_TURN, SNAP, RETREAT = 21, 22, 23
-N_ACTIONS = 24
+MAX_HAND, SLOTS = 7, 4
+# 0..20  : jouer la carte de main i sur le lieu l  (i*3 + l)
+# 24..59 : déplacer ma carte k du lieu s vers le lieu l  (24 + (s*4 + k)*3 + l)
+END_TURN, SNAP, RETREAT, MOVE0 = 21, 22, 23, 24
+N_ACTIONS = MOVE0 + 36
+MAX_REVEALS = 300       # garde-fou contre les boucles de Révélations dans un même tour
 
 
 class Card:
-    __slots__ = ("d", "owner", "uid", "perm", "cost_mod", "loc", "revealed", "silenced")
+    """d = carte d'origine, t = texte actif (diffère après Mystique, Rogue, Absorbing Man)."""
+    __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
+                 "created", "moved", "displaced", "mordo", "mark", "n")
 
     def __init__(self, d, owner, uid):
-        self.d, self.owner, self.uid = d, owner, uid
-        self.perm, self.cost_mod = d.power, 0
-        self.loc, self.revealed, self.silenced = -1, False, False
+        self.d = self.t = d
+        self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
+        self.loc, self.seq, self.mark, self.n = -1, 0, -9, 0
+        self.revealed = self.silenced = self.created = self.moved = self.displaced = self.mordo = False
 
     @property
     def cost(self):
-        return max(0, self.d.cost + self.cost_mod)
+        return max(0, self.base + self.cost_mod)
 
     @property
     def is_ongoing(self):
-        return self.d.is_ongoing and not self.silenced
+        return self.t.is_ongoing and not self.silenced
+
+    def has(self, rule):
+        return rule in self.t.rules and not self.silenced
 
     def copy(self):
         c = Card.__new__(Card)
@@ -37,205 +45,410 @@ class Card:
 
 class Acc:
     """Accumulateur des effets continus."""
-    __slots__ = ("add", "side", "mult")
+    __slots__ = ("g", "add", "side", "mult", "auras")
 
-    def __init__(self):
-        self.add = {}
+    def __init__(self, g):
+        self.g, self.add, self.auras = g, {}, ([], [])
         self.side = [[0, 0], [0, 0], [0, 0]]
         self.mult = [[1, 1], [1, 1], [1, 1]]
 
     def card(self, c, v):
-        if v < 0 and "no_reduce" in c.d.rules and not c.silenced:
+        if v < 0 and c.has("no_reduce"):
             return
         self.add[c.uid] = self.add.get(c.uid, 0) + v
+
+    def power(self, c):
+        return c.perm + self.add.get(c.uid, 0)
+
+    def total(self, l, p):
+        s = sum(self.power(c) for c in self.g.board[l][p] if c.revealed)
+        return (s + self.side[l][p]) * self.mult[l][p]
 
 
 class Game:
     def __init__(self, deck0, deck1, seed=None, locations=None):
         self.rng = random.Random(seed)
-        self._uid = 0
+        self._uid = self._seq = 0
+        self.dirty, self._cache = True, None
         self.deck = [[self.new_card(k, p) for k in d] for p, d in enumerate((deck0, deck1))]
         for d in self.deck:
             keys = [c.d.key for c in d]
             if len(keys) != 12 or len(set(keys)) != 12 or any(c.d.token for c in d):
                 raise ValueError("un deck = 12 cartes différentes, sans jeton")
             self.rng.shuffle(d)
-        self.hand = [[], []]
-        self.board = [[[], []] for _ in range(3)]       # board[lieu][joueur]
-        self.locs = [LOCATIONS[k] for k in (locations or self.rng.sample(list(LOCATIONS), 3))]
-        self.open = [False] * 3
+            d.sort(key=lambda c: "opening_hand" in c.d.rules)       # le dessus du deck est à la fin
+        self.hand, self.discarded, self.staged = [[], []], [[], []], [[], []]
+        self.board = [[[], []] for _ in range(3)]                   # board[lieu][joueur]
+        self.locs = [LOCATIONS[k] for k in (locations or self.rng.sample(DRAFT, 3))]
+        self.open, self.loc_mark = [False] * 3, [0] * 3
         self.turn = 0
         self.energy, self.next_energy = [0, 0], [0, 0]
-        self.passed = [False, False]
-        self.staged = [[], []]
+        self.passed, self.resolving = [False, False], False
         self.played_here = [[0, 0] for _ in range(3)]
+        self.played_last_turn = [0, 0]
+        self.last_played = [None, None]
+        self.next_fx = [[], []]
+        self.flags = {}
+        self.moved_turn = -9
+        self.discard_count = [0, 0]
         self.destroyed_count = self.destroyed_power = 0
+        self.fuel = MAX_REVEALS
         self.priority = self.rng.randrange(2)
         self.cubes, self.pending, self.snapped = 1, 0, [False, False]
         self.done, self.winner, self.retreated = False, None, None
-        self.dirty, self._cache = True, None
         for p in (0, 1):
             for _ in range(3):
                 self.draw(p)
         self.start_turn()
 
-    # ---------- création / zones ----------
+    # ================= cartes et zones =================
     def new_card(self, key, owner):
         self._uid += 1
         return Card(CARDS[key], owner, self._uid)
 
+    def copy_card(self, c, owner):
+        """Copie avec sa puissance et son coût actuels."""
+        self._uid += 1
+        x = c.copy()
+        x.uid, x.owner, x.created = self._uid, owner, True
+        x.loc, x.revealed, x.displaced = -1, False, False
+        return x
+
+    def fresh_copy(self, c, owner):
+        x = self.new_card(c.d.key, owner)
+        x.created = True
+        return x
+
     def draw(self, p):
-        if self.deck[p] and len(self.hand[p]) < MAX_HAND:
-            self.hand[p].append(self.deck[p].pop())
+        d = self.deck[p]
+        if not d or len(self.hand[p]) >= MAX_HAND:
+            return
+        i = len(d) - 1
+        if self.turn < 2:
+            while i > 0 and "draw_turn_2" in d[i].d.rules:
+                i -= 1
+        self.hand[p].append(d.pop(i))
+        self.dirty = True
 
     def to_hand(self, c):
-        c.loc, c.revealed, c.silenced = -1, False, False
-        if len(self.hand[c.owner]) < MAX_HAND:
-            self.hand[c.owner].append(c)
-            return True
-        return False
-
-    def space(self, l, p):
-        return len(self.board[l][p]) < SLOTS
-
-    def _place(self, c, l):
-        if not self.space(l, c.owner):
+        """Ajoute une carte qui ne vient pas de ton deck. Perdue si la main est pleine."""
+        h = self.hand[c.owner]
+        if c in self.discarded[c.owner]:
+            self.discarded[c.owner].remove(c)
+        if len(h) >= MAX_HAND:
             return False
+        c.loc, c.revealed, c.moved, c.displaced = -1, False, False, False
+        h.append(c)
+        self.dirty = True
+        for a in self.allies(c.owner):
+            if a.t.on_hand_add and not a.silenced:
+                a.t.on_hand_add(self, a)
+        return True
+
+    def create_in_hand(self, key, p):
+        c = self.new_card(key, p)
+        c.created = True
+        return self.to_hand(c)
+
+    def shuffle_in(self, key, p, n):
+        for _ in range(n):
+            c = self.new_card(key, p)
+            c.created = True
+            self.deck[p].insert(self.rng.randint(0, len(self.deck[p])), c)
+
+    def free(self, l, p):
+        """Places libres, en réservant celles des déplacements prévus."""
+        return SLOTS - len(self.board[l][p]) - sum(1 for _, to in self.staged[p] if to == l)
+
+    def can_add(self, l, p):
+        return len(self.board[l][p]) < SLOTS and not self.has_rule(l, "lock_here")
+
+    def place(self, c, l):
+        """Ajoute une carte déjà révélée, sans la « jouer » ni déclencher sa Révélation."""
+        if not self.can_add(l, c.owner):
+            return False
+        if c in self.discarded[c.owner]:
+            self.discarded[c.owner].remove(c)
         c.loc, c.revealed = l, True
+        self._seq += 1
+        c.seq = self._seq
         self.board[l][c.owner].append(c)
         self.dirty = True
         return True
 
     def place_random(self, c):
-        locs = [l for l in range(3) if self.space(l, c.owner)]
-        return bool(locs) and self._place(c, self.rng.choice(locs))
+        locs = [l for l in range(3) if self.can_add(l, c.owner)]
+        return bool(locs) and self.place(c, self.rng.choice(locs))
 
     def spawn(self, key, owner, l, perm=None):
-        """Ajoute une carte déjà révélée (sans déclencher sa Révélation)."""
-        if self.space(l, owner):
+        if self.can_add(l, owner):
             c = self.new_card(key, owner)
+            c.created = True
             if perm is not None:
                 c.perm = perm
-            self._place(c, l)
+            self.place(c, l)
 
-    # ---------- requêtes ----------
+    def remove(self, c):
+        self.board[c.loc][c.owner].remove(c)
+        self.dirty = True
+
+    # ================= requêtes =================
+    def on_board(self, c):
+        return c.loc >= 0 and c in self.board[c.loc][c.owner]
+
     def revealed(self, l, p):
         return [c for c in self.board[l][p] if c.revealed]
 
     def allies(self, p):
         return [c for l in range(3) for c in self.board[l][p] if c.revealed]
 
+    def in_play(self):
+        """Toutes les cartes révélées, dans l'ordre de révélation."""
+        return sorted(self.allies(0) + self.allies(1), key=lambda c: c.seq)
+
     def others_here(self, c):
         return [x for x in self.board[c.loc][c.owner] if x.revealed and x is not c]
 
+    def played_cards(self, p):
+        """Cartes jouées ce tour, révélées ou non."""
+        return [c for c, to in self.staged[p] if to is None]
+
+    def hand_size(self, p):
+        """Pendant la planification, les cartes posées comptent encore : l'adversaire ne doit rien deviner."""
+        return len(self.hand[p]) + (0 if self.resolving else len(self.played_cards(p)))
+
     def has_rule(self, l, rule, sides=(0, 1)):
-        return any(rule in c.d.rules and c.revealed and not c.silenced
-                   for p in sides for c in self.board[l][p])
+        if self.open[l] and rule in self.locs[l].rules:
+            return True
+        for p in sides:
+            for c in self.board[l][p]:
+                if rule in c.t.rules and c.revealed and not c.silenced and (
+                        not c.t.is_ongoing or self.loc_mult(l)):
+                    return True
+        return False
+
+    def loc_mult(self, l):
+        return self.locs[l].ongoing_mult if self.open[l] else 1
 
     def ongoing_times(self, c):
-        """Combien de fois s'applique le Continu de c (Onslaught, Citadelle)."""
-        n = 1 + sum("extra_ongoing_here" in o.d.rules and not o.silenced for o in self.others_here(c))
-        return n * (self.locs[c.loc].ongoing_mult if self.open[c.loc] else 1)
+        """Citadelle d'abord, puis chaque autre Onslaught double le total."""
+        n = self.loc_mult(c.loc)
+        for o in self.board[c.loc][c.owner]:
+            if o is not c and o.revealed and o.has("extra_ongoing_here"):
+                n *= 2
+        return n
 
     def cost(self, c):
-        v = c.cost + (c.d.cost_fn(self, c) if c.d.cost_fn else 0)
+        v = c.base + c.cost_mod
+        if c.t.cost_fn and not c.silenced:
+            v += c.t.cost_fn(self, c)
         for l in range(3):
             if self.open[l] and self.locs[l].cost_mod:
-                v += self.locs[l].cost_mod(self)
-        return max(0, v)
+                v += self.locs[l].cost_mod(self, c)
+        v = max(0, v)
+        if self.flags.get("sandman") == self.turn and v < 6:
+            v += 1
+        for src, n in self._acc().auras[c.owner]:
+            for _ in range(n):
+                v = src.t.cost_aura(self, src, c, v)
+        if c.mordo and self.turn < 6:
+            v = 6
+        if self.flags.get("wave", -9) >= self.turn:
+            v = min(v, 4)
+        return v
 
     def _acc(self):
         if self.dirty:
-            acc = Acc()
+            acc = Acc(self)
+            late = []
             for l in range(3):
                 if self.open[l] and self.locs[l].ongoing:
                     self.locs[l].ongoing(self, l, acc)
                 for p in (0, 1):
                     for c in self.board[l][p]:
-                        if c.d.ongoing and c.revealed and not c.silenced:
-                            for _ in range(self.ongoing_times(c)):
-                                c.d.ongoing(self, c, acc)
+                        if c.revealed and not c.silenced and c.t.is_ongoing:
+                            n = self.ongoing_times(c)
+                            if c.t.ongoing:
+                                for _ in range(n):
+                                    c.t.ongoing(self, c, acc)
+                            if c.t.ongoing_late:
+                                late += [c] * n
+                            if c.t.cost_aura and n:
+                                acc.auras[p].append((c, n))
+            for c in late:
+                c.t.ongoing_late(self, c, acc)
+            for l in range(3):
+                if self.open[l] and self.locs[l].ongoing_late:
+                    self.locs[l].ongoing_late(self, l, acc)
             self._cache, self.dirty = acc, False
         return self._cache
 
     def power(self, c):
-        return c.perm + (self._acc().add.get(c.uid, 0) if c.loc >= 0 else 0)
+        return self._acc().power(c) if c.loc >= 0 else c.perm
 
     def loc_power(self, l, p):
-        acc = self._acc()
-        s = sum(c.perm + acc.add.get(c.uid, 0) for c in self.board[l][p] if c.revealed)
-        return (s + acc.side[l][p]) * acc.mult[l][p]
+        return self._acc().total(l, p)
+
+    def margin(self, l, p):
+        """Avance de p sur le lieu (> 0 = il le gagne)."""
+        d = self.loc_power(l, p) - self.loc_power(l, 1 - p)
+        return -d if self.has_rule(l, "inverted") else d
 
     def leader(self):
-        """(vainqueur actuel ou None). 2 lieux sur 3, puis puissance totale."""
-        w, tot = 0, 0
+        """2 lieux sur 3, puis puissance totale, sinon None."""
+        w = tot = 0
         for l in range(3):
-            d = self.loc_power(l, 0) - self.loc_power(l, 1)
-            w += (d > 0) - (d < 0)
-            tot += d
+            m = self.margin(l, 0)
+            w += (m > 0) - (m < 0)
+            tot += self.loc_power(l, 0) - self.loc_power(l, 1)
         v = w or tot
         return None if v == 0 else (0 if v > 0 else 1)
 
-    # ---------- effets ----------
+    # ================= effets =================
     def buff(self, c, v):
-        if v < 0 and "no_reduce" in c.d.rules and not c.silenced:
+        if v < 0 and c.has("no_reduce"):
             return
         c.perm += v
         self.dirty = True
 
     def destroy(self, targets):
-        """Destruction simultanée, puis déclencheurs. Renvoie les cartes détruites."""
+        """Destruction simultanée, puis déclencheurs dans l'ordre. Renvoie les cartes détruites."""
         hit = []
         for c in targets:
-            if c not in self.board[c.loc][c.owner]:
-                continue
-            if self.has_rule(c.loc, "protect_here"):
-                continue
-            if "indestructible" in c.d.rules and not c.silenced:
-                continue
-            hit.append((c, self.power(c)))
+            if (self.on_board(c) and not c.has("indestructible")
+                    and not self.has_rule(c.loc, "protect_here") and not self.has_rule(c.loc, "lock_here")):
+                hit.append((c, self.power(c)))
         for c, pw in hit:
-            self.board[c.loc][c.owner].remove(c)
+            self.remove(c)
             self.destroyed_count += 1
             self.destroyed_power += pw
-        if hit:
-            self.dirty = True
         for c, _ in hit:
-            if c.d.on_destroy:
-                c.d.on_destroy(self, c)
+            if c.t.on_destroy and c.revealed and not c.silenced:
+                c.t.on_destroy(self, c)
         return [c for c, _ in hit]
 
-    def trigger_reveal(self, c):
-        if not c.d.on_reveal:
-            return
-        wongs = [w for w in self.others_here(c) + [c]
-                 if "repeat_reveal_here" in w.d.rules and not w.silenced]
-        for _ in range(1 + sum(self.ongoing_times(w) for w in wongs)):
-            if c not in self.board[c.loc][c.owner] or self.has_rule(c.loc, "no_reveal_here"):
-                return
-            c.d.on_reveal(self, c)
+    def discard(self, p, cards):
+        """Défausse simultanée, puis déclencheurs."""
+        cards = list(cards)
+        for c in cards:
+            self.hand[p].remove(c)
+            self.discarded[p].append(c)
+            self.discard_count[p] += 1
+        self.dirty = True
+        for c in cards:
+            if c.t.on_discard and not c.silenced:
+                c.t.on_discard(self, c)
 
-    # ---------- déroulement ----------
+    def move(self, c, l, quiet=False):
+        if l == c.loc or len(self.board[l][c.owner]) >= SLOTS or c.has("immovable"):
+            return False
+        src = c.loc
+        self.remove(c)
+        c.loc = l
+        self.board[l][c.owner].append(c)
+        self.dirty = True
+        if quiet:
+            return True
+        self.moved_turn = self.turn
+        if c.revealed:
+            if c.t.on_move and not c.silenced:
+                c.t.on_move(self, c, src)
+            for p in (0, 1):
+                for o in self.revealed(l, p):
+                    if o is not c and o.t.on_arrival and not o.silenced:
+                        o.t.on_arrival(self, o, c)
+        if self.open[l] and self.locs[l].on_arrival and self.on_board(c):
+            self.locs[l].on_arrival(self, l, c)
+        return True
+
+    def move_random(self, c):
+        locs = [l for l in range(3) if l != c.loc and len(self.board[l][c.owner]) < SLOTS]
+        return bool(locs) and self.move(c, self.rng.choice(locs))
+
+    def switch_side(self, c):
+        o = 1 - c.owner
+        if len(self.board[c.loc][o]) >= SLOTS:
+            return False
+        self.remove(c)
+        c.owner = o
+        self.board[c.loc][o].append(c)
+        return True
+
+    def set_location(self, l, key):
+        self.locs[l], self.open[l], self.loc_mark[l] = LOCATIONS[key], True, self.turn
+        self.dirty = True
+        if self.locs[l].on_open:
+            self.locs[l].on_open(self, l)
+
+    def random_location(self, l):
+        used = {x.key for x in self.locs}
+        self.set_location(l, self.rng.choice([k for k in DRAFT if k not in used]))
+
+    def trigger_reveal(self, c):
+        if not c.t.on_reveal or c.silenced or self.has_rule(c.loc, "no_reveal_here"):
+            return
+        # Wong, ses copies et Kamar-Taj s'additionnent : 1 -> 2 fois, 2 -> 4, 3 -> 6. Le nombre est fixé ici :
+        # si Wong est détruit par la première répétition, la suite a quand même lieu.
+        k = int(self.open[c.loc] and "repeat_reveal_here" in self.locs[c.loc].rules)
+        k += sum(self.ongoing_times(w) for w in self.others_here(c) + [c] if w.has("repeat_reveal_here"))
+        for _ in range(2 * k or 1):
+            if self.fuel <= 0 or not self.on_board(c) or not c.t.on_reveal:
+                return
+            self.fuel -= 1
+            c.t.on_reveal(self, c)
+
+    # ================= déroulement =================
+    @property
+    def last_turn(self):
+        keys = [self.locs[l].key for l in range(3) if self.open[l]]
+        return 4 if "tva" in keys and self.turn <= 4 else 7 if "limbo" in keys else 6
+
     def start_turn(self):
         self.turn += 1
         if self.pending:
             self.cubes, self.pending = self.cubes * 2 ** self.pending, 0
-        for p in (0, 1):
-            self.energy[p] = self.turn + self.next_energy[p]
+        self.energy = [self.turn + self.next_energy[p] for p in (0, 1)]
         self.next_energy = [0, 0]
         self.passed = [False, False]
-        self.staged = [[], []]
         self.played_here = [[0, 0] for _ in range(3)]
+        self.fuel = MAX_REVEALS
         self.dirty = True
-        if self.turn <= 3:
-            l = self.turn - 1
-            self.open[l] = True
-            if self.locs[l].on_open:
-                self.locs[l].on_open(self, l)
-        for p in (0, 1):
-            self.draw(p)
+        # La priorité est fixée avant la révélation du lieu et la pioche, et ne bouge plus du tour.
         ld = self.leader()
         self.priority = self.rng.randrange(2) if ld is None else ld
+        for l in range(3):
+            if self.open[l] and self.locs[l].start_turn:
+                self.locs[l].start_turn(self, l)
+        l = self.turn - 1
+        if l < 3 and not self.open[l]:
+            self.set_location(l, self.locs[l].key)
+        for p in (0, 1):
+            if self.turn == 2:
+                self.deck[p].sort(key=lambda c: "draw_turn_2" in c.d.rules)
+            self.draw(p)
+        self.dirty = True
+
+    def _move_targets(self, c):
+        if c.has("immovable") or not c.revealed:
+            return []
+        if c.has("move_always") or (c.has("move_once") and not c.moved):
+            t = {0, 1, 2}
+        else:
+            t = {l for l in range(3) if self.open[l] and self.locs[l].key == "new_york" and self.turn == 6}
+            if self.flags.get("cloak", (0, 0))[0] == self.turn:
+                t.add(self.flags["cloak"][1])
+        return sorted(t - {c.loc})
+
+    def can_play(self, p, c, l):
+        if self.free(l, p) <= 0 or (c.t.can_play and not c.silenced and not c.t.can_play(self, c, l)):
+            return False
+        if c.has("free_entry"):
+            return True
+        loc = self.locs[l]
+        if self.open[l] and loc.can_play and not loc.can_play(self, l, c):
+            return False
+        return not (self.has_rule(l, "lock_here") or self.has_rule(l, "no_own_play_here", (p,))
+                    or (self.has_rule(l, "no_big_here") and self.cost(c) >= 4))
 
     def legal_actions(self, p, snap=True):
         if self.done or self.passed[p]:
@@ -243,19 +456,21 @@ class Game:
         out = []
         for i, c in enumerate(self.hand[p]):
             if self.cost(c) <= self.energy[p]:
-                for l in range(3):
-                    if self.space(l, p) and not (self.open[l] and self.locs[l].can_play
-                                                 and not self.locs[l].can_play(self, l, c)):
-                        out.append(i * 3 + l)
+                out += [i * 3 + l for l in range(3) if self.can_play(p, c, l)]
         out.append(END_TURN)
         if snap:
             if not self.snapped[p]:
                 out.append(SNAP)
             out.append(RETREAT)
+        moving = {c.uid for c, to in self.staged[p] if to is not None}
+        for s in range(3):
+            for k, c in enumerate(self.board[s][p]):
+                if c.uid not in moving:
+                    out += [MOVE0 + (s * 4 + k) * 3 + l for l in self._move_targets(c) if self.free(l, p) > 0]
         return out
 
     def act(self, p, a):
-        """Les deux joueurs planifient indépendamment ; tout se résout quand les deux ont fini."""
+        """Chacun planifie de son côté ; tout se résout quand les deux ont fini."""
         if a not in self.legal_actions(p):
             raise ValueError(f"action illégale {a} pour le joueur {p}")
         if a == END_TURN:
@@ -268,64 +483,99 @@ class Game:
             self.pending += 1
         elif a == RETREAT:
             self.done, self.winner, self.retreated = True, 1 - p, p
+        elif a >= MOVE0:
+            slot, l = divmod(a - MOVE0, 3)
+            self.staged[p].append((self.board[slot // 4][p][slot % 4], l))
         else:
             i, l = divmod(a, 3)
             c = self.hand[p][i]
             self.energy[p] -= self.cost(c)
             self.hand[p].pop(i)
-            c.loc = l
+            c.loc, c.displaced = l, False
             self.board[l][p].append(c)
-            self.staged[p].append(c)
+            self.staged[p].append((c, None))
+
+    def _reveal(self, p, c):
+        fx, self.next_fx[p] = self.next_fx[p], []
+        for key, loc in fx:
+            if NEXT_FX[key][0] == "avant":
+                NEXT_FX[key][1](self, c, loc)
+        self._seq += 1
+        c.revealed, c.seq = True, self._seq
+        self.dirty = True
+        self.trigger_reveal(c)
+        for key, loc in fx:
+            if NEXT_FX[key][0] == "après" and self.on_board(c):
+                NEXT_FX[key][1](self, c, loc)
+        if not c.displaced:
+            for o in self.in_play():
+                if o is not c and o.t.after_play and not o.silenced and self.on_board(o) and self.on_board(c):
+                    o.t.after_play(self, o, c)
+            if self.on_board(c) and self.open[c.loc] and self.locs[c.loc].after_play:
+                self.locs[c.loc].after_play(self, c.loc, c)
+        self.last_played[p] = c
 
     def resolve(self):
-        """Révélations puis effets de fin de tour."""
+        self.resolving = self.dirty = True
         for p in (0, 1):
-            for c in self.staged[p]:
+            for c in self.played_cards(p):
                 self.played_here[c.loc][p] += 1
         for p in (self.priority, 1 - self.priority):
-            for c in self.staged[p]:
-                c.revealed = True
-                self.dirty = True
-                self.trigger_reveal(c)
-                loc = self.locs[c.loc]
-                if self.open[c.loc] and loc.after_reveal and c in self.board[c.loc][p]:
-                    loc.after_reveal(self, c.loc, c)
-        for p in (self.priority, 1 - self.priority):
-            for c in self.allies(p):
-                if c.d.end_turn and c in self.board[c.loc][p]:
-                    c.d.end_turn(self, c)
+            for c, to in self.staged[p]:
+                if to is None:
+                    self._reveal(p, c)
+                elif self.on_board(c) and c.owner == p and self.move(c, to):
+                    c.moved = True
+        for l in range(3):                              # fin de tour : lieux d'abord...
+            if self.open[l] and self.locs[l].end_turn:
+                self.locs[l].end_turn(self, l)
+        for c in self.in_play():                        # ... puis cartes, dans l'ordre de révélation
+            if c.t.end_turn and not c.silenced and self.on_board(c):
+                c.t.end_turn(self, c)
+        self.played_last_turn = [len(self.played_cards(p)) for p in (0, 1)]
         self.staged = [[], []]
+        self.resolving, self.dirty = False, True
 
     def advance(self):
-        if self.turn < LAST_TURN:
+        if self.turn < self.last_turn:
             self.start_turn()
-        else:
-            self.cubes *= 2 ** (self.pending + 1)       # la mise double au dernier tour
-            self.pending = 0
-            self.done, self.winner = True, self.leader()
+            return
+        self.resolving = True
+        for c in sorted(self.in_play(), key=lambda c: c.owner != self.priority):
+            if c.t.game_end and not c.silenced and self.on_board(c):
+                c.t.game_end(self, c)
+        self.cubes *= 2 ** (self.pending + 1)           # la mise double au dernier tour
+        self.pending = 0
+        self.done, self.winner = True, self.leader()
 
-    # ---------- recherche ----------
+    # ================= recherche =================
     def clone(self, seed=None):
         g = Game.__new__(Game)
         g.__dict__.update(self.__dict__)
         m = {}
-        def cp(cs):
-            out = []
-            for c in cs:
-                if c.uid not in m:
-                    m[c.uid] = c.copy()
-                out.append(m[c.uid])
-            return out
-        g.deck, g.hand = [cp(x) for x in self.deck], [cp(x) for x in self.hand]
-        g.board = [[cp(s) for s in loc] for loc in self.board]
-        g.staged = [cp(x) for x in self.staged]
+
+        def one(c):
+            if c is None:
+                return None
+            if c.uid not in m:
+                m[c.uid] = c.copy()
+            return m[c.uid]
+
+        for k in ("deck", "hand", "discarded"):
+            setattr(g, k, [[one(c) for c in z] for z in getattr(self, k)])
+        g.board = [[[one(c) for c in s] for s in loc] for loc in self.board]
+        g.staged = [[(one(c), to) for c, to in z] for z in self.staged]
+        g.last_played = [one(c) for c in self.last_played]
+        g.next_fx = [x[:] for x in self.next_fx]
         g.played_here = [x[:] for x in self.played_here]
-        for k in ("locs", "open", "energy", "next_energy", "passed", "snapped"):
+        g.flags = dict(self.flags)
+        for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn",
+                  "discard_count"):
             setattr(g, k, getattr(self, k)[:])
         g.rng = random.Random(seed)
         if seed is None:
             g.rng.setstate(self.rng.getstate())
-        g.dirty = True
+        g.dirty, g._cache = True, None
         return g
 
     def determinize(self, p, seed):
@@ -333,18 +583,20 @@ class Game:
         Suppose que p connaît la liste du deck adverse, pas sa main."""
         g = self.clone(seed)
         o = 1 - p
-        for c in g.staged[o]:
+        played = g.played_cards(o)
+        for c in played:
             g.board[c.loc][o].remove(c)
             c.loc = -1
-        pool = g.hand[o] + g.staged[o] + g.deck[o]
-        n = len(g.hand[o]) + len(g.staged[o])
+        pool = g.hand[o] + played + g.deck[o]
+        n = len(g.hand[o]) + len(played)
         g.rng.shuffle(pool)
         g.hand[o], g.deck[o], g.staged[o] = pool[:n], pool[n:], []
         g.energy[o], g.passed[o] = g.turn, False
         g.rng.shuffle(g.deck[p])
         seen = {g.locs[l].key for l in range(3) if g.open[l]}
-        rest = g.rng.sample([x for k, x in LOCATIONS.items() if k not in seen], 3)
+        rest = g.rng.sample([k for k in DRAFT if k not in seen], 3)
         for l in range(3):
             if not g.open[l]:
-                g.locs[l] = rest[l]
+                g.locs[l] = LOCATIONS[rest[l]]
+        g.dirty = True
         return g
