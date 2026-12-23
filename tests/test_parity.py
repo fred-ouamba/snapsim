@@ -10,7 +10,7 @@ from pysnap.env import SnapEnv
 from pysnap.locations import DRAFT
 from pysnap.rng import Rng
 
-N = int(os.environ.get("PARITY_GAMES", 400))        # par mode ; monte-le pour un contrôle poussé
+N = int(os.environ.get("PARITY_GAMES", 1000))        # par mode ; monte-le pour un contrôle poussé
 
 
 def flat(st):
@@ -70,7 +70,7 @@ def test_all_cards():
     SEEN.clear()
     for s in range(N):
         play(rng.sample(POOL, 12), rng.sample(POOL, 12), s, rng, obs=s % 4 == 0)
-    if N >= 400:
+    if N >= 1000:
         assert not (set(POOL) | {"lieu " + x for x in DRAFT}) - SEEN
 
 def test_big_combos():
