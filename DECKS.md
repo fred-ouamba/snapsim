@@ -24,6 +24,12 @@ Listes suivies en classé, sauf mention contraire. Consultées le 23 décembre 2
 | widow | https://marvelsnapzone.com/decks/darkhawk/ (319 parties, 7 sept.), jamais montré à l'entraînement |
 | bullseye | https://marvelsnapzone.com/cards/bullseye/ (525 parties), jamais montré à l'entraînement |
 | scorpion | https://marvelsnapzone.com/cards/scorpion-brand-new-day/, jamais montré à l'entraînement |
+| highevo | https://snap.untapped.gg/en/meta/decks (400 parties) |
+| dazzler | https://snap.untapped.gg/en/meta/decks (1 200 parties) |
+| tribunal | https://snap.untapped.gg/en/meta/decks (200 parties) |
+| doom4 | https://snap.fan/decks/meta/ (492 parties) |
+| elsa | https://snap.fan/decks/meta/ (358 parties) |
+| firststeps | https://marvelsnapzone.com/decks/human-torch-first-steps/ (sans statistiques) |
 | stomper | https://marvelsnapzone.com/cards/batroc-the-leaper/ (435 parties) |
 | batroc | https://marvelsnapzone.com/variants/batroc-the-leaper-04/ (liste d'un joueur, sans statistiques) |
 | merlin | adapté d'une liste de https://marvelsnapzone.com/decks/prowler/ : 5 cartes remplacées |

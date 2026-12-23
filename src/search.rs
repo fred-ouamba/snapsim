@@ -123,6 +123,9 @@ pub fn view(g: &mut Game) -> String {
         }
         let _ = write!(s, ",\"hand2\":{},\"energy2\":{}", list(other), g.energy[1]);
     }
+    if let (true, Some(&c)) = (g.sees_top(0), g.deck[0].last()) {
+        let _ = write!(s, ",\"top\":{}", g.c(c).d); // Howard the Duck
+    }
     s.push_str(",\"locs\":[");
     // une carte dont le départ est prévu s'affiche déjà à l'arrivée
     let mut rows: [[Vec<String>; 2]; 3] = Default::default();

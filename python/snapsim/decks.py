@@ -30,6 +30,12 @@ DECKS = {
     "merlin": "nicholasscratch spidermanbnd wingbeat quinjet merlin angela bishop hydrastomper werewolf prowler gwenpool sasquatch".split(),
     "bullseye": "miek nicominoru scorn swarm morbius goose collector bullseye magik jocasta prodigy crystal".split(),
     "scorpion": "lukecage ladybullseye scorpion mystique magik hazmat hellcowff lunasnow sera scorpionbnd doctordoomdoomsday onslaught".split(),
+    "highevo": "sunspot mistyknight armor scorpion shocker cyclops shangchi highevo thing enchantress abomination hulk".split(),
+    "dazzler": "antman squirrelgirl mistyknight dazzler armor mystique patriot cosmo kazar bluemarvel ultron onslaught".split(),
+    "doom4": "antipolarmagneto arthurpendragon captainbritain cosmicghostrider doctordoom2099 doctordoom doctordoomdoomsday ironlad lancelot legion mordred sirpercy".split(),
+    "tribunal": "howard ravonna mystique magik wave jubilee superskrull ironlad ironman sera onslaught tribunal".split(),
+    "elsa": "adamwarlock americachavez elsa janefosterff marvelboy nicominoru nightcrawler spiderham spidermanbnd stardust thanosff venus".split(),
+    "firststeps": "sunspot htfs venus iwfs mffs doctordoom2099 ironlad cosmicghostrider thingfs sandman doctordoom galactusfs".split(),
 }
 
 # Pour un premier modèle : 4 archétypes différents, dont un bâti sur Activate.
@@ -41,4 +47,4 @@ TRAIN = {**STARTER, **CLASSIC}
 HELD_OUT = {k: DECKS[k] for k in ("reveal", "zoo", "discard", "move", "surfer", "control")}
 META = {k: DECKS[k] for k in ("doomsday", "nimrod", "galacti", "khonshu", "shaw", "darkhawk", "batroc", "stomper", "merlin")}
 # Decks récents jamais montrés à l'entraînement
-HELD_OUT = {**HELD_OUT, **{k: DECKS[k] for k in ("widow", "bullseye", "scorpion")}}
+HELD_OUT = {**HELD_OUT, **{k: DECKS[k] for k in ("widow", "bullseye", "scorpion", "highevo", "dazzler", "doom4", "tribunal", "elsa", "firststeps")}}

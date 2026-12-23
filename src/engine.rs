@@ -144,6 +144,12 @@ pub struct Game {
     pub max_energy: [i64; 2],
     /// Cartes détruites et pas revenues.
     pub grave: [Vec<Id>; 2],
+    /// Thanos Fractured Frontier : tirs chargés, et joueurs qui l'avaient dans leur deck.
+    pub shots: [List<32>; 2],
+    pub loader: [bool; 2],
+    /// Invisible Woman First Steps : répétitions des fins de tour, ce tour-ci.
+    pub again: [i32; 2],
+    split: [bool; 2],
     pub destroyed_count: i64,
     pub destroyed_power: i64,
     pub fuel: i32,
@@ -187,7 +193,7 @@ impl Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
             open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
-            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, cast: 0, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
@@ -202,8 +208,10 @@ impl Game {
             d.sort_by_key(|&c| rules(g.cards[c as usize].d) & rule::OPENING_HAND != 0); // le dessus est à la fin
             g.deck[p] = d;
         }
-        g.choose(0);
-        g.choose(1);
+        for p in 0..2 {
+            g.choose(p);
+            g.unlock(p)
+        }
         g.locs = locs.unwrap_or_else(|| g.sample_locs(DRAFT.to_vec()));
         g.priority = g.rng.below(2);
         for p in 0..2 {
@@ -257,6 +265,19 @@ impl Game {
             self.rng.sample(&mut pool, n);
             for &c in &pool[..n] {
                 self.m(c).chosen = true
+            }
+        }
+    }
+    /// Avant la partie : High Evolutionary donne un texte aux cartes qui n'en ont pas, Thanos Fractured Frontier prépare ses tirs.
+    fn unlock(&mut self, p: usize) {
+        let own = (p * 12) as Id..(p * 12 + 12) as Id;
+        let all = own.clone().fold(0, |r, c| r | rules(self.c(c).d));
+        self.loader[p] = all & rule::LOADER != 0;
+        if all & rule::UNLOCKER != 0 {
+            for c in own {
+                if let (Some(t), true) = (crate::cards::evolved(self.c(c).d), self.c(c).t == self.c(c).d) {
+                    self.m(c).t = t
+                }
             }
         }
     }
@@ -382,6 +403,11 @@ impl Game {
     }
     pub fn can_add(&self, l: usize, p: usize) -> bool {
         self.board[l][p].len() < SLOTS && !self.gone(l) && !self.has_rule(l, rule::LOCK)
+            && !self.no_add()
+    }
+    /// Stardust : on ne pose une carte qu'en la jouant ou en la déplaçant.
+    pub fn no_add(&self) -> bool {
+        (0..3).any(|k| self.has_rule(k, rule::NO_ADD))
     }
     /// Ajoute une carte déjà révélée, sans la « jouer » ni déclencher sa Révélation.
     pub fn place(&mut self, c: Id, l: usize) -> bool {
@@ -473,10 +499,22 @@ impl Game {
     fn loc_mult(&self, l: usize) -> i64 {
         if self.open[l] { loc::ongoing_mult(self.locs[l]) } else { 1 }
     }
+    /// Comme `Card::has`, mais Super-Skrull a aussi les règles continues d'en face, sauf les protections personnelles de Colossus.
+    fn has(&self, c: Id, r: u32) -> bool {
+        let x = self.c(c);
+        if x.t != k::SUPERSKRULL {
+            return x.has(r);
+        }
+        let r = r & !(rule::INDESTRUCTIBLE | rule::NO_REDUCE | rule::IMMOVABLE);
+        !x.silenced && self.allies(1 - x.p()).iter().any(|&a| {
+            let y = self.c(a);
+            y.is_ongoing() && y.t != k::SUPERSKRULL && y.t != k::MOONSTONE && y.has(r)
+        })
+    }
     pub fn side_rule(&self, l: usize, r: u32, p: usize) -> bool {
         self.board[l][p].iter().any(|&c| {
             let x = self.c(c);
-            x.has(r) && x.revealed && (!DEFS[x.t as usize].ongoing || self.loc_mult(l) > 0)
+            self.has(c, r) && x.revealed && (!DEFS[x.t as usize].ongoing || self.loc_mult(l) > 0)
         })
     }
     pub fn has_rule(&self, l: usize, r: u32) -> bool {
@@ -486,7 +524,7 @@ impl Game {
     fn ongoing_times(&self, c: Id) -> i64 {
         let x = self.c(c);
         self.board[x.l()][x.p()].iter().fold(self.loc_mult(x.l()), |n, &o| {
-            if o != c && self.c(o).revealed && self.c(o).has(rule::EXTRA_ONGOING) { n * 2 } else { n }
+            if o != c && self.c(o).revealed && self.has(o, rule::EXTRA_ONGOING) { n * 2 } else { n }
         })
     }
 
@@ -530,6 +568,7 @@ impl Game {
         self.auras = Default::default();
         self.aura_t = Default::default();
         self.shield = [self.shielded(0), self.shielded(1)];
+        self.split = [0, 1].map(|p| (0..3).any(|l| self.side_rule(l, rule::SPLIT, p)));
         for l in 0..3 {
             for p in 0..2 {
                 for c in self.board[l][p] .iter() {
@@ -551,11 +590,18 @@ impl Game {
                         continue;
                     }
                     let n = self.ongoing_times(c);
-                    let mut texts = List::<8>::default();
+                    let mut texts = List::<12>::default();
                     if x.t == k::MOONSTONE {
                         for &a in b.iter() {
                             let y = self.c(a);
                             if a != c && y.revealed && y.is_ongoing() && y.base <= 3 && y.t != k::MOONSTONE {
+                                texts.push(y.t)
+                            }
+                        }
+                    } else if x.t == k::SUPERSKRULL {
+                        for &a in self.allies(1 - p).iter() {
+                            let y = self.c(a);
+                            if y.is_ongoing() && y.t != k::SUPERSKRULL && y.t != k::MOONSTONE {
                                 texts.push(y.t)
                             }
                         }
@@ -566,7 +612,7 @@ impl Game {
                         for _ in 0..n {
                             self.ongoing(c, t)
                         }
-                        if t == k::CEREBRO || t == k::SCORPIONBND {
+                        if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT) {
                             late[n_late] = (c, t, n);
                             n_late += 1
                         } else if matches!(t, k::SERA | k::QUINJET | k::RAVONNA) && n > 0 {
@@ -613,6 +659,10 @@ impl Game {
             return 0;
         }
         self.ensure();
+        if self.split[p] {
+            let n = (0..3).filter(|&s| !self.gone(s)).count() as i64;
+            return (0..3).filter(|&s| !self.gone(s)).map(|s| self.raw_total(s, p)).sum::<i64>().div_euclid(n);
+        }
         self.raw_total(l, p)
     }
     /// Avance de p sur le lieu (> 0 = il le gagne).
@@ -649,9 +699,16 @@ impl Game {
     }
     /// Change la puissance de base, où que soit la carte. Les sorts n'en ont pas.
     pub fn gain(&mut self, c: Id, v: i64) {
+        let mut more = 0;
+        if v > 0 {
+            let x = self.c(c);
+            more = 2 * x.has(rule::EMPOWERED) as i64;
+            if x.revealed && self.on_board(c) {
+                more += self.allies(x.p()).iter().filter(|&&a| self.c(a).t == k::VENUS && !self.c(a).silenced).count() as i64
+            }
+        }
         let x = self.m(c);
         if !x.skill() {
-            let more = if v > 0 && x.has(rule::EMPOWERED) { 2 } else { 0 };
             x.perm = (x.perm + v + more).clamp(-CAP, CAP);
             x.cut += (-v).max(0);
             self.dirty = true
@@ -820,7 +877,7 @@ impl Game {
         // Wong, ses copies et Kamar-Taj s'additionnent (1 -> 2 fois, 2 -> 4, 3 -> 6). Le nombre est fixé ici.
         let mut n = (self.open[x.l()] && loc::rules(self.locs[x.l()]) & rule::REPEAT_REVEAL != 0) as i64;
         for &w in self.board[x.l()][x.p()].iter() {
-            if self.c(w).revealed && self.c(w).has(rule::REPEAT_REVEAL) {
+            if self.c(w).revealed && self.has(w, rule::REPEAT_REVEAL) {
                 n += self.ongoing_times(w)
             }
         }
@@ -890,7 +947,7 @@ impl Game {
             && (x.has(rule::MOVE_ALWAYS)
                 || (x.has(rule::MOVE_ONCE) && !x.moved)
                 || (x.has(rule::MOVE_TWICE) && x.n < 2)
-                || (x.t == k::MIEK && !x.silenced && x.mark as i32 == self.turn - 1)
+                || (matches!(x.t, k::MIEK | k::THANOSFF) && !x.silenced && x.mark as i32 == self.turn - 1)
                 || (x.d == k::CAPSSHIELD && self.allies(x.p()).iter().any(|&a| self.c(a).t == k::SAMWILSON && !self.c(a).silenced))
                 || (self.loc_is(l, loc::NEW_YORK) && self.turn == 6)
                 || self.cloak == (self.turn, l as i32))
@@ -1010,6 +1067,13 @@ impl Game {
                 self.before_reveal(o, c)
             }
         }
+        if self.loader[p] && self.c(c).quick == self.turn && !self.c(c).created {
+            let s = self.rng.below(6) as u16; // Quickdraw : Thanos charge un tir
+            self.shots[p].push(s);
+            if p == 0 || self.cast == WATCHED {
+                self.say(format!("Thanos charge un tir ({})", self.shots[p].len()))
+            }
+        }
         self.trigger_reveal(c);
         for &(key, v) in &fx {
             if self.on_board(c) {
@@ -1092,14 +1156,18 @@ impl Game {
             }
         }
         for &c in self.in_play().iter() {
-            if !self.c(c).silenced && self.on_board(c) {
-                self.end_turn(c)
+            for _ in 0..1 + self.again[self.c(c).p()] {
+                if !self.c(c).silenced && self.on_board(c) {
+                    self.end_turn(c)
+                }
             }
         }
         for p in [self.priority, 1 - self.priority] {
             for &c in self.hand[p].clone().iter() {
-                if matches!(self.c(c).t, k::GALACTUSFS | k::REDHULK) && !self.c(c).silenced {
-                    self.end_turn(c) // grandit aussi en main
+                if matches!(self.c(c).t, k::GALACTUSFS | k::REDHULK | k::EVOHULK) && !self.c(c).silenced {
+                    for _ in 0..1 + self.again[p] {
+                        self.end_turn(c) // grandit aussi en main
+                    }
                 }
             }
         }
@@ -1108,6 +1176,7 @@ impl Game {
             self.staged[p].clear()
         }
         self.unspent = self.energy;
+        self.again = [0; 2];
         self.resolving = false;
         self.dirty = true;
         self.snap_view();
@@ -1182,8 +1251,13 @@ impl Game {
         g.passed[o] = false;
         let mut d = std::mem::take(&mut g.deck[p]);
         let top = d.last().map(|&c| g.c(c).cost()).filter(|_| g.hand[p].iter().any(|&c| g.c(c).t == k::MONSTRO));
+        let shown = d.last().copied().filter(|_| g.sees_top(p));
         g.rng.shuffle(&mut d);
-        if let Some(top) = top {
+        if let Some(c) = shown {
+            // Howard the Duck la montre
+            let (i, n) = (d.iter().position(|&y| y == c).unwrap(), d.len());
+            d.swap(i, n - 1)
+        } else if let Some(top) = top {
             // le coût de Monstro révèle celui de la carte du dessus
             let same: Vec<usize> = (0..d.len()).filter(|&i| g.c(d[i]).cost() == top).collect();
             let (i, n) = (g.rng.choice(&same), d.len());
@@ -1204,6 +1278,9 @@ impl Game {
     /// Comme `determinize`, mais sans connaître le deck adverse. On suppose qu'il ressemble à un deck de `known`, avec
     /// quelques cartes changées : plus un deck contient de cartes déjà vues, plus il a de chances d'être tiré. Si rien ne
     /// ressemble, les cartes cachées sont tirées au hasard. Rien ne dépend des vraies cartes cachées.
+    pub fn sees_top(&self, p: usize) -> bool {
+        self.allies(p).iter().any(|&c| self.c(c).has(rule::SEE_TOP))
+    }
     pub fn guess(&self, p: usize, seed: u64, known: &[Vec<u16>]) -> Game {
         const KEPT: f64 = 0.8; // part supposée de cartes gardées telles quelles dans un deck connu
         const UNKNOWN: f64 = 0.05; // chance de départ que le deck ne ressemble à rien de connu
@@ -1230,6 +1307,14 @@ impl Game {
         }
         if slots.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
             g.choose(o)
+        }
+        g.unlock(o);
+        g.shots[o] = Default::default(); // p ne sait pas combien de tirs sont chargés : un tous les 2 tours, au hasard
+        if g.loader[o] {
+            for _ in 0..g.turn / 2 {
+                let s = g.rng.below(6) as u16;
+                g.shots[o].push(s)
+            }
         }
         g.dirty = true;
         g

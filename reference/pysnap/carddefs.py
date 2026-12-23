@@ -65,6 +65,7 @@ RULES = {
     "moonstone": {"borrow_ongoing"}, "sebastianshaw": {"empowered"}, "widowsbite": {"no_draw"},
     **{k: {"skill"} for k in ("omniversal", "onceandfuture", "polymorph", "flightharness", "remotemines", "vibroshock",
                               "fastball", "adamantium", "wingbeat")},
+    "highevo": {"unlocker"}, "thanosff": {"loader"}, "tribunal": {"split_power"}, "stardust": {"no_add"}, "howard": {"see_top"}, "venus": {"extra_power"},
     "spidermanbnd": {"move_twice"}, "capsshield": {"indestructible"}, "zombiegalacti": {"chooser"}, "lukecage": {"shield_front"},           # les 2 premières places de chaque lieu
 }
 for _k, _r in RULES.items():
@@ -487,7 +488,7 @@ def _arana(g, c, v):
 
 def _lockjaw(g, c, v):
     d, l = g.deck[c.owner], c.loc
-    if d and not g.has_rule(l, "lock_here"):     # Professor X : rien n'entre ni ne sort
+    if d and not g.has_rule(l, "lock_here") and not g.no_add():     # Professor X et Stardust : rien n'entre
         x = g.rng.choice(d)
         d.remove(x)
         g.remove(c)
@@ -1462,6 +1463,148 @@ def _(g, c, acc):                                       # chaque passage double 
         v = x.cut + acc.neg.get(x.uid, 0)
         if v > 0:
             acc.card(x, -v)
+
+
+# ---------- v10 : High Evolutionary, First Steps et leurs decks
+EVOLVED = {"wasp": "evowasp", "mistyknight": "evomisty", "shocker": "evoshocker", "cyclops": "evocyclops", "thing": "evothing",
+           "abomination": "evoabomination", "hulk": "evohulk"}
+
+def _afflict(g, foes, n, v):
+    for x in g.rng.sample(foes, min(n, len(foes))):
+        g.buff(x, v)
+
+@hook("on_reveal", "evowasp")
+def _(g, c):
+    _afflict(g, g.revealed(c.loc, 1 - c.owner), 1, -1)
+
+@hook("on_reveal", "evothing")
+def _(g, c):
+    _afflict(g, g.revealed(c.loc, 1 - c.owner), 3, -1)
+
+@hook("end_turn", "evocyclops")
+def _(g, c):
+    if g.energy[c.owner] > 0:
+        _afflict(g, g.revealed(c.loc, 1 - c.owner), 2, -1)
+
+@hook("end_turn", "evomisty")
+def _(g, c):
+    pool = [x for x in g.allies(c.owner) if x is not c]
+    if g.energy[c.owner] > 0 and pool:
+        g.buff(g.rng.choice(pool), 1)
+
+@hook("end_turn", "evohulk")
+def _(g, c):
+    if g.energy[c.owner] > 0:
+        g.buff(c, 2)
+
+@hook("on_reveal", "evoshocker")
+def _(g, c):
+    if g.hand[c.owner]:
+        g.hand[c.owner][0].cost_mod -= 1
+
+@hook("cost_fn", "evoabomination")
+def _(g, c):
+    neg = g._acc().neg
+    return -sum(x.cut > 0 or neg.get(x.uid, 0) > 0 for x in g.allies(1 - c.owner))
+
+@hook("ongoing", "dazzler")
+def _(g, c, acc):
+    acc.card(c, 2 * sum(len(g.revealed(l, c.owner)) == 4 for l in range(3)))
+
+@hook("on_reveal", "legion")
+def _(g, c):
+    key = g.locs[c.loc].key
+    for l in range(3):
+        if l != c.loc and not g.gone(l):
+            g.set_location(l, key)
+
+@hook("ongoing_late", "lancelot")
+def _(g, c, acc):
+    for x in g.allies(c.owner):
+        if acc.power(x) > x.d.power:
+            acc.card(x, 1)
+
+@hook("ongoing", "tribunal", "superskrull", "howard", "stardust")
+def _(g, c, acc):
+    pass                                                # voir loc_power, rules_of, determinize et can_add
+
+@hook("after_play", "elsa")
+def _(g, c, x, p, l):
+    if p == c.owner and len(g.board[l][p]) > 3 and g.board[l][p][3] is x:
+        g.buff(x, 2)
+
+@hook("on_reveal", "thanosff")
+def _(g, c):
+    p, shots = c.owner, g.shots[c.owner]
+    g.shots[p] = []
+    for s in shots:                                     # espace, esprit, réalité, pouvoir, temps, âme
+        if s == 0:
+            g.buff(c, 1)
+            c.mark = g.turn
+        elif s == 1:
+            g.draw(p)
+        elif s == 2:
+            for x in _pick(g, g.others_here(c), lambda x: x.cost):
+                if g.can_add(c.loc, p):
+                    g.place(g.copy_card(x, p), c.loc)
+        elif s == 3:
+            g.buff(c, 3)
+        elif s == 4:
+            for x in g.hand[p]:
+                x.cost_mod -= 1
+        else:
+            g.destroy(_pick(g, g.revealed(c.loc, 1 - p), g.power))
+
+@hook("end_turn", "marvelboy")
+def _(g, c):
+    _afflict(g, [x for x in g.allies(c.owner) if x.base == 1], 3, 1)
+
+@hook("on_activate", "spiderham")
+def _(g, c):
+    pool = [x for x in g.hand[1 - c.owner] if not x.skill]
+    if pool:
+        x = g.rng.choice(pool)
+        x.silenced = True
+        g.dirty = True
+
+@hook("on_reveal", "gambitshang")
+def _(g, c):
+    side = g.board[c.loc][c.owner]
+    k = side.index(c)
+    if k >= 2:
+        if side[k - 2].revealed:
+            g.buff(c, max(0, g.power(side[k - 2]) - g.power(c)))
+        return
+    for _ in range(6):
+        pool = [x for x in g.deck[c.owner] if x.cost > 0]
+        if pool:
+            g.rng.choice(pool).cost_mod -= 1
+
+@hook("end_turn", "htfs")
+def _(g, c):
+    if not c.n and len(g.board[c.loc][c.owner]) == 4:
+        c.n = 1
+        g.buff(c, c.perm)
+    else:
+        g.buff(c, 1)
+
+@hook("end_turn", "thingfs")
+def _(g, c):
+    g.buff(c, 2)
+    foes = [x for x in g.revealed(c.loc, 1 - c.owner) if g.power(x) < g.power(c)]
+    if not c.n and foes and len(g.board[c.loc][c.owner]) == 4:
+        c.n = 1
+        g.destroy([g.rng.choice(foes)])
+
+@hook("on_activate", "iwfs")
+def _(g, c):
+    g.again[c.owner] += 1
+
+@hook("end_turn", "ssfs")
+def _(g, c):
+    pool = [x for x in g.others_here(c) if x.t.on_reveal and not x.silenced]
+    if pool and g.margin(c.loc, c.owner) > 0:
+        g.run_text(c, g.rng.choice(pool).t)
 
 
 POOL = [k for k, d in CARDS.items() if not d.token]

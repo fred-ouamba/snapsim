@@ -98,6 +98,23 @@ Textes : jetpunk.com, snapcomplete.com et snap.fan, 23 déc. 2026. Ce que les te
 - **Ice Cube** donne son énergie, puis regarde si le côté est plein.
 - **Cassandra Nova** n'a plus d'effet sur les sorts : ils n'ont pas de puissance.
 
+## High Evolutionary, First Steps et leurs decks
+Textes : jetpunk.com, snap.fan, untapped.gg, marvelsnapzone.com, 23 déc. 2026. Choix quand le texte ne tranche pas :
+- **High Evolutionary** donne avant la partie un texte à Wasp, Misty Knight, Shocker, Cyclops, The Thing, Abomination et Hulk de ton deck. Une de
+  ces cartes créée en cours de partie reste sans capacité. Evolved Abomination compte les cartes qui ont perdu de la puissance, même si elles en ont regagné.
+- **Invisible Woman First Steps** répète aussi les fins de tour en main (Galactus First Steps, Red Hulk, Evolved Hulk).
+- **Silver Surfer First Steps** copie une carte Révélation d'ici au hasard et joue ce texte une fois. Elle n'a ensuite plus de fin de tour
+  (réponse des développeurs : elle garde le texte et ne se déclenche pas plusieurs fois).
+- **The Thing First Steps** garde son coup unique tant qu'aucune carte adverse n'est assez faible.
+- **Thanos Fractured Frontier** charge un tir, au hasard parmi les 6 et avec répétition, quand une carte de ton deck de départ se révèle le tour de sa pioche.
+  L'IA ne sait pas combien de tirs l'adversaire a chargés.
+- **Living Tribunal** arrondit à l'entier inférieur et ignore les lieux détruits.
+- **Super-Skrull** a aussi les règles d'en face (Cosmo, Armor, Wong, Onslaught...), sauf les protections personnelles de Colossus.
+- **Stardust** bloque aussi l'échange de Lockjaw. **Lancelot** compare la puissance du moment à celle d'origine.
+- **Venus** s'ajoute à chaque gain permanent d'une carte en jeu, y compris les siens, pas aux bonus Continu.
+- **Elsa** : la carte qui remplit est celle posée à la 4e place. **Howard** : l'IA qui l'a en jeu connaît aussi la carte du dessus.
+- **Spider-Ham** retire la capacité, comme le ferait une Enchantress, sur une carte au hasard qui n'est pas un sort.
+
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*

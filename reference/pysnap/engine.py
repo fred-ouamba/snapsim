@@ -84,6 +84,7 @@ class Game:
         self.turn, self.nest, self.resolving = 0, 0, False
         self.deck = [[self.new_card(k, p) for k in d] for p, d in enumerate((deck0, deck1))]
         self.roster = [z[:] for z in self.deck]                     # les 12 cartes de départ, dans l'ordre de la liste
+        self.shots, self.again, self.loader = [[], []], [0, 0], [False, False]     # Thanos Fractured Frontier, Invisible Woman First Steps
         self.grave = [[], []]                                       # cartes détruites et pas revenues
         self.max_energy = [0, 0]                                    # énergie en plus à chaque tour
         for d in self.deck:
@@ -94,6 +95,7 @@ class Game:
             d.sort(key=lambda c: "opening_hand" in c.d.rules)       # le dessus du deck est à la fin
         for p in (0, 1):
             self.choose(p)
+            self.unlock(p)
         self.hand, self.discarded, self.staged = [[], []], [[], []], [[], []]
         self.board = [[[], []] for _ in range(3)]                   # board[lieu][joueur]
         self.locs = [LOCATIONS[k] for k in (locations or self.rng.sample(DRAFT, 3))]
@@ -146,6 +148,16 @@ class Game:
                 c.chosen = False
             for c in self.rng.sample(pool, min(6, len(pool))):
                 c.chosen = True
+
+    def unlock(self, p):
+        """Avant la partie : High Evolutionary donne un texte aux cartes qui n'en ont pas, Thanos Fractured Frontier prépare ses tirs."""
+        r = self.roster[p]
+        self.loader[p] = any("loader" in c.d.rules for c in r)
+        if any("unlocker" in c.d.rules for c in r):
+            from .carddefs import EVOLVED
+            for c in r:
+                if c.d.key in EVOLVED:
+                    c.t = CARDS[EVOLVED[c.d.key]]
 
     def can_draw(self, p):
         return len(self.hand[p]) < MAX_HAND and not any(c.has("no_draw") for c in self.hand[p])
@@ -217,7 +229,12 @@ class Game:
         return [k for k, c in enumerate(self.board[l][p]) if c in go] if go else []
 
     def can_add(self, l, p):
-        return len(self.board[l][p]) < SLOTS and not self.gone(l) and not self.has_rule(l, "lock_here")
+        return (len(self.board[l][p]) < SLOTS and not self.gone(l) and not self.has_rule(l, "lock_here")
+                and not self.no_add())
+
+    def no_add(self):
+        """Stardust : on ne pose une carte qu'en la jouant ou en la déplaçant."""
+        return any(self.has_rule(k, "no_add") for k in range(3))
 
     def gone(self, l):
         """Lieu détruit par Galactus : plus de cartes, plus de puissance."""
@@ -282,10 +299,17 @@ class Game:
             return True
         for p in sides:
             for c in self.board[l][p]:
-                if rule in c.t.rules and c.revealed and not c.silenced and (
+                if rule in self.rules_of(c) and c.revealed and not c.silenced and (
                         not c.t.is_ongoing or self.loc_mult(l)):
                     return True
         return False
+
+    def rules_of(self, c):
+        """Super-Skrull a aussi les règles continues d'en face, sauf les protections personnelles de Colossus."""
+        if c.t.key != "superskrull":
+            return c.t.rules
+        return {r for x in self.allies(1 - c.owner) if x.is_ongoing and x.t.key not in ("superskrull", "moonstone")
+                for r in x.t.rules} - {"indestructible", "no_reduce", "immovable"}
 
     def shield(self, p):
         return any(self.has_rule(l, "shield_front", (p,)) for l in range(3))
@@ -297,7 +321,7 @@ class Game:
         """Citadelle d'abord, puis chaque autre Onslaught double le total."""
         n = self.loc_mult(c.loc)
         for o in self.board[c.loc][c.owner]:
-            if o is not c and o.revealed and o.has("extra_ongoing_here"):
+            if o is not c and o.revealed and not o.silenced and "extra_ongoing_here" in self.rules_of(o):
                 n *= 2
         return n
 
@@ -334,6 +358,8 @@ class Game:
                             texts = [c.t] if c.t.key != "moonstone" else [
                                 a.t for a in self.board[l][p] if a is not c and a.revealed and a.is_ongoing and a.base <= 3
                                 and a.t.key != "moonstone"]
+                            if c.t.key == "superskrull":
+                                texts = [a.t for a in self.allies(1 - p) if a.is_ongoing and a.t.key not in ("superskrull", "moonstone")]
                             for t in texts:
                                 if t.ongoing:
                                     for _ in range(n):
@@ -354,7 +380,12 @@ class Game:
         return self._acc().power(c) if c.loc >= 0 else c.perm
 
     def loc_power(self, l, p):
-        return 0 if self.gone(l) else self._acc().total(l, p)
+        if self.gone(l):
+            return 0
+        if any(self.has_rule(k, "split_power", (p,)) for k in range(3)):      # The Living Tribunal
+            ls = [k for k in range(3) if not self.gone(k)]
+            return sum(self._acc().total(k, p) for k in ls) // len(ls)
+        return self._acc().total(l, p)
 
     def margin(self, l, p):
         """Avance de p sur le lieu (> 0 = il le gagne)."""
@@ -380,7 +411,12 @@ class Game:
     def gain(self, c, v):
         """Change la puissance de base, où que soit la carte. Les sorts n'en ont pas."""
         if not c.skill:
-            c.perm = max(-CAP, min(CAP, c.perm + v + 2 * (v > 0 and c.has("empowered"))))
+            more = 0
+            if v > 0:
+                more = 2 * c.has("empowered")
+                if c.revealed and self.on_board(c):
+                    more += sum(x.t.key == "venus" and not x.silenced for x in self.allies(c.owner))
+            c.perm = max(-CAP, min(CAP, c.perm + v + more))
             c.cut += max(0, -v)                         # pertes cumulées, pour Scorpion Brand New Day
             self.dirty = True
 
@@ -494,7 +530,7 @@ class Game:
         # Wong, ses copies et Kamar-Taj s'additionnent : 1 -> 2 fois, 2 -> 4, 3 -> 6. Le nombre est fixé ici :
         # si Wong est détruit par la première répétition, la suite a quand même lieu.
         k = int(self.open[c.loc] and "repeat_reveal_here" in self.locs[c.loc].rules)
-        k += sum(self.ongoing_times(w) for w in self.others_here(c) + [c] if w.has("repeat_reveal_here"))
+        k += sum(self.ongoing_times(w) for w in self.others_here(c) + [c] if not w.silenced and "repeat_reveal_here" in self.rules_of(w))
         for _ in range(2 * k or 1):
             if self.fuel <= 0 or not self.on_board(c) or not c.t.on_reveal:
                 return
@@ -539,7 +575,7 @@ class Game:
         if c.has("immovable") or not c.revealed:
             return []
         if (c.has("move_always") or (c.has("move_once") and not c.moved) or (c.has("move_twice") and c.n < 2)
-                or (c.t.key == "miek" and not c.silenced and c.mark == self.turn - 1)
+                or (c.t.key in ("miek", "thanosff") and not c.silenced and c.mark == self.turn - 1)
                 or (c.d.key == "capsshield" and any(a.t.key == "samwilson" and not a.silenced for a in self.allies(c.owner)))):
             t = {0, 1, 2}
         else:
@@ -628,6 +664,8 @@ class Game:
         for o in self.allies(p):
             if o is not c and o.t.before_reveal and not o.silenced:
                 o.t.before_reveal(self, o, c)
+        if self.loader[p] and c.quick == self.turn and not c.created:      # Quickdraw : Thanos charge un tir
+            self.shots[p].append(self.rng.randrange(6))
         self.trigger_reveal(c)
         for key, v in fx:
             if NEXT_FX[key][0] == "après" and self.on_board(c):
@@ -672,14 +710,16 @@ class Game:
             if self.open[l] and self.locs[l].end_turn:
                 self.locs[l].end_turn(self, l)
         for c in self.in_play():                        # ... puis cartes, dans l'ordre de révélation
-            if c.t.end_turn and not c.silenced and self.on_board(c):
-                c.t.end_turn(self, c)
+            for _ in range(1 + self.again[c.owner]):
+                if c.t.end_turn and not c.silenced and self.on_board(c):
+                    c.t.end_turn(self, c)
         for p in (self.priority, 1 - self.priority):    # Galactus First Steps et Red Hulk grandissent aussi en main
             for c in self.hand[p][:]:
-                if c.t.key in ("galactusfs", "redhulk") and not c.silenced:
-                    c.t.end_turn(self, c)
+                if c.t.key in ("galactusfs", "redhulk", "evohulk") and not c.silenced:
+                    for _ in range(1 + self.again[p]):
+                        c.t.end_turn(self, c)
         self.played_last_turn = [len(self.played_cards(p)) for p in (0, 1)]
-        self.unspent = self.energy[:]
+        self.unspent, self.again = self.energy[:], [0, 0]
         self.staged = [[], []]
         self.resolving, self.dirty = False, True
 
@@ -716,8 +756,9 @@ class Game:
         g.next_fx = [x[:] for x in self.next_fx]
         g.played_here = [x[:] for x in self.played_here]
         g.flags = dict(self.flags)
+        g.shots = [x[:] for x in self.shots]
         for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn", "unspent",
-                  "discard_count", "moved_count", "max_energy"):
+                  "discard_count", "moved_count", "max_energy", "again", "loader"):
             setattr(g, k, getattr(self, k)[:])
         g.rng = Rng(seed)
         if seed is None:
@@ -743,7 +784,11 @@ class Game:
             g.choose(o)
         g.energy[o], g.passed[o] = g.turn + g.max_energy[o], False
         top = g.deck[p][-1].cost if g.deck[p] and any(c.t.key == "monstro" for c in g.hand[p]) else None
+        known_top = g.deck[p][-1] if g.deck[p] and any(c.has("see_top") for c in g.allies(p)) else None
         g.rng.shuffle(g.deck[p])
+        if known_top is not None:                       # Howard the Duck la montre
+            i, top = g.deck[p].index(known_top), None
+            g.deck[p][i], g.deck[p][-1] = g.deck[p][-1], g.deck[p][i]
         if top is not None:                             # le coût de Monstro révèle celui de la carte du dessus
             i = g.rng.choice([i for i, c in enumerate(g.deck[p]) if c.cost == top])
             g.deck[p][i], g.deck[p][-1] = g.deck[p][-1], g.deck[p][i]

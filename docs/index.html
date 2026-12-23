@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
-<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 239 cartes, ou on regarde l'IA et des bots s'affronter, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Tout est dessiné comme des étiquettes de boîtes d'allumettes, en quelques encres sur une table bleu pétrole, et le motif de chaque carte vient de son effet. Un bouton copie la partie pour signaler une règle fausse.">
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 257 cartes, ou on regarde l'IA et des bots s'affronter, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Tout est dessiné comme des étiquettes de boîtes d'allumettes, en quelques encres sur une table bleu pétrole, et le motif de chaque carte vient de son effet. Un bouton copie la partie pour signaler une règle fausse.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="fonts.css">
@@ -168,7 +168,7 @@ footer{padding-bottom:30px;font-size:15px}
     <button class="big" id="keepit">Noter ce problème</button><p id="kept" role="status"></p><button class="big" id="copy">Tout copier pour Claude</button><button class="big" id="wipe">Effacer la liste</button></section>
 </aside>
 </main>
-<footer><fieldset id="looks"><legend>Couleur de la table</legend><button data-look="petrole" style="--c:#0e2e37;--i:#fff">Pétrole</button><button data-look="gris" style="--c:#dfe4e4;--i:#14161c">Gris clair</button><button data-look="jaune" style="--c:#f3b51f;--i:#14161c">Jaune</button></fieldset>L'IA s'est entraînée avec 231 des 239 cartes, sur 18 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 27 decks proposés. Les bots, eux, ne snappent ni ne fuient. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer><fieldset id="looks"><legend>Couleur de la table</legend><button data-look="petrole" style="--c:#0e2e37;--i:#fff">Pétrole</button><button data-look="gris" style="--c:#dfe4e4;--i:#14161c">Gris clair</button><button data-look="jaune" style="--c:#f3b51f;--i:#14161c">Jaune</button></fieldset>L'IA s'est entraînée avec 231 des 257 cartes, sur 18 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 33 decks proposés. Les bots, eux, ne snappent ni ne fuient. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -176,7 +176,7 @@ footer{padding-bottom:30px;font-size:15px}
 {
 const $=i=>document.getElementById(i), {CARDS,LOCS,DECKS,TRAINED}=window.DATA;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela',doomsday:'Doomsday (décembre 2026)',nimrod:'Nimrod Galactus',galacti:'Zombie Galacti',khonshu:'Défausse Khonshu',shaw:'Surfer Sebastian Shaw',darkhawk:'Darkhawk et rochers',widow:'Darkhawk Black Widow',batroc:'Move Batroc',stomper:'Move Hydra Stomper',merlin:'Merlin et sorts',bullseye:'Bullseye',scorpion:'Scorpion BND'};
+const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela',doomsday:'Doomsday (décembre 2026)',nimrod:'Nimrod Galactus',galacti:'Zombie Galacti',khonshu:'Défausse Khonshu',shaw:'Surfer Sebastian Shaw',darkhawk:'Darkhawk et rochers',widow:'Darkhawk Black Widow',batroc:'Move Batroc',stomper:'Move Hydra Stomper',merlin:'Merlin et sorts',bullseye:'Bullseye',scorpion:'Scorpion BND',highevo:'High Evolutionary',dazzler:'Patriot Dazzler',doom4:'Doom à 4',tribunal:'Living Tribunal',elsa:'Elsa et petites cartes',firststeps:'First Steps'};
 /* ---- les étiquettes : chaque dessin vient de ce que fait la carte ----
    fond = quand elle agit ; motif = son effet ; variantes, nombre d'éléments et deuxième encre = la carte elle-même */
 const INK={k:'#14161c',w:'#f6f3ea',r:'#e0391f',y:'#f3b51f',g:'#13795a',b:'#2457b8',p:'#9fd0ee',s:'#b9c0bd'};
@@ -294,6 +294,7 @@ function draw(){
     return `<div class="loc${v.done&&v.fled<0?l.lead>0?' won':l.lead<0?' lost':'':''}${GONE===l.k?' gone':''}"><div class="side">${opp.join('')}</div><button class="plate ${l.k?'':'shut'}" data-l="${i}">${l.k?land(l.k):''}<i class="${l.lead<0?'lead':''}" aria-label="${N(1)}">${l.pw[1]}</i><b>${esc(n)}</b><span>${esc(t)}</span><i class="me ${l.lead>0?'lead':''}" aria-label="${N(0)}">${l.pw[0]}</i></button><div class="side">${me.join('')}</div></div>`}).join('');
   const whose=p=>watching()?`<p class="whose">${N(p)} : <b>${WHO[who[p]]}</b>, ${esc(names[p])}</p>`:'';
   $('hand').innerHTML=whose(0)+v.hand.map(c=>card(c,'hand')).join('');$('hand').setAttribute('aria-label',watching()?'Main du joueur 1':'Ta main');
+  if(v.top!=null)$('hand').insertAdjacentHTML('beforeend',`<p class="whose">Prochaine carte de ${watching()?'son':'ton'} deck : <b>${esc(CARDS[v.top][0])}</b></p>`);
   $('hand2').innerHTML=v.hand2?whose(1)+v.hand2.map(c=>card(c,'hand2')).join(''):'';
   drawLost();drawOver();
   $('end').disabled=$('undo').disabled=$('flee').disabled=busy||v.done;$('snap').disabled=busy||v.done||v.snapped[0];
@@ -318,10 +319,10 @@ function info(c,l){
   let h='';
   if(l!=null){const [n,t]=LOCS[view.locs[l].k];h=`<div><h2>${esc(n)}</h2><p>${esc(t)}</p></div>`}
   else if(c){const [n,t,cost,pw]=CARDS[c.d],x=[];
-    if(c.t!==c.d)x.push('Texte copié de '+CARDS[c.t][0]+' : '+CARDS[c.t][1]);
+    if(c.t!==c.d)x.push((CARDS[c.t][0]==='Evolved '+n?'Capacité débloquée : ':'Texte copié de '+CARDS[c.t][0]+' : ')+CARDS[c.t][1]);
     if(c.s)x.push('Capacité retirée.');if(c.used)x.push('Déjà activée.');
     if(c.c!==cost||c.p!==pw)x.push(`À l'origine : coût ${cost}, puissance ${pw}.`);
-    $('info').style.setProperty('--k',KIND(t));h=`${burst(c.d)}<div><h2>${esc(n)}</h2><p>Coût ${c.c}, puissance ${c.p}</p><p>${esc(t&&t!=='jeton'?t:'Sans capacité')}</p>${x.map(s=>`<p>${esc(s)}</p>`).join('')}</div>${c.act&&!busy&&!watching()?`<button class="big go" data-a="${c.act}">Activer</button>`:''}`}
+    $('info').style.setProperty('--k',KIND(t));h=`${burst(c.d)}<div><h2>${esc(n)}</h2><p>Coût ${c.c}, puissance ${c.p}</p><p>${CARDS[c.t][0]==='Evolved '+n?'':esc(t&&t!=='jeton'?t:'Sans capacité')}</p>${x.map(s=>`<p>${esc(s)}</p>`).join('')}</div>${c.act&&!busy&&!watching()?`<button class="big go" data-a="${c.act}">Activer</button>`:''}`}
   else if(watching())h='<div><p>Touche une carte ou un lieu pour lire son effet. Chaque joueur choisit son tour sans voir le jeu de l\'autre.</p></div>';
   else h='<div><p>Touche une carte de ta main, puis « Poser ici ». Touche une carte ou un lieu pour lire son effet.</p></div>';
   $('info').innerHTML=h}

@@ -2382,6 +2382,231 @@ window.DATA={
 "icecube",
 1,
 "debut_de_tour donne_energie jeton"
+],
+[
+"High Evolutionary",
+"Début de partie : tes cartes sans capacité en gagnent une",
+4,
+7,
+"highevo",
+0,
+"aime_les_sans_capacite grosse_carte_nue"
+],
+[
+"Dazzler",
+"Continu : +2 par lieu plein de ton côté",
+2,
+2,
+"dazzler",
+0,
+"en_continu puissance_soi aime_jouer_beaucoup depend_du_placement"
+],
+[
+"Legion",
+"Révélation : remplace les autres lieux par celui-ci",
+5,
+7,
+"legion",
+0,
+"quand_revelee change_de_lieu"
+],
+[
+"Lancelot",
+"Continu : +1 à tes cartes dont la puissance a augmenté",
+4,
+6,
+"lancelot",
+0,
+"en_continu puissance_allies"
+],
+[
+"The Living Tribunal",
+"Continu : répartit ta puissance totale à parts égales entre les lieux",
+6,
+9,
+"tribunal",
+0,
+"en_continu puissance_lieu"
+],
+[
+"Super-Skrull",
+"Continu : a les effets Continu de toutes les cartes adverses",
+4,
+2,
+"superskrull",
+0,
+"en_continu copie_texte depend_du_deck_adverse"
+],
+[
+"Howard the Duck",
+"Continu : tu vois la carte du dessus de ton deck",
+1,
+2,
+"howard",
+0,
+"en_continu fouille_deck"
+],
+[
+"Elsa Bloodstone",
+"Quand tu joues une carte qui remplit ton côté d'un lieu : +2 à cette carte",
+3,
+5,
+"elsa",
+0,
+"quand_carte_jouee puissance_allies aime_jouer_beaucoup"
+],
+[
+"Stardust",
+"Continu : aucune carte ne peut être ajoutée sur un lieu, sauf en la jouant ou en la déplaçant",
+4,
+5,
+"stardust",
+0,
+"en_continu bloque_un_lieu"
+],
+[
+"Thanos Fractured Frontier",
+"Révélation : tire ses Infinity Shots. Il en charge un quand tu joues une carte le tour où tu la pioches",
+5,
+7,
+"thanosff",
+0,
+"quand_revelee quickdraw puissance_soi pioche detruit_adverses reduit_ses_couts ajoute_plateau aime_jouer_beaucoup"
+],
+[
+"Marvel Boy",
+"Fin de tour : +1 à 3 de tes cartes à 1",
+3,
+2,
+"marvelboy",
+0,
+"fin_de_tour puissance_allies aime_les_cartes_a_1"
+],
+[
+"Venus",
+"Quand une de tes cartes en jeu gagne de la puissance pour de bon : +1 de plus",
+3,
+2,
+"venus",
+0,
+"quand_renforcee puissance_allies"
+],
+[
+"Spider-Ham",
+"Activation : retire la capacité d'une carte de la main adverse",
+1,
+1,
+"spiderham",
+0,
+"quand_activee retire_capacites"
+],
+[
+"Gambit & Shang-Chi Doomsday",
+"Révélation : au premier rang, -6 de coût répartis dans ton deck ; au second rang, monte à la puissance de la carte devant lui",
+3,
+3,
+"gambitshang",
+0,
+"quand_revelee reduit_ses_couts puissance_soi depend_du_placement"
+],
+[
+"Human Torch First Steps",
+"Fin de tour : +1. Une fois par partie, si ton côté est plein, double plutôt sa puissance",
+3,
+2,
+"htfs",
+0,
+"fin_de_tour puissance_soi depend_du_placement"
+],
+[
+"Invisible Woman First Steps",
+"Activation : ce tour-ci, tes effets de fin de tour se répètent",
+3,
+3,
+"iwfs",
+0,
+"quand_activee repete_effets"
+],
+[
+"Silver Surfer First Steps",
+"Fin de tour : si tu gagnes ce lieu avec une carte Révélation, copie son texte",
+3,
+5,
+"ssfs",
+0,
+"fin_de_tour copie_texte aime_les_revelations"
+],
+[
+"The Thing First Steps",
+"Fin de tour : +2. Une fois par partie, si ton côté est plein, détruit ici une carte adverse plus faible",
+5,
+6,
+"thingfs",
+0,
+"fin_de_tour puissance_soi detruit_adverses depend_du_placement"
+],
+[
+"Evolved Wasp",
+"Révélation : -1 à une carte adverse ici",
+0,
+1,
+"evowasp",
+1,
+"quand_revelee affaiblit_adverse jeton"
+],
+[
+"Evolved Misty Knight",
+"Fin de tour : +1 à une autre de tes cartes s'il te reste de l'énergie",
+1,
+3,
+"evomisty",
+1,
+"fin_de_tour puissance_allies jeton"
+],
+[
+"Evolved Shocker",
+"Révélation : -1 de coût à la carte la plus à gauche de ta main",
+2,
+4,
+"evoshocker",
+1,
+"quand_revelee reduit_ses_couts jeton"
+],
+[
+"Evolved Cyclops",
+"Fin de tour : -1 à 2 cartes adverses ici s'il te reste de l'énergie",
+3,
+5,
+"evocyclops",
+1,
+"fin_de_tour affaiblit_adverse jeton"
+],
+[
+"Evolved The Thing",
+"Révélation : -1 à 3 cartes adverses ici",
+4,
+7,
+"evothing",
+1,
+"quand_revelee affaiblit_adverse jeton"
+],
+[
+"Evolved Abomination",
+"Coûte 1 de moins par carte adverse affaiblie",
+5,
+9,
+"evoabomination",
+1,
+"cout_variable jeton"
+],
+[
+"Evolved Hulk",
+"Fin de tour : +2 s'il te reste de l'énergie, même en main",
+6,
+14,
+"evohulk",
+1,
+"fin_de_tour puissance_soi jeton"
 ]
 ],
 "LOCS": [
@@ -3048,6 +3273,90 @@ window.DATA={
 "scorpionbnd",
 "doctordoomdoomsday",
 "onslaught"
+],
+"highevo": [
+"sunspot",
+"mistyknight",
+"armor",
+"scorpion",
+"shocker",
+"cyclops",
+"shangchi",
+"highevo",
+"thing",
+"enchantress",
+"abomination",
+"hulk"
+],
+"dazzler": [
+"antman",
+"squirrelgirl",
+"mistyknight",
+"dazzler",
+"armor",
+"mystique",
+"patriot",
+"cosmo",
+"kazar",
+"bluemarvel",
+"ultron",
+"onslaught"
+],
+"doom4": [
+"antipolarmagneto",
+"arthurpendragon",
+"captainbritain",
+"cosmicghostrider",
+"doctordoom2099",
+"doctordoom",
+"doctordoomdoomsday",
+"ironlad",
+"lancelot",
+"legion",
+"mordred",
+"sirpercy"
+],
+"tribunal": [
+"howard",
+"ravonna",
+"mystique",
+"magik",
+"wave",
+"jubilee",
+"superskrull",
+"ironlad",
+"ironman",
+"sera",
+"onslaught",
+"tribunal"
+],
+"elsa": [
+"adamwarlock",
+"americachavez",
+"elsa",
+"janefosterff",
+"marvelboy",
+"nicominoru",
+"nightcrawler",
+"spiderham",
+"spidermanbnd",
+"stardust",
+"thanosff",
+"venus"
+],
+"firststeps": [
+"sunspot",
+"htfs",
+"venus",
+"iwfs",
+"mffs",
+"doctordoom2099",
+"ironlad",
+"cosmicghostrider",
+"thingfs",
+"sandman",
+"doctordoom",
+"galactusfs"
 ]
 },
 "TRAINED": [

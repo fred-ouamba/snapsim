@@ -233,7 +233,7 @@ def test_fuzz_all_cards_and_clone():
             assert all(c.owner == p and c.loc == l for l in range(3) for p in (0, 1) for c in g.board[l][p])
             seen_cards |= {c.d.key for c in g.allies(0) + g.allies(1)}
             seen_locs |= {x.key for x, o in zip(g.locs, g.open) if o}
-    assert {k for k, c in CARDS.items() if "skill" not in c.rules and k != "khonshufull"} <= seen_cards and set(DRAFT) <= seen_locs
+    assert {k for k, c in CARDS.items() if "skill" not in c.rules and k != "khonshufull" and k[:3] != "evo"} <= seen_cards and set(DRAFT) <= seen_locs
 
 def test_greedy_beats_random():
     wins = sum(play_game(DECKS["ongoing"], DECKS["ongoing"], GreedyAgent(s), RandomAgent(s), s).winner == 0
@@ -973,3 +973,94 @@ def test_scorpionbnd(g):
     s = put(g, "scorpionbnd", 0, 2); g.dirty = True; assert g.power(e) == w + 1 - 2   # seules les pertes doublent
     put(g, "onslaught", 0, 2); g.dirty = True; assert g.power(e) == w + 1 - 6         # deux fois : pertes x4
     s.silenced = True; g.dirty = True; assert g.power(e) == w + 1
+
+def deck_with(*ks):
+    return list(ks) + [k for k in DECKS["destroy"] if k not in ks][:12 - len(ks)]
+
+def test_high_evolutionary():
+    g = Game(deck_with("highevo", "wasp", "hulk", "mistyknight"), deck_with("wasp"), 0, ["ruins"] * 3)
+    t = {c.d.key: c.t.key for c in g.roster[0]}
+    assert t["wasp"] == "evowasp" and t["hulk"] == "evohulk" and t["highevo"] == "highevo"
+    assert all(c.t is c.d for c in g.roster[1])
+
+def evo(g, key, ev, p=0, l=0):
+    c = put(g, key, p, l); c.t = CARDS[ev]; return c
+
+def test_evolved(g):
+    e = [put(g, "colossus" if i == 9 else "thing", 1, 0) for i in range(3)]; w = e[0].perm
+    m, h, y = evo(g, "mistyknight", "evomisty"), evo(g, "hulk", "evohulk", 0, 1), evo(g, "cyclops", "evocyclops")
+    p = [x.perm for x in (m, h, y)]; g.energy[0] = 0; g.resolve(); assert [x.perm for x in (m, h, y)] == p
+    g.energy[0] = 1; k = hand(g, 0, "hulk")[0]; k.t = CARDS["evohulk"]; q = k.perm; g.resolve()
+    assert k.perm == q + 2 and h.perm + y.perm == p[1] + p[2] + 3 and sum(w - x.perm for x in e) == 2
+    a = g.new_card("abomination", 0); a.t = CARDS["evoabomination"]; assert g.cost(a) == a.base - 2
+
+def test_dazzler_lancelot(g):
+    d = put(g, "dazzler"); assert g.power(d) == 2
+    for _ in range(3): put(g, "wasp", 0, 0)
+    assert g.power(d) == 4
+    l = put(g, "lancelot", 0, 1); w = g.board[0][0][1]; assert g.power(d) == 5 and g.power(w) == 1 and g.power(l) == 6
+    g.buff(w, 1); assert g.power(w) == 3
+
+def test_legion(g):
+    g.set_location(1, "limbo"); play(g, ("legion", 0, 1)); assert [x.key for x in g.locs] == ["limbo"] * 3
+
+def test_tribunal(g):
+    put(g, "hulk"), put(g, "ironman", 0, 0); t = put(g, "tribunal", 0, 1)
+    tot = 2 * (CARDS["hulk"].power + g.power(g.board[0][0][1])) + 9
+    assert [g.loc_power(l, 0) for l in range(3)] == [tot // 3] * 3 and g.loc_power(0, 1) == 0
+    t.silenced = g.dirty = True; assert g.loc_power(2, 0) == 0
+
+def test_superskrull(g):
+    put(g, "ironman", 1, 0), put(g, "klaw", 1, 2), put(g, "cosmo", 1, 2); s = put(g, "superskrull", 0, 1)
+    assert g.loc_power(1, 0) == 2 * s.perm and g.loc_power(2, 0) == 6
+    e = put(g, "thing", 1, 1); play(g, ("elektra", 0, 1), ("yondu", 0, 1)); assert g.has_rule(1, "no_reveal_here")
+
+def test_howard(g):
+    put(g, "howard"); top = g.deck[0][-1].uid
+    assert all(g.determinize(0, s).deck[0][-1].uid == top for s in range(20))
+    assert len({g.determinize(1, s).deck[0][-1].uid for s in range(20)}) > 1
+
+def test_elsa(g):
+    put(g, "elsa", 0, 1); [put(g, "wasp") for _ in range(2)]
+    play(g, ("antman", 0, 0), ("thing", 0, 0)); a, b = g.board[0][0][2:]; assert b.perm == CARDS["thing"].power + 2 and a.perm == CARDS["antman"].power
+
+def test_stardust(g):
+    s = put(g, "stardust", 1, 2); g.spawn("wasp", 0, 0); assert len(g.board[0][0]) == 0
+    w = play(g, ("wasp", 0, 0)); assert g.on_board(w) and g.move(w, 1)
+    s.silenced = g.dirty = True; put(g, "wasp"); assert len(g.board[0][0]) == 1
+
+def test_thanosff():
+    g = Game(deck_with("thanosff"), deck_with("wasp"), 0, ["ruins"] * 3)
+    c = next(c for c in g.hand[0] + g.deck[0] if c.d.key != "thanosff")
+    for z in (g.hand[0], g.deck[0]):
+        if c in z: z.remove(c)
+    c.quick, c.loc = g.turn, 0; g.board[0][0].append(c); g.staged[0] = [(c, None)]; g.resolve(); assert len(g.shots[0]) == 1
+    g.shots[0] = [3, 0, 4, 2]; g.board[1][0] = []; put(g, "wasp", 0, 1); h = hand(g, 0, "hulk")[0]
+    t = play(g, ("thanosff", 0, 1)); assert t.perm == 11 and h.cost == 5 and g.shots[0] == []
+    assert [x.d.key for x in g.board[1][0]] == ["wasp", "thanosff", "wasp"]
+    g.turn += 1; assert g._move_targets(t)
+
+def test_marvelboy_venus(g):
+    put(g, "marvelboy", 0, 2); v = put(g, "venus", 0, 2); ones = [put(g, "antman", 0, l) for l in (0, 0, 1, 1)]; p = ones[0].perm
+    g.resolve(); assert sorted(x.perm - p for x in ones) == [0, 2, 2, 2]
+    g.buff(v, 2); assert v.perm == 5
+
+def test_spiderham(g):
+    s = put(g, "spiderham"); x, = hand(g, 1, "hulk"); g.staged[0] = [(s, 3)]; g.resolve(); assert x.silenced
+
+def test_gambitshang(g):
+    n = sum(c.cost for c in g.deck[0]); play(g, ("gambitshang", 0, 0)); assert sum(c.cost for c in g.deck[0]) == n - 6
+    put(g, "hulk", 0, 1), put(g, "wasp", 0, 1)
+    assert play(g, ("gambitshang", 0, 1)).perm == CARDS["hulk"].power and play(g, ("gambitshang", 0, 1)).perm == 3
+
+def test_first_steps(g):
+    t = put(g, "htfs"); g.resolve(); assert t.perm == 3
+    [put(g, "wasp") for _ in range(3)]; g.resolve(); assert t.perm == 6; g.resolve(); assert t.perm == 7
+    i = put(g, "iwfs", 0, 1); g.staged[0] = [(i, 3)]; g.resolve(); assert t.perm == 9; g.resolve(); assert t.perm == 10
+    b = put(g, "thingfs", 0, 2); e, f = put(g, "hulk", 1, 2), put(g, "wasp", 1, 2); g.resolve(); assert b.perm == 8 and g.on_board(f)
+    [put(g, "wasp", 0, 2) for _ in range(3)]; g.resolve(); assert b.perm == 10 and g.on_board(e) and not g.on_board(f)
+
+def test_silver_surfer_first_steps(g):
+    s = put(g, "ssfs"); put(g, "silversurfer"); x = put(g, "thing", 1, 0); y = put(g, "thing", 1, 0); g.resolve(); assert s.t.key == "ssfs"
+    g.board[0][1].clear(); g.dirty = True; n = g.board[0][0][1].perm; g.resolve()
+    assert s.t.key == "silversurfer" and g.board[0][0][1].perm > n
