@@ -50,6 +50,7 @@ def main():
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--ent", type=float, default=0.015)
+    ap.add_argument("--hide-ids", type=float, default=0.0, help="part des cartes réduites à leurs étiquettes, à chaque collecte")
     ap.add_argument("--past", type=float, default=0.25, help="part des parties contre d'anciennes versions")
     ap.add_argument("--eval-every", type=float, default=150, help="secondes")
     ap.add_argument("--eval-only", action="store_true")
@@ -96,6 +97,7 @@ def main():
         old = past[rng.integers(len(past))] if past else None
         B = {k: [] for k in KEYS}
         P, A, LP, V, R, D, OLD = [], [], [], [], [], [], []
+        net.hide_ids(a.hide_ids)
         # ---- collecte
         for _ in range(T):
             to = to_torch(o)
@@ -158,6 +160,7 @@ def main():
                 S.append([vl.item(), ent.item(), (LP[b] - lp).mean().item()])
             if np.mean([s[2] for s in S[-3:]]) > 0.03:
                 break
+        net.hide_ids(0)
         st["it"] += 1
         st["decisions"] += n * T
         now = time.time()

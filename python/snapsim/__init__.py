@@ -20,6 +20,7 @@ Actions : 0-20 jouer (main*3 + lieu), 21 fin de tour, 22 snap, 23 fuite,
 """
 import json
 from pathlib import Path
+import numpy as np
 from ._core import (Game, VecEnv, Brain, play_many, CARD_KEYS, LOC_KEYS, DRAFT_LOCS,
                     N_ACTIONS, N_CARDS_OBS, N_FEATS, N_LOC_FEATS, N_GLOB)
 from .decks import DECKS, STARTER, CLASSIC, TRAIN, HELD_OUT
@@ -27,4 +28,7 @@ from .decks import DECKS, STARTER, CLASSIC, TRAIN, HELD_OUT
 CARDS = {c["key"]: c for c in json.loads((Path(__file__).parent / "cards.json").read_text(encoding="utf-8"))}
 POOL = [k for k, c in CARDS.items() if not c["token"]]
 N_CARD_IDS, N_LOC_IDS = len(CARD_KEYS), len(LOC_KEYS)
+# Étiquettes d'effet de chaque carte (cards.json), une ligne par index de carte.
+TAGS = sorted({t for c in CARDS.values() for t in c["tags"]})
+TAG_MATRIX = np.array([[False] * len(TAGS)] + [[t in c["tags"] for t in TAGS] for c in CARDS.values()], np.float32)
 END_TURN, SNAP, RETREAT = 21, 22, 23

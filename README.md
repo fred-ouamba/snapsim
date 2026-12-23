@@ -85,8 +85,17 @@ Ces améliorations sont dans la réflexion en Rust (`src/search.rs`), pas encore
 - `reference/pysnap` : le même moteur en Python, lent mais lisible
 - `tests/test_parity.py` : joue les mêmes parties sur les deux moteurs et compare tout après chaque coup
 
+## Étiquettes d'effet
+Chaque carte de `cards.json` a des étiquettes (`tags`, 67 en tout) : quand l'effet se produit et ce qu'il fait. Le vecteur
+d'une carte = ce qui lui est propre + la somme de ses étiquettes, donc une carte nouvelle ne part pas de zéro.
+`tests/test_tags.py` vérifie que les étiquettes collent au code. À l'entraînement, `--hide-ids 0.15` cache l'identité de
+15 % des cartes à chaque collecte, pour forcer le modèle à apprendre ce que valent les étiquettes.
+
+Effet pas encore prouvé : appliquées après coup à v2, elles ne font pas mieux que de simples vecteurs nuls (39,1 % contre
+38,7 % face au glouton sur HELD_OUT, 34,2 % sans rien, marge ±1,1). Il faut un entraînement complet avec pour juger.
+
 ## Ajouter une carte
-1. Une ligne **à la fin** de `cards.json` (l'ordre donne l'index appris par le modèle). Le début du texte dit au moteur
+1. Une ligne **à la fin** de `cards.json`, avec ses étiquettes (l'ordre donne l'index appris par le modèle). Le début du texte dit au moteur
    quoi appeler : « Révélation », « Continu », « Activation ».
 2. L'effet dans `reference/pysnap/carddefs.py`, avec un test dans `tests/test_rules.py`.
 3. L'effet dans `src/cards.rs` : un bras `k::MA_CARTE => ...`.

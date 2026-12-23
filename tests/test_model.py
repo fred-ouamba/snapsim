@@ -46,3 +46,27 @@ def test_rust_network_matches_pytorch():
                 seen += (np.flatnonzero(ok) >= 24).any()
                 g.act(p, int(rng.choice(np.flatnonzero(ok))))
     assert seen > 50
+
+def test_tags_reach_the_rust_network_and_new_cards():
+    """Identité cachée ou carte nouvelle : seules les étiquettes comptent, en Python comme dans l'export Rust."""
+    from snapsim import Brain, CARDS, Game, DECKS
+    net = M.Net()
+    torch.nn.init.normal_(net.tag_card); torch.nn.init.normal_(net.tag_text)
+    net.hide_ids(1.0)
+    a, b = (M.CARD_KEYS.index(k) for k in ("carnage", "venom"))
+    assert CARDS["carnage"]["tags"] == CARDS["venom"]["tags"] and torch.equal(net.tables()[0][a], net.tables()[0][b])
+    g = Game(DECKS["destroy"], DECKS["zoo"], 5)
+    lg, _ = net(M.to_torch(g.obs(0, False)))
+    r = np.array(Brain(list(M.export(net, None))).eval(g, 0)[0])
+    ok = np.isfinite(r)
+    assert np.abs(r[ok] - lg[0].detach().numpy()[ok]).max() < 0.05
+    net.hide_ids(0)
+    assert not torch.equal(net.tables()[0][a], net.tables()[0][b])
+
+def test_spread_tags_keeps_learned_cards():
+    net, _ = M.load(V1)
+    learned = {k for d in STARTER.values() for k in d}
+    ix = [M.CARD_KEYS.index(k) for k in learned]
+    before = [t[ix].clone() for t in net.tables()]
+    M.spread_tags(net, learned)
+    assert all(torch.allclose(x, t[ix], atol=1e-4) for x, t in zip(before, net.tables()))

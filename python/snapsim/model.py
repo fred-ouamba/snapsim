@@ -1,8 +1,13 @@
 """Petit réseau politique + valeur. Chaque carte et chaque lieu a son vecteur appris ; les actions sont notées à partir
-des vecteurs de la carte et du lieu concernés, donc le modèle s'étend à de nouvelles cartes sans changer de forme."""
+des vecteurs de la carte et du lieu concernés, donc le modèle s'étend à de nouvelles cartes sans changer de forme.
+
+Le vecteur d'une carte = ce qui lui est propre + la somme de ses étiquettes d'effet (cards.json). Une carte ajoutée après
+l'entraînement part donc de ses étiquettes, au lieu de zéro."""
+import numpy as np
 import torch
 import torch.nn as nn
-from . import N_CARD_IDS, N_LOC_IDS, N_FEATS, N_LOC_FEATS, N_GLOB, CARD_KEYS, LOC_KEYS
+import torch.nn.functional as F
+from . import N_CARD_IDS, N_LOC_IDS, N_FEATS, N_LOC_FEATS, N_GLOB, CARD_KEYS, LOC_KEYS, TAGS, TAG_MATRIX
 
 KEYS = ("card_ids", "text_ids", "card_feats", "loc_ids", "loc_feats", "glob", "mask")
 
@@ -21,6 +26,8 @@ class Net(nn.Module):
         self.card = nn.Embedding(N_CARD_IDS, d, padding_idx=0)
         self.text = nn.Embedding(N_CARD_IDS, d, padding_idx=0)
         self.loc = nn.Embedding(N_LOC_IDS, d)
+        self.tag_card = nn.Parameter(torch.zeros(len(TAGS), d))
+        self.tag_text = nn.Parameter(torch.zeros(len(TAGS), d))
         self.feat = nn.Linear(N_FEATS, d)
         self.zone = nn.Parameter(torch.zeros(3, d))             # main, mon plateau, plateau adverse
         self.card_mlp = mlp(d, d, d)
@@ -40,17 +47,29 @@ class Net(nn.Module):
                 m[-1].weight.mul_(0.01)
             self.misc.weight.mul_(0.01)
         self.register_buffer("pos", torch.eye(3))
+        self.register_buffer("tags", torch.from_numpy(TAG_MATRIX), persistent=False)
+        self.register_buffer("known", torch.ones(N_CARD_IDS, 1), persistent=False)
+
+    def hide_ids(self, p=0.0):
+        """Cache l'identité d'une part des cartes : il ne reste que leurs étiquettes. Oblige à apprendre ce qu'elles valent.
+        À fixer pour toute une collecte et sa mise à jour, puis remettre à 0."""
+        self.known.copy_((torch.rand_like(self.known) >= p).float())
+
+    def tables(self):
+        """Vecteur complet de chaque carte (identité, texte)."""
+        return self.card.weight * self.known + self.tags @ self.tag_card, self.text.weight * self.known + self.tags @ self.tag_text
 
     def forward(self, o):
         n = o["glob"].shape[0]
         ids, txt = o["card_ids"], o["text_ids"]
+        card, text = self.tables()
         live = ids[:, :31]
-        x = self.card(live) + self.text(txt[:, :31]) + self.feat(o["card_feats"][:, :31])
+        x = F.embedding(live, card) + F.embedding(txt[:, :31], text) + self.feat(o["card_feats"][:, :31])
         x = x + self.zone.repeat_interleave(torch.tensor([7, 12, 12]), 0)
         x = (x + self.card_mlp(x)) * (live > 0).unsqueeze(-1)
         hand, mine, opp = x[:, :7], x[:, 7:19].view(n, 3, 4, -1), x[:, 19:31].view(n, 3, 4, -1)
-        deck = self.card(ids[:, 31:51]).sum(1) * 0.2
-        pile = self.card(ids[:, 51:]).sum(1) * 0.2
+        deck = F.embedding(ids[:, 31:51], card).sum(1) * 0.2
+        pile = F.embedding(ids[:, 51:], card).sum(1) * 0.2
         l = torch.cat([self.loc(o["loc_ids"]), mine.sum(2) * 0.5, opp.sum(2) * 0.5, o["loc_feats"],
                        self.pos.expand(n, 3, 3)], -1)
         l = self.loc_mlp(l)                                     # (n, 3, d)
@@ -84,7 +103,7 @@ def choose(net, o, greedy=False):
 
 
 def save(net, path, **extra):
-    torch.save(dict(cfg=net.cfg, state=net.state_dict(), cards=CARD_KEYS, locs=LOC_KEYS, **extra), path)
+    torch.save(dict(cfg=net.cfg, state=net.state_dict(), cards=CARD_KEYS, locs=LOC_KEYS, tags=TAGS, **extra), path)
 
 
 def load(path):
@@ -94,7 +113,14 @@ def load(path):
         raise ValueError("l'ordre des cartes ou des lieux a changé depuis l'entraînement")
     net = Net(**ck["cfg"])
     new = net.state_dict()
+    n = len(ck["cards"])
+    new["card.weight"][n:] = new["text.weight"][n:] = 0         # cartes ajoutées depuis : leurs étiquettes seulement
     for k, v in ck["state"].items():
+        if k in ("tag_card", "tag_text"):                       # rangées par nom : on peut en ajouter ou en retirer
+            for t, row in zip(ck.get("tags", []), v):
+                if t in TAGS:
+                    new[k][TAGS.index(t)] = row
+            continue
         new[k][tuple(slice(0, s) for s in v.shape)] = v
     net.load_state_dict(new)
     return net, ck
@@ -102,8 +128,8 @@ def load(path):
 
 def export(net, path):
     """Poids au format lu par src/nn.rs (demi-précision), pour la page web."""
-    import numpy as np
     s = {k: v.detach().numpy() for k, v in net.state_dict().items()}
+    s["card.weight"], s["text.weight"] = (t.detach().numpy() for t in net.tables())    # étiquettes déjà ajoutées
     order = ["card.weight", "text.weight", "loc.weight", "zone"]
     lin = ["feat", "card_mlp.0", "card_mlp.2", "loc_mlp.0", "loc_mlp.2", "trunk.0.0", "trunk.0.2", "q_play", "q_move", "q_act",
            "pair.0", "pair.2", "move.0", "move.2", "act.0", "act.2", "misc", "value.0", "value.2"]
@@ -113,3 +139,18 @@ def export(net, path):
     if path:
         open(path, "wb").write(data)
     return data
+
+
+@torch.no_grad()
+def spread_tags(net, learned, ridge=3.0):
+    """Pour un modèle entraîné avant les étiquettes : déduit la valeur de chaque étiquette à partir des cartes déjà
+    apprises (`learned`, des clés, jetons compris), puis donne ce vecteur estimé aux autres. Les cartes apprises ne changent pas."""
+    ix = torch.tensor(sorted(CARD_KEYS.index(k) for k in learned))
+    rest = torch.ones(N_CARD_IDS, dtype=torch.bool)
+    rest[ix] = rest[0] = False
+    for emb, tag in ((net.card, net.tag_card), (net.text, net.tag_text)):
+        X, Y = net.tags[ix], emb.weight[ix] + net.tags[ix] @ tag
+        W = torch.linalg.solve(X.T @ X + ridge * torch.eye(X.shape[1]), X.T @ Y)
+        tag.copy_(W)
+        emb.weight[ix] = Y - X @ W
+        emb.weight[rest] = 0
