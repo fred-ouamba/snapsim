@@ -3,6 +3,10 @@ pub mod cards;
 pub mod engine;
 pub mod env;
 pub mod locations;
+pub mod nn;
+pub mod search;
+#[cfg(target_arch = "wasm32")]
+mod web;
 #[cfg(feature = "python")]
 mod py;
 pub mod util;

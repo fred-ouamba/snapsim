@@ -25,3 +25,24 @@ def test_load_after_adding_cards(tmp_path):
     torch.save(dict(cfg=net.cfg, state=st, cards=M.CARD_KEYS[:-5], locs=M.LOC_KEYS), tmp_path / "old.pt")
     new, _ = M.load(tmp_path / "old.pt")
     assert torch.equal(new.card.weight[:-5], net.card.weight[:-5]) and len(new.card.weight) == len(net.card.weight)
+
+def test_rust_network_matches_pytorch():
+    from snapsim import Brain, DECKS, Game
+    net, _ = M.load(V1.with_name("v2.pt"))
+    brain, rng, seen = Brain(list(M.export(net, None))), np.random.default_rng(0), 0
+    ds = list(DECKS.values())
+    for s in range(60):
+        g = Game(ds[s % len(ds)], ds[(s * 7 + 3) % len(ds)], s)
+        while not g.done:
+            for p in (0, 1):
+                if g.done or g.passed(p):
+                    continue
+                with torch.no_grad():
+                    lg, v = net(M.to_torch(g.obs(p, False)))
+                a, b = brain.eval(g, p)
+                ok = np.isfinite(a)
+                assert np.array_equal(ok, g.obs(p, False)["mask"][0])
+                assert np.abs(np.array(a)[ok] - lg[0].numpy()[ok]).max() < 0.05 and abs(b - float(v.clamp(-1, 1))) < 0.02
+                seen += (np.flatnonzero(ok) >= 24).any()
+                g.act(p, int(rng.choice(np.flatnonzero(ok))))
+    assert seen > 50

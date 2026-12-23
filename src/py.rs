@@ -376,6 +376,49 @@ impl VecEnv {
     }
 }
 
+/// Le modèle et la réflexion en Rust, sans PyTorch : `Brain(snapsim.model.export(net, None))`.
+#[pyclass]
+struct Brain {
+    net: crate::nn::Net,
+}
+#[pymethods]
+impl Brain {
+    #[new]
+    fn new(weights: Vec<u8>) -> PyResult<Self> {
+        crate::nn::Net::parse(&weights).map(|net| Brain { net }).ok_or_else(|| PyValueError::new_err("poids illisibles"))
+    }
+    fn eval(&self, g: &mut PyGame, p: usize) -> PyResult<(Vec<f32>, f32)> {
+        check_player(p)?;
+        let (l, v) = self.net.eval(&mut g.g, p, true, true);
+        Ok((l.to_vec(), v))
+    }
+    /// Victoires, défaites et nuls contre le bot glouton. known vide : l'IA connaît la liste adverse ; sinon elle devine.
+    #[pyo3(signature = (decks, known, n, plans=16, worlds=16, rollouts=1, seed=0))]
+    #[allow(clippy::too_many_arguments)]
+    fn versus_greedy(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, rollouts: usize, seed: u64) -> PyResult<[u64; 3]> {
+        let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let b = crate::search::Budget { plans, worlds, rollouts, temp: 1.3 };
+        let r: Vec<usize> = py.detach(|| (0..n).into_par_iter().map(|i| {
+            let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
+            let (d0, d1) = (r.below(pool.len()), r.below(pool.len()));
+            let mut g = Game::new([&pool[d0], &pool[d1]], r.next(), None).unwrap();
+            let me = (i % 2) as usize;
+            while !g.done {
+                let t = crate::search::think(&self.net, &g, me, b, (!known.is_empty()).then_some(&known[..]), r.next());
+                for &a in &t.plans[0].0 { g.act(me, a) }
+                let turn = g.turn;
+                while !g.done && g.turn == turn {
+                    let a = greedy_action(&mut g, 1 - me, &mut r);
+                    g.act(1 - me, a)
+                }
+            }
+            match g.winner { Some(w) if w == me => 0, Some(_) => 1, None => 2 }
+        }).collect());
+        Ok([0, 1, 2].map(|k| r.iter().filter(|&&x| x == k).count() as u64))
+    }
+}
+
 /// Parties entre deux agents (« random » ou « greedy »), en parallèle : [victoires j0, j1, nuls].
 #[pyfunction]
 #[pyo3(signature = (deck0, deck1, agent0, agent1, n, seed=0))]
@@ -405,6 +448,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyGame>()?;
     m.add_class::<VecEnv>()?;
     m.add_class::<Games>()?;
+    m.add_class::<Brain>()?;
     m.add_function(wrap_pyfunction!(play_many, m)?)?;
     m.add("CARD_KEYS", DEFS.iter().map(|d| d.key).collect::<Vec<_>>())?;
     m.add("LOC_KEYS", LOCS.iter().map(|x| x.0).collect::<Vec<_>>())?;

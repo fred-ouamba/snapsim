@@ -98,3 +98,18 @@ def load(path):
         new[k][tuple(slice(0, s) for s in v.shape)] = v
     net.load_state_dict(new)
     return net, ck
+
+
+def export(net, path):
+    """Poids au format lu par src/nn.rs (demi-précision), pour la page web."""
+    import numpy as np
+    s = {k: v.detach().numpy() for k, v in net.state_dict().items()}
+    order = ["card.weight", "text.weight", "loc.weight", "zone"]
+    lin = ["feat", "card_mlp.0", "card_mlp.2", "loc_mlp.0", "loc_mlp.2", "trunk.0.0", "trunk.0.2", "q_play", "q_move", "q_act",
+           "pair.0", "pair.2", "move.0", "move.2", "act.0", "act.2", "misc", "value.0", "value.2"]
+    parts = [s[k] for k in order] + [x for k in lin for x in (s[k + ".weight"].T, s[k + ".bias"])]
+    head = np.array([net.cfg["d"], net.cfg["h"], N_CARD_IDS, N_LOC_IDS], "<u4")
+    data = head.tobytes() + b"".join(np.ascontiguousarray(p).astype("<f2").tobytes() for p in parts)
+    if path:
+        open(path, "wb").write(data)
+    return data

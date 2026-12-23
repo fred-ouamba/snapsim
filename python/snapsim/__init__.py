@@ -20,7 +20,7 @@ Actions : 0-20 jouer (main*3 + lieu), 21 fin de tour, 22 snap, 23 fuite,
 """
 import json
 from pathlib import Path
-from ._core import (Game, VecEnv, play_many, CARD_KEYS, LOC_KEYS, DRAFT_LOCS,
+from ._core import (Game, VecEnv, Brain, play_many, CARD_KEYS, LOC_KEYS, DRAFT_LOCS,
                     N_ACTIONS, N_CARDS_OBS, N_FEATS, N_LOC_FEATS, N_GLOB)
 from .decks import DECKS, STARTER
 

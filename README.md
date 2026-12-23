@@ -55,6 +55,12 @@ Victoires (nul = 0,5), sur les 4 decks de `STARTER` (47 cartes), tous les lieux,
 - `v2.pt` : v1 + 55 minutes d'apprentissage sur ses propres parties jouées avec réflexion.
 - Si on interdit à v1 d'activer ses cartes, le deck Activate tombe de 57 % à 46 %.
 
+## Jouer contre l'IA
+`web/build.sh` compile le moteur et le modèle v2 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
+serveur local, par exemple `python -m http.server -d web/dist`). Tout tourne dans la page. L'IA n'y connaît pas le deck
+adverse : elle le devine parmi les decks de `decks.py` et les cartes déjà vues. Contre le bot glouton, ça lui coûte peu :
+69,8 % de victoires au lieu de 71,4 % sur 2 500 parties (16 plans, 16 mondes, ±1,8).
+
 ## Fichiers
 - `RULES.md` : ordre de résolution, avec ce qui est sourcé et ce qui est un choix
 - `python/snapsim/cards.json` : coût, puissance, résumé de l'effet, source des stats
@@ -62,6 +68,7 @@ Victoires (nul = 0,5), sur les 4 decks de `STARTER` (47 cartes), tous les lieux,
 - `src/engine.rs` : règles ; `src/env.rs` : observations, bots, self-play ; `src/py.rs` : liaison Python
 - `python/snapsim/model.py`, `train.py` : réseau et entraînement PPO
 - `python/snapsim/search.py`, `arena.py`, `expert.py` : réflexion, mesures, apprentissage par la réflexion
+- `src/nn.rs`, `src/search.rs`, `src/web.rs`, `web/` : réseau et réflexion en Rust, page de jeu
 - `reference/pysnap` : le même moteur en Python, lent mais lisible
 - `tests/test_parity.py` : joue les mêmes parties sur les deux moteurs et compare tout après chaque coup
 

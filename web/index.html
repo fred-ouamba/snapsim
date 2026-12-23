@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duel contre l'IA</title>
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Fond bleu cobalt, lieux jaunes, cartes blanches sans illustration. Un bouton copie la partie pour signaler une règle fausse.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Bowlby+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1f35c7;--deep:#15258f;--sun:#ffd21f;--ink:#10163f;--paper:#fff;--red:#ff4b33;--soft:#c9d2ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:600 16px Barlow,system-ui,sans-serif;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
+.big{min-height:44px;border:0;border-radius:8px;padding:0 18px;background:var(--deep);color:#fff}
+.big.go{background:var(--red);color:#fff}.big:disabled{opacity:.45;cursor:default}
+main,header,footer{max-width:1240px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:14px;padding-bottom:10px}
+h1{font:400 clamp(22px,4vw,32px)/1.05 "Bowlby One",Impact,sans-serif;margin:0 auto 0 0}
+#stat{display:flex;gap:16px;font-weight:600}#stat b{font-size:20px;color:var(--sun)}
+#setup{display:none;gap:10px;flex-wrap:wrap;align-items:end;width:100%;background:var(--deep);padding:14px;border-radius:10px}
+#setup.on{display:flex}#setup label{flex:1 1 200px;font-size:14px;color:var(--soft)}
+select,input{display:block;width:100%;min-height:44px;margin-top:4px;border:0;border-radius:8px;padding:0 10px;background:#fff;color:var(--ink)}
+</style>
+<header>
+  <h1>Duel contre l'IA</h1>
+  <div id="stat"></div>
+  <button class="big" id="menu" aria-expanded="false" aria-controls="setup">Nouvelle partie</button>
+  <div id="setup">
+    <label for="mine">Ton deck<select id="mine"></select></label>
+    <label for="theirs">Deck de l'IA<select id="theirs"></select></label>
+    <button class="big go" id="start">Jouer</button>
+  </div>
+</header>
+
+<style>
+main{display:grid;gap:14px;padding-bottom:28px}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.4vw,16px)}
+.loc{display:grid;grid-template-rows:auto auto auto;gap:6px;background:var(--deep);border-radius:12px;padding:clamp(5px,1vw,10px)}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.plate{border:0;text-align:center;background:var(--sun) radial-gradient(#f3a90055 22%,transparent 24%) 0 0/9px 9px;color:var(--ink);border-radius:8px;padding:4px 6px;display:grid;justify-items:center;align-content:center;min-height:104px;width:100%}
+.plate b{font:700 clamp(15px,2.2vw,20px)/1.05 "Barlow Condensed",sans-serif}
+.plate span{font:500 clamp(12px,1.5vw,14px)/1.15 Barlow,sans-serif}
+.plate i{font:400 clamp(17px,2.6vw,24px)/1.1 "Bowlby One",Impact,sans-serif;opacity:.5}
+.plate i.lead{opacity:1;color:#c3200b}.plate i.lead.me{color:#1026b8}
+.plate.shut{background:#3a4fd8;color:#fff}
+.c,.slot{aspect-ratio:1.3;border-radius:8px;border:0;padding:0;position:relative;overflow:hidden;width:100%}
+.slot{border:2px dashed #ffffff2e}
+.slot.can{border:0;background:var(--red);color:#fff;font:700 clamp(13px,1.7vw,16px)/1.1 "Barlow Condensed",sans-serif}
+.c{background:var(--paper);color:var(--ink);text-align:left}
+.c svg{position:absolute;inset:0 0 34% 0;width:100%;height:66%;background:var(--k)}
+.c .n{position:absolute;left:0;right:0;bottom:0;height:34%;display:grid;place-items:center;text-align:center;padding:0 3px;font:600 clamp(11px,1.45vw,15px)/1 "Barlow Condensed",sans-serif;overflow:hidden}
+.c .q,.c .p{position:absolute;top:3px;font:400 clamp(13px,1.8vw,19px)/1 "Bowlby One",Impact,sans-serif;padding:4px 5px;border-radius:7px;background:var(--ink);color:#fff}
+.c .q{left:3px;background:#1f35c7}.c .p{right:3px}
+.c .p.up{background:#0a7d3c}.c .p.down{background:#b3180a}
+.c.back{background:repeating-linear-gradient(45deg,#ff4b33 0 8px,#e63a23 8px 16px)}
+.c.wait{outline:3px dashed #fff;outline-offset:-3px}
+.c.sel{outline:4px solid #fff;outline-offset:-1px;z-index:1}
+.c.off{opacity:.55}.c.hush svg{filter:grayscale(1)}
+.c .tag{position:absolute;left:50%;bottom:35%;transform:translateX(-50%);background:#fff;color:#c3200b;font:700 13px/1 "Barlow Condensed",sans-serif;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.c.hit{animation:hit .5s}@keyframes hit{30%{transform:scale(1.12)}}
+#say{min-height:30px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;font-size:17px;font-weight:600}
+#info{background:#fff;color:var(--ink);border-radius:10px;padding:10px 14px;min-height:78px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#info div{flex:1 1 220px}#info h2{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin:0}#info p{margin:2px 0 0}
+#hand .c{aspect-ratio:1}
+#hand{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1vw,10px)}
+#go{display:flex;flex-wrap:wrap;gap:10px}#go .go{flex:1 1 180px;min-height:52px;font-size:18px}
+@media(max-width:560px){.c,.slot{aspect-ratio:.86}.side .c .n{font-size:11.5px;height:40%}.side .c svg{height:60%}.plate{min-height:112px}#hand{grid-template-columns:repeat(4,minmax(0,1fr))}.c .n{font-size:12px}#hand .c{aspect-ratio:1.1}#hand .c .n{font-size:14px}}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.play{grid-column:1}aside{grid-column:2;grid-row:1}.c,.slot{aspect-ratio:1.62}#hand .c{aspect-ratio:1.15}}
+.play{display:grid;gap:10px}
+</style>
+<main>
+<section class="play" aria-label="Plateau">
+  <div id="board"></div>
+  <div id="say" role="status">Chargement du moteur…</div>
+  <div id="info"></div>
+  <div id="hand" aria-label="Ta main"></div>
+  <div id="go"><button class="big" id="undo">Annuler mes coups</button><button class="big go" id="end">Fin du tour</button></div>
+</section>
+
+<style>
+aside{display:grid;gap:14px}
+aside section{background:var(--deep);border-radius:12px;padding:14px}
+aside h2{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px}
+#mind ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+#mind li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px}
+#mind b{font:400 18px/1.2 "Bowlby One",Impact,sans-serif;color:var(--soft)}#mind li:first-child b{color:var(--sun)}
+#log{max-height:300px;overflow-y:auto;font-size:15px}#log h3{font:700 17px/1 "Barlow Condensed",sans-serif;color:var(--sun);margin:12px 0 4px}#log p{margin:2px 0}
+#log h3:first-child{margin-top:0}
+aside p{margin:0 0 8px}
+#copy{width:100%;margin-top:10px;background:var(--bg)}
+footer{padding-bottom:30px;color:var(--soft);font-size:14px}
+</style>
+<aside>
+  <section><h2>Ce que pensait l'IA</h2><div id="mind"><p>Ses plans du tour s'affichent ici une fois joués, avec ses chances de gagner selon elle.</p></div></section>
+  <section><h2>Journal</h2><div id="log" tabindex="0" aria-label="Journal de la partie"></div></section>
+  <section><h2>Une règle te paraît fausse ?</h2>
+    <p>Décris-la, copie le rapport et colle-le à Claude : il contient toute la partie, coup par coup.</p>
+    <label for="note">Ce qui cloche</label><input id="note" placeholder="Carnage aurait dû faire +4">
+    <button class="big" id="copy">Copier le rapport</button></section>
+</aside>
+</main>
+<footer>L'IA s'est entraînée sur les decks Ongoing, Patriot, Destroy et Activate, sans snap ni fuite. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine parmi les 10 decks proposés. Certaines puissances et certains coûts datent de 2024. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), {CARDS,LOCS,DECKS,TRAINED}=window.DATA;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate'};
+const KIND=t=>t.startsWith('Révélation')?'#ff8a3d':t.startsWith('Continu')?'#19b5a5':t.startsWith('Activation')?'#ff5fa2':t&&t!='jeton'?'#8d7bff':'#9fb0c9';
+const store={get(k){try{return JSON.parse(localStorage.getItem('duel-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('duel-'+k,JSON.stringify(v))}catch{}}};
+
+/* ---- moteur et IA, dans un fil à part ---- */
+function workerCode(){
+  let e,ready;
+  const put=b=>{const p=e.alloc(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);return p};
+  onmessage=async({data:m})=>{
+    try{
+      if(m.wasm){ready=WebAssembly.instantiate(m.wasm,{}).then(r=>{e=r.instance.exports;if(!e.load(put(m.brain),m.brain.length))throw Error('modèle illisible')});await ready;postMessage({id:m.id,r:{}});return}
+      await ready;
+      const b=new TextEncoder().encode(m.cmd),n=e.call(put(b),b.length);
+      postMessage({id:m.id,r:JSON.parse(new TextDecoder().decode(new Uint8Array(e.memory.buffer,e.out_ptr(),n)))});
+    }catch(x){postMessage({id:m.id,r:{error:String(x)}})}
+  };
+}
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const worker=new Worker(URL.createObjectURL(new Blob(['('+workerCode+')()'],{type:'text/javascript'})));
+const wait={};let nid=0;
+worker.onmessage=({data})=>{wait[data.id](data.r);delete wait[data.id]};
+const send=m=>new Promise(r=>{m.id=++nid;wait[m.id]=r;worker.postMessage(m)});
+const cmd=async c=>{const r=await send({cmd:c});if(r.error)throw Error('commande refusée : '+c);return r};
+
+/* ---- état ---- */
+let idle=0, view=null, sel=null, busy=true, skip=false, log=[], hist=[], mind=null, seen=null;
+const locName=s=>s.replace(/@(\d+)@/g,(_,i)=>LOCS[i][0]);
+
+/* ---- dessin ---- */
+function burst(id){                       // un emblème différent par carte
+  const h=(id*2654435761)>>>0,n=5+h%9,r=.35+(h>>>8)%40/100,a=(h>>>16)%60,p=[];
+  for(let i=0;i<n*2;i++){const t=(i*180/n+a)*Math.PI/180,q=i%2?26*r:26;p.push((50+q*Math.cos(t)).toFixed(1)+','+(33+q*Math.sin(t)).toFixed(1))}
+  return `<svg viewBox="0 0 100 66" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon points="${p}" fill="#fff" opacity=".9"/><circle cx="50" cy="33" r="${4+(h>>>4)%8}" fill="var(--k)"/></svg>`}
+function card(c,where){
+  if(c.h)return '<div class="c back" role="img" aria-label="Carte cachée"></div>';
+  const [name,text,,pw]=CARDS[c.d],cls=['c'];
+  if(sel&&sel.u===c.u)cls.push('sel');
+  if(where!=='hand'&&!c.r)cls.push('wait');
+  if(where==='hand'&&!c.to.length)cls.push('off');
+  if(c.s)cls.push('hush');
+  if(where!=='hand'&&seen&&seen[c.u]!==(c.r?c.p:'x'))cls.push('hit');
+  const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'';
+  return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--k:${KIND(CARDS[c.t][1])}" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}">${burst(c.d)}<span class="q">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'?`<span class="tag">${tag}</span>`:''}<span class="n">${esc(name)}</span></button>`}
+const all=()=>[...view.hand,...view.locs.flatMap(l=>l.b.flat())];
+const target=l=>{if(!sel||busy)return null;const a=(sel.to||sel.mv||[]).find(a=>a%3===l);return a??null};
+function draw(){
+  if(!view)return;
+  const v=view;
+  $('stat').innerHTML=`<span>Tour <b>${Math.min(v.turn,v.last)}/${v.last}</b></span><span>Énergie <b>${v.energy}</b></span><span>IA : <b>${v.oppHand}</b> en main</span>`;
+  $('board').innerHTML=v.locs.map((l,i)=>{
+    const [n,t]=LOCS[l.k],opp=l.b[1].map(c=>card(c,'opp')),me=l.b[0].map(c=>card(c,'me')),a=target(i);
+    while(opp.length<4)opp.unshift('<div class="slot"></div>');
+    if(a!=null&&me.length<4)me.push(`<button class="slot can" data-a="${a}">${sel.to?'Poser ici':'Déplacer ici'}</button>`);
+    while(me.length<4)me.push('<div class="slot"></div>');
+    return `<div class="loc"><div class="side">${opp.join('')}</div><button class="plate ${l.k?'':'shut'}" data-l="${i}"><i class="${l.lead<0?'lead':''}" aria-label="IA">${l.pw[1]}</i><b>${esc(n)}</b><span>${esc(t)}</span><i class="me ${l.lead>0?'lead':''}" aria-label="Toi">${l.pw[0]}</i></button><div class="side">${me.join('')}</div></div>`}).join('');
+  $('hand').innerHTML=v.hand.map(c=>card(c,'hand')).join('');
+  $('end').disabled=$('undo').disabled=busy||v.done;
+  if(busy&&!v.done&&hist.length){$('end').disabled=false;$('end').textContent='Passer l\'animation'}else $('end').textContent='Fin du tour';
+}
+function info(c,l){
+  let h='';
+  if(l!=null){const [n,t]=LOCS[view.locs[l].k];h=`<div><h2>${esc(n)}</h2><p>${esc(t)}</p></div>`}
+  else if(c){const [n,t,cost,pw]=CARDS[c.d],x=[];
+    if(c.t!==c.d)x.push('Texte copié de '+CARDS[c.t][0]+' : '+CARDS[c.t][1]);
+    if(c.s)x.push('Capacité retirée.');if(c.used)x.push('Déjà activée.');
+    if(c.c!==cost||c.p!==pw)x.push(`À l'origine : coût ${cost}, puissance ${pw}.`);
+    h=`<div><h2>${esc(n)} · coût ${c.c}, puissance ${c.p}</h2><p>${esc(t&&t!=='jeton'?t:'Sans capacité')}</p>${x.map(s=>`<p>${esc(s)}</p>`).join('')}</div>${c.act&&!busy?`<button class="big go" data-a="${c.act}">Activer</button>`:''}`}
+  else h='<div><p>Touche une carte de ta main, puis « Poser ici ». Touche une carte ou un lieu pour lire son effet.</p></div>';
+  $('info').innerHTML=h}
+const say=t=>{$('say').textContent=t};
+function drawLog(){$('log').innerHTML=log.map(t=>`<h3>Tour ${t.n}</h3>`+t.x.map(s=>`<p>${esc(s)}</p>`).join('')).join('');$('log').scrollTop=1e6}
+const pct=q=>Math.round((q+1)*50)+' %';
+function drawMind(){if(mind)$('mind').innerHTML='<ol>'+mind.map(p=>`<li><b>${pct(p.q)}</b><span>${esc(locName(p.x))}</span></li>`).join('')+'</ol>'}
+
+/* ---- jeu ---- */
+const mark=()=>{seen={};for(const c of view.locs.flatMap(l=>l.b.flat()))if(!c.h)seen[c.u]=c.r?c.p:'x'};
+const keep=()=>{store.set('game',hist)};
+function turnText(){
+  if(view.done){const w=view.winner;say(w===0?'Gagné ! Tu tiens le plus de lieux.':w===1?'Perdu. L\'IA l\'emporte.':'Égalité parfaite.');$('setup').classList.add('on');$('menu').setAttribute('aria-expanded',true);return}
+  say(`À toi. ${view.prio===0?'Tu révèles en premier.':'L\'IA révèle en premier.'}`)}
+async function play(a){
+  busy=true;const r=await cmd('act '+a);hist.push('act '+a);view=r.view;busy=false;sel=null;mark();keep();draw();info()}
+async function undo(){
+  if(busy)return;busy=true;const r=await cmd('undo');
+  while(/^act/.test(hist.at(-1)))hist.pop();
+  view=r.view;busy=false;sel=null;mark();keep();draw();info()}
+const nap=ms=>new Promise(r=>{const t=Date.now(),f=()=>skip||Date.now()-t>=ms?r():setTimeout(f,30);f()});
+async function endTurn(){
+  if(busy){skip=true;return}
+  if(Date.now()-idle<600)return;          // un clic sur « Passer » arrivé trop tard ne finit pas le tour
+  busy=true;sel=null;skip=false;mark();draw();info();say('L\'IA réfléchit…');
+  const th=await cmd('think 32 48 1');
+  await finish(th.plans[0].plan.join(','),th.plans)}
+async function finish(plan,plans){
+  const n=view.turn,r=await cmd('end '+plan);hist.push('end '+plan);keep();
+  const t={n,x:[]};log.push(t);
+  for(const s of r.steps){
+    if(s.x){const x=locName(s.x);t.x.push(x);say(x);drawLog();await nap(s.v?250:520)}
+    if(s.v){view=s.v;draw();mark();await nap(s.x?750:350)}
+  }
+  view=r.view;mind=plans;drawMind();busy=false;skip=false;idle=Date.now();
+  if(view.done){const s=store.get('score')||[0,0,0];s[view.winner<0?2:view.winner]++;store.set('score',s)}
+  draw();mark();info();turnText()}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+async function start(){
+  let m=$('mine').value,t=$('theirs').value;
+  if(m==='hasard'){const p=CARDS.map((c,i)=>i).filter(i=>i&&CARDS[i][1]!=='jeton').sort(()=>Math.random()-.5).slice(0,12);m=p.map(i=>CARDS[i][4]).join(',')}else m=DECKS[m].join(',');
+  t=DECKS[t==='hasard'?pick(TRAINED):t].join(',');
+  await replay([`new ${m} ${t} ${Math.floor(Math.random()*2**48)}`]);
+  store.set('decks',[$('mine').value,$('theirs').value]);
+  $('setup').classList.remove('on');$('menu').setAttribute('aria-expanded',false)}
+async function replay(list){               // sert aussi à reprendre une partie
+  busy=true;log=[];hist=[];mind=null;sel=null;
+  for(const c of list){
+    const n=view&&view.turn,r=await cmd(c);view=r.view;hist.push(c);
+    if(r.steps)log.push({n,x:r.steps.filter(s=>s.x).map(s=>locName(s.x))})}
+  busy=false;mark();keep();drawLog();draw();info();turnText()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a],[data-u],[data-l]');if(!b||!view)return;
+  if(b.dataset.a){if(!busy)play(+b.dataset.a);return}
+  if(b.dataset.l){sel=null;draw();info(null,+b.dataset.l);return}
+  const c=all().find(c=>c.u===+b.dataset.u);if(!c)return;
+  sel=sel&&sel.u===c.u?null:c;draw();info(sel);
+  document.querySelector(`[data-u="${c.u}"]`)?.focus({preventScroll:true})});
+$('end').onclick=()=>endTurn().catch(fail);$('undo').onclick=()=>undo().catch(fail);$('start').onclick=()=>start().catch(fail);
+$('menu').onclick=()=>{const on=$('setup').classList.toggle('on');$('menu').setAttribute('aria-expanded',on)};
+$('copy').onclick=async()=>{
+  const t=['Rapport de partie, duel contre l\'IA','Problème : '+($('note').value||'(non précisé)'),'Coups :',...hist,'Journal :',...log.flatMap(l=>['Tour '+l.n,...l.x.map(x=>'- '+x)])].join('\n');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copié'}catch{$('copy').textContent='Copie refusée par le navigateur'}
+  setTimeout(()=>$('copy').textContent='Copier le rapport',2000)};
+function fail(x){console.error(x);busy=false;say('Erreur : '+x.message+'. Lance une nouvelle partie.')}
+
+$('mine').innerHTML=Object.keys(DECKS).map(k=>`<option value="${k}">${LABEL[k]||k}</option>`).join('')+'<option value="hasard">12 cartes au hasard</option>';
+$('theirs').innerHTML='<option value="hasard">Au hasard</option>'+TRAINED.map(k=>`<option value="${k}">${LABEL[k]||k}</option>`).join('');
+$('mine').value='ongoing';const d=store.get('decks');if(d){$('mine').value=d[0];$('theirs').value=d[1]}
+info();
+const hot=window.claude?.hot;hot?.snapshot(()=>({hist,note:$('note').value}));
+async function boot(s){
+  try{
+    await send({wasm:bytes(window.ENGINE),brain:bytes(window.BRAIN)}).then(r=>{if(r.error)throw Error(r.error)});
+    await cmd('known '+Object.values(DECKS).map(d=>d.join(',')).join(';'));
+    if(s?.note)$('note').value=s.note;
+    const h=s?.hist?.length?s.hist:store.get('game');
+    if(h?.length)try{await replay(h);if(!view.done)return}catch{}
+    if(!view||!view.done)await start();
+  }catch(x){fail(x)}}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

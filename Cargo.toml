@@ -10,10 +10,10 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 default = ["python"]
-python = ["dep:pyo3", "dep:numpy"]
+python = ["dep:pyo3", "dep:numpy", "dep:rayon"]
 
 [dependencies]
-rayon = "1"
+rayon = { version = "1", optional = true }
 pyo3 = { version = "0.30", features = ["extension-module", "abi3-py39"], optional = true }
 numpy = { version = "0.30", optional = true }
 

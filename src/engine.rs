@@ -16,6 +16,9 @@ pub const RETREAT: usize = 23;
 pub const MOVE0: usize = 24;
 pub const ACTIVATE0: usize = 60;
 pub const N_ACTIONS: usize = ACTIVATE0 + 12;
+const WHO: [&str; 2] = ["Toi", "L'IA"];
+const WHO_PLAYS: [&str; 2] = ["Tu joues", "L'IA joue"];
+const WHO_SIDE: [&str; 2] = ["de ton côté", "du côté de l'IA"];
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Plan {
@@ -46,6 +49,8 @@ pub struct Card {
     pub used: bool,
     pub displaced: bool,
     pub mordo: bool,
+    /// Déjà vue par les deux joueurs (jouée, défaussée, ajoutée).
+    pub seen: bool,
 }
 
 impl Card {
@@ -54,7 +59,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false,
+            displaced: false, mordo: false, seen: false,
         }
     }
     #[inline]
@@ -78,6 +83,13 @@ impl Card {
     pub fn vanilla(&self) -> bool {
         self.silenced || !DEFS[self.t as usize].ability
     }
+}
+
+/// Une étape du journal : une phrase (@3@ = nom du lieu 3) et, aux moments clés, le plateau vu par le joueur 0.
+#[derive(Clone)]
+pub struct Step {
+    pub text: String,
+    pub view: Option<String>,
 }
 
 #[derive(Clone)]
@@ -113,6 +125,8 @@ pub struct Game {
     pub cubes: i64,
     pub pending: i64,
     pub snapped: [bool; 2],
+    /// Journal lisible, seulement pour la page de jeu.
+    pub trace: Option<Vec<Step>>,
     pub done: bool,
     pub winner: Option<usize>,
     pub retreated: Option<usize>,
@@ -143,7 +157,7 @@ impl Game {
             resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, priority: 0,
-            cubes: 1, pending: 0, snapped: [false; 2], done: false, winner: None, retreated: None, seq: 0,
+            cubes: 1, pending: 0, snapped: [false; 2], trace: None, done: false, winner: None, retreated: None, seq: 0,
             dirty: true, side: [[0; 2]; 3], mult: [[1; 2]; 3], auras: Default::default(), aura_n: [[0; 12]; 2],
         };
         for p in 0..2 {
@@ -265,9 +279,12 @@ impl Game {
         self.seq += 1;
         let seq = self.seq;
         let x = self.m(c);
-        (x.loc, x.revealed, x.seq) = (l as i8, true, seq);
+        (x.loc, x.revealed, x.seq, x.seen) = (l as i8, true, seq, true);
         self.board[l][p].push(c);
         self.dirty = true;
+        if self.trace.is_some() {
+            self.say(format!("{} arrive sur @{}@ {}", self.name(c), self.locs[l], WHO_SIDE[p]))
+        }
         true
     }
     pub fn place_random(&mut self, c: Id) -> bool {
@@ -483,7 +500,11 @@ impl Game {
             return;
         }
         x.perm = (x.perm + v).clamp(-CAP, CAP);
+        let shown = x.revealed && x.loc >= 0;
         self.dirty = true;
+        if self.trace.is_some() && shown && v != 0 {
+            self.say(format!("{} : {v:+}", self.name(c)))
+        }
     }
 
     /// Destruction simultanée, puis déclencheurs dans l'ordre. Renvoie les cartes détruites.
@@ -497,6 +518,9 @@ impl Game {
             }
         }
         for (i, &c) in hit.iter().enumerate() {
+            if self.trace.is_some() {
+                self.say(format!("{} est détruit", self.name(c)))
+            }
             self.remove(c);
             self.destroyed_count += 1;
             self.destroyed_power = (self.destroyed_power + pw[i]).clamp(-CAP, CAP);
@@ -515,6 +539,10 @@ impl Game {
             self.hand[p].remove_val(c);
             self.discarded[p].push(c);
             self.discard_count[p] += 1;
+            self.m(c).seen = true;
+            if self.trace.is_some() {
+                self.say(format!("{} : {} est défaussé", WHO[p], self.name(c)))
+            }
         }
         self.dirty = true;
         for &c in cards {
@@ -534,6 +562,9 @@ impl Game {
         self.board[l][x.p()].push(c);
         if quiet {
             return true;
+        }
+        if self.trace.is_some() {
+            self.say(format!("{} se déplace vers @{}@", if x.revealed || x.owner == 0 { self.name(c) } else { "Une carte cachée" }, self.locs[l]))
         }
         self.moved_turn = self.turn;
         if x.revealed {
@@ -569,13 +600,19 @@ impl Game {
         if self.board[l][o].len() < SLOTS {
             self.remove(c);
             self.m(c).owner = o as u8;
-            self.board[l][o].push(c)
+            self.board[l][o].push(c);
+            if self.trace.is_some() {
+                self.say(format!("{} change de camp", self.name(c)))
+            }
         }
     }
 
     pub fn set_location(&mut self, l: usize, key: u8) {
         (self.locs[l], self.open[l], self.loc_mark[l]) = (key, true, self.turn);
         self.dirty = true;
+        if self.trace.is_some() {
+            self.say(format!("Lieu révélé : @{key}@"))
+        }
         self.loc_open(l)
     }
     pub fn random_location(&mut self, l: usize) {
@@ -759,8 +796,11 @@ impl Game {
         self.seq += 1;
         let seq = self.seq;
         let x = self.m(c);
-        (x.revealed, x.seq) = (true, seq);
+        (x.revealed, x.seq, x.seen) = (true, seq, true);
         self.dirty = true;
+        if self.trace.is_some() {
+            self.say(format!("{} {} sur @{}@", WHO_PLAYS[p], self.name(c), self.locs[place]))
+        }
         self.trigger_reveal(c);
         for &(key, v) in &fx {
             if self.on_board(c) {
@@ -793,6 +833,7 @@ impl Game {
                 let (c, plan) = self.staged[p][i];
                 if plan == Plan::Play {
                     self.reveal(p, c);
+                    self.snap_view();
                     continue;
                 }
                 if !self.on_board(c) || self.c(c).p() != p {
@@ -808,10 +849,14 @@ impl Game {
                         // ni Cosmo ni Wong n'agissent sur Activate
                         if DEFS[self.c(c).t as usize].activate && !self.c(c).silenced {
                             self.m(c).used = true;
+                            if self.trace.is_some() {
+                                self.say(format!("{} active {}", WHO[p], self.name(c)))
+                            }
                             self.on_activate(c)
                         }
                     }
                 }
+                self.snap_view();
             }
         }
         for l in 0..3 {
@@ -830,6 +875,27 @@ impl Game {
         }
         self.resolving = false;
         self.dirty = true;
+        self.snap_view();
+    }
+
+    pub fn name(&self, c: Id) -> &'static str {
+        DEFS[self.c(c).d as usize].name
+    }
+    pub fn say(&mut self, text: String) {
+        if let Some(t) = &mut self.trace {
+            t.push(Step { text, view: None })
+        }
+    }
+    /// Attache le plateau actuel à la dernière phrase du journal.
+    fn snap_view(&mut self) {
+        if self.trace.is_some() {
+            let v = crate::search::view(self);
+            let t = self.trace.as_mut().unwrap();
+            match t.last_mut() {
+                Some(s) if s.view.is_none() => s.view = Some(v),
+                _ => t.push(Step { text: String::new(), view: Some(v) }),
+            }
+        }
     }
 
     pub fn advance(&mut self) {
@@ -857,6 +923,7 @@ impl Game {
     /// Suppose que p connaît la liste du deck adverse, pas sa main.
     pub fn determinize(&self, p: usize, seed: u64) -> Game {
         let mut g = self.clone();
+        g.trace = None;
         g.rng = Rng(seed);
         let o = 1 - p;
         let played = g.played_cards(o);
@@ -882,6 +949,25 @@ impl Game {
             if !g.open[l] {
                 g.locs[l] = rest[l]
             }
+        }
+        g.dirty = true;
+        g
+    }
+
+    /// Comme `determinize`, mais sans connaître le deck adverse : on suppose un deck de `known` compatible avec les
+    /// cartes déjà vues, ou des cartes au hasard si aucun ne colle.
+    pub fn guess(&self, p: usize, seed: u64, known: &[Vec<u16>]) -> Game {
+        let mut g = self.determinize(p, seed);
+        let o = 1 - p;
+        let own = (o * 12) as Id..(o * 12 + 12) as Id; // les 24 premières cartes sont les deux decks
+        let seen: Vec<u16> = own.clone().filter(|&c| g.c(c).seen).map(|c| g.c(c).d).collect();
+        let slots: Vec<Id> = own.filter(|&c| !g.c(c).seen && (g.hand[o].contains(&c) || g.deck[o].contains(&c))).collect();
+        let fit: Vec<&Vec<u16>> = known.iter().filter(|d| seen.iter().all(|s| d.contains(s))).collect();
+        let mut rest: Vec<u16> = if fit.is_empty() { POOL.clone() } else { g.rng.choice(&fit).clone() };
+        rest.retain(|d| !seen.contains(d));
+        g.rng.shuffle(&mut rest);
+        for (&c, &d) in slots.iter().zip(&rest) {
+            *g.m(c) = Card::new(d, o)
         }
         g.dirty = true;
         g
