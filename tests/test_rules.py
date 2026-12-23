@@ -12,7 +12,7 @@ from pysnap.agents import RandomAgent, GreedyAgent, play_game
 
 
 # Stats figées : ces tests vérifient les règles, pas l'équilibrage du moment (qui vit dans cards.json).
-FROZEN = {"wolverine": (2, 2), "deathlok": (3, 5), "mrfantastic": (3, 2), "enchantress": (4, 5), "odin": (6, 8), "kazar": (4, 4), "bluemarvel": (5, 3), "mistyknight": (1, 2), "shocker": (2, 3), "cyclops": (3, 4), "thing": (4, 6), "hulk": (6, 12), "greengoblin": (3, -3), "groot": (3, 4), "hazmat": (2, 2), "mrsinister": (2, 2), "mystique": (3, 0), "nightcrawler": (1, 2), "patriot": (3, 1), "rockslide": (3, 3), "rogue": (3, 2), "scorpion": (2, 2), "wolfsbane": (3, 1), "absorbingman": (4, 4)}
+FROZEN = {"wolverine": (2, 2), "deathlok": (3, 5), "mrfantastic": (3, 2), "enchantress": (4, 5), "odin": (6, 8), "kazar": (4, 4), "bluemarvel": (5, 3), "mistyknight": (1, 2), "shocker": (2, 3), "cyclops": (3, 4), "thing": (4, 6), "hulk": (6, 12), "greengoblin": (3, -3), "groot": (3, 4), "hazmat": (2, 2), "mrsinister": (2, 2), "mystique": (3, 0), "nightcrawler": (1, 2), "patriot": (3, 1), "rockslide": (3, 3), "rogue": (3, 2), "scorpion": (2, 2), "wolfsbane": (3, 1), "absorbingman": (4, 4), "zabu": (4, 2), "blackpanther": (5, 4), "adamwarlock": (5, 5), "captainmarvel": (4, 5), "quinjet": (1, 2), "shuri": (4, 1), "modok": (5, 8), "crystal": (3, 3), "dracula": (4, 1), "colleenwing": (2, 4)}
 
 @pytest.fixture(autouse=True)
 def frozen_stats(monkeypatch):

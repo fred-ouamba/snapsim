@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
-<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Fond bleu cobalt, lieux jaunes, cartes blanches sans illustration. Un bouton copie la partie pour signaler une règle fausse.">
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 170 cartes, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Fond bleu cobalt, lieux jaunes, cartes blanches sans illustration. Un bouton copie la partie pour signaler une règle fausse.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Bowlby+One&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#1f35c7;--deep:#15258f;--sun:#ffd21f;--ink:#10163f;--paper:#fff;--red:#ff4b33;--soft:#c9d2ff}
@@ -36,8 +36,45 @@ select,input{display:block;width:100%;min-height:44px;margin-top:4px;border:0;bo
     <label for="mine">Ton deck<select id="mine"></select></label>
     <label for="theirs">Deck de l'IA<select id="theirs"></select></label>
     <button class="big go" id="start">Jouer</button>
+    <button class="big alt" id="make" aria-expanded="false" aria-controls="builder">Créer un deck</button>
   </div>
 </header>
+
+<style>
+#builder{display:none;max-width:1240px;margin:0 auto 14px;padding:0 16px}#builder.on{display:block}
+#builder>div{background:var(--deep);border-radius:12px;padding:14px;display:grid;gap:12px}
+.big.alt{background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row label{flex:1 1 200px;font-size:14px;color:var(--soft)}
+.row h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 auto 0 0}
+#count{font:400 20px/1.2 "Bowlby One",Impact,sans-serif;color:var(--sun)}
+#pick,#pool{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+#pick{grid-template-columns:repeat(12,minmax(0,1fr))}
+#pool{grid-auto-rows:92px;max-height:min(56vh,520px);overflow-y:auto;padding:3px;align-content:start}
+#pick .c,#pick .slot{aspect-ratio:1}#pool .c{aspect-ratio:auto;height:92px}#pool .c .n{font-size:14px}
+#pool .c.in{opacity:.35}
+#costs{display:flex;flex-wrap:wrap;gap:6px;border:0;margin:0;padding:0}
+#costs button{min-width:44px;min-height:44px;border:0;border-radius:8px;background:var(--bg);color:#fff}
+#costs button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#tell{min-height:48px;margin:0}
+@media(max-width:900px){#pick{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+<section id="builder" aria-label="Créateur de deck"><div>
+  <div class="row"><h2>Créer un deck</h2><span id="count" role="status"></span></div>
+  <div id="pick"></div>
+  <p id="tell"></p>
+  <div class="row">
+    <label for="dname">Nom du deck<input id="dname" maxlength="30" placeholder="Mon deck"></label>
+    <button class="big go" id="dsave">Enregistrer</button>
+    <button class="big alt" id="dclear">Vider</button>
+    <button class="big alt" id="ddel">Supprimer</button>
+  </div>
+  <div class="row">
+    <label for="dfind">Chercher une carte ou un effet<input id="dfind" type="search" placeholder="Carnage, détruit, pioche…"></label>
+    <label for="dkind">Type<select id="dkind"><option value="">Tous</option><option value="Révélation">Révélation</option><option value="Continu">Continu</option><option value="Activation">Activation</option><option value="autre">Autre effet</option><option value="sans">Sans capacité</option></select></label>
+  </div>
+  <div id="costs" role="group" aria-label="Filtrer par coût"></div>
+  <div id="pool" tabindex="0" aria-label="Cartes disponibles"></div>
+</div></section>
 
 <style>
 main{display:grid;gap:14px;padding-bottom:28px}
@@ -217,14 +254,70 @@ async function finish(plan,plans){
   view=r.view;mind=plans;drawMind();busy=false;skip=false;idle=Date.now();
   if(view.done){const s=store.get('score')||[0,0,0];s[view.winner<0?2:view.winner]++;store.set('score',s)}
   draw();mark();info();turnText()}
+
+/* ---- créateur de deck ---- */
+const PLAY=CARDS.map((c,i)=>i).filter(i=>i&&CARDS[i][1]!=='jeton').sort((a,b)=>CARDS[a][2]-CARDS[b][2]||CARDS[a][0].localeCompare(CARDS[b][0],'fr'));
+const byKey=Object.fromEntries(CARDS.map((c,i)=>[c[4],i]));
+const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let own=(store.get('own')||[]).filter(d=>d&&d.id&&Array.isArray(d.cards)&&d.cards.length===12&&d.cards.every(k=>byKey[k]));
+let draft={id:null,cards:[]}, cost=null;
+const deckOf=v=>v.startsWith('perso-')?own.find(d=>d.id===v)?.cards:DECKS[v];
+function listDecks(v){
+  $('mine').innerHTML=(own.length?`<optgroup label="Mes decks">${own.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('')}</optgroup>`:'')+
+    `<optgroup label="Decks proposés">${Object.keys(DECKS).map(k=>`<option value="${k}">${LABEL[k]||k}</option>`).join('')}</optgroup><option value="hasard">12 cartes au hasard</option>`;
+  $('mine').value=v==='hasard'||deckOf(v||'')?v:'ongoing';
+  $('make').textContent=$('mine').value.startsWith('perso-')?'Modifier ce deck':'Créer un deck'}
+function tile(i,cls=''){const [n,t,c,p]=CARDS[i];return `<button class="c ${cls}" data-c="${i}" style="--k:${KIND(t)}" title="${esc(t||'Sans capacité')}" aria-label="${esc(n)}, coût ${c}, puissance ${p}. ${esc(t||'Sans capacité')}">${burst(i)}<span class="q">${c}</span><span class="p">${p}</span><span class="n">${esc(n)}</span></button>`}
+const tell=t=>{$('tell').textContent=t};
+function drawPick(){
+  const d=draft.cards.map(k=>byKey[k]).sort((a,b)=>CARDS[a][2]-CARDS[b][2]);
+  $('count').textContent=`${d.length} / 12`;
+  $('pick').innerHTML=d.map(i=>tile(i)).join('')+'<div class="slot"></div>'.repeat(12-d.length);
+  $('dsave').disabled=d.length!==12;$('ddel').style.display=draft.id?'':'none';
+  for(const b of $('pool').children)b.classList.toggle('in',draft.cards.includes(CARDS[b.dataset.c][4]))}
+function drawPool(){
+  const f=flat($('dfind').value.trim()),k=$('dkind').value;
+  const l=PLAY.filter(i=>{const [n,t,c]=CARDS[i];
+    return(cost===null||(cost===6?c>=6:c===cost))&&(!f||flat(n+' '+t).includes(f))&&
+      (!k||(k==='sans'?!t:k==='autre'?t&&!/^(Révélation|Continu|Activation)/.test(t):t.startsWith(k)))});
+  $('pool').innerHTML=l.map(i=>tile(i)).join('')||'<p>Aucune carte ne correspond.</p>';
+  $('costs').innerHTML=[null,0,1,2,3,4,5,6].map(c=>`<button data-cost="${c}" aria-pressed="${cost===c}">${c===null?'Tous':c===6?'6+':c}</button>`).join('');
+  drawPick()}
+function openBuilder(on){$('builder').classList.toggle('on',on);$('make').setAttribute('aria-expanded',on);
+  if(!on)return;
+  const v=$('mine').value,d=own.find(d=>d.id===v);
+  if(d)draft={id:d.id,cards:[...d.cards]},$('dname').value=d.name;
+  else if(!draft.cards.length)draft={id:null,cards:[]};
+  tell('Touche une carte pour l\'ajouter, touche-la à nouveau pour la retirer.');drawPool()}
+$('builder').addEventListener('click',e=>{
+  const b=e.target.closest('[data-c]'),q=e.target.closest('[data-cost]');
+  if(q){cost=q.dataset.cost==='null'?null:+q.dataset.cost;drawPool();$('costs').querySelector('[aria-pressed=true]').focus();return}
+  if(!b)return;
+  const [n,t,,,k]=CARDS[b.dataset.c],i=draft.cards.indexOf(k);
+  if(i>=0)draft.cards.splice(i,1),tell(`${n} retirée.`);
+  else if(draft.cards.length>=12)tell('Le deck a déjà 12 cartes : retire-en une d\'abord.');
+  else draft.cards.push(k),tell(`${n} : ${t||'sans capacité'}`);
+  drawPick()});
+$('dfind').oninput=$('dkind').onchange=drawPool;
+$('dclear').onclick=()=>{draft={id:null,cards:[]};$('dname').value='';tell('Deck vidé.');drawPick()};
+$('dsave').onclick=()=>{
+  const name=$('dname').value.trim()||'Mon deck',id=draft.id||'perso-'+Date.now().toString(36),d={id,name,cards:[...draft.cards]},i=own.findIndex(x=>x.id===id);
+  if(i>=0)own[i]=d;else own.push(d);
+  draft.id=id;store.set('own',own);listDecks(id);
+  tell(store.get('own')?`« ${name} » est enregistré et sélectionné. Appuie sur Jouer.`:`« ${name} » est prêt, mais ton navigateur ne le gardera pas après fermeture.`);drawPick()};
+$('ddel').onclick=()=>{own=own.filter(d=>d.id!==draft.id);store.set('own',own);draft={id:null,cards:[]};$('dname').value='';listDecks('ongoing');tell('Deck supprimé.');drawPick()};
+$('make').onclick=()=>openBuilder(!$('builder').classList.contains('on'));
+$('mine').onchange=()=>{const p=$('mine').value.startsWith('perso-');$('make').textContent=p?'Modifier ce deck':'Créer un deck';
+  if(!p&&draft.id)draft={id:null,cards:[]},$('dname').value='';if($('builder').classList.contains('on'))openBuilder(true)};
+
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 async function start(){
   let m=$('mine').value,t=$('theirs').value;
-  if(m==='hasard'){const p=CARDS.map((c,i)=>i).filter(i=>i&&CARDS[i][1]!=='jeton').sort(()=>Math.random()-.5).slice(0,12);m=p.map(i=>CARDS[i][4]).join(',')}else m=DECKS[m].join(',');
+  if(m==='hasard'){const p=CARDS.map((c,i)=>i).filter(i=>i&&CARDS[i][1]!=='jeton').sort(()=>Math.random()-.5).slice(0,12);m=p.map(i=>CARDS[i][4]).join(',')}else m=deckOf(m).join(',');
   t=DECKS[t==='hasard'?pick(TRAINED):t].join(',');
   await replay([`new ${m} ${t} ${Math.floor(Math.random()*2**48)}`]);
   store.set('decks',[$('mine').value,$('theirs').value]);
-  $('setup').classList.remove('on');$('menu').setAttribute('aria-expanded',false)}
+  $('setup').classList.remove('on');$('menu').setAttribute('aria-expanded',false);openBuilder(false)}
 async function replay(list){               // sert aussi à reprendre une partie
   busy=true;log=[];hist=[];mind=null;sel=null;
   for(const c of list){
@@ -240,23 +333,24 @@ document.addEventListener('click',e=>{
   sel=sel&&sel.u===c.u?null:c;draw();info(sel);
   document.querySelector(`[data-u="${c.u}"]`)?.focus({preventScroll:true})});
 $('end').onclick=()=>endTurn().catch(fail);$('undo').onclick=()=>undo().catch(fail);$('start').onclick=()=>start().catch(fail);
-$('menu').onclick=()=>{const on=$('setup').classList.toggle('on');$('menu').setAttribute('aria-expanded',on)};
+$('menu').onclick=()=>{const on=$('setup').classList.toggle('on');$('menu').setAttribute('aria-expanded',on);if(!on)openBuilder(false)};
 $('copy').onclick=async()=>{
   const t=['Rapport de partie, duel contre l\'IA','Problème : '+($('note').value||'(non précisé)'),'Coups :',...hist,'Journal :',...log.flatMap(l=>['Tour '+l.n,...l.x.map(x=>'- '+x)])].join('\n');
   try{await navigator.clipboard.writeText(t);$('copy').textContent='Copié'}catch{$('copy').textContent='Copie refusée par le navigateur'}
   setTimeout(()=>$('copy').textContent='Copier le rapport',2000)};
 function fail(x){console.error(x);busy=false;say('Erreur : '+x.message+'. Lance une nouvelle partie.')}
 
-$('mine').innerHTML=Object.keys(DECKS).map(k=>`<option value="${k}">${LABEL[k]||k}</option>`).join('')+'<option value="hasard">12 cartes au hasard</option>';
+listDecks('ongoing');
 $('theirs').innerHTML='<option value="hasard">Au hasard</option>'+TRAINED.map(k=>`<option value="${k}">${LABEL[k]||k}</option>`).join('');
-$('mine').value='ongoing';const d=store.get('decks');if(d){$('mine').value=d[0];$('theirs').value=d[1]}
+const last=store.get('decks');if(last){listDecks(last[0]);$('theirs').value=last[1]}$('mine').onchange();
 info();
-const hot=window.claude?.hot;hot?.snapshot(()=>({hist,note:$('note').value}));
+const hot=window.claude?.hot;hot?.snapshot(()=>({hist,note:$('note').value,draft,dname:$('dname').value,building:$('builder').classList.contains('on')}));
 async function boot(s){
   try{
     await send({wasm:bytes(window.ENGINE),brain:bytes(window.BRAIN)}).then(r=>{if(r.error)throw Error(r.error)});
     await cmd('known '+Object.values(DECKS).map(d=>d.join(',')).join(';'));
     if(s?.note)$('note').value=s.note;
+    if(s?.building&&s.draft){$('setup').classList.add('on');$('menu').setAttribute('aria-expanded',true);openBuilder(true);draft=s.draft;$('dname').value=s.dname||'';drawPick()}
     const h=s?.hist?.length?s.hist:store.get('game');
     if(h?.length)try{await replay(h);if(!view.done)return}catch{}
     if(!view||!view.done)await start();

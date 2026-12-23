@@ -381,8 +381,8 @@ window.DATA={
 [
 "Adam Warlock",
 "Fin de tour : pioche si tu mènes ici, sinon +1",
-5,
-5,
+2,
+0,
 "adamwarlock"
 ],
 [
@@ -459,7 +459,7 @@ window.DATA={
 "Captain Marvel",
 "Fin de partie : va sur un lieu qui te fait gagner",
 4,
-5,
+6,
 "captainmarvel"
 ],
 [
@@ -480,7 +480,7 @@ window.DATA={
 "Colleen Wing",
 "Révélation : défausse ta carte la moins chère",
 2,
-4,
+5,
 "colleenwing"
 ],
 [
@@ -529,7 +529,7 @@ window.DATA={
 "Dracula",
 "Fin de partie : défausse une carte et gagne sa puissance",
 4,
-1,
+2,
 "dracula"
 ],
 [
@@ -732,7 +732,7 @@ window.DATA={
 "M.O.D.O.K.",
 "Révélation : défausse ta main",
 5,
-8,
+7,
 "modok"
 ],
 [
@@ -830,7 +830,7 @@ window.DATA={
 "Quinjet",
 "Continu : tes cartes créées coûtent 1 de moins (min 1)",
 1,
-2,
+1,
 "quinjet"
 ],
 [
@@ -886,7 +886,7 @@ window.DATA={
 "Shuri",
 "Révélation : double ta prochaine carte si tu la joues ici",
 4,
-1,
+3,
 "shuri"
 ],
 [
@@ -1018,8 +1018,8 @@ window.DATA={
 [
 "Zabu",
 "Révélation : tes cartes à 4 dans le deck coûtent 1 de moins",
-4,
-2,
+1,
+1,
 "zabu"
 ],
 [
@@ -1033,7 +1033,7 @@ window.DATA={
 "Black Panther",
 "Révélation : double sa puissance",
 5,
-4,
+5,
 "blackpanther"
 ],
 [
@@ -1082,7 +1082,7 @@ window.DATA={
 "Crystal",
 "Révélation : chacun pioche une carte",
 3,
-3,
+6,
 "crystal"
 ],
 [
