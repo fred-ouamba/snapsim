@@ -153,7 +153,7 @@ footer{padding-bottom:30px;color:var(--soft);font-size:14px}
     <button class="big" id="keepit">Noter ce problème</button><p id="kept" role="status"></p><button class="big" id="copy">Tout copier pour Claude</button><button class="big" id="wipe">Effacer la liste</button></section>
 </aside>
 </main>
-<footer>L'IA s'est entraînée avec 189 des 231 cartes, sur 10 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 25 decks proposés. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer>L'IA s'est entraînée avec les 231 cartes, sur 18 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 25 decks proposés. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -229,7 +229,7 @@ function drawLost(){                       // détruites, défaussées et bannie
   $('lost').innerHTML=['Toi','L\'IA'].map((w,p)=>`<h3>${w}</h3>${row('Détruites',view.lost[p].filter(x=>!x[1]).map(x=>x[0]))+row('Défaussées',view.disc[p])+row('Bannies',view.lost[p].filter(x=>x[1]).map(x=>x[0]))||'<p>Aucune.</p>'}`).join('')}
 function drawOver(){                       // la fin de partie, en grand
   const v=view,o=$('over');was=o.hidden;o.hidden=!v.done||busy;if(o.hidden)return;
-  if(was)requestAnimationFrame(()=>o.scrollIntoView({block:'nearest'}));
+  if(was)setTimeout(()=>o.scrollIntoView({block:'nearest'}),60);   // une fois la page redessinée
   const w=v.winner,n=[1,-1].map(s=>v.locs.filter(l=>l.lead===s).length),sum=[0,1].map(p=>v.locs.reduce((t,l)=>t+l.pw[p],0));
   o.className=w===0?'':w===1?'lost':'even';
   const why=v.fled===1?'L\'IA a fui.':v.fled===0?'Tu as fui.':n[0]!==n[1]?`Lieux gagnés : toi ${n[0]}, l'IA ${n[1]}.`:`Autant de lieux chacun (${n[0]}). Puissance totale : toi ${sum[0]}, l'IA ${sum[1]}.`;

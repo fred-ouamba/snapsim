@@ -31,7 +31,7 @@ En self-play, le joueur qui décide change en cours de tour : garde une trajecto
     python train.py --minutes 45 --lr 2.5e-3 --batch 2048 --ent 0.02     # reprend models/latest.pt s'il existe
     python train.py --eval-only
 
-Pour partir du modèle fourni : `mkdir models && cp pretrained/v5.pt models/latest.pt`.
+Pour partir du modèle fourni : `mkdir models && cp pretrained/v7.pt models/latest.pt`.
 
 ## Réfléchir avant de jouer
 `snapsim/search.py` : à chaque tour, l'IA compare plusieurs plans complets dans plusieurs mondes possibles (main adverse,
@@ -77,6 +77,15 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
 | 6 decks jamais vus | 53,5 % | 53,1 % | 56,4 % | 60,1 % |
 | Doomsday | 61,5 % | 62,2 % | 59,6 % | 72,1 % |
 
+- `v7.pt` : v5 + 7 M de décisions avec les 231 cartes, les valeurs de décembre 2026 et 18 decks (`run_v7.py`). Sans réflexion :
+
+| Decks joués | contre le glouton | contre le finisher |
+|---|---|---|
+| 9 decks de v3 | 59,2 % | 43,9 % |
+| 9 decks récents | 59,1 % | 44,0 % |
+| 7 decks jamais vus | 55,5 % | 40,9 % |
+| cartes au hasard | 54,6 % | 40,5 % |
+
 - Si on interdit à v1 d'activer ses cartes, le deck Activate tombe de 57 % à 46 %.
 
 ## Snap et fuite (cubes)
@@ -93,7 +102,7 @@ La règle : snapper au-dessus de 70 % de chances de gagner, fuir sous 25 %. Avec
 règle (−0,28 ±0,26, 1 000 parties, 16 decks avec cartes changées). La page utilise donc v5 et la règle.
 
 ## Jouer contre l'IA
-`web/build.sh` compile le moteur et le modèle v5 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
+`web/build.sh` compile le moteur et le modèle v7 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
 serveur local, par exemple `python -m http.server -d web/dist`). Tout tourne dans la page. L'IA n'y connaît pas le deck
 adverse.
 

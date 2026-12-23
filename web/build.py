@@ -16,7 +16,7 @@ data = dict(
 (out / "data.js").write_text("window.DATA=" + json.dumps(data, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
 b64 = lambda b: base64.b64encode(b).decode()
 wasm = (R / "target/web/wasm32-unknown-unknown/release/_core.wasm").read_bytes()
-brain = export(load(R / "pretrained/v5.pt")[0], None)
+brain = export(load(R / "pretrained/v7.pt")[0], None)
 (out / "engine.js").write_text(f'window.ENGINE="{b64(wasm)}";\nwindow.BRAIN="{b64(brain)}";\n')
 shutil.copy(R / "web/index.html", out / "index.html")
 print({p.name: p.stat().st_size for p in out.iterdir()})
