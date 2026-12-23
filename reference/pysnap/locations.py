@@ -181,7 +181,7 @@ def _vats(g, l, c):
 
 def _quantum(g, l, c):
     if not c.skill:
-        c.perm = 2
+        c.perm, c.cut = 2, 0
     g.dirty = True
 
 def _flooding(g, l):

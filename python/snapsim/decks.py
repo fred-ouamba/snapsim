@@ -28,6 +28,8 @@ DECKS = {
     "stomper": "batroc spidermanbnd samwilson kraven silk cosmo hydrastomper fncarnage prowler superior juggernaut galactusfs".split(),
     # Adapté d'une liste avec Merlin et Prowler, en remplaçant les cartes qui manquent encore
     "merlin": "nicholasscratch spidermanbnd wingbeat quinjet merlin angela bishop hydrastomper werewolf prowler gwenpool sasquatch".split(),
+    "bullseye": "miek nicominoru scorn swarm morbius goose collector bullseye magik jocasta prodigy crystal".split(),
+    "scorpion": "lukecage ladybullseye scorpion mystique magik hazmat hellcowff lunasnow sera scorpionbnd doctordoomdoomsday onslaught".split(),
 }
 
 # Pour un premier modèle : 4 archétypes différents, dont un bâti sur Activate.
@@ -39,4 +41,4 @@ TRAIN = {**STARTER, **CLASSIC}
 HELD_OUT = {k: DECKS[k] for k in ("reveal", "zoo", "discard", "move", "surfer", "control")}
 META = {k: DECKS[k] for k in ("doomsday", "nimrod", "galacti", "khonshu", "shaw", "darkhawk", "batroc", "stomper", "merlin")}
 # Decks récents jamais montrés à l'entraînement
-HELD_OUT = {**HELD_OUT, "widow": DECKS["widow"]}
+HELD_OUT = {**HELD_OUT, **{k: DECKS[k] for k in ("widow", "bullseye", "scorpion")}}

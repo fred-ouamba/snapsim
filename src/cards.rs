@@ -216,6 +216,7 @@ impl Game {
             k::TASKMASTER => {
                 if let Some(t) = self.last_in_play(p) {
                     self.m(c).perm = self.power(t);
+                    self.m(c).cut = 0;
                     self.dirty = true
                 }
             }
@@ -478,7 +479,8 @@ impl Game {
             k::BAST => {
                 for i in 0..self.hand[p].len() {
                     if !self.c(self.hand[p][i]).skill() {
-                        self.m(self.hand[p][i]).perm = 3
+                        let y = self.m(self.hand[p][i]);
+                        (y.perm, y.cut) = (3, 0)
                     }
                 }
             }
@@ -519,7 +521,7 @@ impl Game {
             k::MRNEGATIVE => {
                 for i in 0..self.deck[p].len() {
                     let y = self.m(self.deck[p][i]);
-                    (y.base, y.cost_mod, y.perm) = (y.perm.max(0), 0, y.cost())
+                    (y.base, y.cost_mod, y.perm, y.cut) = (y.perm.max(0), 0, y.cost(), 0)
                 }
             }
             k::CRYSTAL => {
@@ -533,8 +535,9 @@ impl Game {
                 let mut n = 0;
                 for i in 0..self.deck[o].len() {
                     let y = self.m(self.deck[o][i]);
-                    if !y.has(rule::NO_REDUCE) {
+                    if !y.has(rule::NO_REDUCE) && !y.skill() {
                         y.perm -= 1;
+                        y.cut += 1;
                         n += 1
                     }
                 }
@@ -590,7 +593,8 @@ impl Game {
             k::DRAGONLORD => self.from_hand(p, l, |_| true),
             k::SHADOWKING => {
                 for &a in self.here(l).iter() {
-                    self.m(a).perm = DEFS[self.c(a).d as usize].power
+                    self.m(a).perm = DEFS[self.c(a).d as usize].power;
+                    self.m(a).cut = 0
                 }
                 self.dirty = true
             }
@@ -732,7 +736,7 @@ impl Game {
                     let y = *self.c(t);
                     if y.chosen && t != c && y.p() == p && (self.hand[p].contains(&t) || self.deck[p].contains(&t) || self.on_board(t)) {
                         let y = self.m(t);
-                        (y.d, y.t, y.perm, y.base, y.cost_mod, y.silenced) = (me.d, me.d, me.perm, me.base, me.cost_mod, false)
+                        (y.d, y.t, y.perm, y.base, y.cost_mod, y.silenced, y.cut) = (me.d, me.d, me.perm, me.base, me.cost_mod, false, 0)
                     }
                 }
                 self.dirty = true
@@ -753,7 +757,8 @@ impl Game {
                     let t = self.rng.choice(&pile);
                     let s = self.rng.choice(&ls);
                     if self.place(t, s as usize) {
-                        self.m(t).perm = match x.t { k::KHONSHU => 5, k::KHONSHUWAXING => 8, _ => 12 }
+                        let v = match x.t { k::KHONSHU => 5, k::KHONSHUWAXING => 8, _ => 12 };
+                        (self.m(t).perm, self.m(t).cut) = (v, 0)
                     }
                 }
             }
@@ -793,6 +798,21 @@ impl Game {
                         }
                     }
                 }
+            }
+            k::PRODIGY => {
+                let side = self.board[l][p];
+                let i = side.iter().position(|&a| a == c).unwrap();
+                if i >= 2 {
+                    let y = *self.c(side[i - 2]);
+                    if y.revealed && !y.silenced && y.t != x.t {
+                        self.run_text(c, y.t)
+                    }
+                }
+            }
+            k::LADYBULLSEYE => self.afflict(o, 1 + self.energy[p].max(0) as usize),
+            k::LUNASNOW => {
+                self.spawn(k::ICECUBE, 0, l, None);
+                self.spawn(k::ICECUBE, 1, l, None)
             }
             // sorts
             k::OMNIVERSAL => {
@@ -911,6 +931,24 @@ impl Game {
         let x = *self.c(c);
         let (p, l) = (x.p(), x.l());
         match x.t {
+            k::BULLSEYE => {
+                let mut v: Vec<Id> = vec![];
+                for &t in self.hand[p].clone().iter() {
+                    if self.cost(t) <= 1 {
+                        v.push(t)
+                    }
+                }
+                self.discard(p, &v);
+                self.afflict(1 - p, v.len())
+            }
+            k::JOCASTA => {
+                for &a in self.others_here(c).iter() {
+                    let y = *self.c(a);
+                    if DEFS[y.t as usize].activate && !y.silenced && y.t != k::JOCASTA && self.on_board(a) {
+                        self.on_activate(a)
+                    }
+                }
+            }
             k::BLACKWIDOW => self.create_in_hand(k::WIDOWSBITE, 1 - p),
             k::ARANA | k::LOCKJAW | k::MAVERICK => {
                 let v = self.power(c);
@@ -978,7 +1016,7 @@ impl Game {
                 1 => {
                     let x = self.m(c);
                     let y = Card::new(k::DEMON, p);
-                    (x.d, x.t, x.perm, x.base, x.cost_mod, x.silenced) = (y.d, y.t, y.perm, y.base, 0, false);
+                    (x.d, x.t, x.perm, x.base, x.cost_mod, x.silenced, x.cut) = (y.d, y.t, y.perm, y.base, 0, false, 0);
                     self.dirty = true
                 }
                 2 => {
@@ -1124,6 +1162,15 @@ impl Game {
             _ => {}
         }
     }
+    /// -2 à `n` cartes différentes de `o`, au hasard.
+    fn afflict(&mut self, o: usize, n: usize) {
+        let mut v: Vec<Id> = self.allies(o).iter().copied().filter(|&a| !self.c(a).skill()).collect();
+        let n = n.min(v.len());
+        self.rng.sample(&mut v, n);
+        for &a in &v[..n] {
+            self.buff(a, -2)
+        }
+    }
     /// La carte `moved` vient de changer de lieu.
     pub fn on_any_move(&mut self, c: Id, moved: Id) {
         let (x, y) = (*self.c(c), *self.c(moved));
@@ -1154,6 +1201,13 @@ impl Game {
         if self.c(c).t == k::MERLIN {
             let d = self.rng.choice(&[k::OMNIVERSAL, k::ONCEANDFUTURE, k::POLYMORPH]);
             self.create_in_hand(d, self.c(c).p())
+        }
+        if self.c(c).t == k::ICECUBE {
+            let (p, l) = (self.c(c).p(), self.c(c).l());
+            self.energy[p] += 1;
+            if self.board[l][p].len() == 4 {
+                self.destroy(&[c]);
+            }
         }
         if self.c(c).t == k::SUPERIOR {
             let p = self.c(c).p();
@@ -1239,6 +1293,22 @@ impl Game {
                         self.spawn(k::DOOMBOT2099, x.p(), l as usize, None)
                     }
                 }
+            }
+            k::HELLCOWFF => {
+                for p in 0..2 {
+                    for &a in self.revealed(x.l(), p).iter() {
+                        if a != c {
+                            self.buff(a, -1)
+                        }
+                    }
+                }
+                let mut v: Vec<Id> = vec![];
+                for &a in self.others_here(c).iter() {
+                    if self.power(a) <= 0 {
+                        v.push(a)
+                    }
+                }
+                self.destroy(&v);
             }
             k::MFFS => {
                 let h = self.hand[x.p()];
@@ -1451,7 +1521,17 @@ impl Game {
         }
     }
     /// Après tous les autres Continu : dépend des puissances (Cerebro).
-    pub fn ongoing_late(&mut self, c: Id) {
+    pub fn ongoing_late(&mut self, c: Id, t: u16) {
+        if t == k::SCORPIONBND {
+            // chaque passage double le total des pertes
+            for &a in self.allies(1 - self.c(c).p()).iter() {
+                let v = self.c(a).cut + self.c(a).neg;
+                if v > 0 {
+                    self.acc(a, -v)
+                }
+            }
+            return;
+        }
         let al = self.allies(self.c(c).p());
         let top = al.iter().map(|&a| self.c(a).perm + self.c(a).add).max().unwrap();
         let best: List<12> = al.iter().copied().filter(|&a| self.c(a).perm + self.c(a).add == top).collect();

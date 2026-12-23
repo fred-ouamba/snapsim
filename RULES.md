@@ -84,6 +84,20 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
 - Mister Fantastic First Steps, Phastos : une chance sur deux pour chaque effet. *(choix)*
 - Ronan : la puissance affichée compte aussi les cartes posées face cachée, pour ne pas les trahir.
 
+## Bullseye, Scorpion Brand New Day et leurs decks
+Textes : jetpunk.com, snapcomplete.com et snap.fan, 23 déc. 2026. Ce que les textes ne précisent pas, donc nos choix :
+- **Bullseye** compte les cartes à leur coût actuel, défausse d'abord, puis -2 à des cartes adverses révélées, n'importe où.
+- **Scorpion Brand New Day** double toutes les pertes subies par chaque carte adverse (permanentes et continues), pas les gains
+  reçus entre-temps : une carte à +3 puis -2 passe de +1 à -1. Deux doublements (Onslaught, Mystique) font quatre fois les pertes. Une carte
+  dont la puissance est remplacée (transformée, inversée) repart sans perte.
+- **Miek** est déplaçable une fois, au tour qui suit une défausse.
+- **Prodigy** : le second rang, ce sont les 3e et 4e places du lieu ; devant lui, la carte posée deux places plus tôt. Il joue aussi la Révélation copiée.
+- **Jocasta** n'active pas une autre Jocasta (boucle sans fin), et active aussi les cartes déjà utilisées.
+- **Lady Bullseye** compte l'énergie restante au moment où elle se révèle.
+- **Hellcow Fractured Frontier** touche les deux côtés mais ne détruit que tes cartes, et jamais elle-même.
+- **Ice Cube** donne son énergie, puis regarde si le côté est plein.
+- **Cassandra Nova** n'a plus d'effet sur les sorts : ils n'ont pas de puissance.
+
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*

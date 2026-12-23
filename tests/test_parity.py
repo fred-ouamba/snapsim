@@ -96,7 +96,8 @@ def test_recent_cards():
     pool = ("doctordoomdoomsday ironlad surge arthurpendragon antipolarmagneto captainbritain doctordoom2099 dragonlord "
             "shadowking mordred sirpercy grandmaster psylockeff cosmicghostrider galactusfs finfangfoom monstro janefosterff "
             "redwolfff jubilee ironman doctordoom absorbingman mystique wong odin cable crystal lukecage symbiotespiderman "
-            "nimrod fastball adamantium wingbeat echo mffs zombiegalacti corvusglaive khonshu phastos mastermold darkhawk ronan nebula samwilson stegron spidermanbnd superior fncarnage nicholasscratch merlin sebastianshaw scorn proximamidnight scream terrax blackwidow prowler batroc hydrastomper sage gwenpool galacta galactus spiderman redguardian baronzemo redhulk moonstone werewolf sasquatch ozymandias vision jeff nightcrawler korg quinjet ravonna cerebro mrfantastic antman moongirl titania onslaught zero sera hela modok").split()
+            "nimrod fastball adamantium wingbeat echo mffs zombiegalacti corvusglaive khonshu phastos mastermold darkhawk ronan nebula samwilson stegron spidermanbnd superior fncarnage nicholasscratch merlin sebastianshaw scorn proximamidnight scream terrax blackwidow prowler batroc hydrastomper sage gwenpool galacta galactus spiderman redguardian baronzemo redhulk moonstone werewolf sasquatch ozymandias vision jeff nightcrawler korg quinjet ravonna cerebro mrfantastic antman moongirl titania onslaught zero sera hela modok "
+            "bullseye miek prodigy jocasta ladybullseye hellcowff lunasnow scorpionbnd scorpion hazmat blade swarm").split()
     rng = Rng(6)
     for s in range(N * 2):
         play(rng.sample(pool, 12), rng.sample(pool, 12), s, rng, energy=30 if s % 2 else None, obs=s % 8 == 0)

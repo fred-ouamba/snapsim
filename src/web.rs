@@ -1,7 +1,9 @@
-//! Interface de la page web : des commandes texte, des réponses JSON. Le joueur est J0, l'IA est J1.
+//! Interface de la page web : des commandes texte, des réponses JSON. Le joueur est J0, son adversaire J1 ; dans une partie regardée, personne ne joue à la main.
 use crate::cards::DEFS;
 use crate::engine::*;
+use crate::env::{greedy_action, random_action, Opponent};
 use crate::nn::Net;
+use crate::util::Rng;
 use crate::search::*;
 
 struct App {
@@ -58,6 +60,25 @@ fn steps(g: &mut Game) -> String {
     format!("[{}]", v.join(","))
 }
 
+/// Le tour d'un bot, sans toucher à la partie.
+fn bot(g: &Game, kind: Opponent, p: usize, rng: &mut Rng) -> Vec<usize> {
+    let mut g = g.clone();
+    g.trace = None;
+    match kind {
+        Opponent::Finisher => crate::bots::finisher_turn(&g, p, rng),
+        Opponent::Planner => crate::bots::planner_turn(&g, p, rng),
+        _ => {
+            let mut plan = vec![];
+            while !plan.ends_with(&[END_TURN]) {
+                let x = if kind == Opponent::Greedy { greedy_action(&mut g, p, rng) } else { random_action(&mut g, p, rng) };
+                plan.push(x);
+                g.act(p, x)
+            }
+            plan
+        }
+    }
+}
+
 fn run(a: &mut App, cmd: &str) -> Option<String> {
     let w: Vec<&str> = cmd.split(' ').collect();
     match w[0] {
@@ -66,11 +87,16 @@ fn run(a: &mut App, cmd: &str) -> Option<String> {
             a.known = w[1].split(';').map(deck).collect::<Option<_>>()?;
             Some("{}".into())
         }
-        // new deckJoueur deckIA graine
+        // new deck1 deck2 graine [qui1 qui2] : qui = moi, ia, finisher, planner, greedy ou random
         "new" => {
             a.seed = w[3].parse().ok()?;
             let mut g = Game::new([&deck(w[1])?, &deck(w[2])?], a.seed, None).ok()?;
             g.trace = Some(vec![]);
+            g.cast = match (w.get(4), w.get(5)) {
+                (Some(&"moi"), Some(&"ia")) | (None, _) => 0,
+                (Some(&"moi"), _) => 1,
+                _ => WATCHED,
+            };
             a.start = Some(g.clone());
             let v = view(&mut g);
             a.g = Some(g);
@@ -103,13 +129,38 @@ fn run(a: &mut App, cmd: &str) -> Option<String> {
             a.g = a.start.clone();
             Some(format!("{{\"view\":{}}}", view(a.g.as_mut()?)))
         }
-        // think plans mondes tours : l'IA choisit, sans voir ce qui est posé face cachée
+        // think plans mondes tours [joueur] : l'IA choisit, sans voir ce qui est posé face cachée
         "think" => {
             let g = a.g.as_ref()?;
             let b = Budget { plans: w[1].parse().ok()?, worlds: w[2].parse().ok()?, rollouts: w[3].parse().ok()?, temp: 1.3, beam: 6 };
-            let t = think(a.net.as_ref()?, g, 1, b, Some(&a.known), a.seed ^ (g.turn as u64) << 40);
-            let v: Vec<String> = t.plans.iter().take(4).map(|(p, q)| format!("{{\"q\":{q:.3},\"plan\":{p:?},\"x\":\"{}\"}}", describe(g, 1, p))).collect();
+            let who: usize = w.get(4).map_or(Some(1), |x| x.parse().ok()).filter(|&p| p < 2)?;
+            let t = think(a.net.as_ref()?, g, who, b, Some(&a.known), a.seed ^ (g.turn as u64) << 40 ^ (1 - who as u64) << 50);
+            let v: Vec<String> = t.plans.iter().take(4).map(|(p, q)| format!("{{\"q\":{q:.3},\"plan\":{p:?},\"x\":\"{}\"}}", describe(g, who, p))).collect();
             Some(format!("{{\"plans\":[{}],\"n\":{}}}", v.join(","), t.plans.len()))
+        }
+        // bot genre joueur : le tour choisi par un bot
+        "bot" => {
+            let g = a.g.as_ref()?;
+            let p: usize = w[2].parse().ok().filter(|&p| p < 2)?;
+            let kind = Opponent::parse(w[1]).filter(|&k| k != Opponent::SelfPlay)?;
+            let mut rng = Rng(a.seed ^ (g.turn as u64) << 40 ^ (p as u64 + 2) << 50);
+            Some(format!("{{\"plan\":{:?}}}", bot(g, kind, p, &mut rng)))
+        }
+        // both a,b,21 c,d,21 : joue les deux plans, choisis chacun sans voir l'autre, et résout le tour
+        "both" => {
+            let g = a.g.as_mut()?;
+            for p in 0..2 {
+                for x in w[1 + p].split(',') {
+                    let x: usize = x.parse().ok()?;
+                    if x >= N_ACTIONS || !g.legal(p, false)[x] {
+                        return None;
+                    }
+                    g.act(p, x)
+                }
+            }
+            let s = steps(g);
+            a.start = Some(g.clone());
+            Some(format!("{{\"steps\":{s},\"view\":{}}}", view(g)))
         }
         // end a,b,21 : joue le plan de l'IA et résout le tour
         "end" => {

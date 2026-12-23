@@ -17,7 +17,7 @@ from pathlib import Path
 
 CAP = 10 ** 9            # plafond de puissance (les combos Wong + Black Panther explosent)
 HOOKS = ("on_reveal", "on_destroy", "on_discard", "end_turn", "game_end", "after_play", "before_reveal", "on_move", "on_arrival",
-         "on_hand_add", "on_activate", "start_turn", "on_any_move", "ongoing", "ongoing_late", "cost_fn", "cost_aura", "can_play")
+         "on_hand_add", "on_activate", "start_turn", "on_any_move", "on_any_discard", "ongoing", "ongoing_late", "cost_fn", "cost_aura", "can_play")
 
 
 class CardDef:
@@ -648,7 +648,7 @@ def _(g, c):
 def _(g, c):
     for x in g.hand[c.owner]:
         if not x.skill:
-            x.perm = 3
+            x.perm, x.cut = 3, 0
 
 @hook("on_reveal", "scorpion")
 def _(g, c):
@@ -683,7 +683,7 @@ def _(g, c):
 def _(g, c):
     for x in g.deck[c.owner]:
         cost = x.cost
-        x.base, x.cost_mod, x.perm = max(0, x.perm), 0, cost
+        x.base, x.cost_mod, x.perm, x.cut = max(0, x.perm), 0, cost, 0
 
 @hook("on_reveal", "crystal")
 def _(g, c):
@@ -805,7 +805,7 @@ def _(g, c):
 def _(g, c):
     x = g.last_played[c.owner]
     if x is not None and g.on_board(x):
-        c.perm = g.power(x)
+        c.perm, c.cut = g.power(x), 0
         g.dirty = True
 
 
@@ -901,8 +901,8 @@ def _(g, c):
 def _(g, c):
     n = 0
     for x in g.deck[1 - c.owner]:
-        if not x.has("no_reduce"):
-            x.perm -= 1
+        if not x.has("no_reduce") and not x.skill:
+            g.gain(x, -1)
             n += 1
     g.buff(c, n)
 
@@ -1008,7 +1008,7 @@ def _(g, c, acc):
 def _(g, c):
     for p in (0, 1):
         for x in g.revealed(c.loc, p):
-            x.perm = x.d.power
+            x.perm, x.cut = x.d.power, 0
     g.dirty = True
 
 @hook("ongoing", "mordred")
@@ -1307,7 +1307,7 @@ def _(g, c):
     for x in g.roster[p]:
         if x.chosen and x is not c and x.owner == p and (x in g.hand[p] or x in g.deck[p] or g.on_board(x)):
             x.d = x.t = c.d
-            x.perm, x.base, x.cost_mod, x.silenced = c.perm, c.base, c.cost_mod, False
+            x.perm, x.base, x.cost_mod, x.silenced, x.cut = c.perm, c.base, c.cost_mod, False, 0
     g.dirty = True
 
 @hook("on_reveal", "corvusglaive")
@@ -1324,7 +1324,7 @@ def _khonshu(power, after):
         if pool and locs:
             x = g.rng.choice(pool)
             if g.place(x, g.rng.choice(locs)):
-                x.perm = power
+                x.perm, x.cut = power, 0
     def discard(g, c):
         g.transform(c, after)
         g.to_hand(c)
@@ -1402,6 +1402,66 @@ def _(g, c):
 def _(g, c, x, p, l):
     if p == c.owner and x.skill:
         g.buff(c, 1)
+
+
+# ---------- v9 : Bullseye, Scorpion Brand New Day
+@hook("on_activate", "bullseye")
+def _(g, c):
+    cards = [x for x in g.hand[c.owner] if g.cost(x) <= 1]
+    g.discard(c.owner, cards)
+    foes = [x for x in g.allies(1 - c.owner) if not x.skill]
+    for x in g.rng.sample(foes, min(len(cards), len(foes))):
+        g.buff(x, -2)
+
+@hook("on_any_discard", "miek")
+def _(g, c, x):
+    c.mark = g.turn
+    g.buff(c, 1)
+
+@hook("on_reveal", "prodigy")
+def _(g, c):
+    side = g.board[c.loc][c.owner]
+    k = side.index(c)
+    if k >= 2 and side[k - 2].revealed and not side[k - 2].silenced and side[k - 2].t is not c.t:
+        g.run_text(c, side[k - 2].t)
+
+@hook("on_activate", "jocasta")
+def _(g, c):
+    for x in g.others_here(c):
+        if x.t.on_activate and not x.silenced and x.t.key != "jocasta" and g.on_board(x):
+            x.t.on_activate(g, x)
+
+@hook("on_reveal", "ladybullseye")
+def _(g, c):
+    foes = [x for x in g.allies(1 - c.owner) if not x.skill]
+    for x in g.rng.sample(foes, min(1 + max(0, g.energy[c.owner]), len(foes))):
+        g.buff(x, -2)
+
+@hook("end_turn", "hellcowff")
+def _(g, c):
+    for p in (0, 1):
+        for x in g.revealed(c.loc, p):
+            if x is not c:
+                g.buff(x, -1)
+    g.destroy([x for x in g.others_here(c) if g.power(x) <= 0])
+
+@hook("on_reveal", "lunasnow")
+def _(g, c):
+    for p in (0, 1):
+        g.spawn("icecube", p, c.loc)
+
+@hook("start_turn", "icecube")
+def _(g, c):
+    g.energy[c.owner] += 1
+    if len(g.board[c.loc][c.owner]) == 4:
+        g.destroy([c])
+
+@hook("ongoing_late", "scorpionbnd")
+def _(g, c, acc):                                       # chaque passage double le total des pertes
+    for x in g.allies(1 - c.owner):
+        v = x.cut + acc.neg.get(x.uid, 0)
+        if v > 0:
+            acc.card(x, -v)
 
 
 POOL = [k for k, d in CARDS.items() if not d.token]

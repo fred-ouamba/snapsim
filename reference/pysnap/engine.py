@@ -16,13 +16,13 @@ MAX_REVEALS = 300       # garde-fou contre les boucles de Révélations dans un 
 class Card:
     """d = carte d'origine, t = texte actif (diffère après Mystique, Rogue, Absorbing Man)."""
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
-                 "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen")
+                 "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen", "cut")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
         self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
         self.loc, self.seq, self.mark, self.n = -1, 0, -9, 0
-        self.quick, self.surged, self.chosen = -9, False, False         # quick : tour où son Quickdraw est actif
+        self.quick, self.surged, self.chosen, self.cut = -9, False, False, 0         # quick : tour où son Quickdraw est actif
         self.revealed = self.silenced = self.created = self.moved = self.displaced = self.mordo = self.used = False
 
     @property
@@ -53,10 +53,10 @@ class Card:
 
 class Acc:
     """Accumulateur des effets continus."""
-    __slots__ = ("g", "add", "side", "mult", "auras", "front")
+    __slots__ = ("g", "add", "neg", "side", "mult", "auras", "front")
 
     def __init__(self, g):
-        self.g, self.add, self.auras = g, {}, ([], [])
+        self.g, self.add, self.neg, self.auras = g, {}, {}, ([], [])
         self.side = [[0, 0], [0, 0], [0, 0]]
         self.mult = [[1, 1], [1, 1], [1, 1]]
         self.front = {c.uid for l in range(3) for p in (0, 1) if g.shield(p) for c in g.board[l][p][:2]}
@@ -64,6 +64,8 @@ class Acc:
     def card(self, c, v):
         if v < 0 and (c.has("no_reduce") or c.uid in self.front):
             return
+        if v < 0:
+            self.neg[c.uid] = self.neg.get(c.uid, 0) - v
         self.add[c.uid] = self.add.get(c.uid, 0) + v
 
     def power(self, c):
@@ -379,11 +381,12 @@ class Game:
         """Change la puissance de base, où que soit la carte. Les sorts n'en ont pas."""
         if not c.skill:
             c.perm = max(-CAP, min(CAP, c.perm + v + 2 * (v > 0 and c.has("empowered"))))
+            c.cut += max(0, -v)                         # pertes cumulées, pour Scorpion Brand New Day
             self.dirty = True
 
     def transform(self, c, key):
         c.d = c.t = CARDS[key]
-        c.perm, c.base, c.cost_mod, c.silenced = c.d.power, c.d.cost, 0, False
+        c.perm, c.base, c.cost_mod, c.silenced, c.cut = c.d.power, c.d.cost, 0, False, 0
         self.dirty = True
 
     def destroy(self, targets):
@@ -416,6 +419,9 @@ class Game:
         for c in cards:
             if c.t.on_discard and not c.silenced:
                 c.t.on_discard(self, c)
+            for o in self.allies(p):
+                if o is not c and o.t.on_any_discard and not o.silenced:
+                    o.t.on_any_discard(self, o, c)
 
     def move(self, c, l, quiet=False):
         if l == c.loc or self.gone(l) or len(self.board[l][c.owner]) >= SLOTS or c.has("immovable"):
@@ -533,6 +539,7 @@ class Game:
         if c.has("immovable") or not c.revealed:
             return []
         if (c.has("move_always") or (c.has("move_once") and not c.moved) or (c.has("move_twice") and c.n < 2)
+                or (c.t.key == "miek" and not c.silenced and c.mark == self.turn - 1)
                 or (c.d.key == "capsshield" and any(a.t.key == "samwilson" and not a.silenced for a in self.allies(c.owner)))):
             t = {0, 1, 2}
         else:

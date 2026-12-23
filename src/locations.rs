@@ -226,7 +226,7 @@ impl Game {
             CLONING_VATS => self.create_in_hand(x.d, x.p()),
             QUANTUM_REALM => {
                 if !self.c(c).skill() {
-                    self.m(c).perm = 2
+                    (self.m(c).perm, self.m(c).cut) = (2, 0)
                 }
                 self.dirty = true
             }

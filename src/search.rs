@@ -113,7 +113,17 @@ pub fn view(g: &mut Game) -> String {
         let to: Vec<String> = (0..3).filter(|l| legal[i * 3 + l]).map(|l| (i * 3 + l).to_string()).collect();
         hand.push(card(g, c, cost, format!(",\"to\":{}", list(to))))
     }
-    let _ = write!(s, ",\"hand\":{},\"locs\":[", list(hand));
+    let _ = write!(s, ",\"hand\":{}", list(hand));
+    if g.cast == WATCHED {
+        let mut other = vec![];
+        for i in 0..g.hand[1].len() {
+            let c = g.hand[1][i];
+            let cost = g.cost(c);
+            other.push(card(g, c, cost, String::new()))
+        }
+        let _ = write!(s, ",\"hand2\":{},\"energy2\":{}", list(other), g.energy[1]);
+    }
+    s.push_str(",\"locs\":[");
     // une carte dont le départ est prévu s'affiche déjà à l'arrivée
     let mut rows: [[Vec<String>; 2]; 3] = Default::default();
     for l in 0..3 {
@@ -121,7 +131,7 @@ pub fn view(g: &mut Game) -> String {
             for i in 0..g.board[l][p].len() {
                 let c = g.board[l][p][i];
                 let x = *g.c(c);
-                if p == 1 && !x.revealed {
+                if p == 1 && !x.revealed && g.cast != WATCHED {
                     rows[l][p].push("{\"h\":1}".to_string());
                     continue;
                 }

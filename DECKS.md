@@ -22,6 +22,8 @@ Listes suivies en classé, sauf mention contraire. Consultées le 23 décembre 2
 | shaw | https://marvelsnapzone.com/decks/sebastian-shaw/ (3 565 parties, 12 sept.) |
 | darkhawk | https://marvelsnapzone.com/cards/darkhawk/ (222 parties, 5 déc.) |
 | widow | https://marvelsnapzone.com/decks/darkhawk/ (319 parties, 7 sept.), jamais montré à l'entraînement |
+| bullseye | https://marvelsnapzone.com/cards/bullseye/ (525 parties), jamais montré à l'entraînement |
+| scorpion | https://marvelsnapzone.com/cards/scorpion-brand-new-day/, jamais montré à l'entraînement |
 | stomper | https://marvelsnapzone.com/cards/batroc-the-leaper/ (435 parties) |
 | batroc | https://marvelsnapzone.com/variants/batroc-the-leaper-04/ (liste d'un joueur, sans statistiques) |
 | merlin | adapté d'une liste de https://marvelsnapzone.com/decks/prowler/ : 5 cartes remplacées |

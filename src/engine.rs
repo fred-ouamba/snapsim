@@ -16,9 +16,13 @@ pub const RETREAT: usize = 23;
 pub const MOVE0: usize = 24;
 pub const ACTIVATE0: usize = 60;
 pub const N_ACTIONS: usize = ACTIVATE0 + 12;
-const WHO: [&str; 2] = ["Toi", "L'IA"];
-const WHO_PLAYS: [&str; 2] = ["Tu joues", "L'IA joue"];
-const WHO_SIDE: [&str; 2] = ["de ton côté", "du côté de l'IA"];
+/// Qui parle dans le journal : toi contre l'IA, toi contre un bot, ou deux joueurs que tu regardes (`Game::cast`).
+const WHO: [[&str; 2]; 3] = [["Toi", "L'IA"], ["Toi", "Le bot"], ["Joueur 1", "Joueur 2"]];
+const WHO_PLAYS: [[&str; 2]; 3] = [["Tu joues", "L'IA joue"], ["Tu joues", "Le bot joue"], ["Joueur 1 joue", "Joueur 2 joue"]];
+const WHO_SIDE: [[&str; 2]; 3] = [["de ton côté", "du côté de l'IA"], ["de ton côté", "du côté du bot"], ["du côté du joueur 1", "du côté du joueur 2"]];
+const WHO_DECK: [[&str; 2]; 3] = [["de ton deck", "du deck de l'IA"], ["de ton deck", "du deck du bot"], ["du deck du joueur 1", "du deck du joueur 2"]];
+/// Partie regardée : la vue montre les deux mains.
+pub const WATCHED: u8 = 2;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Plan {
@@ -42,6 +46,9 @@ pub struct Card {
     pub cost_mod: i64,
     /// Bonus continus, recalculés par `ensure`.
     pub add: i64,
+    /// Pertes de puissance continues, recalculées par `ensure`, et pertes permanentes cumulées (Scorpion Brand New Day).
+    pub neg: i64,
+    pub cut: i64,
     pub revealed: bool,
     pub silenced: bool,
     pub created: bool,
@@ -64,7 +71,7 @@ impl Card {
         let x = &DEFS[d as usize];
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
-            cost_mod: 0, add: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
+            cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
             displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false,
         }
     }
@@ -147,6 +154,8 @@ pub struct Game {
     pub snapped: [bool; 2],
     /// Journal lisible, seulement pour la page de jeu.
     pub trace: Option<Vec<Step>>,
+    /// Pour la page seulement : ligne de `WHO`.
+    pub cast: u8,
     /// Pour la page seulement (rempli quand `trace` existe) : cartes détruites (false) ou bannies (true), par propriétaire.
     pub lost: [Vec<(u16, bool)>; 2],
     pub done: bool,
@@ -181,7 +190,7 @@ impl Game {
             resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
-            cubes: 1, pending: 0, snapped: [false; 2], trace: None, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
+            cubes: 1, pending: 0, snapped: [false; 2], trace: None, cast: 0, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
             dirty: true, side: [[0; 2]; 3], mult: [[1; 2]; 3], auras: Default::default(), aura_n: [[0; 24]; 2], aura_t: Default::default(),
         };
         for p in 0..2 {
@@ -231,7 +240,7 @@ impl Game {
     }
     /// Copie avec sa puissance et son coût actuels.
     pub fn copy_card(&mut self, c: Id, owner: usize) -> Id {
-        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, quick: -9, surged: false, ..*self.c(c) };
+        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, ..*self.c(c) };
         self.cards.push(x);
         (self.cards.len() - 1) as Id
     }
@@ -343,7 +352,7 @@ impl Game {
         self.m(c).seen = true;
         if self.trace.is_some() {
             let x = *self.c(c);
-            self.say(format!("{} est bannie {}", self.name(c), ["de ton deck", "du deck de l'IA"][x.p()]));
+            self.say(format!("{} est bannie {}", self.name(c), WHO_DECK[self.cast as usize][x.p()]));
             self.lost[x.p()].push((x.d, true))
         }
     }
@@ -388,7 +397,7 @@ impl Game {
         self.board[l][p].push(c);
         self.dirty = true;
         if self.trace.is_some() {
-            self.say(format!("{} arrive sur @{}@ {}", self.name(c), self.locs[l], WHO_SIDE[p]))
+            self.say(format!("{} arrive sur @{}@ {}", self.name(c), self.locs[l], WHO_SIDE[self.cast as usize][p]))
         }
         true
     }
@@ -412,7 +421,7 @@ impl Game {
     pub fn remove(&mut self, c: Id) {
         let (l, p) = (self.c(c).l(), self.c(c).p());
         self.board[l][p].remove_val(c);
-        self.m(c).add = 0;
+        (self.m(c).add, self.m(c).neg) = (0, 0);
         self.dirty = true;
     }
 
@@ -524,11 +533,11 @@ impl Game {
         for l in 0..3 {
             for p in 0..2 {
                 for c in self.board[l][p] .iter() {
-                    self.cards[*c as usize].add = 0
+                    (self.cards[*c as usize].add, self.cards[*c as usize].neg) = (0, 0)
                 }
             }
         }
-        let mut late: [(Id, i64); 64] = [(0, 0); 64];
+        let mut late: [(Id, u16, i64); 64] = [(0, 0, 0); 64];
         let mut n_late = 0;
         for l in 0..3 {
             if self.open[l] {
@@ -557,8 +566,8 @@ impl Game {
                         for _ in 0..n {
                             self.ongoing(c, t)
                         }
-                        if t == k::CEREBRO {
-                            late[n_late] = (c, n);
+                        if t == k::CEREBRO || t == k::SCORPIONBND {
+                            late[n_late] = (c, t, n);
                             n_late += 1
                         } else if matches!(t, k::SERA | k::QUINJET | k::RAVONNA) && n > 0 {
                             self.aura_n[p][self.auras[p].len()] = n as u8;
@@ -569,9 +578,9 @@ impl Game {
                 }
             }
         }
-        for &(c, n) in &late[..n_late] {
+        for &(c, t, n) in &late[..n_late] {
             for _ in 0..n {
-                self.ongoing_late(c)
+                self.ongoing_late(c, t)
             }
         }
         for l in 0..3 {
@@ -586,7 +595,8 @@ impl Game {
         if v < 0 && (self.c(c).has(rule::NO_REDUCE) || (self.shield[self.c(c).p()] && self.front(c))) {
             return;
         }
-        self.m(c).add += v
+        self.m(c).add += v;
+        self.m(c).neg += (-v).max(0)
     }
     /// Total d'un camp avec le cache actuel (utilisable pendant `ensure`).
     pub fn raw_total(&self, l: usize, p: usize) -> i64 {
@@ -643,6 +653,7 @@ impl Game {
         if !x.skill() {
             let more = if v > 0 && x.has(rule::EMPOWERED) { 2 } else { 0 };
             x.perm = (x.perm + v + more).clamp(-CAP, CAP);
+            x.cut += (-v).max(0);
             self.dirty = true
         }
     }
@@ -652,7 +663,7 @@ impl Game {
         }
         let (cost, power) = (DEFS[d as usize].cost, DEFS[d as usize].power);
         let x = self.m(c);
-        (x.d, x.t, x.perm, x.base, x.cost_mod, x.silenced) = (d, d, power, cost, 0, false);
+        (x.d, x.t, x.perm, x.base, x.cost_mod, x.silenced, x.cut) = (d, d, power, cost, 0, false, 0);
         self.dirty = true
     }
 
@@ -698,13 +709,19 @@ impl Game {
             self.discard_count[p] += 1;
             self.m(c).seen = true;
             if self.trace.is_some() {
-                self.say(format!("{} : {} est défaussé", WHO[p], self.name(c)))
+                self.say(format!("{} : {} est défaussé", WHO[self.cast as usize][p], self.name(c)))
             }
         }
         self.dirty = true;
         for &c in cards {
             if !self.c(c).silenced {
                 self.on_discard(c)
+            }
+            for &o in self.allies(p).iter() {
+                if o != c && self.c(o).t == k::MIEK && !self.c(o).silenced {
+                    self.m(o).mark = self.turn as i8;
+                    self.buff(o, 1)
+                }
             }
         }
     }
@@ -873,6 +890,7 @@ impl Game {
             && (x.has(rule::MOVE_ALWAYS)
                 || (x.has(rule::MOVE_ONCE) && !x.moved)
                 || (x.has(rule::MOVE_TWICE) && x.n < 2)
+                || (x.t == k::MIEK && !x.silenced && x.mark as i32 == self.turn - 1)
                 || (x.d == k::CAPSSHIELD && self.allies(x.p()).iter().any(|&a| self.c(a).t == k::SAMWILSON && !self.c(a).silenced))
                 || (self.loc_is(l, loc::NEW_YORK) && self.turn == 6)
                 || self.cloak == (self.turn, l as i32))
@@ -985,7 +1003,7 @@ impl Game {
         (x.revealed, x.seq, x.seen) = (true, seq, true);
         self.dirty = true;
         if self.trace.is_some() {
-            self.say(format!("{} {} sur @{}@", WHO_PLAYS[p], self.name(c), self.locs[place]))
+            self.say(format!("{} {} sur @{}@", WHO_PLAYS[self.cast as usize][p], self.name(c), self.locs[place]))
         }
         for &o in self.allies(p).iter() {
             if o != c && !self.c(o).silenced {
@@ -1054,7 +1072,7 @@ impl Game {
                         if DEFS[self.c(c).t as usize].activate && !self.c(c).silenced {
                             self.m(c).used = true;
                             if self.trace.is_some() {
-                                self.say(format!("{} active {}", WHO[p], self.name(c)))
+                                self.say(format!("{} active {}", WHO[self.cast as usize][p], self.name(c)))
                             }
                             self.on_activate(c)
                         }

@@ -2046,6 +2046,78 @@ window.DATA={
 12,
 "khonshufull",
 1
+],
+[
+"Bullseye",
+"Activation : défausse tes cartes à 1 ou moins, -2 à autant de cartes adverses différentes",
+3,
+2,
+"bullseye",
+0
+],
+[
+"Miek",
+"Quand tu défausses une carte : +1, et déplaçable au tour suivant",
+1,
+1,
+"miek",
+0
+],
+[
+"Prodigy",
+"Révélation : s'il est au second rang, copie le texte de la carte devant lui",
+3,
+4,
+"prodigy",
+0
+],
+[
+"Jocasta",
+"Activation : active tout de suite tes autres cartes ici, sans user leur activation",
+3,
+3,
+"jocasta",
+0
+],
+[
+"Lady Bullseye",
+"Révélation : -2 à une carte adverse, puis à une autre par énergie non dépensée",
+2,
+3,
+"ladybullseye",
+0
+],
+[
+"Hellcow Fractured Frontier",
+"Fin de tour : -1 à toutes les autres cartes ici, puis détruit tes autres cartes ici à 0 ou moins",
+3,
+3,
+"hellcowff",
+0
+],
+[
+"Luna Snow",
+"Révélation : ajoute un Ice Cube ici, des deux côtés",
+3,
+6,
+"lunasnow",
+0
+],
+[
+"Scorpion Brand New Day",
+"Continu : double les pertes de puissance des cartes adverses",
+6,
+6,
+"scorpionbnd",
+0
+],
+[
+"Ice Cube",
+"Début de tour : +1 énergie, puis détruit si ton côté est plein",
+1,
+0,
+"icecube",
+1
 ]
 ],
 "LOCS": [
@@ -2684,6 +2756,34 @@ window.DATA={
 "prowler",
 "gwenpool",
 "sasquatch"
+],
+"bullseye": [
+"miek",
+"nicominoru",
+"scorn",
+"swarm",
+"morbius",
+"goose",
+"collector",
+"bullseye",
+"magik",
+"jocasta",
+"prodigy",
+"crystal"
+],
+"scorpion": [
+"lukecage",
+"ladybullseye",
+"scorpion",
+"mystique",
+"magik",
+"hazmat",
+"hellcowff",
+"lunasnow",
+"sera",
+"scorpionbnd",
+"doctordoomdoomsday",
+"onslaught"
 ]
 },
 "TRAINED": [

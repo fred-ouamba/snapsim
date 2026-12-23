@@ -937,3 +937,39 @@ def test_bnd_superior_fncarnage_scratch(g):
     put(g, "superior", 0, 2); t = g.turn; g.next_energy = [0, 0]; g.start_turn(); assert g.energy == [t + 2, t + 1]
     c = play(g, ("fncarnage", 0, 0)); assert b.loc == 1 and c.perm == 6
     n = put(g, "nicholasscratch", 0, 2); play(g, ("vibroshock", 0, 1), ("wasp", 0, 1)); assert n.perm == 3
+
+def test_bullseye_miek(g):
+    b, m = put(g, "bullseye"), put(g, "miek", 0, 1)
+    e = [put(g, "thing", 1, i) for i in (0, 1, 2)]; w = [x.perm for x in e]
+    hand(g, 0, "wasp", "antman", "hulk"); g.staged[0] = [(b, 3)]; g.resolve()
+    assert [c.d.key for c in g.hand[0]] == ["hulk"] and m.perm == 3
+    assert sorted(a - x.perm for a, x in zip(w, e)) == [0, 2, 2]            # deux cartes différentes
+    assert not g._move_targets(m); g.turn += 1; assert g._move_targets(m); g.turn += 1; assert not g._move_targets(m)
+
+def test_prodigy(g):
+    put(g, "wasp"), put(g, "wasp"); e = put(g, "thing", 1, 0); w = e.perm
+    g.board[0][0][0].d = g.board[0][0][0].t = CARDS["ladybullseye"]; g.energy[0] = 0
+    p = play(g, ("prodigy", 0, 0)); assert p.t.key == "ladybullseye" and e.perm == w - 2
+    assert play(g, ("prodigy", 0, 1)).t.key == "prodigy"                    # premier rang : rien devant
+
+def test_jocasta(g):
+    a, j = put(g, "hellcow"), put(g, "jocasta"); hand(g, 0, "wasp", "antman", "hulk")
+    g.staged[0] = [(j, 3)]; g.resolve()
+    assert len(g.hand[0]) == 2 and j.used and not a.used
+
+def test_ladybullseye_energy(g):
+    e = [put(g, "thing", 1, i) for i in (0, 1, 2)]; w = [x.perm for x in e]
+    g.energy[0] = 1; play(g, ("ladybullseye", 0, 0))
+    assert sorted(a - x.perm for a, x in zip(w, e)) == [0, 2, 2]
+
+def test_hellcowff_lunasnow(g):
+    play(g, ("lunasnow", 0, 0)); assert [c.d.key for c in g.board[0][1]] == ["icecube"]
+    n = [g.next_energy[p] for p in (0, 1)]; g.start_turn(); assert len(g.board[0][1]) == 1
+    h = put(g, "hellcowff"); e = put(g, "wasp", 1, 0); g.resolve()
+    assert h in g.board[0][0] and all(c.d.key != "icecube" for c in g.board[0][0]) and e in g.board[0][1] and e.perm == 0
+
+def test_scorpionbnd(g):
+    e = put(g, "thing", 1, 0); w = e.perm; g.buff(e, -2); g.buff(e, 3)
+    s = put(g, "scorpionbnd", 0, 2); g.dirty = True; assert g.power(e) == w + 1 - 2   # seules les pertes doublent
+    put(g, "onslaught", 0, 2); g.dirty = True; assert g.power(e) == w + 1 - 6         # deux fois : pertes x4
+    s.silenced = True; g.dirty = True; assert g.power(e) == w + 1

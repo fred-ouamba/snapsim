@@ -1,6 +1,6 @@
 # snapsim : un simulateur façon Marvel Snap pour entraîner une IA
 
-Moteur en Rust, utilisable depuis Python. 231 cartes jouables + 24 jetons, 69 lieux, 25 decks de 12.
+Moteur en Rust, utilisable depuis Python. 239 cartes jouables + 25 jetons, 69 lieux, 27 decks de 12.
 Projet de fan, sans lien avec Marvel ni Second Dinner.
 
 ## Installer
@@ -102,6 +102,9 @@ La règle : snapper au-dessus de 70 % de chances de gagner, fuir sous 25 %. Avec
 règle (−0,28 ±0,26, 1 000 parties, 16 decks avec cartes changées). La page utilise donc v5 et la règle.
 
 ## Jouer contre l'IA
+Sur la page, chaque côté a son deck et son joueur : toi (à gauche seulement), l'IA avec réflexion ou un bot. Sans toi, la partie
+se regarde, avec pause, tour par tour ou saut à la fin. Chaque joueur choisit son tour sans voir ce que l'autre pose.
+
 `web/build.sh` compile le moteur et le modèle v7 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
 serveur local, par exemple `python -m http.server -d web/dist`). Tout tourne dans la page. L'IA n'y connaît pas le deck
 adverse.
@@ -148,7 +151,7 @@ Effet pas encore prouvé : appliquées après coup à v2, elles ne font pas mieu
 4. `pip install . && PARITY_GAMES=3000 python -m pytest -q`. Si les deux versions diffèrent, le test montre où.
 
 ## Limites connues
-- Stats : les 231 cartes jouables et 13 jetons ont été recoupés le 23 décembre 2026 (voir `stats_source`). Les autres jetons
+- Stats : les 239 cartes jouables et 13 jetons ont été recoupés le 23 décembre 2026 (voir `stats_source`). Les autres jetons
   viennent de sources plus anciennes ou de mémoire. Tout se corrige dans le JSON, sans toucher au code.
 - Les deux moteurs partagent la même lecture des règles : la comparaison détecte les bugs, pas une règle mal comprise.
 - Les cartes récentes manquent : sur 11 decks classés relevés en décembre 2026, 29 des 86 cartes différentes sont codées.
