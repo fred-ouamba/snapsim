@@ -1079,11 +1079,7 @@ impl Game {
             }
         }
         if self.loader[p] && self.c(c).quick == self.turn && !self.c(c).created {
-            let s = self.rng.below(6) as u16; // Quickdraw : Thanos charge un tir
-            self.shots[p].push(s);
-            if p == 0 || self.cast == WATCHED {
-                self.say(format!("Thanos charge un tir ({})", self.shots[p].len()))
-            }
+            self.load_shot(p); // Quickdraw : Thanos charge un tir
         }
         self.trigger_reveal(c);
         for &(key, v) in &fx {
@@ -1289,6 +1285,17 @@ impl Game {
     /// Comme `determinize`, mais sans connaître le deck adverse. On suppose qu'il ressemble à un deck de `known`, avec
     /// quelques cartes changées : plus un deck contient de cartes déjà vues, plus il a de chances d'être tiré. Si rien ne
     /// ressemble, les cartes cachées sont tirées au hasard. Rien ne dépend des vraies cartes cachées.
+    /// Toujours un tir différent de ceux déjà chargés, donc 6 au plus.
+    fn load_shot(&mut self, p: usize) {
+        let left: Vec<u16> = (0..6).filter(|s| !self.shots[p].contains(s)).collect();
+        if !left.is_empty() {
+            let s = self.rng.choice(&left);
+            self.shots[p].push(s);
+            if p == 0 || self.cast == WATCHED {
+                self.say(format!("Thanos charge un tir ({} sur 6)", self.shots[p].len()))
+            }
+        }
+    }
     pub fn sees_top(&self, p: usize) -> bool {
         self.allies(p).iter().any(|&c| self.c(c).has(rule::SEE_TOP))
     }
@@ -1323,8 +1330,7 @@ impl Game {
         g.shots[o] = Default::default(); // p ne sait pas combien de tirs sont chargés : un tous les 2 tours, au hasard
         if g.loader[o] {
             for _ in 0..g.turn / 2 {
-                let s = g.rng.below(6) as u16;
-                g.shots[o].push(s)
+                g.load_shot(o)
             }
         }
         g.dirty = true;

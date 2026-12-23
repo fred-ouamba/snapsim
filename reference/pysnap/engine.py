@@ -668,7 +668,9 @@ class Game:
             if o is not c and o.t.before_reveal and not o.silenced:
                 o.t.before_reveal(self, o, c)
         if self.loader[p] and c.quick == self.turn and not c.created:      # Quickdraw : Thanos charge un tir
-            self.shots[p].append(self.rng.randrange(6))
+            left = [s for s in range(6) if s not in self.shots[p]]                  # toujours un tir différent
+            if left:
+                self.shots[p].append(self.rng.choice(left))
         self.trigger_reveal(c)
         for key, v in fx:
             if NEXT_FX[key][0] == "après" and self.on_board(c):

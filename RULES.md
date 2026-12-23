@@ -106,7 +106,7 @@ Textes : jetpunk.com, snap.fan, untapped.gg, marvelsnapzone.com, 23 déc. 2026. 
 - **Silver Surfer First Steps** copie une carte Révélation d'ici au hasard et joue ce texte une fois. Elle n'a ensuite plus de fin de tour
   (réponse des développeurs : elle garde le texte et ne se déclenche pas plusieurs fois).
 - **The Thing First Steps** garde son coup unique tant qu'aucune carte adverse n'est assez faible.
-- **Thanos Fractured Frontier** charge un tir, au hasard parmi les 6 et avec répétition, quand une carte de ton deck de départ se révèle le tour de sa pioche.
+- **Thanos Fractured Frontier** charge un tir, toujours différent de ceux déjà chargés (6 au plus), quand une carte de ton deck de départ se révèle le tour de sa pioche.
   L'IA ne sait pas combien de tirs l'adversaire a chargés.
 - **Living Tribunal** arrondit à l'entier inférieur et ignore les lieux détruits.
 - **Super-Skrull** a aussi les règles d'en face (Cosmo, Armor, Wong, Onslaught...), sauf les protections personnelles de Colossus.

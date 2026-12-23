@@ -1035,7 +1035,11 @@ def test_thanosff():
     for z in (g.hand[0], g.deck[0]):
         if c in z: z.remove(c)
     c.quick, c.loc = g.turn, 0; g.board[0][0].append(c); g.staged[0] = [(c, None)]; g.resolve(); assert len(g.shots[0]) == 1
-    g.shots[0] = [3, 0, 4, 2]; g.board[1][0] = []; put(g, "wasp", 0, 1); h = hand(g, 0, "hulk")[0]
+    g.loader[0] = True; g.shots[0] = []
+    for _ in range(8):
+        x = g.new_card("wasp", 0); x.quick, x.loc = g.turn, 2; g.board[2][0] = [x]; g.staged[0] = [(x, None)]; g.resolve()
+    assert sorted(g.shots[0]) == list(range(6))
+    g.board[2][0] = []; g.shots[0] = [3, 0, 4, 2]; g.board[1][0] = []; put(g, "wasp", 0, 1); h = hand(g, 0, "hulk")[0]
     t = play(g, ("thanosff", 0, 1)); assert t.perm == 11 and h.cost == 5 and g.shots[0] == []
     assert [x.d.key for x in g.board[1][0]] == ["wasp", "thanosff", "wasp"]
     g.turn += 1; assert g._move_targets(t)
@@ -1064,3 +1068,11 @@ def test_silver_surfer_first_steps(g):
     s = put(g, "ssfs"); put(g, "silversurfer"); x = put(g, "thing", 1, 0); y = put(g, "thing", 1, 0); g.resolve(); assert s.t.key == "ssfs"
     g.board[0][1].clear(); g.dirty = True; n = g.board[0][0][1].perm; g.resolve()
     assert s.t.key == "silversurfer" and g.board[0][0][1].perm > n
+
+def test_werewolf_follows_evolved_reveal(g):
+    w = put(g, "werewolf", 0, 1); c = g.new_card("wasp", 0); c.t = CARDS["evowasp"]; c.loc = 0
+    g.board[0][0].append(c); g.staged[0] = [(c, None)]; g.resolve(); assert w.loc == 0
+
+def test_superskrulls_do_not_loop(g):
+    a, b = put(g, "superskrull"), put(g, "superskrull", 1, 0); put(g, "ironman", 1, 0)
+    assert g.loc_power(0, 0) == 2 * a.perm

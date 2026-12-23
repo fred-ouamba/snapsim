@@ -1129,7 +1129,7 @@ def _(g, c):
 
 @hook("after_play", "werewolf")
 def _(g, c, x, p, l):
-    if p == c.owner and x.d.on_reveal and g.move(c, l):
+    if p == c.owner and (x.d.on_reveal or (x.t.on_reveal and x.t.key == EVOLVED.get(x.d.key))) and g.move(c, l):
         g.buff(c, 2)
 
 @hook("cost_fn", "sasquatch")

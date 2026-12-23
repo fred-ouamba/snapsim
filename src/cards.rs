@@ -1260,6 +1260,11 @@ impl Game {
             _ => {}
         }
     }
+    /// Carte Révélation au départ, ou par High Evolutionary.
+    fn printed_reveal(&self, c: Id) -> bool {
+        let x = self.c(c);
+        DEFS[x.d as usize].on_reveal || (evolved(x.d) == Some(x.t) && DEFS[x.t as usize].on_reveal)
+    }
     /// `v` à `n` cartes différentes de la liste, au hasard.
     fn some(&mut self, xs: &[Id], n: usize, v: i64) {
         let mut xs = xs.to_vec();
@@ -1348,7 +1353,7 @@ impl Game {
                     self.m(t).cost_mod -= 1
                 }
             }
-            k::WEREWOLF if mine && DEFS[self.c(played).d as usize].on_reveal => {
+            k::WEREWOLF if mine && self.printed_reveal(played) => {
                 if self.move_to(c, l) {
                     self.buff(c, 2)
                 }
