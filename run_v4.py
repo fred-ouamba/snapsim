@@ -13,25 +13,33 @@ from run_v3 import COMMON, duel
 from train import evaluate
 
 GOAL = 7_000_000
-D = Path("models/v4")
-if __name__ == "__main__":
+
+
+def run(name, start, *more):
+    D = Path("models") / name
     D.mkdir(parents=True, exist_ok=True)
     p = D / "latest.pt"
     if not p.exists() or torch.load(p, weights_only=True)["st"]["decisions"] < GOAL:
-        subprocess.run([sys.executable, "train.py", "--dir", str(D), "--start", "pretrained/v3.pt", "--span", f"0,{GOAL}",
+        subprocess.run([sys.executable, "train.py", "--dir", str(D), "--start", f"pretrained/{start}.pt", "--span", f"0,{GOAL}",
                         "--lr", "2e-3", "--hide-ids", "0.15", "--random-decks", "0.3", "--mutate-decks", "0.3",
-                        *COMMON, "--decks", "train+meta"], check=True)
-    new, old = load(p)[0], load("pretrained/v3.pt")[0]
-    res, N = {}, 8000
-    for g, decks, kw in (("9 decks de v3", TRAIN, {}), ("6 decks jamais vus", HELD_OUT, {}), ("Doomsday", META, {}),
-                         ("cartes au hasard", TRAIN, dict(random_decks=1.0))):
-        for bot in ("greedy", "finisher"):
-            x, y = (evaluate(net, decks, bot, N, seed=99, **kw)[0] for net in (new, old))
-            res[f"{g}, {bot}"] = dict(v4=round(x, 4), v3=round(y, 4))
-            print(g, bot, res[f"{g}, {bot}"], flush=True)
-    for g, decks in (("9 decks de v3", TRAIN), ("6 decks jamais vus", HELD_OUT)):
-        res[f"duel v4 contre v3, {g}"] = duel(new, old, decks, 4000)
-        print("duel", g, res[f"duel v4 contre v3, {g}"], flush=True)
-    save(new, D / "v4.pt")
-    (D / "resultats.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
+                        *COMMON, "--decks", "train+meta", *more], check=True)
+    new, old = load(p)[0], load(f"pretrained/{start}.pt")[0]
+    save(new, D / f"{name}.pt")
+    res = {}
+
+    def note(k, v):
+        res[k] = v
+        print(k, v, flush=True)
+        (D / "resultats.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
+    sets = (("9 decks de v3", TRAIN, {}), ("6 decks jamais vus", HELD_OUT, {}), ("Doomsday", META, {}),
+            ("cartes au hasard", TRAIN, dict(random_decks=1.0)))
+    for g, decks, _ in sets[:2]:
+        note(f"duel {name} contre {start}, {g}", duel(new, old, decks, 8000))
+    for bot, n in (("greedy", 8000), ("finisher", 4000)):
+        for g, decks, kw in sets:
+            note(f"{g}, {bot}", {nm: round(evaluate(net, decks, bot, n, seed=99, **kw)[0], 4) for nm, net in ((name, new), (start, old))})
     print("terminé", flush=True)
+
+
+if __name__ == "__main__":
+    run("v4", "v3")

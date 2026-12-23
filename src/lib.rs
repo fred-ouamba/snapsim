@@ -4,6 +4,7 @@ pub mod cards;
 pub mod engine;
 pub mod env;
 pub mod locations;
+pub mod look;
 pub mod nn;
 pub mod search;
 #[cfg(target_arch = "wasm32")]

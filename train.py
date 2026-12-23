@@ -17,7 +17,7 @@ from snapsim.model import KEYS, Net, choose, load, save, to_torch
 def evaluate(net, decks, opponent, games=2000, seed=123, greedy=True, **kw):
     """Taux de victoire (nul = 0,5) contre un bot, global et par deck joué. Biais de durée évité : on compte
     la première partie de chaque environnement seulement."""
-    env = VecEnv(games, list(decks.values()), seed=seed, opponent=opponent, **kw)
+    env = VecEnv(games, list(decks.values()), seed=seed, opponent=opponent, look=net.look, **kw)
     o, res, got = env.observe(), np.zeros(games), np.zeros(games, bool)
     seat, dk = o["player"].copy(), o["decks"].copy()
     used = can = 0
@@ -53,6 +53,7 @@ def main():
     ap.add_argument("--hide-ids", type=float, default=0.0, help="part des cartes réduites à leurs étiquettes, à chaque collecte")
     ap.add_argument("--random-decks", type=float, default=0.0, help="part de decks entièrement au hasard")
     ap.add_argument("--mutate-decks", type=float, default=0.0, help="part de decks connus avec 1 à 6 cartes changées")
+    ap.add_argument("--look", type=int, default=0, help="1 : le modèle voit l'aperçu de chaque coup, 2 : aussi le meilleur tour qui commence par ce coup")
     ap.add_argument("--past", type=float, default=0.25, help="part des parties contre d'anciennes versions")
     ap.add_argument("--eval-every", type=float, default=150, help="secondes")
     ap.add_argument("--eval-only", action="store_true")
@@ -66,7 +67,7 @@ def main():
         st = ck["st"]
     else:
         torch.manual_seed(0)
-        net = load(a.start)[0] if a.start else Net()
+        net = load(a.start, a.look)[0] if a.start else Net(look=a.look)
     if a.eval_only:
         for opp in ("random", "greedy", "planner", "finisher"):
             print(opp, evaluate(net, decks, opp, 4000))
@@ -79,10 +80,11 @@ def main():
             print("nouvelles cartes : optimiseur remis à zéro")
     for g in opt.param_groups:
         g["lr"] = a.lr
+    keys = (*KEYS, "look") if net.look else KEYS
     past = [load(p)[0] for p in sorted(d.glob("past_*.pt"))[-8:]]
     seed = int(time.time()) % 2 ** 31
     env, rng = VecEnv(a.envs, list(decks.values()), seed=seed, opponent=a.bots or "self",
-                      random_decks=a.random_decks, mutate_decks=a.mutate_decks), np.random.default_rng(seed)
+                      random_decks=a.random_decks, mutate_decks=a.mutate_decks, look=net.look), np.random.default_rng(seed)
     n, T = a.envs, a.steps
     n_old = int(n * a.past)                     # ces parties-là : un des deux joueurs est une ancienne version
     old_seat = rng.integers(0, 2, n)
@@ -98,7 +100,7 @@ def main():
             env.set_opponent("self")                # les parties en cours contre un bot se terminent normalement
             bots = False
         old = past[rng.integers(len(past))] if past else None
-        B = {k: [] for k in KEYS}
+        B = {k: [] for k in keys}
         P, A, LP, V, R, D, OLD = [], [], [], [], [], [], []
         net.hide_ids(a.hide_ids)
         # ---- collecte
@@ -112,7 +114,7 @@ def main():
                         lg[ix] = old({k: x[ix] for k, x in to.items()})[0]
                 act = (lg - torch.log(-torch.log(torch.rand_like(lg).clamp(1e-9, 1 - 1e-7)))).argmax(1)
                 lp = F.log_softmax(lg, 1).gather(1, act[:, None])[:, 0]
-            for k in KEYS:
+            for k in keys:
                 B[k].append(to[k])
             OLD.append((o["player"] == old_seat) & ~o["bot"])
             P.append(o["player"]); A.append(act); LP.append(lp); V.append(v.numpy())

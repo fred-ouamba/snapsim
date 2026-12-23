@@ -80,3 +80,49 @@ def test_random_and_mutated_decks():
             near += common >= 5
     assert playable <= seen                                     # toutes les cartes jouables passent
     assert 0.36 < known / 4000 < 0.44 and 0.2 < near / 4000 < 0.4
+
+
+def test_look_only_uses_what_the_player_sees():
+    """Aperçus et plans ne changent pas quand on remplace tout ce qui est caché par autre chose de compatible."""
+    from snapsim import CARDS, Game
+    r = np.random.default_rng(5)
+    pool = [k for k, c in CARDS.items() if not c["token"]]
+    checked = 0
+    for s in range(250):
+        g = Game(list(r.choice(pool, 12, False)), list(r.choice(pool, 12, False)), s)
+        while not g.done:
+            p = int(r.integers(2))
+            for q in (p, 1 - p):                                # le second décide alors que le premier a déjà posé
+                while not g.done and not g.passed(q):
+                    x = g.look(q)
+                    ok = [a for a in g.legal_actions(q, False)]
+                    assert (np.abs(x[[a for a in range(72) if a not in ok]]).sum()) == 0
+                    for w in range(2):
+                        np.testing.assert_array_equal(x, g.determinize(q, 77 * w + s).look(q))
+                    checked += 1
+                    t = g.turn
+                    g.act(q, int(r.choice(ok)))
+                    if g.turn != t:
+                        break
+                if g.done or g.turn != t:
+                    break
+    assert checked > 3000
+
+
+def test_look_is_right():
+    """L'aperçu d'un coup = ce qui arrive vraiment si l'adversaire ne joue rien (cartes sans hasard)."""
+    from snapsim import Game
+    d = "wasp mistyknight shocker cyclops thing abomination hulk antman ironman spectrum medusa klaw".split()
+    for s in range(60):
+        g = Game(d, d, s, ["ruins"] * 3)
+        while not g.done:
+            ok = g.legal_actions(0, False)
+            a, x = ok[s % len(ok)], g.look(0)
+            assert (x[ok][:, 13] >= x[ok][:, 6] - 1e-6).all()   # le plan fait au moins aussi bien que le coup seul
+            g.act(0, a)
+            if a != 21:
+                g.act(0, 21)
+            g.act(1, 21)
+            if not g.done:                                      # l'état a avancé : marges du tour résolu
+                m = g.obs(0, False)["loc_feats"][0, :, 2] * 20
+                np.testing.assert_allclose(x[a, :3] * 20, m, atol=1e-3)

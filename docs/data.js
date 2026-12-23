@@ -2144,6 +2144,12 @@ window.DATA={
 "ongoing",
 "patriot",
 "destroy",
-"activate"
+"activate",
+"deadpool",
+"serasurfer",
+"negative",
+"shuri",
+"hela",
+"doomsday"
 ]
 };

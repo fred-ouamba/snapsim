@@ -3,6 +3,7 @@ use crate::cards::DEFS;
 use crate::engine::{self, Game, N_ACTIONS};
 use crate::env::*;
 use crate::locations::LOCS;
+use crate::look::{look, N_LOOK};
 use crate::util::Rng;
 use numpy::{PyArray1, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
@@ -28,6 +29,8 @@ struct Buf {
     loc_feats: Vec<f32>,
     glob: Vec<f32>,
     mask: Vec<bool>,
+    /// Aperçus, vide si on ne les demande pas.
+    look: Vec<f32>,
 }
 impl Buf {
     fn new(n: usize) -> Buf {
@@ -40,6 +43,7 @@ impl Buf {
             loc_feats: vec![0.0; n * 3 * N_LOC_FEATS],
             glob: vec![0.0; n * N_GLOB],
             mask: vec![false; n * N_ACTIONS],
+            look: vec![],
         }
     }
     fn rows(&mut self) -> Vec<ObsOut<'_>> {
@@ -66,6 +70,9 @@ impl Buf {
         d.set_item("loc_feats", PyArray1::from_slice(py, &self.loc_feats).reshape([n, 3, N_LOC_FEATS])?)?;
         d.set_item("glob", PyArray1::from_slice(py, &self.glob).reshape([n, N_GLOB])?)?;
         d.set_item("mask", PyArray1::from_slice(py, &self.mask).reshape([n, N_ACTIONS])?)?;
+        if !self.look.is_empty() {
+            d.set_item("look", PyArray1::from_slice(py, &self.look).reshape([n, N_ACTIONS, N_LOOK])?)?;
+        }
         Ok(d)
     }
 }
@@ -137,6 +144,19 @@ impl PyGame {
         check_player(p)?;
         Ok(random_action(&mut self.g, p, &mut self.rng[p]))
     }
+    /// Aperçu (depth 1), et plan (depth 2), de chaque action : tableau (72, 14). Voir src/look.rs.
+    #[pyo3(signature = (p, depth=2))]
+    fn look<'py>(&self, py: Python<'py>, p: usize, depth: u8) -> PyResult<Bound<'py, PyAny>> {
+        check_player(p)?;
+        let mut v = vec![0f32; N_ACTIONS * N_LOOK];
+        look(&self.g, p, depth, &mut v);
+        Ok(PyArray1::from_vec(py, v).reshape([N_ACTIONS, N_LOOK])?.into_any())
+    }
+    /// Un monde imaginé par p : même vue, cartes cachées retirées au sort.
+    fn determinize(&self, p: usize, seed: u64) -> PyResult<PyGame> {
+        check_player(p)?;
+        Ok(PyGame { g: self.g.determinize(p, seed), rng: self.rng.clone() })
+    }
     /// Pour les tests : état complet, énergie forcée, carte ajoutée en main.
     fn state(&mut self) -> Vec<Vec<i64>> {
         self.g.state()
@@ -201,6 +221,7 @@ struct VecEnv {
     envs: Vec<Env>,
     pool: Vec<Vec<u16>>,
     snap: bool,
+    look: u8,
     mix: Mix,
     how: Shuffle,
     threads: rayon::ThreadPool,
@@ -210,9 +231,9 @@ struct VecEnv {
 #[pymethods]
 impl VecEnv {
     #[new]
-    #[pyo3(signature = (n, decks, snap=false, seed=0, opponent="self", threads=0, random_decks=0.0, mutate_decks=0.0))]
+    #[pyo3(signature = (n, decks, snap=false, seed=0, opponent="self", threads=0, random_decks=0.0, mutate_decks=0.0, look=0))]
     #[allow(clippy::too_many_arguments)]
-    fn new(n: usize, decks: Vec<Vec<String>>, snap: bool, seed: u64, opponent: &str, threads: usize, random_decks: f64, mutate_decks: f64) -> PyResult<Self> {
+    fn new(n: usize, decks: Vec<Vec<String>>, snap: bool, seed: u64, opponent: &str, threads: usize, random_decks: f64, mutate_decks: f64, look: u8) -> PyResult<Self> {
         let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
         if pool.is_empty() || n == 0 {
             return Err(PyValueError::new_err("il faut au moins un deck et une partie"));
@@ -228,7 +249,7 @@ impl VecEnv {
         let threads = rayon::ThreadPoolBuilder::new().num_threads(threads).build().map_err(|e| PyValueError::new_err(e.to_string()))?;
         let mut r = Rng(seed);
         let envs = (0..n).map(|_| Env::new(&pool, r.next(), &mix, how)).collect();
-        Ok(VecEnv { envs, pool, snap, mix, how, threads, buf: Buf::new(n) })
+        Ok(VecEnv { envs, pool, snap, look, mix, how, threads, buf: Buf { look: vec![0.0; if look > 0 { n * N_ACTIONS * N_LOOK } else { 0 }], ..Buf::new(n) } })
     }
     /// Change les adversaires des prochaines parties, par exemple "self:0.7,planner:0.3".
     fn set_opponent(&mut self, opponent: &str) -> PyResult<()> {
@@ -302,7 +323,8 @@ impl Games {
         self.games.len()
     }
     /// Observations des parties `idx`, vues par « moi » ou par l'adversaire.
-    fn observe<'py>(&mut self, py: Python<'py>, idx: PyReadonlyArray1<'py, i64>, me: bool) -> PyResult<Bound<'py, PyDict>> {
+    #[pyo3(signature = (idx, me, depth=0))]
+    fn observe<'py>(&mut self, py: Python<'py>, idx: PyReadonlyArray1<'py, i64>, me: bool, depth: u8) -> PyResult<Bound<'py, PyDict>> {
         let idx = idx.as_slice()?;
         self.check(idx)?;
         let mut b = Buf::new(idx.len());
@@ -315,6 +337,16 @@ impl Games {
             })
         });
         drop(rows);
+        if depth > 0 {
+            b.look = vec![0.0; idx.len() * N_ACTIONS * N_LOOK];
+            let out = &mut b.look;
+            py.detach(|| {
+                gs.par_iter().zip(out.par_chunks_mut(N_ACTIONS * N_LOOK)).with_min_len(4).for_each(|(g, o)| {
+                    let p = g.1 as usize;
+                    look(&g.0, if me { p } else { 1 - p }, depth, o)
+                })
+            })
+        }
         b.dict(py)
     }
     /// Une action par partie de `idx`. Elle doit venir du masque d'`observe`.
@@ -387,6 +419,13 @@ impl VecEnv {
                     observe(&mut e.g, e.player, snap, o)
                 })
         });
+        if self.look > 0 {
+            let (envs, depth) = (&self.envs, self.look);
+            let out = &mut self.buf.look;
+            self.threads.install(|| {
+                envs.par_iter().zip(out.par_chunks_mut(N_ACTIONS * N_LOOK)).with_min_len(4).for_each(|(e, o)| look(&e.g, e.player, depth, o))
+            })
+        }
         (rew, done)
     }
     fn info<'py>(&self, py: Python<'py>, rew: Vec<f32>, done: Vec<bool>) -> PyResult<Bound<'py, PyDict>> {
@@ -496,5 +535,6 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("N_FEATS", N_FEATS)?;
     m.add("N_LOC_FEATS", N_LOC_FEATS)?;
     m.add("N_GLOB", N_GLOB)?;
+    m.add("N_LOOK", N_LOOK)?;
     Ok(())
 }

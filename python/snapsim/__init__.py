@@ -22,7 +22,7 @@ import json
 from pathlib import Path
 import numpy as np
 from ._core import (Game, VecEnv, Brain, play_many, CARD_KEYS, LOC_KEYS, DRAFT_LOCS,
-                    N_ACTIONS, N_CARDS_OBS, N_FEATS, N_LOC_FEATS, N_GLOB)
+                    N_ACTIONS, N_CARDS_OBS, N_FEATS, N_LOC_FEATS, N_GLOB, N_LOOK)
 from .decks import DECKS, STARTER, CLASSIC, TRAIN, HELD_OUT, META
 
 CARDS = {c["key"]: c for c in json.loads((Path(__file__).parent / "cards.json").read_text(encoding="utf-8"))}

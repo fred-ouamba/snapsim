@@ -7,7 +7,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from . import N_CARD_IDS, N_LOC_IDS, N_FEATS, N_LOC_FEATS, N_GLOB, CARD_KEYS, LOC_KEYS, TAGS, TAG_MATRIX
+from . import N_LOOK, N_CARD_IDS, N_LOC_IDS, N_FEATS, N_LOC_FEATS, N_GLOB, CARD_KEYS, LOC_KEYS, TAGS, TAG_MATRIX
 
 KEYS = ("card_ids", "text_ids", "card_feats", "loc_ids", "loc_feats", "glob", "mask")
 
@@ -20,9 +20,10 @@ def mlp(*d):
 
 
 class Net(nn.Module):
-    def __init__(self, d=64, h=256):
+    def __init__(self, d=64, h=256, look=0):
         super().__init__()
-        self.cfg = dict(d=d, h=h)
+        self.cfg = dict(d=d, h=h, look=look)
+        self.look = look                                        # 0 : rien, 1 : aperçu de chaque coup, 2 : aperçu et plan
         self.card = nn.Embedding(N_CARD_IDS, d, padding_idx=0)
         self.text = nn.Embedding(N_CARD_IDS, d, padding_idx=0)
         self.loc = nn.Embedding(N_LOC_IDS, d)
@@ -46,6 +47,13 @@ class Net(nn.Module):
             for m in (self.pair, self.move, self.act):
                 m[-1].weight.mul_(0.01)
             self.misc.weight.mul_(0.01)
+        if look:                                                # derniers poids à zéro : ne change rien au départ
+            k = N_LOOK // 2 * look
+            self.look_h = mlp(2 * k, 64, h)                     # ce que donnent la fin de tour et le meilleur coup
+            self.look_a, self.q_look = mlp(2 * k + d, d, 1), nn.Linear(h, d)
+            for m in (self.look_h, self.look_a):
+                nn.init.zeros_(m[-1].weight)
+                nn.init.zeros_(m[-1].bias)
         self.register_buffer("pos", torch.eye(3))
         self.register_buffer("tags", torch.from_numpy(TAG_MATRIX), persistent=False)
         self.register_buffer("known", torch.ones(N_CARD_IDS, 1), persistent=False)
@@ -74,6 +82,11 @@ class Net(nn.Module):
                        self.pos.expand(n, 3, 3)], -1)
         l = self.loc_mlp(l)                                     # (n, 3, d)
         h = self.trunk(torch.cat([l.flatten(1), hand.sum(1) * 0.3, deck, pile, o["glob"]], -1))
+        if self.look:
+            see = o["look"][:, :, :N_LOOK // 2 * self.look]
+            end = see[:, 21]
+            top = see[:, :, -1].masked_fill(~o["mask"], -9).argmax(1)       # le coup qui promet le plus
+            h = h + self.look_h(torch.cat([end, see[torch.arange(n), top]], -1))
         d = l.shape[-1]
         q = self.q_play(h)[:, None, None].expand(n, 7, 3, d)
         play = self.pair(torch.cat([hand[:, :, None].expand(n, 7, 3, d), l[:, None].expand(n, 7, 3, d), q], -1)).flatten(1)
@@ -86,11 +99,16 @@ class Net(nn.Module):
             logits.append(h.new_zeros(n, 36))
         q = self.q_act(h)[:, None].expand(n, 12, d)
         logits.append(self.act(torch.cat([m, q], -1)).flatten(1))
-        return torch.cat(logits, 1).masked_fill(~o["mask"], -1e9), self.value(h).squeeze(-1)
+        logits = torch.cat(logits, 1)
+        if self.look:                                           # seulement les coups légaux
+            i, a = o["mask"].nonzero(as_tuple=True)
+            s = see[i, a]
+            logits = logits.index_put((i, a), self.look_a(torch.cat([s, s - end[i], self.q_look(h)[i]], -1))[:, 0], accumulate=True)
+        return logits.masked_fill(~o["mask"], -1e9), self.value(h).squeeze(-1)
 
 
 def to_torch(o):
-    return {k: torch.from_numpy(o[k]) for k in KEYS}
+    return {k: torch.from_numpy(o[k]) for k in (*KEYS, "look") if k in o}
 
 
 @torch.no_grad()
@@ -106,12 +124,16 @@ def save(net, path, **extra):
     torch.save(dict(cfg=net.cfg, state=net.state_dict(), cards=CARD_KEYS, locs=LOC_KEYS, tags=TAGS, **extra), path)
 
 
-def load(path):
-    """Recharge un modèle, même si des cartes ou des lieux ont été ajoutés depuis (à la fin des listes)."""
+def load(path, look=None):
+    """`look` : ajoute l'aperçu à un modèle qui ne l'a pas. Recharge un modèle, même si des cartes ou des lieux ont été ajoutés depuis (à la fin des listes)."""
     ck = torch.load(path, weights_only=True)
     if CARD_KEYS[:len(ck["cards"])] != ck["cards"] or LOC_KEYS[:len(ck["locs"])] != ck["locs"]:
         raise ValueError("l'ordre des cartes ou des lieux a changé depuis l'entraînement")
-    net = Net(**ck["cfg"])
+    cfg = dict(ck["cfg"])
+    if look and look != cfg.get("look", 0):
+        assert not cfg.get("look"), "ce modèle a déjà un autre type d'aperçu"
+        cfg["look"] = look
+    net = Net(**cfg)
     new = net.state_dict()
     n = len(ck["cards"])
     old = ck["state"]["feat.weight"].shape[1]
@@ -135,8 +157,10 @@ def export(net, path):
     order = ["card.weight", "text.weight", "loc.weight", "zone"]
     lin = ["feat", "card_mlp.0", "card_mlp.2", "loc_mlp.0", "loc_mlp.2", "trunk.0.0", "trunk.0.2", "q_play", "q_move", "q_act",
            "pair.0", "pair.2", "move.0", "move.2", "act.0", "act.2", "misc", "value.0", "value.2"]
+    if net.look:
+        lin += ["look_h.0", "look_h.2", "look_a.0", "look_a.2", "q_look"]
     parts = [s[k] for k in order] + [x for k in lin for x in (s[k + ".weight"].T, s[k + ".bias"])]
-    head = np.array([net.cfg["d"], net.cfg["h"], N_CARD_IDS, N_LOC_IDS], "<u4")
+    head = np.array([net.cfg["d"] + 65536 * net.look, net.cfg["h"], N_CARD_IDS, N_LOC_IDS], "<u4")
     data = head.tobytes() + b"".join(np.ascontiguousarray(p).astype("<f2").tobytes() for p in parts)
     if path:
         open(path, "wb").write(data)

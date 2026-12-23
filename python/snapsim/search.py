@@ -30,7 +30,7 @@ def _play_turn(net, games, idx, me, temp=1.0, best_every=0):
     plans, idx, pos = [], np.asarray(idx, np.int64), np.arange(len(idx))
     n = len(idx)
     while len(idx):
-        lg = _logits(net, games.observe(idx, me))
+        lg = _logits(net, games.observe(idx, me, net.look))
         a = _sample(lg / temp)
         if best_every:                                  # la première copie suit le meilleur coup du modèle
             b = pos % best_every == 0
@@ -48,9 +48,9 @@ def _play_turn(net, games, idx, me, temp=1.0, best_every=0):
 def _value(net, games, idx, both):
     if not len(idx):
         return np.zeros(0, np.float32)
-    v = net(to_torch(games.observe(idx, True)))[1].numpy()
+    v = net(to_torch(games.observe(idx, True, net.look)))[1].numpy()
     if both:                                            # ce que l'adversaire sait compte aussi pour juger la position
-        v = (v - net(to_torch(games.observe(idx, False)))[1].numpy()) / 2
+        v = (v - net(to_torch(games.observe(idx, False, net.look)))[1].numpy()) / 2
     return v.clip(-1, 1)
 
 

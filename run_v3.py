@@ -33,7 +33,7 @@ def stage(d, a, b, lr, *more):
     note("décisions " + d, decisions(d))
 
 def duel(x, y, decks, n=8000, seed=4242):
-    env = VecEnv(n, list(decks.values()), seed=seed)
+    env = VecEnv(n, list(decks.values()), seed=seed, look=max(x.look, y.look))
     o, r, got, seat = env.observe(), np.zeros(n), np.zeros(n, bool), np.arange(n) % 2
     while not got.all():
         o = env.step(np.where(o["player"] == seat, choose(x, o, True), choose(y, o, True)))

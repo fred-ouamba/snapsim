@@ -26,9 +26,15 @@ def test_load_after_adding_cards(tmp_path):
     new, _ = M.load(tmp_path / "old.pt")
     assert torch.equal(new.card.weight[:-5], net.card.weight[:-5]) and len(new.card.weight) == len(net.card.weight)
 
-def test_rust_network_matches_pytorch():
+@pytest.mark.parametrize("look", [0, 1, 2])
+@pytest.mark.parametrize("name", ["v2", "v4"])
+def test_rust_network_matches_pytorch(name, look):
     from snapsim import Brain, DECKS, Game
-    net, _ = M.load(V1.with_name("v2.pt"))
+    torch.manual_seed(1)
+    net, _ = M.load(V1.with_name(name + ".pt"), look=look)
+    for k, w in net.named_parameters():
+        if "look" in k:
+            torch.nn.init.normal_(w, std=0.1)
     brain, rng, seen = Brain(list(M.export(net, None))), np.random.default_rng(0), 0
     ds = list(DECKS.values())
     for s in range(60):
@@ -38,7 +44,7 @@ def test_rust_network_matches_pytorch():
                 if g.done or g.passed(p):
                     continue
                 with torch.no_grad():
-                    lg, v = net(M.to_torch(g.obs(p, False)))
+                    lg, v = net(M.to_torch({**g.obs(p, False), "look": g.look(p)[None]}))
                 a, b = brain.eval(g, p)
                 ok = np.isfinite(a)
                 assert np.array_equal(ok, g.obs(p, False)["mask"][0])
@@ -70,3 +76,15 @@ def test_spread_tags_keeps_learned_cards():
     before = [t[ix].clone() for t in net.tables()]
     M.spread_tags(net, learned)
     assert all(torch.allclose(x, t[ix], atol=1e-4) for x, t in zip(before, net.tables()))
+
+
+def test_adding_look_changes_nothing_at_first():
+    from snapsim import TRAIN, VecEnv
+    p = V1.with_name("v4.pt")
+    a, b = M.load(p)[0], M.load(p, look=2)[0]
+    env = VecEnv(256, list(TRAIN.values()), seed=2, look=2)
+    o = env.observe()
+    for _ in range(12):
+        x, y = a(M.to_torch(o)), b(M.to_torch(o))
+        assert torch.allclose(x[0], y[0], atol=1e-5) and torch.allclose(x[1], y[1], atol=1e-5)
+        o = env.step(M.choose(a, o))

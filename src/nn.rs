@@ -2,6 +2,7 @@
 //! Les poids sont stockés par colonne : y += x[j] * colonne j, ce que le compilateur vectorise bien.
 use crate::engine::{Game, ACTIVATE0, END_TURN, MOVE0, N_ACTIONS};
 use crate::env::*;
+use crate::look::{look, BLOCK, N_LOOK};
 
 struct Lin {
     i: usize,
@@ -50,6 +51,14 @@ pub struct Net {
     act: [Lin; 2],
     misc: Lin,
     value: [Lin; 2],
+    /// Aperçu des coups, si le modèle en a un.
+    look: Option<Look>,
+}
+struct Look {
+    depth: u8,
+    h: [Lin; 2],
+    a: [Lin; 2],
+    q: Lin,
 }
 
 fn half(b: [u8; 2]) -> f32 {
@@ -62,10 +71,11 @@ fn half(b: [u8; 2]) -> f32 {
 }
 
 impl Net {
-    /// Format écrit par snapsim.model.export : 4 entiers u32 (d, h, cartes, lieux), puis les poids en demi-précision.
+    /// Format écrit par snapsim.model.export : 4 entiers u32 (d + 65536 x aperçu, h, cartes, lieux), puis les poids en demi-précision.
     pub fn parse(bytes: &[u8]) -> Option<Net> {
         let int = |i: usize| Some(u32::from_le_bytes(bytes.get(i * 4..i * 4 + 4)?.try_into().ok()?) as usize);
         let (d, h, nc, nl) = (int(0)?, int(1)?, int(2)?, int(3)?);
+        let (d, depth) = (d & 0xffff, d >> 16);
         let mut it = bytes[16..].chunks_exact(2).map(|b| half([b[0], b[1]]));
         let mut take = |n: usize| -> Option<Vec<f32>> {
             let v: Vec<f32> = it.by_ref().take(n).collect();
@@ -86,7 +96,13 @@ impl Net {
         let act = [lin(2 * d, d)?, lin(d, 1)?];
         let misc = lin(h, 3)?;
         let value = [lin(h, h / 2)?, lin(h / 2, 1)?];
-        Some(Net { d, card, text, loc, zone, feat, card_mlp, loc_mlp, trunk, q, pair, mv, act, misc, value })
+        let look = if depth > 0 {
+            let k = depth * BLOCK;
+            Some(Look { depth: depth as u8, h: [lin(2 * k, 64)?, lin(64, h)?], a: [lin(2 * k + d, d)?, lin(d, 1)?], q: lin(h, d)? })
+        } else {
+            None
+        };
+        Some(Net { d, card, text, loc, zone, feat, card_mlp, loc_mlp, trunk, q, pair, mv, act, misc, value, look })
     }
 
     /// Notes des actions (illégales : -inf) et valeur entre -1 et 1. Calcule seulement ce qui est demandé.
@@ -127,7 +143,8 @@ impl Net {
         };
         let bag = |r: std::ops::Range<usize>| {
             let mut v = vec![0f32; d];
-            for i in r.filter(|&i| ids[i] > 0) {
+            // les emplacements vides comptent aussi : depuis v4, le modèle leur donne une valeur
+            for i in r {
                 for (a, b) in v.iter_mut().zip(&self.card[emb(&self.card, ids[i])]) {
                     *a += b * 0.2
                 }
@@ -155,6 +172,27 @@ impl Net {
         relu(&mut h);
         let mut h = self.trunk[1].run(&h);
         relu(&mut h);
+        let mut see = vec![];
+        if let Some(k) = &self.look {
+            see = vec![0f32; N_ACTIONS * N_LOOK];
+            look(g, p, k.depth, &mut see);
+            let n = k.depth as usize * BLOCK;
+            let line = |a: usize| &see[a * N_LOOK..a * N_LOOK + n];
+            let mut top = (f32::NEG_INFINITY, 0); // le coup qui promet le plus
+            for a in (0..N_ACTIONS).filter(|&a| mask[a]) {
+                if line(a)[n - 1] > top.0 {
+                    top = (line(a)[n - 1], a)
+                }
+            }
+            let mut y = k.h[0].b.clone();
+            k.h[0].add(line(END_TURN), 0, &mut y);
+            k.h[0].add(line(top.1), n, &mut y);
+            relu(&mut y);
+            k.h[1].add(&y, 0, &mut h);
+            for (a, b) in h.iter_mut().zip(&k.h[1].b) {
+                *a += b
+            }
+        }
 
         let v = if value {
             let mut y = self.value[0].run(&h);
@@ -203,6 +241,15 @@ impl Net {
                 let b = base(&self.act, &self.q[2], d);
                 for a in (ACTIVATE0..N_ACTIONS).filter(|&a| mask[a]) {
                     lg[a] = score(&self.act, &b, &[(row(7 + a - ACTIVATE0), 0)])
+                }
+            }
+            if let Some(k) = &self.look {
+                let n = k.depth as usize * BLOCK;
+                let (b, end) = (base(&k.a, &k.q, 2 * n), &see[END_TURN * N_LOOK..END_TURN * N_LOOK + n]);
+                for a in (0..N_ACTIONS).filter(|&a| mask[a]) {
+                    let s = &see[a * N_LOOK..a * N_LOOK + n];
+                    let gain: Vec<f32> = s.iter().zip(end).map(|(x, y)| x - y).collect();
+                    lg[a] += score(&k.a, &b, &[(s, 0), (&gain, n)])
                 }
             }
         }

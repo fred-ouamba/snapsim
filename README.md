@@ -31,7 +31,7 @@ En self-play, le joueur qui décide change en cours de tour : garde une trajecto
     python train.py --minutes 45 --lr 2.5e-3 --batch 2048 --ent 0.02     # reprend models/latest.pt s'il existe
     python train.py --eval-only
 
-Pour partir du modèle fourni : `mkdir models && cp pretrained/v2.pt models/latest.pt`.
+Pour partir du modèle fourni : `mkdir models && cp pretrained/v5.pt models/latest.pt`.
 
 ## Réfléchir avant de jouer
 `snapsim/search.py` : à chaque tour, l'IA compare plusieurs plans complets dans plusieurs mondes possibles (main adverse,
@@ -57,12 +57,30 @@ Victoires (nul = 0,5), sur les 4 decks de `STARTER` (47 cartes), tous les lieux,
 - `v4.pt` : v3 + 7 M de décisions avec toutes les cartes, 40 % de decks connus, 30 % modifiés, 30 % au hasard (`run_v4.py`).
   Contre le glouton, sans réflexion : 42,6 % avec des cartes au hasard (v3 : 39,1), 37,7 % en Doomsday (34,3), et pas de
   différence mesurable sur les autres decks (±1,1).
-- Les trois perdent contre `finisher` sans réflexion, surtout aux tours 5 et 6. Avec réflexion elles le battent (53 à 65 %
-  selon les decks), sans écart prouvé entre v2 et v4 (500 parties par mesure, ±4 à 5).
+- `v5.pt` : v4 + 7 M de décisions où le modèle voit, pour chaque coup, ce qu'il donnerait (aperçu) et le meilleur tour complet
+  qui commence par ce coup (plan). Calculé par `src/look.rs` sans rien des cartes cachées (`run_v5.py`).
+
+Sans réflexion (nul = 0,5 ; ±1,1 contre le glouton, ±1,6 contre le finisher) :
+
+| Decks joués | glouton : v4 | v5 | finisher : v4 | v5 |
+|---|---|---|---|---|
+| 9 decks de v3 | 49,6 % | 58,7 % | 34,7 % | 43,6 % |
+| 6 decks jamais vus | 40,8 % | 54,5 % | 27,7 % | 41,6 % |
+| Doomsday | 37,7 % | 53,4 % | 26,7 % | 40,2 % |
+| cartes au hasard | 42,6 % | 53,4 % | 30,4 % | 39,5 % |
+
+Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes changées (400 parties par case, ±5) :
+
+| Decks joués | v2 | v3 | v4 | v5 |
+|---|---|---|---|---|
+| 9 decks de v3 | 57,6 % | 66,0 % | 64,8 % | 68,6 % |
+| 6 decks jamais vus | 53,5 % | 53,1 % | 56,4 % | 60,1 % |
+| Doomsday | 61,5 % | 62,2 % | 59,6 % | 72,1 % |
+
 - Si on interdit à v1 d'activer ses cartes, le deck Activate tombe de 57 % à 46 %.
 
 ## Jouer contre l'IA
-`web/build.sh` compile le moteur et le modèle v2 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
+`web/build.sh` compile le moteur et le modèle v5 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
 serveur local, par exemple `python -m http.server -d web/dist`). Tout tourne dans la page. L'IA n'y connaît pas le deck
 adverse.
 
