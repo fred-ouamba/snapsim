@@ -1,6 +1,6 @@
 # snapsim : un simulateur façon Marvel Snap pour entraîner une IA
 
-Moteur en Rust, utilisable depuis Python. 163 cartes jouables + 11 jetons, 69 lieux, 9 decks de 12.
+Moteur en Rust, utilisable depuis Python. 163 cartes jouables + 11 jetons, 69 lieux, 10 decks de 12.
 Projet de fan, sans lien avec Marvel ni Second Dinner.
 
 ## Installer
@@ -25,11 +25,31 @@ Le format complet est décrit dans `python/snapsim/__init__.py`. `opponent="gree
 glouton, pratique pour mesurer les progrès. Commence avec `snap=False` (±1), puis `snap=True` (récompense en cubes).
 En self-play, le joueur qui décide change en cours de tour : garde une trajectoire par joueur.
 
+## Entraîner
+
+    pip install .[train]
+    python train.py --minutes 45 --lr 2.5e-3 --batch 2048 --ent 0.02     # reprend models/latest.pt s'il existe
+    python train.py --eval-only
+
+Pour partir du modèle fourni : `mkdir models && cp pretrained/v1.pt models/latest.pt`.
+
+`pretrained/v1.pt` : 45 minutes sur 2 coeurs, sans carte graphique, 13 millions de décisions en self-play, sur les
+4 decks de `STARTER` (47 cartes) et tous les lieux, sans snap ni fuite. Sur 20 000 parties neuves (marge ±0,7 point) :
+
+| Adversaire | Victoires (nul = 0,5) |
+|---|---|
+| bot au hasard | 87,6 % |
+| bot glouton | 54,6 % |
+
+Par deck contre le glouton : Patriot 60 %, Ongoing 60 %, Activate 57 %, Destroy 42 %. Si on lui interdit d'activer ses
+cartes, le deck Activate tombe de 57 % à 46 %.
+
 ## Fichiers
 - `RULES.md` : ordre de résolution, avec ce qui est sourcé et ce qui est un choix
 - `python/snapsim/cards.json` : coût, puissance, résumé de l'effet, source des stats
 - `src/cards.rs`, `src/locations.rs` : effets des cartes et des lieux
 - `src/engine.rs` : règles ; `src/env.rs` : observations, bots, self-play ; `src/py.rs` : liaison Python
+- `python/snapsim/model.py`, `train.py` : réseau et entraînement PPO
 - `reference/pysnap` : le même moteur en Python, lent mais lisible
 - `tests/test_parity.py` : joue les mêmes parties sur les deux moteurs et compare tout après chaque coup
 
