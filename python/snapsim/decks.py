@@ -15,6 +15,8 @@ DECKS = {
     "negative": "psylocke ravonna cassandranova mystique magik mrnegative shangchi ironman janefoster zola knull gorr".split(),
     "shuri": "shuri zero armor sunspot aero cosmo typhoidmary vision redskull taskmaster shehulk zola".split(),
     "hela": "zabu ladysif swordmaster jubilee sandman ghostrider hellcow captainmarvel hela infinaut death magneto".split(),
+    # Le deck le plus suivi sur snapcomplete.com, semaine du 23 déc. 2026
+    "doomsday": "captainbritain psylockeff jubilee arthurpendragon ironman dragonlord cosmicghostrider doctordoomdoomsday sirpercy galactusfs finfangfoom monstro".split(),
 }
 
 # Pour un premier modèle : 4 archétypes différents, dont un bâti sur Activate.
@@ -23,4 +25,5 @@ STARTER = {k: DECKS[k] for k in ("ongoing", "patriot", "destroy", "activate")}
 # Entraînement v3 : les précédents plus les 5 classiques. Les autres decks servent d'examen, jamais vus à l'entraînement.
 CLASSIC = {k: DECKS[k] for k in ("deadpool", "serasurfer", "negative", "shuri", "hela")}
 TRAIN = {**STARTER, **CLASSIC}
-HELD_OUT = {k: v for k, v in DECKS.items() if k not in TRAIN}
+HELD_OUT = {k: DECKS[k] for k in ("reveal", "zoo", "discard", "move", "surfer", "control")}
+META = {"doomsday": DECKS["doomsday"]}

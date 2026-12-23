@@ -51,6 +51,10 @@ pub struct Card {
     pub mordo: bool,
     /// Déjà vue par les deux joueurs (jouée, défaussée, ajoutée).
     pub seen: bool,
+    /// Tour où son Quickdraw est actif.
+    pub quick: i32,
+    /// Renforcée par Surge : l'effet recommence quand elle est jouée.
+    pub surged: bool,
 }
 
 impl Card {
@@ -59,7 +63,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, seen: false,
+            displaced: false, mordo: false, seen: false, quick: -9, surged: false,
         }
     }
     #[inline]
@@ -124,6 +128,7 @@ pub struct Game {
     pub destroyed_count: i64,
     pub destroyed_power: i64,
     pub fuel: i32,
+    nest: u8,
     pub priority: usize,
     pub cubes: i64,
     pub pending: i64,
@@ -159,7 +164,7 @@ impl Game {
             open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
             resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
-            discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, priority: 0,
+            discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, done: false, winner: None, retreated: None, seq: 0,
             dirty: true, side: [[0; 2]; 3], mult: [[1; 2]; 3], auras: Default::default(), aura_n: [[0; 12]; 2],
         };
@@ -208,7 +213,7 @@ impl Game {
     }
     /// Copie avec sa puissance et son coût actuels.
     pub fn copy_card(&mut self, c: Id, owner: usize) -> Id {
-        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, ..*self.c(c) };
+        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, quick: -9, surged: false, ..*self.c(c) };
         self.cards.push(x);
         (self.cards.len() - 1) as Id
     }
@@ -225,7 +230,29 @@ impl Game {
         }
         let c = self.deck[p].remove(i);
         self.hand[p].push(c);
+        self.drawn(c);
         self.dirty = true;
+    }
+
+    /// Quickdraw : actif le tour où la carte est piochée, ou le suivant si les cartes sont en train de se révéler.
+    pub fn drawn(&mut self, c: Id) {
+        self.m(c).quick = self.turn + (self.resolving || self.turn == 0) as i32
+    }
+    pub fn surge(&mut self, p: usize) {
+        if let Some(&t) = self.deck[p].last() {
+            let x = self.m(t);
+            (x.cost_mod, x.perm, x.surged) = (x.cost_mod - 1, x.perm + 1, true)
+        }
+    }
+    /// Prend le texte t et joue sa Révélation. Profondeur limitée : des copies peuvent se copier entre elles.
+    pub fn run_text(&mut self, c: Id, t: u16) {
+        self.m(c).t = t;
+        self.dirty = true;
+        if DEFS[t as usize].on_reveal && self.nest < 6 {
+            self.nest += 1;
+            self.on_reveal(c);
+            self.nest -= 1
+        }
     }
 
     fn undiscard(&mut self, c: Id) {
@@ -384,7 +411,7 @@ impl Game {
         let x = *self.c(c);
         let mut v = x.base + x.cost_mod;
         if !x.silenced {
-            v += self.cost_fn(&x);
+            v += self.cost_fn(c, &x);
         }
         for l in 0..3 {
             if self.open[l] {
@@ -821,11 +848,21 @@ impl Game {
         if !self.c(c).displaced {
             for &o in self.in_play().iter() {
                 if o != c && !self.c(o).silenced && self.on_board(o) {
-                    self.after_play(o, p, place)
+                    self.after_play(o, c, p, place)
                 }
             }
             if self.open[place] && self.on_board(c) && self.c(c).l() == place {
                 self.loc_after_play(place, c)
+            }
+        }
+        if self.c(c).surged {
+            self.m(c).surged = false;
+            self.surge(p)
+        }
+        for o in self.hand[p].iter().copied().chain(self.allies(p).iter().copied()).collect::<List<24>>().iter().copied() {
+            let y = self.m(o);
+            if y.t == k::GALACTUSFS && !y.silenced && o != c && y.n == 0 {
+                y.n = c + 1 // son héraut
             }
         }
         self.last_played[p] = Some(c);
@@ -878,6 +915,13 @@ impl Game {
         for &c in self.in_play().iter() {
             if !self.c(c).silenced && self.on_board(c) {
                 self.end_turn(c)
+            }
+        }
+        for p in [self.priority, 1 - self.priority] {
+            for &c in self.hand[p].clone().iter() {
+                if self.c(c).t == k::GALACTUSFS && !self.c(c).silenced {
+                    self.end_turn(c) // grandit aussi en main
+                }
             }
         }
         for p in 0..2 {
@@ -953,7 +997,14 @@ impl Game {
         g.energy[o] = g.turn as i64;
         g.passed[o] = false;
         let mut d = std::mem::take(&mut g.deck[p]);
+        let top = d.last().map(|&c| g.c(c).cost()).filter(|_| g.hand[p].iter().any(|&c| g.c(c).t == k::MONSTRO));
         g.rng.shuffle(&mut d);
+        if let Some(top) = top {
+            // le coût de Monstro révèle celui de la carte du dessus
+            let same: Vec<usize> = (0..d.len()).filter(|&i| g.c(d[i]).cost() == top).collect();
+            let (i, n) = (g.rng.choice(&same), d.len());
+            d.swap(i, n - 1)
+        }
         g.deck[p] = d;
         let seen: Vec<u8> = (0..3).filter(|&l| g.open[l]).map(|l| g.locs[l]).collect();
         let rest = g.sample_locs(DRAFT.iter().copied().filter(|x| !seen.contains(x)).collect());

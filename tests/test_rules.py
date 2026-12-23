@@ -552,3 +552,100 @@ def test_negative_jane_ravonna_shehulk(g):
     g.energy = [3, 0]
     g.resolve()
     assert g.cost(g.new_card("shehulk", 0)) == 3
+
+
+# ===================== cartes du moment =====================
+def test_quickdraw_only_the_turn_it_is_drawn():
+    d = ["psylockeff"] + DECKS["ongoing"][:11]
+    g = Game(d, DECKS["zoo"], 1, ["ruins"] * 3)
+    c = next(x for x in g.hand[0] + g.deck[0] if x.d.key == "psylockeff")
+    if c in g.hand[0]:
+        g.hand[0].remove(c); g.deck[0].append(c)
+    else:
+        g.deck[0].remove(c); g.deck[0].append(c)
+    g.act(0, END_TURN); g.act(1, END_TURN)
+    assert c in g.hand[0] and c.quick == g.turn == 2
+    g.act(0, END_TURN); g.act(1, END_TURN)
+    assert c.quick != g.turn
+    g.resolving = True; g.draw(0)                   # piochée pendant les révélations : active au tour suivant
+    assert g.hand[0][-1].quick == g.turn + 1
+
+def test_psylocke_redwolf_jane_ff(g):
+    for quick in (False, True):
+        h = g.clone(); cheap, big = hand(h, 0, "wasp", "hulk"); cheap.cost_mod = 2
+        for key in ("psylockeff",):
+            c = h.new_card(key, 0); c.quick = h.turn if quick else -9; c.loc = 0
+            h.board[0][0].append(c); h.staged[0].append((c, None)); h.resolve()
+        assert (cheap.cost, big.cost) == ((1, 5) if quick else (2, 5))
+    a, b = put(g, "wasp"), put(g, "wasp", 1, 1)
+    c = g.new_card("janefosterff", 0); c.quick, c.loc = g.turn, 0
+    g.board[0][0].append(c); g.staged[0].append((c, None)); g.resolve()
+    assert a.perm == 3 and b.perm == 0
+
+def test_doomsday_copies_reveal_then_ongoing(g):
+    put(g, "blackpanther"); put(g, "medusa", 0, 1); put(g, "ironman", 0, 2); put(g, "antman", 0, 2)
+    c = play(g, ("doctordoomdoomsday", 0, 0))
+    assert c.perm == 14 and c.t.key == "ironman" and g.loc_power(0, 0) == (14 + g.board[0][0][0].perm) * 2
+
+def test_ironlad_surge(g):
+    g.deck[0] = [g.new_card(k, 0) for k in ("hulk", "medusa")]
+    assert play(g, ("ironlad", 0, 1)).perm == 6 + 3
+    play(g, ("surge", 0, 0))
+    m = g.deck[0].pop()
+    assert (m.cost, m.perm, m.surged) == (1, 3, True)
+    m.loc = 2; g.board[2][0].append(m); g.staged[0].append((m, None)); g.resolve()
+    assert g.deck[0][-1].cost == 5 and not m.surged
+
+def test_arthur_captain_britain_mordred(g):
+    hand(g, 0, "hulk"); put(g, "captainbritain", 0, 2)
+    c = play(g, ("arthurpendragon", 0, 0))
+    assert keys(g) == ["arthurpendragon", "excalibur"] and g.power(c) == 4 + 1 + 2 and g.hand[0][0].cost == 5
+    assert g.power(put(g, "mordred")) == 4 + 2
+
+def test_from_hand_triggers_reveal(g):
+    m, = hand(g, 0, "medusa")
+    play(g, ("dragonlord", 0, 1))
+    assert m.perm == 5 and not g.hand[0]
+    hand(g, 0, "gamora", "groot", "thing", "wasp")
+    play(g, ("antipolarmagneto", 0, 1))
+    assert {k for l in (0, 2) for k in keys(g, l)} == {"groot", "thing"} and len(g.hand[0]) == 2
+
+def test_doom2099_bots(g):
+    d = play(g, ("doctordoom2099", 0, 0))
+    assert sum(c.d.key == "doombot2099" for c in g.allies(0)) == 1 and g.power(d) == 7
+    play(g, ("wasp", 0, 1), ("wasp", 0, 1))
+    assert sum(c.d.key == "doombot2099" for c in g.allies(0)) == 1
+
+def test_shadowking_cosmic_foom_grandmaster(g):
+    a = put(g, "antman", 1); a.perm = 9; t = put(g, "thing", 1); x = put(g, "wasp", 1); x.perm = 5
+    f = play(g, ("finfangfoom", 0, 0))
+    assert f.perm - 14 in (9, 6)
+    play(g, ("cosmicghostrider", 0, 0))
+    assert a.silenced and t.silenced and not x.silenced
+    play(g, ("shadowking", 0, 0))
+    assert (a.perm, x.perm, f.perm) == (1, 1, 14)
+    m = put(g, "medusa", 0, 2)
+    play(g, ("grandmaster", 0, 2))
+    assert m.loc == 1 and m.perm == 5
+
+def test_galactus_herald(g):
+    c, = hand(g, 0, "galactusfs")
+    play(g, ("thing", 0, 1), ("wasp", 0, 2))
+    assert c.n == g.board[1][0][0].uid and c.perm == 13             # le premier joué, +2 en main
+    put(g, "hulk", 1, 1)
+    g.resolve()
+    assert c.perm == 13                                             # lieu du héraut perdu
+    g.destroy([g.board[1][1][0]]); g.resolve()
+    assert c.perm == 15
+
+def test_monstro_sirpercy_costs_and_worlds(g):
+    m, s, h, w = hand(g, 0, "monstro", "sirpercy", "hulk", "wasp")
+    assert g.cost(s) == 4
+    g.deck[0] = [g.new_card(k, 0) for k in ("wasp", "thing", "namor", "medusa", "hulk", "shangchi")]
+    assert g.cost(m) == 8 - 4
+    tops = set()
+    for i in range(60):
+        x = g.determinize(0, i)
+        assert x.cost(x.hand[0][0]) == 4
+        tops.add(x.deck[0][-1].d.key)
+    assert tops == {"thing", "namor", "shangchi"}                   # sait le coût, pas la carte

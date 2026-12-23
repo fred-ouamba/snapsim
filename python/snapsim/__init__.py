@@ -5,8 +5,8 @@ observe() et step(actions) renvoient un dict de tableaux NumPy, un rang par part
   card_ids   (n, 59)      index de carte (0 = vide) : 7 main, 12 mon plateau, 12 plateau adverse,
                           20 mon deck (trié), 8 dernières cartes que j'ai défaussées
   text_ids   (n, 59)      index du texte actif (diffère après Mystique, Rogue, Absorbing Man, Symbiote)
-  card_feats (n, 59, 10)  présent, coût, puissance, révélée, neutralisée, jouable, déplaçable, activable,
-                          action déjà prévue ce tour, capacité Activate déjà utilisée
+  card_feats (n, 59, 11)  présent, coût, puissance, révélée, neutralisée, jouable, déplaçable, activable,
+                          action déjà prévue ce tour, capacité Activate déjà utilisée, Quickdraw actif
   loc_ids    (n, 3)       0 = pas encore révélé
   loc_feats  (n, 3, 5)    ma puissance, puissance adverse, mon avance, mes places, places adverses
   glob       (n, 18)      tour, énergie, priorité, compteurs, cubes...
@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 from ._core import (Game, VecEnv, Brain, play_many, CARD_KEYS, LOC_KEYS, DRAFT_LOCS,
                     N_ACTIONS, N_CARDS_OBS, N_FEATS, N_LOC_FEATS, N_GLOB)
-from .decks import DECKS, STARTER, CLASSIC, TRAIN, HELD_OUT
+from .decks import DECKS, STARTER, CLASSIC, TRAIN, HELD_OUT, META
 
 CARDS = {c["key"]: c for c in json.loads((Path(__file__).parent / "cards.json").read_text(encoding="utf-8"))}
 POOL = [k for k, c in CARDS.items() if not c["token"]]

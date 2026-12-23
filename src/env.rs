@@ -1,4 +1,5 @@
 //! Observations, agents de référence et environnement vectorisé pour le self-play.
+use crate::cards::rule;
 use crate::engine::*;
 use crate::util::Rng;
 
@@ -8,7 +9,7 @@ const OFF_OPP: usize = MAX_HAND + 12;
 const OFF_DECK: usize = MAX_HAND + 24;
 const OFF_DISCARD: usize = OFF_DECK + DECK_SLOTS;
 pub const N_CARDS: usize = OFF_DISCARD + DISCARD_SLOTS;
-pub const N_FEATS: usize = 10;
+pub const N_FEATS: usize = 11;
 pub const N_LOC_FEATS: usize = 5;
 pub const N_GLOB: usize = 18;
 
@@ -35,20 +36,21 @@ pub fn observe(g: &mut Game, p: usize, snap: bool, out: &mut ObsOut) {
     out.card_ids.fill(0);
     out.text_ids.fill(0);
     out.card_feats.fill(0.0);
-    let mut put = |i: usize, x: &Card, cost: i64, power: i64, extra: [bool; 4]| {
+    let (turn, played) = (g.turn, g.played_cards(p));
+    let mut put = |i: usize, x: &Card, cost: i64, power: i64, extra: [bool; 4], mine: bool| {
         out.card_ids[i] = x.d as i32;
         out.text_ids[i] = x.t as i32;
         let b = |v: bool| v as u8 as f32;
         out.card_feats[i * N_FEATS..(i + 1) * N_FEATS].copy_from_slice(&[
             1.0, (cost as f64 / 6.0) as f32, clip(power, 10.0), b(x.revealed), b(x.silenced), b(extra[0]), b(extra[1]),
-            b(extra[2]), b(extra[3]), b(x.used),
+            b(extra[2]), b(extra[3]), b(x.used), b(mine && x.quick == turn && x.has(rule::QUICKDRAW)),
         ])
     };
     for i in 0..g.hand[p].len() {
         let c = g.hand[p][i];
         let cost = g.cost(c);
         let x = *g.c(c);
-        put(i, &x, cost, x.perm, [mask[i * 3..i * 3 + 3].contains(&true), false, false, false])
+        put(i, &x, cost, x.perm, [mask[i * 3..i * 3 + 3].contains(&true), false, false, false], true)
     }
     for l in 0..3 {
         out.loc_ids[l] = if g.open[l] { g.locs[l] as i32 } else { 0 };
@@ -58,12 +60,12 @@ pub fn observe(g: &mut Game, p: usize, snap: bool, out: &mut ObsOut) {
             let m = MOVE0 + (l * SLOTS + i) * 3;
             let planned = g.staged[p].iter().any(|y| y.0 == c && y.1 != Plan::Play);
             put(MAX_HAND + l * SLOTS + i, &x, x.cost(), pw,
-                [false, mask[m..m + 3].contains(&true), mask[ACTIVATE0 + l * SLOTS + i], planned])
+                [false, mask[m..m + 3].contains(&true), mask[ACTIVATE0 + l * SLOTS + i], planned], played.contains(&c))
         }
         let opp = g.revealed(l, o); // les cartes adverses non révélées restent cachées
         for (i, &c) in opp.iter().enumerate() {
             let (pw, x) = (g.power(c), *g.c(c));
-            put(OFF_OPP + l * SLOTS + i, &x, x.cost(), pw, [false; 4])
+            put(OFF_OPP + l * SLOTS + i, &x, x.cost(), pw, [false; 4], false)
         }
         out.loc_feats[l * N_LOC_FEATS..(l + 1) * N_LOC_FEATS].copy_from_slice(&[
             clip(g.loc_power(l, p), 20.0), clip(g.loc_power(l, o), 20.0), clip(g.margin(l, p), 20.0),
@@ -74,12 +76,12 @@ pub fn observe(g: &mut Game, p: usize, snap: bool, out: &mut ObsOut) {
     let mut deck: Vec<Card> = g.deck[p].iter().map(|&c| *g.c(c)).collect();
     deck.sort_by_key(|x| (x.d, x.perm, x.cost()));
     for (i, x) in deck.iter().take(DECK_SLOTS).enumerate() {
-        put(OFF_DECK + i, x, x.cost(), x.perm, [false; 4])
+        put(OFF_DECK + i, x, x.cost(), x.perm, [false; 4], false)
     }
     let pile = &g.discarded[p];
     for (i, &c) in pile[pile.len().saturating_sub(DISCARD_SLOTS)..].iter().enumerate() {
         let x = *g.c(c);
-        put(OFF_DISCARD + i, &x, x.cost(), x.perm, [false; 4])
+        put(OFF_DISCARD + i, &x, x.cost(), x.perm, [false; 4], false)
     }
     let b = |v: bool| v as u8 as f64;
     let glob: [f64; N_GLOB] = [

@@ -173,6 +173,7 @@ impl Game {
                     let c = self.rng.choice(&pool);
                     self.deck[p].retain(|&x| x != c);
                     self.hand[p].push(c);
+                    self.drawn(c);
                     self.dirty = true
                 }
             }

@@ -4,8 +4,8 @@ obs = {
   card_ids   (59,)      index de carte (0 = vide) : 7 main, 12 mon plateau, 12 plateau adverse,
                         20 mon deck (trié), 8 dernières cartes que j'ai défaussées
   text_ids   (59,)      index du texte actif (diffère après Mystique, Rogue, Absorbing Man)
-  card_feats (59, 10)   présent, coût, puissance, révélée, neutralisée, jouable, déplaçable, activable,
-                        action déjà prévue ce tour, capacité Activate déjà utilisée
+  card_feats (59, 11)   présent, coût, puissance, révélée, neutralisée, jouable, déplaçable, activable,
+                        action déjà prévue ce tour, capacité Activate déjà utilisée, Quickdraw actif
   loc_ids    (3,)       0 = pas encore révélé
   loc_feats  (3, 5)     ma puissance, puissance adverse, mon avance, mes places, places adverses
   glob       (18,)
@@ -20,7 +20,7 @@ from .rng import Rng
 DECK_SLOTS, DISCARD_SLOTS = 20, 8
 OFF_OPP, OFF_DECK = MAX_HAND + 12, MAX_HAND + 24
 OFF_DISCARD = OFF_DECK + DECK_SLOTS
-N_CARDS_OBS, N_FEATS, N_GLOB = OFF_DISCARD + DISCARD_SLOTS, 10, 18
+N_CARDS_OBS, N_FEATS, N_GLOB = OFF_DISCARD + DISCARD_SLOTS, 11, 18
 
 
 class SnapEnv:
@@ -65,9 +65,12 @@ class SnapEnv:
         def clip(x, scale, hi=10.0):            # certaines combos donnent des puissances énormes
             return max(-hi, min(hi, x / scale))
 
+        zone = g.hand[p] + g.played_cards(p)     # main et cartes posées ce tour
+
         def put(i, c, cost, power, playable=0.0, movable=0.0, activable=0.0, planned=0.0):
             ids[i], tids[i] = c.d.idx, c.t.idx
-            f[i] = (1, cost / 6, clip(power, 10), c.revealed, c.silenced, playable, movable, activable, planned, c.used)
+            f[i] = (1, cost / 6, clip(power, 10), c.revealed, c.silenced, playable, movable, activable, planned, c.used,
+                    c.quick == g.turn and c in zone and c.has("quickdraw"))
 
         for i, c in enumerate(g.hand[p]):
             put(i, c, g.cost(c), c.perm, mask[i * 3:i * 3 + 3].any())

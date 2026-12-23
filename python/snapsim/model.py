@@ -114,6 +114,8 @@ def load(path):
     net = Net(**ck["cfg"])
     new = net.state_dict()
     n = len(ck["cards"])
+    old = ck["state"]["feat.weight"].shape[1]
+    new["feat.weight"][:, old:] = 0                             # informations ajoutées depuis (Quickdraw)
     new["card.weight"][n:] = new["text.weight"][n:] = 0         # cartes ajoutées depuis : leurs étiquettes seulement
     for k, v in ck["state"].items():
         if k in ("tag_card", "tag_text"):                       # rangées par nom : on peut en ajouter ou en retirer

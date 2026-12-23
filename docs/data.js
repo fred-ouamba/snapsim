@@ -12,1274 +12,1624 @@ window.DATA={
 "Détruit : revient en main avec le double de puissance",
 1,
 1,
-"deadpool"
+"deadpool",
+0
 ],
 [
 "Nova",
 "Détruit : +1 à tes cartes en jeu",
 1,
 1,
-"nova"
+"nova",
+0
 ],
 [
 "X-23",
 "Détruit/défaussé : réapparaît sur un lieu au hasard, +1 énergie au tour suivant",
 1,
 1,
-"x23"
+"x23",
+0
 ],
 [
 "Carnage",
 "Révélation : détruit tes autres cartes ici, +2 par carte détruite",
 2,
 2,
-"carnage"
+"carnage",
+0
 ],
 [
 "Wolverine",
 "Détruit/défaussé : réapparaît sur un lieu au hasard avec +2",
 2,
 3,
-"wolverine"
+"wolverine",
+0
 ],
 [
 "Bucky Barnes",
 "Détruit : remplacé par Winter Soldier",
 2,
 1,
-"bucky"
+"bucky",
+0
 ],
 [
 "Venom",
 "Révélation : détruit tes autres cartes ici et absorbe leur puissance",
 3,
 3,
-"venom"
+"venom",
+0
 ],
 [
 "Deathlok",
 "Révélation : détruit tes autres cartes ici",
 3,
 6,
-"deathlok"
+"deathlok",
+0
 ],
 [
 "Killmonger",
 "Révélation : détruit toutes les cartes à 1",
 3,
 3,
-"killmonger"
+"killmonger",
+0
 ],
 [
 "Arnim Zola",
 "Révélation : détruit une autre de tes cartes ici et la copie sur les autres lieux",
 6,
 0,
-"zola"
+"zola",
+0
 ],
 [
 "Knull",
 "Continu : puissance cumulée des cartes détruites dans la partie",
 6,
 0,
-"knull"
+"knull",
+0
 ],
 [
 "Death",
 "Coûte 1 de moins par carte détruite dans la partie",
 8,
 12,
-"death"
+"death",
+0
 ],
 [
 "Ant-Man",
 "Continu : +4 si ton côté est plein",
 1,
 1,
-"antman"
+"antman",
+0
 ],
 [
 "Armor",
 "Continu : les cartes ici sont indestructibles",
 2,
 3,
-"armor"
+"armor",
+0
 ],
 [
 "Lizard",
 "Continu : -4 si l'adversaire a 4 cartes ici",
 2,
 5,
-"lizard"
+"lizard",
+0
 ],
 [
 "Colossus",
 "Continu : ni détruit, ni déplacé, ni affaibli",
 2,
 3,
-"colossus"
+"colossus",
+0
 ],
 [
 "Mister Fantastic",
 "Continu : +3 aux lieux adjacents",
 3,
 1,
-"mrfantastic"
+"mrfantastic",
+0
 ],
 [
 "Captain America",
 "Continu : +2 à tes autres cartes Continu ici",
 3,
 3,
-"captain"
+"captain",
+0
 ],
 [
 "Cosmo",
 "Continu : pas d'effet Révélation ici",
 3,
 3,
-"cosmo"
+"cosmo",
+0
 ],
 [
 "Warpath",
 "Continu : +5 si un de tes lieux est vide",
 4,
 5,
-"warpath"
+"warpath",
+0
 ],
 [
 "Iron Man",
 "Continu : double ta puissance totale ici",
 5,
 0,
-"ironman"
+"ironman",
+0
 ],
 [
 "Klaw",
 "Continu : +6 au lieu de droite",
 5,
 4,
-"klaw"
+"klaw",
+0
 ],
 [
 "Onslaught",
 "Continu : tes autres effets Continu ici s'appliquent une fois de plus",
 6,
 9,
-"onslaught"
+"onslaught",
+0
 ],
 [
 "Spectrum",
 "Révélation : +2 à tes cartes Continu",
 6,
 6,
-"spectrum"
+"spectrum",
+0
 ],
 [
 "Yondu",
 "Révélation : bannit la carte la moins chère du deck adverse",
 1,
 2,
-"yondu"
+"yondu",
+0
 ],
 [
 "Elektra",
 "Révélation : détruit une carte adverse à 1 ici",
 1,
 2,
-"elektra"
+"elektra",
+0
 ],
 [
 "Medusa",
 "Révélation : +3 si elle est au milieu",
 2,
 2,
-"medusa"
+"medusa",
+0
 ],
 [
 "Star-Lord",
 "Révélation : +4 si l'adversaire a joué ici ce tour",
 2,
 2,
-"starlord"
+"starlord",
+0
 ],
 [
 "Sentinel",
 "Révélation : ajoute un Sentinel à ta main",
 2,
 3,
-"sentinel"
+"sentinel",
+0
 ],
 [
 "Ironheart",
 "Révélation : +3 à 2 autres de tes cartes",
 3,
 0,
-"ironheart"
+"ironheart",
+0
 ],
 [
 "Enchantress",
 "Révélation : retire les capacités des cartes Continu ici",
 5,
 8,
-"enchantress"
+"enchantress",
+0
 ],
 [
 "Wong",
 "Continu : tes effets Révélation ici se répètent",
 4,
 2,
-"wong"
+"wong",
+0
 ],
 [
 "White Tiger",
 "Révélation : ajoute un tigre à 10 sur un autre lieu",
 5,
 1,
-"whitetiger"
+"whitetiger",
+0
 ],
 [
 "Gamora",
 "Révélation : +4 si l'adversaire a joué ici ce tour",
 5,
 8,
-"gamora"
+"gamora",
+0
 ],
 [
 "Odin",
 "Révélation : répète les effets Révélation de tes autres cartes ici",
 6,
 10,
-"odin"
+"odin",
+0
 ],
 [
 "Squirrel Girl",
 "Révélation : ajoute un écureuil à 1 sur chaque autre lieu",
 1,
 2,
-"squirrelgirl"
+"squirrelgirl",
+0
 ],
 [
 "Punisher",
 "Continu : +1 par carte adverse ici",
 3,
 3,
-"punisher"
+"punisher",
+0
 ],
 [
 "Ka-Zar",
 "Continu : +1 à tes cartes à 1",
 4,
 6,
-"kazar"
+"kazar",
+0
 ],
 [
 "Namor",
 "Continu : +6 si c'est ta seule carte ici",
 4,
 6,
-"namor"
+"namor",
+0
 ],
 [
 "Shang-Chi",
 "Révélation : détruit une carte adverse à 10+ ici",
 4,
 3,
-"shangchi"
+"shangchi",
+0
 ],
 [
 "Blue Marvel",
 "Continu : +1 à tes autres cartes",
 5,
 4,
-"bluemarvel"
+"bluemarvel",
+0
 ],
 [
 "Sabretooth",
 "Détruit : revient en main et coûte 0",
 3,
 5,
-"sabretooth"
+"sabretooth",
+0
 ],
 [
 "Attuma",
 "Fin de tour : détruit une autre de tes cartes ici, moins puissante",
 4,
 10,
-"attuma"
+"attuma",
+0
 ],
 [
 "Misty Knight",
 "",
 1,
 3,
-"mistyknight"
+"mistyknight",
+0
 ],
 [
 "Shocker",
 "",
 2,
 4,
-"shocker"
+"shocker",
+0
 ],
 [
 "Cyclops",
 "",
 3,
 5,
-"cyclops"
+"cyclops",
+0
 ],
 [
 "The Thing",
 "",
 4,
 7,
-"thing"
+"thing",
+0
 ],
 [
 "Abomination",
 "",
 5,
 9,
-"abomination"
+"abomination",
+0
 ],
 [
 "Hulk",
 "",
 6,
 14,
-"hulk"
+"hulk",
+0
 ],
 [
 "Winter Soldier",
 "jeton",
 2,
 6,
-"wintersoldier"
+"wintersoldier",
+1
 ],
 [
 "Squirrel",
 "jeton",
 1,
 1,
-"squirrel"
+"squirrel",
+1
 ],
 [
 "Tiger Spirit",
 "jeton",
 5,
 10,
-"tiger"
+"tiger",
+1
 ],
 [
 "Agent 13",
 "Révélation : ajoute une carte au hasard à ta main",
 1,
 2,
-"agent13"
+"agent13",
+0
 ],
 [
 "Adam Warlock",
 "Fin de tour : pioche si tu mènes ici, sinon +1",
 2,
 0,
-"adamwarlock"
+"adamwarlock",
+0
 ],
 [
 "Aero",
 "Révélation : déplace ici la dernière carte jouée par l'adversaire",
 5,
 9,
-"aero"
+"aero",
+0
 ],
 [
 "America Chavez",
 "Révélation : +3 à la carte du dessus de ton deck",
 1,
 2,
-"americachavez"
+"americachavez",
+0
 ],
 [
 "Angela",
 "+1 après chaque carte que tu joues ici",
 2,
 3,
-"angela"
+"angela",
+0
 ],
 [
 "Apocalypse",
 "Défaussé : revient en main avec +4",
 6,
 8,
-"apocalypse"
+"apocalypse",
+0
 ],
 [
 "Baron Mordo",
 "Révélation : la carte du dessus du deck adverse coûte 6 jusqu'au tour 6",
 2,
 3,
-"mordo"
+"mordo",
+0
 ],
 [
 "Bishop",
 "+1 après chaque carte que tu joues",
 3,
 1,
-"bishop"
+"bishop",
+0
 ],
 [
 "Blade",
 "Révélation : défausse la carte la plus à droite de ta main",
 1,
 3,
-"blade"
+"blade",
+0
 ],
 [
 "Black Bolt",
 "Révélation : défausse la carte la moins chère de la main adverse",
 5,
 7,
-"blackbolt"
+"blackbolt",
+0
 ],
 [
 "Brood",
 "Révélation : ajoute ici 2 Broodlings de même puissance",
 3,
 2,
-"brood"
+"brood",
+0
 ],
 [
 "Cable",
 "Révélation : pioche une carte du deck adverse",
 2,
 3,
-"cable"
+"cable",
+0
 ],
 [
 "Captain Marvel",
 "Fin de partie : va sur un lieu qui te fait gagner",
 4,
 6,
-"captainmarvel"
+"captainmarvel",
+0
 ],
 [
 "Cerebro",
 "Continu : +3 à tes cartes les plus puissantes",
 3,
 0,
-"cerebro"
+"cerebro",
+0
 ],
 [
 "Cloak",
 "Révélation : au tour suivant, toutes les cartes peuvent venir ici",
 2,
 4,
-"cloak"
+"cloak",
+0
 ],
 [
 "Colleen Wing",
 "Révélation : défausse ta carte la moins chère",
 2,
 5,
-"colleenwing"
+"colleenwing",
+0
 ],
 [
 "Dagger",
 "Déplacée : +2 par carte adverse à l'arrivée",
 2,
 0,
-"dagger"
+"dagger",
+0
 ],
 [
 "Debrii",
 "Révélation : un rocher sur chaque autre lieu, des deux côtés",
 3,
 3,
-"debrii"
+"debrii",
+0
 ],
 [
 "Devil Dinosaur",
 "Continu : +2 par carte dans ta main",
 5,
 3,
-"devildino"
+"devildino",
+0
 ],
 [
 "Doctor Doom",
 "Révélation : un DoomBot à 5 sur chaque autre lieu",
 6,
 5,
-"doctordoom"
+"doctordoom",
+0
 ],
 [
 "Doctor Strange",
 "Révélation : déplace ici tes autres cartes les plus puissantes",
 2,
 3,
-"drstrange"
+"drstrange",
+0
 ],
 [
 "Domino",
 "Toujours piochée au tour 2, jamais avant",
 2,
 3,
-"domino"
+"domino",
+0
 ],
 [
 "Dracula",
 "Fin de partie : défausse une carte et gagne sa puissance",
 4,
 2,
-"dracula"
+"dracula",
+0
 ],
 [
 "Forge",
 "Révélation : +2 à ta prochaine carte jouée",
 2,
 2,
-"forge"
+"forge",
+0
 ],
 [
 "Ghost Rider",
 "Révélation : ramène ici une de tes cartes défaussées",
 4,
 3,
-"ghostrider"
+"ghostrider",
+0
 ],
 [
 "Ghost-Spider",
 "Révélation : ta dernière carte jouée vient ici",
 1,
 2,
-"ghostspider"
+"ghostspider",
+0
 ],
 [
 "Green Goblin",
 "Révélation : change de camp",
 3,
 -4,
-"greengoblin"
+"greengoblin",
+0
 ],
 [
 "Groot",
 "Révélation : +4 si l'adversaire a joué ici ce tour",
 3,
 5,
-"groot"
+"groot",
+0
 ],
 [
 "Hawkeye",
 "Révélation : +4 si tu joues ici au tour suivant",
 1,
 1,
-"hawkeye"
+"hawkeye",
+0
 ],
 [
 "Hazmat",
 "Révélation : -1 à toutes les autres cartes",
 3,
 3,
-"hazmat"
+"hazmat",
+0
 ],
 [
 "Heimdall",
 "Révélation : tes autres cartes se déplacent d'un lieu à gauche",
 6,
 9,
-"heimdall"
+"heimdall",
+0
 ],
 [
 "Hela",
 "Révélation : ressuscite une carte défaussée par coût différent parmi tes cartes",
 6,
 6,
-"hela"
+"hela",
+0
 ],
 [
 "Hobgoblin",
 "Révélation : change de camp",
 5,
 -8,
-"hobgoblin"
+"hobgoblin",
+0
 ],
 [
 "Hope Summers",
 "+1 énergie au tour suivant après chaque carte que tu joues ici",
 3,
 3,
-"hopesummers"
+"hopesummers",
+0
 ],
 [
 "Hulkbuster",
 "Révélation : fusionne avec une autre de tes cartes ici",
 2,
 3,
-"hulkbuster"
+"hulkbuster",
+0
 ],
 [
 "Human Torch",
 "Déplacé : double sa puissance",
 1,
 2,
-"humantorch"
+"humantorch",
+0
 ],
 [
 "Iceman",
 "Révélation : +1 au coût d'une carte de la main adverse (max 6)",
 1,
 2,
-"iceman"
+"iceman",
+0
 ],
 [
 "Iron Fist",
 "Révélation : ta prochaine carte jouée se déplace d'un lieu à gauche",
 1,
 2,
-"ironfist"
+"ironfist",
+0
 ],
 [
 "Jeff",
 "Déplaçable une fois, va sur n'importe quel lieu",
 2,
 3,
-"jeff"
+"jeff",
+0
 ],
 [
 "Jessica Jones",
 "Révélation : +5 si tu ne joues pas ici au tour suivant",
 4,
 5,
-"jessicajones"
+"jessicajones",
+0
 ],
 [
 "Jubilee",
 "Révélation : ajoute ici la carte du dessus de ton deck",
 4,
 1,
-"jubilee"
+"jubilee",
+0
 ],
 [
 "Juggernaut",
 "Révélation : chasse les cartes adverses jouées ici ce tour",
 3,
 3,
-"juggernaut"
+"juggernaut",
+0
 ],
 [
 "Korg",
 "Révélation : mélange un rocher au deck adverse",
 1,
 2,
-"korg"
+"korg",
+0
 ],
 [
 "Kraven",
 "+2 quand une carte se déplace ici",
 2,
 2,
-"kraven"
+"kraven",
+0
 ],
 [
 "Lady Sif",
 "Révélation : défausse ta carte la plus chère",
 3,
 5,
-"ladysif"
+"ladysif",
+0
 ],
 [
 "Leech",
 "Révélation : retire le texte des cartes à 6+ de la main adverse",
 4,
 4,
-"leech"
+"leech",
+0
 ],
 [
 "Magneto",
 "Révélation : attire ici les cartes adverses à 3 et 4",
 6,
 12,
-"magneto"
+"magneto",
+0
 ],
 [
 "Mantis",
 "Révélation : copie une carte jouée ici ce tour par l'adversaire",
 1,
 2,
-"mantis"
+"mantis",
+0
 ],
 [
 "Miles Morales",
 "Coûte 1 si une carte s'est déplacée au tour précédent",
 4,
 6,
-"miles"
+"miles",
+0
 ],
 [
 "Mister Negative",
 "Révélation : échange coût et puissance des cartes de ton deck",
 4,
 -1,
-"mrnegative"
+"mrnegative",
+0
 ],
 [
 "Mister Sinister",
 "Révélation : ajoute ici un clone de même puissance",
 2,
 3,
-"mrsinister"
+"mrsinister",
+0
 ],
 [
 "M.O.D.O.K.",
 "Révélation : défausse ta main",
 5,
 7,
-"modok"
+"modok",
+0
 ],
 [
 "Moon Girl",
 "Révélation : copie ta main",
 4,
 4,
-"moongirl"
+"moongirl",
+0
 ],
 [
 "Moon Knight",
 "Révélation : chaque joueur défausse une carte de coût pair",
 3,
 3,
-"moonknight"
+"moonknight",
+0
 ],
 [
 "Morbius",
 "Continu : +2 par carte que tu as défaussée",
 2,
 0,
-"morbius"
+"morbius",
+0
 ],
 [
 "Multiple Man",
 "Déplacé : laisse une copie sur l'ancien lieu",
 2,
 3,
-"multipleman"
+"multipleman",
+0
 ],
 [
 "Mystique",
 "Révélation : copie le Continu de ta dernière carte jouée",
 3,
 1,
-"mystique"
+"mystique",
+0
 ],
 [
 "Nakia",
 "Révélation : +1 aux cartes de ta main",
 3,
 3,
-"nakia"
+"nakia",
+0
 ],
 [
 "Nightcrawler",
 "Déplaçable une fois",
 1,
 3,
-"nightcrawler"
+"nightcrawler",
+0
 ],
 [
 "Okoye",
 "Révélation : +1 aux cartes de ton deck",
 2,
 2,
-"okoye"
+"okoye",
+0
 ],
 [
 "Patriot",
 "Continu : +2 à tes cartes sans capacité",
 3,
 2,
-"patriot"
+"patriot",
+0
 ],
 [
 "Polaris",
 "Révélation : attire ici une carte adverse à 1 ou 2",
 3,
 5,
-"polaris"
+"polaris",
+0
 ],
 [
 "Professor X",
 "Continu : on n'ajoute ni ne détruit rien ici, seul le déplacement marche",
 5,
 2,
-"professorx"
+"professorx",
+0
 ],
 [
 "Psylocke",
 "Révélation : +1 énergie au tour suivant",
 2,
 2,
-"psylocke"
+"psylocke",
+0
 ],
 [
 "Quicksilver",
 "Commence dans ta main de départ",
 1,
 2,
-"quicksilver"
+"quicksilver",
+0
 ],
 [
 "Quinjet",
 "Continu : tes cartes créées coûtent 1 de moins (min 1)",
 1,
 1,
-"quinjet"
+"quinjet",
+0
 ],
 [
 "Rockslide",
 "Révélation : mélange 2 rochers au deck adverse",
 4,
 5,
-"rockslide"
+"rockslide",
+0
 ],
 [
 "Rocket Raccoon",
 "Révélation : +4 si l'adversaire a joué ici ce tour",
 1,
 1,
-"rocket"
+"rocket",
+0
 ],
 [
 "Rogue",
 "Révélation : vole le texte d'une carte Continu adverse ici",
 3,
 3,
-"rogue"
+"rogue",
+0
 ],
 [
 "Sandman",
 "Révélation : au tour suivant, les cartes coûtent 1 de plus (max 6)",
 5,
 6,
-"sandman"
+"sandman",
+0
 ],
 [
 "Scarlet Witch",
 "Révélation : remplace ce lieu par un autre",
 2,
 3,
-"scarletwitch"
+"scarletwitch",
+0
 ],
 [
 "Scorpion",
 "Révélation : -1 aux cartes de la main adverse",
 2,
 3,
-"scorpion"
+"scorpion",
+0
 ],
 [
 "Sera",
 "Continu : les cartes de ta main coûtent 1 de moins (min 1)",
 5,
 5,
-"sera"
+"sera",
+0
 ],
 [
 "Shuri",
 "Révélation : double ta prochaine carte si tu la joues ici",
 4,
 3,
-"shuri"
+"shuri",
+0
 ],
 [
 "Silver Surfer",
 "Révélation : +2 à tes autres cartes à 3",
 3,
 2,
-"silversurfer"
+"silversurfer",
+0
 ],
 [
 "Spider-Woman",
 "Révélation : -1 aux cartes adverses ici",
 5,
 8,
-"spiderwoman"
+"spiderwoman",
+0
 ],
 [
 "Storm",
 "Révélation : inonde ce lieu, le tour suivant est le dernier où y jouer",
 3,
 2,
-"storm"
+"storm",
+0
 ],
 [
 "Strong Guy",
 "Continu : +6 si ta main a 1 carte ou moins",
 3,
 3,
-"strongguy"
+"strongguy",
+0
 ],
 [
 "Sunspot",
 "Fin de tour : +1 par énergie non dépensée",
 1,
 0,
-"sunspot"
+"sunspot",
+0
 ],
 [
 "Swarm",
 "Défaussé : ajoute deux copies à 0 à ta main",
 2,
 3,
-"swarm"
+"swarm",
+0
 ],
 [
 "Sword Master",
 "Révélation : défausse ta carte la plus puissante",
 3,
 7,
-"swordmaster"
+"swordmaster",
+0
 ],
 [
 "Taskmaster",
 "Révélation : prend la puissance de ta dernière carte jouée",
 6,
 0,
-"taskmaster"
+"taskmaster",
+0
 ],
 [
 "The Collector",
 "+1 quand une carte arrive dans ta main sans venir de ton deck",
 2,
 2,
-"collector"
+"collector",
+0
 ],
 [
 "Titania",
 "Change de camp après chaque carte jouée ici",
 1,
 5,
-"titania"
+"titania",
+0
 ],
 [
 "Ultron",
 "Révélation : quatre drones à 2 sur chaque autre lieu",
 6,
 8,
-"ultron"
+"ultron",
+0
 ],
 [
 "Viper",
 "Révélation : ton autre carte la plus faible ici change de camp",
 3,
 5,
-"viper"
+"viper",
+0
 ],
 [
 "Vision",
 "Déplaçable à chaque tour",
 5,
 8,
-"vision"
+"vision",
+0
 ],
 [
 "Vulture",
 "Déplacé : +4",
 3,
 3,
-"vulture"
+"vulture",
+0
 ],
 [
 "Wasp",
 "",
 0,
 1,
-"wasp"
+"wasp",
+0
 ],
 [
 "Wave",
 "Révélation : aucune carte ne coûte plus de 4 jusqu'à la fin du tour suivant",
 3,
 6,
-"wave"
+"wave",
+0
 ],
 [
 "White Queen",
 "Révélation : copie la carte la plus chère de la main adverse",
 4,
 6,
-"whitequeen"
+"whitequeen",
+0
 ],
 [
 "Wolfsbane",
 "Révélation : +2 par autre carte à toi ici",
 3,
 2,
-"wolfsbane"
+"wolfsbane",
+0
 ],
 [
 "Zabu",
 "Révélation : tes cartes à 4 dans le deck coûtent 1 de moins",
 1,
 1,
-"zabu"
+"zabu",
+0
 ],
 [
 "Zero",
 "Révélation : ta prochaine carte jouée perd ses capacités",
 1,
 3,
-"zero"
+"zero",
+0
 ],
 [
 "Black Panther",
 "Révélation : double sa puissance",
 5,
 5,
-"blackpanther"
+"blackpanther",
+0
 ],
 [
 "Absorbing Man",
 "Révélation : copie la Révélation de ta dernière carte jouée",
 4,
 5,
-"absorbingman"
+"absorbingman",
+0
 ],
 [
 "Lady Deathstrike",
 "Révélation : détruit les cartes à 3 ou moins ici",
 5,
 7,
-"deathstrike"
+"deathstrike",
+0
 ],
 [
 "Gambit",
 "Révélation : défausse une carte pour détruire une carte adverse au hasard",
 3,
 3,
-"gambit"
+"gambit",
+0
 ],
 [
 "Silk",
 "Change de lieu après chaque carte jouée ici",
 2,
 5,
-"silk"
+"silk",
+0
 ],
 [
 "Bast",
 "Révélation : la puissance des cartes de ta main passe à 3",
 1,
 1,
-"bast"
+"bast",
+0
 ],
 [
 "The Infinaut",
 "Injouable si tu as joué une carte au tour précédent",
 6,
 20,
-"infinaut"
+"infinaut",
+0
 ],
 [
 "Crystal",
 "Révélation : chacun pioche une carte",
 3,
 6,
-"crystal"
+"crystal",
+0
 ],
 [
 "Goose",
 "Continu : personne ne peut jouer de carte à 4+ ici",
 2,
 2,
-"goose"
+"goose",
+0
 ],
 [
 "Sauron",
 "Révélation : retire les capacités des cartes Continu de ton deck",
 3,
 4,
-"sauron"
+"sauron",
+0
 ],
 [
 "Ebony Maw",
 "Continu : tu ne peux plus jouer ici. Injouable après le tour 3",
 1,
 7,
-"ebonymaw"
+"ebonymaw",
+0
 ],
 [
 "Red Skull",
 "Continu : +2 aux cartes adverses ici",
 5,
 14,
-"redskull"
+"redskull",
+0
 ],
 [
 "Typhoid Mary",
 "Continu : -2 à tes autres cartes ici",
 4,
 10,
-"typhoidmary"
+"typhoidmary",
+0
 ],
 [
 "Magik",
 "Révélation : remplace ce lieu par Limbo (pas après le tour 5)",
 3,
 2,
-"magik"
+"magik",
+0
 ],
 [
 "Rock",
 "jeton",
 1,
 0,
-"rock"
+"rock",
+1
 ],
 [
 "Broodling",
 "jeton",
 3,
 2,
-"broodling"
+"broodling",
+1
 ],
 [
 "Sinister Clone",
 "jeton",
 2,
 2,
-"sinisterclone"
+"sinisterclone",
+1
 ],
 [
 "DoomBot",
 "jeton",
 6,
 5,
-"doombot"
+"doombot",
+1
 ],
 [
 "Drone",
 "jeton",
 1,
 2,
-"drone"
+"drone",
+1
 ],
 [
 "Monster",
 "jeton",
 1,
 9,
-"monster"
+"monster",
+1
 ],
 [
 "Ninja",
 "jeton",
 1,
 -2,
-"ninja"
+"ninja",
+1
 ],
 [
 "Araña",
 "Activation : ta prochaine carte jouée gagne +1 et se déplace d'un lieu à droite",
 1,
 2,
-"arana"
+"arana",
+0
 ],
 [
 "Scarlet Spider",
 "Activation : ajoute un clone sur un autre lieu",
 4,
 5,
-"scarletspider"
+"scarletspider",
+0
 ],
 [
 "Symbiote Spider-Man",
 "Activation : absorbe ta carte la moins chère ici et copie son texte",
 4,
 7,
-"symbiotespiderman"
+"symbiotespiderman",
+0
 ],
 [
 "Hellcow",
 "Activation : défausse une carte de ta main",
 3,
 5,
-"hellcow"
+"hellcow",
+0
 ],
 [
 "Maverick",
 "Activation : ta prochaine carte jouée gagne la puissance de Maverick",
 3,
 2,
-"maverick"
+"maverick",
+0
 ],
 [
 "Lockjaw",
 "Activation : ta prochaine carte jouée est échangée avec une carte de ton deck",
 2,
 3,
-"lockjaw"
+"lockjaw",
+0
 ],
 [
 "Scarlet Spider Clone",
 "jeton",
 4,
 5,
-"scarletclone"
+"scarletclone",
+1
 ],
 [
 "Nico Minoru",
 "Révélation : lance un sort après ta prochaine carte. Tour 1 démon, 2 détruit et pioche 2, 3 déplace à droite, 4 +2, 5 change le lieu, 6 copie en main, 7 double Nico",
 1,
 2,
-"nicominoru"
+"nicominoru",
+0
 ],
 [
 "Luke Cage",
 "Continu : tes cartes au premier rang ne peuvent pas perdre de puissance",
 2,
 2,
-"lukecage"
+"lukecage",
+0
 ],
 [
 "Cassandra Nova",
 "Révélation : vole 1 de puissance à chaque carte du deck adverse",
 3,
 0,
-"cassandranova"
+"cassandranova",
+0
 ],
 [
 "Gorr the God Butcher",
 "Continu : +2 par carte Révélation en jeu, des deux côtés",
 6,
 1,
-"gorr"
+"gorr",
+0
 ],
 [
 "Jane Foster Mighty Thor",
 "Révélation : pioche toutes les cartes à 0 de ton deck",
 5,
 9,
-"janefoster"
+"janefoster",
+0
 ],
 [
 "Ravonna Renslayer",
 "Continu : tes cartes à 1 de puissance ou moins coûtent 1 de moins (min 1)",
 2,
 2,
-"ravonna"
+"ravonna",
+0
 ],
 [
 "She-Hulk",
 "Coûte 1 de moins par énergie non dépensée au tour précédent",
 6,
 10,
-"shehulk"
+"shehulk",
+0
 ],
 [
 "Demon",
 "jeton",
 1,
 6,
-"demon"
+"demon",
+1
+],
+[
+"Doctor Doom Doomsday",
+"Révélation : copie et joue la Révélation de ton autre carte la plus chère qui en a une, puis prend le Continu de la plus chère",
+6,
+7,
+"doctordoomdoomsday",
+0
+],
+[
+"Iron Lad",
+"Révélation : copie le texte de la carte du dessus de ton deck",
+4,
+6,
+"ironlad",
+0
+],
+[
+"Surge",
+"Révélation : la carte du dessus de ton deck coûte 1 de moins et gagne +1. Recommence quand tu la joues",
+2,
+1,
+"surge",
+0
+],
+[
+"Arthur Pendragon",
+"Révélation : ajoute ici Excalibur (1/1), qui donne +2 à tes cartes à 4 ou plus",
+4,
+4,
+"arthurpendragon",
+0
+],
+[
+"Anti-Polar Magneto",
+"Révélation : pose une carte à 3 ou 4 de ta main sur chaque autre lieu",
+6,
+6,
+"antipolarmagneto",
+0
+],
+[
+"Captain Britain",
+"Après chaque carte à 4 ou plus que tu joues : +1 à cette carte, et une carte de ta main coûte 1 de moins",
+2,
+3,
+"captainbritain",
+0
+],
+[
+"Doctor Doom 2099",
+"Fin de tour : ajoute un DoomBot 2099 sur un lieu au hasard si tu as joué exactement une carte",
+4,
+6,
+"doctordoom2099",
+0
+],
+[
+"Dragon Lord",
+"Révélation : pose ici une carte de ta main",
+5,
+5,
+"dragonlord",
+0
+],
+[
+"Shadow King",
+"Révélation : toutes les cartes ici reviennent à leur puissance d'origine",
+3,
+4,
+"shadowking",
+0
+],
+[
+"Mordred",
+"Continu : +2 par carte plus chère ici",
+3,
+4,
+"mordred",
+0
+],
+[
+"Sir Percy Black Knight",
+"Coûte 1 de moins par autre carte à 4 ou plus dans ta main",
+6,
+9,
+"sirpercy",
+0
+],
+[
+"Grand Master",
+"Révélation : déplace au milieu une autre de tes cartes Révélation ici, et sa Révélation recommence",
+2,
+3,
+"grandmaster",
+0
+],
+[
+"Psylocke Fractured Frontier",
+"Révélation : les cartes à 5 ou plus de ta main coûtent 1 de moins. Quickdraw : toute ta main",
+3,
+4,
+"psylockeff",
+0
+],
+[
+"Cosmic Ghost Rider",
+"Révélation : retire le texte des cartes adverses au premier rang ici",
+5,
+6,
+"cosmicghostrider",
+0
+],
+[
+"Galactus First Steps",
+"Dès qu'il est en main ou en jeu, ta prochaine carte jouée devient son héraut. Fin de tour : +2 si tu mènes sur le lieu du héraut",
+6,
+11,
+"galactusfs",
+0
+],
+[
+"Fin Fang Foom",
+"Révélation : gagne la puissance d'une carte adverse au premier rang ici",
+7,
+14,
+"finfangfoom",
+0
+],
+[
+"Monstro",
+"Coûte de moins le coût de la carte du dessus de ton deck",
+8,
+8,
+"monstro",
+0
+],
+[
+"Jane Foster Fractured Frontier",
+"Révélation : juge 4 autres cartes au hasard, +1 aux tiennes et -1 aux adverses. Quickdraw : encore +1 à tes cartes jugées",
+3,
+4,
+"janefosterff",
+0
+],
+[
+"Red Wolf Fractured Frontier",
+"Révélation : +1 par carte dans ta main. Quickdraw : +1 aussi à chaque carte de ta main",
+2,
+1,
+"redwolfff",
+0
+],
+[
+"Excalibur",
+"Continu : +2 à tes cartes à 4 ou plus",
+1,
+1,
+"excalibur",
+1
+],
+[
+"DoomBot 2099",
+"Continu : +1 à tes autres DoomBots et Doctor Doom",
+4,
+2,
+"doombot2099",
+1
 ]
 ],
 "LOCS": [
@@ -1774,6 +2124,20 @@ window.DATA={
 "infinaut",
 "death",
 "magneto"
+],
+"doomsday": [
+"captainbritain",
+"psylockeff",
+"jubilee",
+"arthurpendragon",
+"ironman",
+"dragonlord",
+"cosmicghostrider",
+"doctordoomdoomsday",
+"sirpercy",
+"galactusfs",
+"finfangfoom",
+"monstro"
 ]
 },
 "TRAINED": [

@@ -90,6 +90,16 @@ def test_nasty_cards():
     for s in range(N * 2):
         play(rng.sample(nasty, 12), rng.sample(nasty, 12), s, rng, energy=30)
 
+def test_recent_cards():
+    """Cartes du moment, mélangées à ce qu'elles copient, posent ou déplacent."""
+    pool = ("doctordoomdoomsday ironlad surge arthurpendragon antipolarmagneto captainbritain doctordoom2099 dragonlord "
+            "shadowking mordred sirpercy grandmaster psylockeff cosmicghostrider galactusfs finfangfoom monstro janefosterff "
+            "redwolfff jubilee ironman doctordoom absorbingman mystique wong odin cable crystal lukecage symbiotespiderman "
+            "moongirl titania onslaught zero sera hela modok").split()
+    rng = Rng(6)
+    for s in range(N * 2):
+        play(rng.sample(pool, 12), rng.sample(pool, 12), s, rng, energy=30 if s % 2 else None, obs=s % 8 == 0)
+
 def test_every_location():
     rng = Rng(4)
     for i, l in enumerate(DRAFT * max(1, N // 80)):

@@ -16,12 +16,13 @@ MAX_REVEALS = 300       # garde-fou contre les boucles de Révélations dans un 
 class Card:
     """d = carte d'origine, t = texte actif (diffère après Mystique, Rogue, Absorbing Man)."""
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
-                 "created", "moved", "used", "displaced", "mordo", "mark", "n")
+                 "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
         self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
         self.loc, self.seq, self.mark, self.n = -1, 0, -9, 0
+        self.quick, self.surged = -9, False         # quick : tour où son Quickdraw est actif
         self.revealed = self.silenced = self.created = self.moved = self.displaced = self.mordo = self.used = False
 
     @property
@@ -73,6 +74,7 @@ class Game:
         self.rng = Rng(seed)
         self._uid = self._seq = 0
         self.dirty, self._cache = True, None
+        self.turn, self.nest, self.resolving = 0, 0, False
         self.deck = [[self.new_card(k, p) for k in d] for p, d in enumerate((deck0, deck1))]
         for d in self.deck:
             keys = [c.d.key for c in d]
@@ -115,7 +117,7 @@ class Game:
         self._uid += 1
         x = c.copy()
         x.uid, x.owner, x.created = self._uid, owner, True
-        x.loc, x.revealed, x.displaced = -1, False, False
+        x.loc, x.revealed, x.displaced, x.quick, x.surged = -1, False, False, -9, False
         return x
 
     def fresh_copy(self, c, owner):
@@ -132,7 +134,26 @@ class Game:
             while i > 0 and "draw_turn_2" in d[i].d.rules:
                 i -= 1
         self.hand[p].append(d.pop(i))
+        self.drawn(self.hand[p][-1])
         self.dirty = True
+
+    def drawn(self, c):
+        """Quickdraw : actif le tour où la carte est piochée, ou le suivant si les cartes sont en train de se révéler."""
+        c.quick = self.turn + (self.resolving or self.turn == 0)
+
+    def surge(self, p):
+        if self.deck[p]:
+            x = self.deck[p][-1]
+            x.cost_mod, x.perm, x.surged = x.cost_mod - 1, x.perm + 1, True
+
+    def run_text(self, c, t):
+        """Prend le texte t et joue sa Révélation. Profondeur limitée : des copies peuvent se copier entre elles."""
+        c.t = t
+        self.dirty = True
+        if t.on_reveal and self.nest < 6:
+            self.nest += 1
+            t.on_reveal(self, c)
+            self.nest -= 1
 
     def to_hand(self, c):
         """Ajoute une carte qui ne vient pas de ton deck. Perdue si la main est pleine."""
@@ -529,6 +550,12 @@ class Game:
                     o.t.after_play(self, o, c, p, where)
             if self.on_board(c) and c.loc == where and self.open[where] and self.locs[where].after_play:
                 self.locs[where].after_play(self, where, c)
+        if c.surged:
+            c.surged = False
+            self.surge(p)
+        for o in self.hand[p] + self.allies(p):
+            if o.t.key == "galactusfs" and not o.silenced and o is not c and not o.n:
+                o.n = c.uid                             # son héraut
         self.last_played[p] = c
 
     def resolve(self):
@@ -554,6 +581,10 @@ class Game:
         for c in self.in_play():                        # ... puis cartes, dans l'ordre de révélation
             if c.t.end_turn and not c.silenced and self.on_board(c):
                 c.t.end_turn(self, c)
+        for p in (self.priority, 1 - self.priority):    # Galactus First Steps grandit aussi en main
+            for c in self.hand[p][:]:
+                if c.t.key == "galactusfs" and not c.silenced:
+                    c.t.end_turn(self, c)
         self.played_last_turn = [len(self.played_cards(p)) for p in (0, 1)]
         self.unspent = self.energy[:]
         self.staged = [[], []]
@@ -615,7 +646,11 @@ class Game:
         g.rng.shuffle(pool)
         g.hand[o], g.deck[o], g.staged[o] = pool[:n], pool[n:], []
         g.energy[o], g.passed[o] = g.turn, False
+        top = g.deck[p][-1].cost if g.deck[p] and any(c.t.key == "monstro" for c in g.hand[p]) else None
         g.rng.shuffle(g.deck[p])
+        if top is not None:                             # le coût de Monstro révèle celui de la carte du dessus
+            i = g.rng.choice([i for i, c in enumerate(g.deck[p]) if c.cost == top])
+            g.deck[p][i], g.deck[p][-1] = g.deck[p][-1], g.deck[p][i]
         seen = {g.locs[l].key for l in range(3) if g.open[l]}
         rest = g.rng.sample([k for k in DRAFT if k not in seen], 3)
         for l in range(3):

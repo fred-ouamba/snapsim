@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
-<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 170 cartes, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Fond bleu cobalt, lieux jaunes, cartes blanches sans illustration. Un bouton copie la partie pour signaler une règle fausse.">
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 189 cartes, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Fond bleu cobalt, lieux jaunes, cartes blanches sans illustration. Un bouton copie la partie pour signaler une règle fausse.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Bowlby+One&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#1f35c7;--deep:#15258f;--sun:#ffd21f;--ink:#10163f;--paper:#fff;--red:#ff4b33;--soft:#c9d2ff}
@@ -143,7 +143,7 @@ footer{padding-bottom:30px;color:var(--soft);font-size:14px}
     <button class="big" id="copy">Copier le rapport</button></section>
 </aside>
 </main>
-<footer>L'IA s'est entraînée sur les decks Ongoing, Patriot, Destroy et Activate, sans snap ni fuite. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 15 decks proposés. Certaines puissances et certains coûts datent de 2024. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer>L'IA s'est entraînée sur les decks Ongoing, Patriot, Destroy et Activate, sans snap ni fuite. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 16 decks proposés. Certaines puissances et certains coûts datent de 2024. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -151,7 +151,7 @@ footer{padding-bottom:30px;color:var(--soft);font-size:14px}
 {
 const $=i=>document.getElementById(i), {CARDS,LOCS,DECKS,TRAINED}=window.DATA;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela'};
+const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela',doomsday:'Doomsday (décembre 2026)'};
 const KIND=t=>t.startsWith('Révélation')?'#ff8a3d':t.startsWith('Continu')?'#19b5a5':t.startsWith('Activation')?'#ff5fa2':t&&t!='jeton'?'#8d7bff':'#9fb0c9';
 const store={get(k){try{return JSON.parse(localStorage.getItem('duel-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('duel-'+k,JSON.stringify(v))}catch{}}};
 
@@ -256,7 +256,7 @@ async function finish(plan,plans){
   draw();mark();info();turnText()}
 
 /* ---- créateur de deck ---- */
-const PLAY=CARDS.map((c,i)=>i).filter(i=>i&&CARDS[i][1]!=='jeton').sort((a,b)=>CARDS[a][2]-CARDS[b][2]||CARDS[a][0].localeCompare(CARDS[b][0],'fr'));
+const PLAY=CARDS.map((c,i)=>i).filter(i=>i&&!CARDS[i][5]).sort((a,b)=>CARDS[a][2]-CARDS[b][2]||CARDS[a][0].localeCompare(CARDS[b][0],'fr'));
 const byKey=Object.fromEntries(CARDS.map((c,i)=>[c[4],i]));
 const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let own=(store.get('own')||[]).filter(d=>d&&d.id&&Array.isArray(d.cards)&&d.cards.length===12&&d.cards.every(k=>byKey[k]));
@@ -313,7 +313,7 @@ $('mine').onchange=()=>{const p=$('mine').value.startsWith('perso-');$('make').t
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 async function start(){
   let m=$('mine').value,t=$('theirs').value;
-  if(m==='hasard'){const p=CARDS.map((c,i)=>i).filter(i=>i&&CARDS[i][1]!=='jeton').sort(()=>Math.random()-.5).slice(0,12);m=p.map(i=>CARDS[i][4]).join(',')}else m=deckOf(m).join(',');
+  if(m==='hasard'){const p=CARDS.map((c,i)=>i).filter(i=>i&&!CARDS[i][5]).sort(()=>Math.random()-.5).slice(0,12);m=p.map(i=>CARDS[i][4]).join(',')}else m=deckOf(m).join(',');
   t=DECKS[t==='hasard'?pick(TRAINED):t].join(',');
   await replay([`new ${m} ${t} ${Math.floor(Math.random()*2**48)}`]);
   store.set('decks',[$('mine').value,$('theirs').value]);

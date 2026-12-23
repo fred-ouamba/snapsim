@@ -10,7 +10,7 @@ from snapsim.model import export, load
 out = R / "web/dist"
 out.mkdir(exist_ok=True)
 data = dict(
-    CARDS=[["", "", 0, 0, ""]] + [[c["name"], c["text"], c["cost"], c["power"], k] for k, c in CARDS.items()],
+    CARDS=[["", "", 0, 0, ""]] + [[c["name"], c["text"], c["cost"], c["power"], k, int(c["token"])] for k, c in CARDS.items()],
     LOCS=[["?", "Pas encore révélé"]] + [[l.name, l.text] for l in LOCATIONS.values()],
     DECKS=DECKS, TRAINED=list(STARTER))
 (out / "data.js").write_text("window.DATA=" + json.dumps(data, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")

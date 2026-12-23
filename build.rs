@@ -15,7 +15,7 @@ fn main() {
             "    CardDef {{ key: {key:?}, name: {:?}, cost: {}, power: {}, token: {token}, ongoing: {}, on_reveal: {}, activate: {}, ability: {} }},",
             c["name"].as_str().unwrap(), c["cost"], c["power"],
             text.starts_with("Continu"), text.starts_with("Révélation"), text.starts_with("Activation"),
-            !text.is_empty() && !token,
+            !text.is_empty() && text != "jeton",
         ).unwrap();
     }
     let out = format!(

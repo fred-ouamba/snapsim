@@ -31,6 +31,20 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
 - Lockjaw : la carte jouée fait sa Révélation, retourne dans le deck, puis la nouvelle fait la sienne. *(sourcé pour
   la première moitié, choix pour la seconde)* Sans effet sous Professor X. *(choix)*
 
+## Quickdraw
+- Actif le tour où la carte est piochée, ou le suivant si les cartes se révèlent déjà. *(sourcé, site officiel)*
+- Les 3 cartes de la main de départ comptent comme piochées au tour 1. *(choix)* Une carte ajoutée en main sans être
+  piochée n'a pas de Quickdraw. *(choix)*
+
+## Cartes posées depuis la main ou le deck
+- Dragon Lord et Anti-Polar Magneto : la carte posée fait sa Révélation, mais ne compte pas comme « jouée ». *(choix, comme
+  Jubilee)*
+- Doctor Doom Doomsday joue la Révélation copiée, puis garde le Continu copié. S'il y a les deux, Wong ne répète pas la
+  Révélation. *(simplification)* À coût égal, choix au hasard. *(choix)*
+- Galactus First Steps : son héraut est la première carte jouée après son arrivée en main ou en jeu, une fois pour toutes.
+  *(sourcé, snap.fan)*
+- Le coût de Monstro révèle le coût de la carte du dessus de ton deck ; l'IA en tient compte, sans connaître la carte.
+
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*
@@ -56,6 +70,8 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
 300 Révélations maximum par tour et puissance plafonnée à 1 milliard, pour qu'une combo en boucle ne bloque pas l'entraînement.
 
 ## Sources
+- https://marvelsnap.com/new-season-fractured-frontier/ (officiel, Quickdraw)
+- https://snap.fan/news/card-preview-galactus-first-steps/
 - https://marvelsnap.com/our-first-brand-new-ability-activate/ (officiel)
 - https://www.escapistmagazine.com/best-scarlet-spider-decks-in-marvel-snap/
 - https://gameplay.tips/guides/marvel-snap-ultimate-guide-to-card-interactions.html
