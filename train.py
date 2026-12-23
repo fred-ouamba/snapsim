@@ -38,6 +38,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=30)
     ap.add_argument("--decisions", type=float, default=0, help="arrête après ce nombre de décisions plutôt qu'après --minutes")
+    ap.add_argument("--span", help="tranche de décisions A,B : une reprise continue exactement où elle en était")
     ap.add_argument("--start", help="modèle de départ, si --dir n'en contient pas")
     ap.add_argument("--bots", default="", help="adversaires du début, par exemple self:0.4,planner:0.45,finisher:0.15")
     ap.add_argument("--bots-until", type=float, default=0.5, help="part de l'entraînement avec ces adversaires")
@@ -83,9 +84,10 @@ def main():
     old_seat = rng.integers(0, 2, n)
     old_seat[n_old:] = -1
     o = env.observe()
-    t0 = last_eval = time.time()
+    t0 = last_eval = last_save = time.time()
     first, bots = st["decisions"], bool(a.bots)
-    progress = lambda: (st["decisions"] - first) / a.decisions if a.decisions else (time.time() - t0) / (a.minutes * 60)
+    lo, hi = map(float, a.span.split(",")) if a.span else (first, first + a.decisions)
+    progress = lambda: (st["decisions"] - lo) / (hi - lo) if hi > lo else (time.time() - t0) / (a.minutes * 60)
     while progress() < 1:
         frac = progress()
         if bots and frac >= a.bots_until:
@@ -159,6 +161,10 @@ def main():
         st["it"] += 1
         st["decisions"] += n * T
         now = time.time()
+        if now - last_save > 60:                    # sauvegarde légère, pour ne rien perdre en cas de coupure
+            save(net, str(path) + ".tmp", st=dict(st), opt=opt.state_dict())
+            os.replace(str(path) + ".tmp", path)
+            last_save = now
         if now - last_eval > a.eval_every or st["it"] == 1 or progress() >= 1:
             st["seconds"] += now - last_eval if st["it"] > 1 else 0
             wr, by, use = evaluate(net, decks, "greedy", 2000)
