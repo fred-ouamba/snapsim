@@ -671,6 +671,7 @@ impl Game {
                         self.deck[o].retain(|&y| y != t);
                         self.m(t).owner = p as u8;
                         self.place(t, l);
+                        self.trigger_reveal(t)
                     }
                 }
             }

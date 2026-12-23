@@ -51,7 +51,7 @@ window.DATA={
 "Bucky Barnes",
 "Détruit : remplacé par Winter Soldier",
 2,
-1,
+2,
 "bucky",
 0
 ],
@@ -123,7 +123,7 @@ window.DATA={
 "Lizard",
 "Continu : -4 si l'adversaire a 4 cartes ici",
 2,
-5,
+6,
 "lizard",
 0
 ],
@@ -131,7 +131,7 @@ window.DATA={
 "Colossus",
 "Continu : ni détruit, ni déplacé, ni affaibli",
 2,
-3,
+4,
 "colossus",
 0
 ],
@@ -178,8 +178,8 @@ window.DATA={
 [
 "Klaw",
 "Continu : +6 au lieu de droite",
-5,
 4,
+3,
 "klaw",
 0
 ],
@@ -195,7 +195,7 @@ window.DATA={
 "Spectrum",
 "Révélation : +2 à tes cartes Continu",
 6,
-6,
+7,
 "spectrum",
 0
 ],
@@ -203,7 +203,7 @@ window.DATA={
 "Yondu",
 "Révélation : bannit la carte la moins chère du deck adverse",
 1,
-2,
+3,
 "yondu",
 0
 ],
@@ -299,7 +299,7 @@ window.DATA={
 "Punisher",
 "Continu : +1 par carte adverse ici",
 3,
-3,
+4,
 "punisher",
 0
 ],
@@ -403,7 +403,7 @@ window.DATA={
 "Winter Soldier",
 "jeton",
 2,
-6,
+8,
 "wintersoldier",
 1
 ],
@@ -427,7 +427,7 @@ window.DATA={
 "Agent 13",
 "Révélation : ajoute une carte au hasard à ta main",
 1,
-2,
+3,
 "agent13",
 0
 ],
@@ -467,7 +467,7 @@ window.DATA={
 "Apocalypse",
 "Défaussé : revient en main avec +4",
 6,
-8,
+10,
 "apocalypse",
 0
 ],
@@ -483,7 +483,7 @@ window.DATA={
 "Bishop",
 "+1 après chaque carte que tu joues",
 3,
-1,
+2,
 "bishop",
 0
 ],
@@ -499,7 +499,7 @@ window.DATA={
 "Black Bolt",
 "Révélation : défausse la carte la moins chère de la main adverse",
 5,
-7,
+8,
 "blackbolt",
 0
 ],
@@ -515,7 +515,7 @@ window.DATA={
 "Cable",
 "Révélation : pioche une carte du deck adverse",
 2,
-3,
+4,
 "cable",
 0
 ],
@@ -555,7 +555,7 @@ window.DATA={
 "Dagger",
 "Déplacée : +2 par carte adverse à l'arrivée",
 2,
-0,
+2,
 "dagger",
 0
 ],
@@ -563,7 +563,7 @@ window.DATA={
 "Debrii",
 "Révélation : un rocher sur chaque autre lieu, des deux côtés",
 3,
-3,
+7,
 "debrii",
 0
 ],
@@ -571,7 +571,7 @@ window.DATA={
 "Devil Dinosaur",
 "Continu : +2 par carte dans ta main",
 5,
-3,
+5,
 "devildino",
 0
 ],
@@ -587,7 +587,7 @@ window.DATA={
 "Doctor Strange",
 "Révélation : déplace ici tes autres cartes les plus puissantes",
 2,
-3,
+4,
 "drstrange",
 0
 ],
@@ -619,7 +619,7 @@ window.DATA={
 "Ghost Rider",
 "Révélation : ramène ici une de tes cartes défaussées",
 4,
-3,
+6,
 "ghostrider",
 0
 ],
@@ -627,7 +627,7 @@ window.DATA={
 "Ghost-Spider",
 "Révélation : ta dernière carte jouée vient ici",
 1,
-2,
+3,
 "ghostspider",
 0
 ],
@@ -667,7 +667,7 @@ window.DATA={
 "Heimdall",
 "Révélation : tes autres cartes se déplacent d'un lieu à gauche",
 6,
-9,
+10,
 "heimdall",
 0
 ],
@@ -691,7 +691,7 @@ window.DATA={
 "Hope Summers",
 "+1 énergie au tour suivant après chaque carte que tu joues ici",
 3,
-3,
+4,
 "hopesummers",
 0
 ],
@@ -706,7 +706,7 @@ window.DATA={
 [
 "Human Torch",
 "Déplacé : double sa puissance",
-1,
+3,
 2,
 "humantorch",
 0
@@ -723,7 +723,7 @@ window.DATA={
 "Iron Fist",
 "Révélation : ta prochaine carte jouée se déplace d'un lieu à gauche",
 1,
-2,
+3,
 "ironfist",
 0
 ],
@@ -731,7 +731,7 @@ window.DATA={
 "Jeff",
 "Déplaçable une fois, va sur n'importe quel lieu",
 2,
-3,
+4,
 "jeff",
 0
 ],
@@ -754,8 +754,8 @@ window.DATA={
 [
 "Juggernaut",
 "Révélation : chasse les cartes adverses jouées ici ce tour",
-3,
-3,
+4,
+5,
 "juggernaut",
 0
 ],
@@ -771,7 +771,7 @@ window.DATA={
 "Kraven",
 "+2 quand une carte se déplace ici",
 2,
-2,
+3,
 "kraven",
 0
 ],
@@ -779,7 +779,7 @@ window.DATA={
 "Lady Sif",
 "Révélation : défausse ta carte la plus chère",
 3,
-5,
+6,
 "ladysif",
 0
 ],
@@ -787,7 +787,7 @@ window.DATA={
 "Leech",
 "Révélation : retire le texte des cartes à 6+ de la main adverse",
 4,
-4,
+5,
 "leech",
 0
 ],
@@ -803,7 +803,7 @@ window.DATA={
 "Mantis",
 "Révélation : copie une carte jouée ici ce tour par l'adversaire",
 1,
-2,
+3,
 "mantis",
 0
 ],
@@ -843,7 +843,7 @@ window.DATA={
 "Moon Girl",
 "Révélation : copie ta main",
 4,
-4,
+5,
 "moongirl",
 0
 ],
@@ -867,7 +867,7 @@ window.DATA={
 "Multiple Man",
 "Déplacé : laisse une copie sur l'ancien lieu",
 2,
-3,
+4,
 "multipleman",
 0
 ],
@@ -883,7 +883,7 @@ window.DATA={
 "Nakia",
 "Révélation : +1 aux cartes de ta main",
 3,
-3,
+4,
 "nakia",
 0
 ],
@@ -899,7 +899,7 @@ window.DATA={
 "Okoye",
 "Révélation : +1 aux cartes de ton deck",
 2,
-2,
+3,
 "okoye",
 0
 ],
@@ -979,7 +979,7 @@ window.DATA={
 "Sandman",
 "Révélation : au tour suivant, les cartes coûtent 1 de plus (max 6)",
 5,
-6,
+8,
 "sandman",
 0
 ],
@@ -1035,7 +1035,7 @@ window.DATA={
 "Storm",
 "Révélation : inonde ce lieu, le tour suivant est le dernier où y jouer",
 3,
-2,
+1,
 "storm",
 0
 ],
@@ -1043,7 +1043,7 @@ window.DATA={
 "Strong Guy",
 "Continu : +6 si ta main a 1 carte ou moins",
 3,
-3,
+4,
 "strongguy",
 0
 ],
@@ -1058,7 +1058,7 @@ window.DATA={
 [
 "Swarm",
 "Défaussé : ajoute deux copies à 0 à ta main",
-2,
+1,
 3,
 "swarm",
 0
@@ -1066,8 +1066,8 @@ window.DATA={
 [
 "Sword Master",
 "Révélation : défausse ta carte la plus puissante",
-3,
-7,
+2,
+5,
 "swordmaster",
 0
 ],
@@ -1083,7 +1083,7 @@ window.DATA={
 "The Collector",
 "+1 quand une carte arrive dans ta main sans venir de ton deck",
 2,
-2,
+3,
 "collector",
 0
 ],
@@ -1107,7 +1107,7 @@ window.DATA={
 "Viper",
 "Révélation : ton autre carte la plus faible ici change de camp",
 3,
-5,
+4,
 "viper",
 0
 ],
@@ -1115,14 +1115,14 @@ window.DATA={
 "Vision",
 "Déplaçable à chaque tour",
 5,
-8,
+9,
 "vision",
 0
 ],
 [
 "Vulture",
 "Déplacé : +4",
-3,
+1,
 3,
 "vulture",
 0
@@ -1146,8 +1146,8 @@ window.DATA={
 [
 "White Queen",
 "Révélation : copie la carte la plus chère de la main adverse",
-4,
-6,
+3,
+5,
 "whitequeen",
 0
 ],
@@ -1171,7 +1171,7 @@ window.DATA={
 "Zero",
 "Révélation : ta prochaine carte jouée perd ses capacités",
 1,
-3,
+4,
 "zero",
 0
 ],
@@ -1227,7 +1227,7 @@ window.DATA={
 "The Infinaut",
 "Injouable si tu as joué une carte au tour précédent",
 6,
-20,
+22,
 "infinaut",
 0
 ],
@@ -1250,8 +1250,8 @@ window.DATA={
 [
 "Sauron",
 "Révélation : retire les capacités des cartes Continu de ton deck",
-3,
-4,
+1,
+2,
 "sauron",
 0
 ],
@@ -1307,7 +1307,7 @@ window.DATA={
 "Sinister Clone",
 "jeton",
 2,
-2,
+3,
 "sinisterclone",
 1
 ],
@@ -1603,7 +1603,7 @@ window.DATA={
 "Jane Foster Fractured Frontier",
 "Révélation : juge 4 autres cartes au hasard, +1 aux tiennes et -1 aux adverses. Quickdraw : encore +1 à tes cartes jugées",
 3,
-4,
+3,
 "janefosterff",
 0
 ],

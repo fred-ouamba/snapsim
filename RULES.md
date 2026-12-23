@@ -60,9 +60,9 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
 - Warrior Falls : si toutes les cartes sont à égalité, aucune n'est détruite. *(retour de jeu)*
 - The Sandbar : les cartes créées coûtent 1 de plus (max 6). Baxter Building : +4. The Big House : rien à 4 ou plus. Crimson
   Cosmos : rien à 3 ou moins. Fisk Tower : -4 au lieu de détruire. Monster Island : monstre à 10. Subterranea : 4 rochers.
-- Baron Zemo : la carte recrutée ne fait pas sa Révélation. *(choix)*
+- Baron Zemo : la carte recrutée fait sa Révélation. *(retour de jeu)*
 - Moonstone : copie les effets Continu, mais pas la protection personnelle de Colossus. *(simplification)*
-- Werewolf By Night : gagne +2 seulement s'il se déplace vraiment. *(interprétation du texte)*
+- Werewolf By Night : gagne +2 seulement s'il se déplace vraiment. *(confirmé en jeu)*
 
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*

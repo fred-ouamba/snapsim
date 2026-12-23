@@ -12,7 +12,7 @@ from pysnap.agents import RandomAgent, GreedyAgent, play_game
 
 
 # Stats figées : ces tests vérifient les règles, pas l'équilibrage du moment (qui vit dans cards.json).
-FROZEN = {"wolverine": (2, 2), "deathlok": (3, 5), "mrfantastic": (3, 2), "enchantress": (4, 5), "odin": (6, 8), "kazar": (4, 4), "bluemarvel": (5, 3), "mistyknight": (1, 2), "shocker": (2, 3), "cyclops": (3, 4), "thing": (4, 6), "hulk": (6, 12), "greengoblin": (3, -3), "groot": (3, 4), "hazmat": (2, 2), "mrsinister": (2, 2), "mystique": (3, 0), "nightcrawler": (1, 2), "patriot": (3, 1), "rockslide": (3, 3), "rogue": (3, 2), "scorpion": (2, 2), "wolfsbane": (3, 1), "absorbingman": (4, 4), "zabu": (4, 2), "blackpanther": (5, 4), "adamwarlock": (5, 5), "captainmarvel": (4, 5), "quinjet": (1, 2), "shuri": (4, 1), "modok": (5, 8), "crystal": (3, 3), "dracula": (4, 1), "colleenwing": (2, 4)}
+FROZEN = {"wolverine": (2, 2), "deathlok": (3, 5), "mrfantastic": (3, 2), "enchantress": (4, 5), "odin": (6, 8), "kazar": (4, 4), "bluemarvel": (5, 3), "mistyknight": (1, 2), "shocker": (2, 3), "cyclops": (3, 4), "thing": (4, 6), "hulk": (6, 12), "greengoblin": (3, -3), "groot": (3, 4), "hazmat": (2, 2), "mrsinister": (2, 2), "mystique": (3, 0), "nightcrawler": (1, 2), "patriot": (3, 1), "rockslide": (3, 3), "rogue": (3, 2), "scorpion": (2, 2), "wolfsbane": (3, 1), "absorbingman": (4, 4), "zabu": (4, 2), "blackpanther": (5, 4), "adamwarlock": (5, 5), "captainmarvel": (4, 5), "quinjet": (1, 2), "shuri": (4, 1), "modok": (5, 8), "crystal": (3, 3), "dracula": (4, 1), "colleenwing": (2, 4), "bucky": (2, 1), "lizard": (2, 5), "colossus": (2, 3), "klaw": (5, 4), "spectrum": (6, 6), "yondu": (1, 2), "punisher": (3, 3), "wintersoldier": (2, 6), "agent13": (1, 2), "apocalypse": (6, 8), "bishop": (3, 1), "blackbolt": (5, 7), "cable": (2, 3), "dagger": (2, 0), "debrii": (3, 3), "devildino": (5, 3), "drstrange": (2, 3), "ghostrider": (4, 3), "ghostspider": (1, 2), "heimdall": (6, 9), "hopesummers": (3, 3), "humantorch": (1, 2), "ironfist": (1, 2), "jeff": (2, 3), "juggernaut": (3, 3), "kraven": (2, 2), "ladysif": (3, 5), "leech": (4, 4), "mantis": (1, 2), "moongirl": (4, 4), "multipleman": (2, 3), "nakia": (3, 3), "okoye": (2, 2), "sandman": (5, 6), "storm": (3, 2), "strongguy": (3, 3), "swarm": (2, 3), "swordmaster": (3, 7), "collector": (2, 2), "viper": (3, 5), "vision": (5, 8), "vulture": (3, 3), "whitequeen": (4, 6), "zero": (1, 3), "infinaut": (6, 20), "sauron": (3, 4), "sinisterclone": (2, 2), "janefosterff": (3, 4)}
 
 @pytest.fixture(autouse=True)
 def frozen_stats(monkeypatch):
@@ -744,6 +744,11 @@ def test_spiderman_redguardian_zemo(g):
     play(g, ("baronzemo", 0, 0))
     z = g.board[0][0][-1]
     assert z.owner == 0 and z.cost == low and len(g.deck[1]) == n - 1
+
+def test_zemo_recruit_reveals(g):
+    g.deck[1] = [g.new_card("medusa", 1), g.new_card("hulk", 1)]
+    play(g, ("baronzemo", 0, 1))
+    assert keys(g, 1) == ["baronzemo", "medusa"] and g.board[1][0][1].perm == 5
 
 def test_redhulk_in_hand_and_play(g):
     h, = hand(g, 0, "redhulk"); r = put(g, "redhulk")

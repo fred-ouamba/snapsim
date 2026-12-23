@@ -1117,6 +1117,7 @@ def _(g, c):
             g.deck[1 - c.owner].remove(x)
             x.owner = c.owner
             g.place(x, c.loc)
+            g.trigger_reveal(x)
 
 @hook("end_turn", "redhulk")
 def _(g, c):
