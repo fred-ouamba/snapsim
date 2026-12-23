@@ -123,6 +123,16 @@ impl PyGame {
         check_player(p)?;
         Ok(greedy_action(&mut self.g, p, &mut self.rng[p]))
     }
+    /// Tour complet choisi par un bot, sans le jouer.
+    fn bot_turn(&mut self, p: usize, bot: &str) -> PyResult<Vec<usize>> {
+        check_player(p)?;
+        let (g, r) = (&self.g, &mut self.rng[p]);
+        match bot {
+            "planner" => Ok(crate::bots::planner_turn(g, p, r)),
+            "finisher" => Ok(crate::bots::finisher_turn(g, p, r)),
+            _ => Err(PyValueError::new_err("bot : planner ou finisher")),
+        }
+    }
     fn random(&mut self, p: usize) -> PyResult<usize> {
         check_player(p)?;
         Ok(random_action(&mut self.g, p, &mut self.rng[p]))
@@ -192,6 +202,7 @@ struct VecEnv {
     pool: Vec<Vec<u16>>,
     snap: bool,
     mix: Mix,
+    how: Shuffle,
     threads: rayon::ThreadPool,
     buf: Buf,
 }
@@ -199,8 +210,9 @@ struct VecEnv {
 #[pymethods]
 impl VecEnv {
     #[new]
-    #[pyo3(signature = (n, decks, snap=false, seed=0, opponent="self", threads=0))]
-    fn new(n: usize, decks: Vec<Vec<String>>, snap: bool, seed: u64, opponent: &str, threads: usize) -> PyResult<Self> {
+    #[pyo3(signature = (n, decks, snap=false, seed=0, opponent="self", threads=0, random_decks=0.0, mutate_decks=0.0))]
+    #[allow(clippy::too_many_arguments)]
+    fn new(n: usize, decks: Vec<Vec<String>>, snap: bool, seed: u64, opponent: &str, threads: usize, random_decks: f64, mutate_decks: f64) -> PyResult<Self> {
         let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
         if pool.is_empty() || n == 0 {
             return Err(PyValueError::new_err("il faut au moins un deck et une partie"));
@@ -209,10 +221,14 @@ impl VecEnv {
             Game::new([d, d], 0, None).map_err(PyValueError::new_err)?;
         }
         let mix = parse_mix(opponent)?;
+        let how = Shuffle { random: random_decks, mutate: mutate_decks };
+        if random_decks < 0.0 || mutate_decks < 0.0 || random_decks + mutate_decks > 1.0 {
+            return Err(PyValueError::new_err("random_decks + mutate_decks doit être entre 0 et 1"));
+        }
         let threads = rayon::ThreadPoolBuilder::new().num_threads(threads).build().map_err(|e| PyValueError::new_err(e.to_string()))?;
         let mut r = Rng(seed);
-        let envs = (0..n).map(|_| Env::new(&pool, r.next(), &mix)).collect();
-        Ok(VecEnv { envs, pool, snap, mix, threads, buf: Buf::new(n) })
+        let envs = (0..n).map(|_| Env::new(&pool, r.next(), &mix, how)).collect();
+        Ok(VecEnv { envs, pool, snap, mix, how, threads, buf: Buf::new(n) })
     }
     /// Change les adversaires des prochaines parties, par exemple "self:0.7,planner:0.3".
     fn set_opponent(&mut self, opponent: &str) -> PyResult<()> {
@@ -355,7 +371,7 @@ impl VecEnv {
     fn run(&mut self, actions: Option<&[i64]>) -> (Vec<f32>, Vec<bool>) {
         let n = self.envs.len();
         let (mut rew, mut done) = (vec![0f32; n * 2], vec![false; n]);
-        let (pool, snap, mix) = (&self.pool, self.snap, &self.mix);
+        let (pool, snap, mix, how) = (&self.pool, self.snap, &self.mix, self.how);
         let mut rows = self.buf.rows();
         let envs = &mut self.envs;
         self.threads.install(|| {
@@ -365,7 +381,7 @@ impl VecEnv {
                         if e.step(a[i] as usize) {
                             r.copy_from_slice(&e.rewards(snap));
                             *d = true;
-                            e.reset(pool, mix)
+                            e.reset(pool, mix, how)
                         }
                     }
                     observe(&mut e.g, e.player, snap, o)

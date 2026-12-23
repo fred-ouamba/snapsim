@@ -1,5 +1,5 @@
 //! Observations, agents de référence et environnement vectorisé pour le self-play.
-use crate::cards::rule;
+use crate::cards::{rule, DEFS};
 use crate::engine::*;
 use crate::util::Rng;
 
@@ -177,6 +177,42 @@ impl Opponent {
 /// Adversaires possibles et leur poids : tiré au sort à chaque nouvelle partie.
 pub type Mix = Vec<(Opponent, f64)>;
 
+/// Decks tirés au sort à chaque partie : `random` = part de decks entièrement au hasard, `mutate` = part de decks connus
+/// dont 1 à 6 cartes sont remplacées au hasard. Le reste : un deck de la liste, tel quel.
+#[derive(Clone, Copy, Default)]
+pub struct Shuffle {
+    pub random: f64,
+    pub mutate: f64,
+}
+
+/// Un deck pour la prochaine partie, et son numéro dans la liste (`pool.len()` s'il n'y est pas).
+fn draw_deck(pool: &[Vec<u16>], how: Shuffle, rng: &mut Rng) -> (Vec<u16>, usize) {
+    let i = rng.below(pool.len());
+    if how.random + how.mutate <= 0.0 {
+        return (pool[i].clone(), i);
+    }
+    let x = rng.random();
+    let mut d = if x < how.random {
+        vec![]
+    } else if x < how.random + how.mutate {
+        let mut d = pool[i].clone();
+        for _ in 0..1 + rng.below(6) {
+            let k = rng.below(d.len());
+            d.swap_remove(k);
+        }
+        d
+    } else {
+        return (pool[i].clone(), i);
+    };
+    while d.len() < 12 {
+        let c = 1 + rng.below(DEFS.len() - 1);
+        if !DEFS[c].token && !d.contains(&(c as u16)) {
+            d.push(c as u16)
+        }
+    }
+    (d, pool.len())
+}
+
 /// Une partie en cours. Contre un bot, `seat` est la place de l'apprenant et le bot joue tout seul.
 pub struct Env {
     pub g: Game,
@@ -189,17 +225,19 @@ pub struct Env {
 }
 
 impl Env {
-    pub fn new(pool: &[Vec<u16>], seed: u64, mix: &Mix) -> Env {
+    pub fn new(pool: &[Vec<u16>], seed: u64, mix: &Mix, how: Shuffle) -> Env {
         let mut rng = Rng(seed);
         rng.next();
         let g = Game::new([&pool[0], &pool[0]], 0, None).unwrap();
         let mut e = Env { g, player: 0, seat: 0, decks: [0; 2], rng, opp: Opponent::SelfPlay };
-        e.reset(pool, mix);
+        e.reset(pool, mix, how);
         e
     }
-    pub fn reset(&mut self, pool: &[Vec<u16>], mix: &Mix) {
-        self.decks = [self.rng.below(pool.len()), self.rng.below(pool.len())];
-        self.g = Game::new([&pool[self.decks[0]], &pool[self.decks[1]]], self.rng.next(), None).unwrap();
+    pub fn reset(&mut self, pool: &[Vec<u16>], mix: &Mix, how: Shuffle) {
+        let (a, i) = draw_deck(pool, how, &mut self.rng);
+        let (b, j) = draw_deck(pool, how, &mut self.rng);
+        self.decks = [i, j];
+        self.g = Game::new([&a, &b], self.rng.next(), None).unwrap();
         self.seat = self.rng.below(2);
         if mix.len() > 1 {
             let mut x = self.rng.random() * mix.iter().map(|m| m.1).sum::<f64>();

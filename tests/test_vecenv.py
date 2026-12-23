@@ -59,3 +59,24 @@ def test_bad_decks():
     for d in (["thing"] * 12, DECKS["zoo"][:11], DECKS["zoo"][:11] + ["rock"], DECKS["zoo"][:11] + ["???"]):
         with pytest.raises(ValueError):
             VecEnv(1, [d])
+
+
+def test_random_and_mutated_decks():
+    from snapsim import CARDS, CARD_KEYS, TRAIN, VecEnv
+    pool = list(TRAIN.values())
+    playable = {k for k, c in CARDS.items() if not c["token"]}
+    seen, known, near = set(), 0, 0
+    env = VecEnv(4000, pool, seed=3, random_decks=0.3, mutate_decks=0.3)
+    o = env.observe()
+    assert (o["glob"][:, 0] > 0).all()
+    for ids, pl, dk in zip(o["card_ids"], o["player"], o["decks"]):
+        d = {CARD_KEYS[i] for i in list(ids[:7]) + list(ids[31:51]) if i}
+        seen |= d
+        common = max(len(d & set(x)) for x in pool)
+        if dk[pl] < len(pool):
+            known += 1
+            assert len(d - set(pool[dk[pl]]) - {k for k in d if CARDS[k]["token"]}) <= 1     # un lieu peut ajouter une carte
+        else:
+            near += common >= 5
+    assert playable <= seen                                     # toutes les cartes jouables passent
+    assert 0.36 < known / 4000 < 0.44 and 0.2 < near / 4000 < 0.4

@@ -10,14 +10,14 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
-from snapsim import DECKS, STARTER, TRAIN, VecEnv
+from snapsim import DECKS, META, STARTER, TRAIN, VecEnv
 from snapsim.model import KEYS, Net, choose, load, save, to_torch
 
 
-def evaluate(net, decks, opponent, games=2000, seed=123, greedy=True):
+def evaluate(net, decks, opponent, games=2000, seed=123, greedy=True, **kw):
     """Taux de victoire (nul = 0,5) contre un bot, global et par deck joué. Biais de durée évité : on compte
     la première partie de chaque environnement seulement."""
-    env = VecEnv(games, list(decks.values()), seed=seed, opponent=opponent)
+    env = VecEnv(games, list(decks.values()), seed=seed, opponent=opponent, **kw)
     o, res, got = env.observe(), np.zeros(games), np.zeros(games, bool)
     seat, dk = o["player"].copy(), o["decks"].copy()
     used = can = 0
@@ -51,11 +51,13 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--ent", type=float, default=0.015)
     ap.add_argument("--hide-ids", type=float, default=0.0, help="part des cartes réduites à leurs étiquettes, à chaque collecte")
+    ap.add_argument("--random-decks", type=float, default=0.0, help="part de decks entièrement au hasard")
+    ap.add_argument("--mutate-decks", type=float, default=0.0, help="part de decks connus avec 1 à 6 cartes changées")
     ap.add_argument("--past", type=float, default=0.25, help="part des parties contre d'anciennes versions")
     ap.add_argument("--eval-every", type=float, default=150, help="secondes")
     ap.add_argument("--eval-only", action="store_true")
     a = ap.parse_args()
-    decks = STARTER if a.decks == "starter" else TRAIN if a.decks == "train" else DECKS if a.decks == "all" else {k: DECKS[k] for k in a.decks.split(",")}
+    decks = STARTER if a.decks == "starter" else TRAIN if a.decks == "train" else {**TRAIN, **META} if a.decks == "train+meta" else DECKS if a.decks == "all" else {k: DECKS[k] for k in a.decks.split(",")}
     d = Path(a.dir)
     d.mkdir(parents=True, exist_ok=True)
     path, st = d / "latest.pt", dict(it=0, decisions=0, seconds=0.0)
@@ -79,7 +81,8 @@ def main():
         g["lr"] = a.lr
     past = [load(p)[0] for p in sorted(d.glob("past_*.pt"))[-8:]]
     seed = int(time.time()) % 2 ** 31
-    env, rng = VecEnv(a.envs, list(decks.values()), seed=seed, opponent=a.bots or "self"), np.random.default_rng(seed)
+    env, rng = VecEnv(a.envs, list(decks.values()), seed=seed, opponent=a.bots or "self",
+                      random_decks=a.random_decks, mutate_decks=a.mutate_decks), np.random.default_rng(seed)
     n, T = a.envs, a.steps
     n_old = int(n * a.past)                     # ces parties-là : un des deux joueurs est une ancienne version
     old_seat = rng.integers(0, 2, n)

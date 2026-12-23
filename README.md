@@ -53,6 +53,12 @@ Victoires (nul = 0,5), sur les 4 decks de `STARTER` (47 cartes), tous les lieux,
 
 - `v1.pt` : 45 minutes de PPO sur 2 coeurs, sans carte graphique.
 - `v2.pt` : v1 + 55 minutes d'apprentissage sur ses propres parties jouées avec réflexion.
+- `v3.pt` : v2 + 19,7 M de décisions en self-play sur 9 decks (`run_v3.py`). Les cartes jamais apprises partent de leurs étiquettes.
+- `v4.pt` : v3 + 7 M de décisions avec toutes les cartes, 40 % de decks connus, 30 % modifiés, 30 % au hasard (`run_v4.py`).
+  Contre le glouton, sans réflexion : 42,6 % avec des cartes au hasard (v3 : 39,1), 37,7 % en Doomsday (34,3), et pas de
+  différence mesurable sur les autres decks (±1,1).
+- Les trois perdent contre `finisher` sans réflexion, surtout aux tours 5 et 6. Avec réflexion elles le battent (53 à 65 %
+  selon les decks), sans écart prouvé entre v2 et v4 (500 parties par mesure, ±4 à 5).
 - Si on interdit à v1 d'activer ses cartes, le deck Activate tombe de 57 % à 46 %.
 
 ## Jouer contre l'IA
