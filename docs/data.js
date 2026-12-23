@@ -13,7 +13,8 @@ window.DATA={
 1,
 1,
 "deadpool",
-0
+0,
+"quand_detruite puissance_soi aime_etre_detruit"
 ],
 [
 "Nova",
@@ -21,7 +22,8 @@ window.DATA={
 1,
 1,
 "nova",
-0
+0,
+"quand_detruite puissance_allies aime_etre_detruit"
 ],
 [
 "X-23",
@@ -29,7 +31,8 @@ window.DATA={
 1,
 1,
 "x23",
-0
+0,
+"quand_detruite quand_defaussee aime_etre_detruit aime_etre_defausse donne_energie"
 ],
 [
 "Carnage",
@@ -37,7 +40,8 @@ window.DATA={
 2,
 2,
 "carnage",
-0
+0,
+"quand_revelee puissance_soi detruit_allies profite_des_destructions"
 ],
 [
 "Wolverine",
@@ -45,7 +49,8 @@ window.DATA={
 2,
 3,
 "wolverine",
-0
+0,
+"quand_detruite quand_defaussee puissance_soi aime_etre_detruit aime_etre_defausse"
 ],
 [
 "Bucky Barnes",
@@ -53,7 +58,8 @@ window.DATA={
 2,
 2,
 "bucky",
-0
+0,
+"quand_detruite aime_etre_detruit ajoute_plateau"
 ],
 [
 "Venom",
@@ -61,7 +67,8 @@ window.DATA={
 3,
 3,
 "venom",
-0
+0,
+"quand_revelee puissance_soi detruit_allies profite_des_destructions"
 ],
 [
 "Deathlok",
@@ -69,7 +76,8 @@ window.DATA={
 3,
 6,
 "deathlok",
-0
+0,
+"quand_revelee detruit_allies"
 ],
 [
 "Killmonger",
@@ -77,7 +85,8 @@ window.DATA={
 3,
 3,
 "killmonger",
-0
+0,
+"quand_revelee detruit_allies detruit_adverses punit_les_petits"
 ],
 [
 "Arnim Zola",
@@ -85,7 +94,8 @@ window.DATA={
 6,
 0,
 "zola",
-0
+0,
+"quand_revelee detruit_allies ajoute_plateau"
 ],
 [
 "Knull",
@@ -93,7 +103,8 @@ window.DATA={
 6,
 0,
 "knull",
-0
+0,
+"en_continu puissance_soi profite_des_destructions"
 ],
 [
 "Death",
@@ -101,7 +112,8 @@ window.DATA={
 8,
 12,
 "death",
-0
+0,
+"profite_des_destructions cout_variable"
 ],
 [
 "Ant-Man",
@@ -109,7 +121,8 @@ window.DATA={
 1,
 1,
 "antman",
-0
+0,
+"en_continu puissance_soi depend_du_placement"
 ],
 [
 "Armor",
@@ -117,7 +130,8 @@ window.DATA={
 2,
 3,
 "armor",
-0
+0,
+"en_continu protege"
 ],
 [
 "Lizard",
@@ -125,7 +139,8 @@ window.DATA={
 2,
 6,
 "lizard",
-0
+0,
+"en_continu malus_pour_soi"
 ],
 [
 "Colossus",
@@ -133,7 +148,8 @@ window.DATA={
 2,
 4,
 "colossus",
-0
+0,
+"en_continu protege"
 ],
 [
 "Mister Fantastic",
@@ -141,7 +157,8 @@ window.DATA={
 3,
 1,
 "mrfantastic",
-0
+0,
+"en_continu puissance_lieu depend_du_placement"
 ],
 [
 "Captain America",
@@ -149,7 +166,8 @@ window.DATA={
 3,
 3,
 "captain",
-0
+0,
+"en_continu puissance_allies depend_du_placement aime_les_continus"
 ],
 [
 "Cosmo",
@@ -157,7 +175,8 @@ window.DATA={
 3,
 3,
 "cosmo",
-0
+0,
+"en_continu bloque_revelations"
 ],
 [
 "Warpath",
@@ -165,7 +184,8 @@ window.DATA={
 4,
 5,
 "warpath",
-0
+0,
+"en_continu puissance_soi depend_du_placement"
 ],
 [
 "Iron Man",
@@ -173,7 +193,8 @@ window.DATA={
 5,
 0,
 "ironman",
-0
+0,
+"en_continu puissance_lieu"
 ],
 [
 "Klaw",
@@ -181,7 +202,8 @@ window.DATA={
 4,
 3,
 "klaw",
-0
+0,
+"en_continu puissance_lieu depend_du_placement"
 ],
 [
 "Onslaught",
@@ -189,7 +211,8 @@ window.DATA={
 6,
 9,
 "onslaught",
-0
+0,
+"en_continu puissance_lieu repete_effets aime_les_continus"
 ],
 [
 "Spectrum",
@@ -197,7 +220,8 @@ window.DATA={
 6,
 7,
 "spectrum",
-0
+0,
+"quand_revelee puissance_allies aime_les_continus"
 ],
 [
 "Yondu",
@@ -205,7 +229,8 @@ window.DATA={
 1,
 3,
 "yondu",
-0
+0,
+"quand_revelee depend_du_deck_adverse retire_du_deck"
 ],
 [
 "Elektra",
@@ -213,7 +238,8 @@ window.DATA={
 1,
 2,
 "elektra",
-0
+0,
+"quand_revelee detruit_adverses punit_les_petits"
 ],
 [
 "Medusa",
@@ -221,7 +247,8 @@ window.DATA={
 2,
 2,
 "medusa",
-0
+0,
+"quand_revelee puissance_soi depend_du_placement"
 ],
 [
 "Star-Lord",
@@ -229,7 +256,8 @@ window.DATA={
 2,
 2,
 "starlord",
-0
+0,
+"quand_revelee puissance_soi si_adversaire_joue_ici"
 ],
 [
 "Sentinel",
@@ -237,7 +265,8 @@ window.DATA={
 2,
 3,
 "sentinel",
-0
+0,
+"quand_revelee ajoute_main"
 ],
 [
 "Ironheart",
@@ -245,7 +274,8 @@ window.DATA={
 3,
 0,
 "ironheart",
-0
+0,
+"quand_revelee puissance_allies"
 ],
 [
 "Enchantress",
@@ -253,7 +283,8 @@ window.DATA={
 5,
 8,
 "enchantress",
-0
+0,
+"quand_revelee retire_capacites"
 ],
 [
 "Wong",
@@ -261,7 +292,8 @@ window.DATA={
 4,
 2,
 "wong",
-0
+0,
+"en_continu repete_effets aime_les_revelations"
 ],
 [
 "White Tiger",
@@ -269,7 +301,8 @@ window.DATA={
 5,
 1,
 "whitetiger",
-0
+0,
+"quand_revelee ajoute_plateau"
 ],
 [
 "Gamora",
@@ -277,7 +310,8 @@ window.DATA={
 5,
 8,
 "gamora",
-0
+0,
+"quand_revelee puissance_soi si_adversaire_joue_ici"
 ],
 [
 "Odin",
@@ -285,7 +319,8 @@ window.DATA={
 6,
 10,
 "odin",
-0
+0,
+"quand_revelee repete_effets aime_les_revelations"
 ],
 [
 "Squirrel Girl",
@@ -293,7 +328,8 @@ window.DATA={
 1,
 2,
 "squirrelgirl",
-0
+0,
+"quand_revelee ajoute_plateau"
 ],
 [
 "Punisher",
@@ -301,7 +337,8 @@ window.DATA={
 3,
 4,
 "punisher",
-0
+0,
+"en_continu puissance_soi punit_le_nombre"
 ],
 [
 "Ka-Zar",
@@ -309,7 +346,8 @@ window.DATA={
 4,
 6,
 "kazar",
-0
+0,
+"en_continu puissance_allies aime_les_cartes_a_1"
 ],
 [
 "Namor",
@@ -317,7 +355,8 @@ window.DATA={
 4,
 6,
 "namor",
-0
+0,
+"en_continu puissance_soi depend_du_placement"
 ],
 [
 "Shang-Chi",
@@ -325,7 +364,8 @@ window.DATA={
 4,
 3,
 "shangchi",
-0
+0,
+"quand_revelee detruit_adverses punit_les_gros"
 ],
 [
 "Blue Marvel",
@@ -333,7 +373,8 @@ window.DATA={
 5,
 4,
 "bluemarvel",
-0
+0,
+"en_continu puissance_allies"
 ],
 [
 "Sabretooth",
@@ -341,7 +382,8 @@ window.DATA={
 3,
 5,
 "sabretooth",
-0
+0,
+"quand_detruite aime_etre_detruit cout_variable"
 ],
 [
 "Attuma",
@@ -349,7 +391,8 @@ window.DATA={
 4,
 10,
 "attuma",
-0
+0,
+"fin_de_tour malus_pour_soi detruit_allies"
 ],
 [
 "Misty Knight",
@@ -357,7 +400,8 @@ window.DATA={
 1,
 3,
 "mistyknight",
-0
+0,
+"sans_capacite"
 ],
 [
 "Shocker",
@@ -365,7 +409,8 @@ window.DATA={
 2,
 4,
 "shocker",
-0
+0,
+"sans_capacite"
 ],
 [
 "Cyclops",
@@ -373,7 +418,8 @@ window.DATA={
 3,
 5,
 "cyclops",
-0
+0,
+"sans_capacite"
 ],
 [
 "The Thing",
@@ -381,7 +427,8 @@ window.DATA={
 4,
 7,
 "thing",
-0
+0,
+"sans_capacite"
 ],
 [
 "Abomination",
@@ -389,7 +436,8 @@ window.DATA={
 5,
 9,
 "abomination",
-0
+0,
+"sans_capacite"
 ],
 [
 "Hulk",
@@ -397,7 +445,8 @@ window.DATA={
 6,
 14,
 "hulk",
-0
+0,
+"sans_capacite"
 ],
 [
 "Winter Soldier",
@@ -405,7 +454,8 @@ window.DATA={
 2,
 8,
 "wintersoldier",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Squirrel",
@@ -413,7 +463,8 @@ window.DATA={
 1,
 1,
 "squirrel",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Tiger Spirit",
@@ -421,7 +472,8 @@ window.DATA={
 5,
 10,
 "tiger",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Agent 13",
@@ -429,7 +481,8 @@ window.DATA={
 1,
 3,
 "agent13",
-0
+0,
+"quand_revelee ajoute_main"
 ],
 [
 "Adam Warlock",
@@ -437,7 +490,8 @@ window.DATA={
 2,
 0,
 "adamwarlock",
-0
+0,
+"fin_de_tour puissance_soi pioche"
 ],
 [
 "Aero",
@@ -445,7 +499,8 @@ window.DATA={
 5,
 9,
 "aero",
-0
+0,
+"quand_revelee deplace_adverses"
 ],
 [
 "America Chavez",
@@ -453,7 +508,8 @@ window.DATA={
 1,
 2,
 "americachavez",
-0
+0,
+"quand_revelee puissance_main_deck"
 ],
 [
 "Angela",
@@ -461,7 +517,8 @@ window.DATA={
 2,
 3,
 "angela",
-0
+0,
+"quand_carte_jouee puissance_soi aime_jouer_beaucoup"
 ],
 [
 "Apocalypse",
@@ -469,7 +526,8 @@ window.DATA={
 6,
 10,
 "apocalypse",
-0
+0,
+"quand_defaussee puissance_soi aime_etre_defausse"
 ],
 [
 "Baron Mordo",
@@ -477,7 +535,8 @@ window.DATA={
 2,
 3,
 "mordo",
-0
+0,
+"quand_revelee augmente_couts_adverses depend_du_deck_adverse"
 ],
 [
 "Bishop",
@@ -485,7 +544,8 @@ window.DATA={
 3,
 2,
 "bishop",
-0
+0,
+"quand_carte_jouee puissance_soi aime_jouer_beaucoup"
 ],
 [
 "Blade",
@@ -493,7 +553,8 @@ window.DATA={
 1,
 3,
 "blade",
-0
+0,
+"quand_revelee defausse_soi"
 ],
 [
 "Black Bolt",
@@ -501,7 +562,8 @@ window.DATA={
 5,
 8,
 "blackbolt",
-0
+0,
+"quand_revelee defausse_adverse"
 ],
 [
 "Brood",
@@ -509,7 +571,8 @@ window.DATA={
 3,
 2,
 "brood",
-0
+0,
+"quand_revelee ajoute_plateau"
 ],
 [
 "Cable",
@@ -517,7 +580,8 @@ window.DATA={
 2,
 4,
 "cable",
-0
+0,
+"quand_revelee ajoute_main depend_du_deck_adverse retire_du_deck"
 ],
 [
 "Captain Marvel",
@@ -525,7 +589,8 @@ window.DATA={
 4,
 6,
 "captainmarvel",
-0
+0,
+"fin_de_partie se_deplace"
 ],
 [
 "Cerebro",
@@ -533,7 +598,8 @@ window.DATA={
 3,
 0,
 "cerebro",
-0
+0,
+"en_continu puissance_allies"
 ],
 [
 "Cloak",
@@ -541,7 +607,8 @@ window.DATA={
 2,
 4,
 "cloak",
-0
+0,
+"quand_revelee deplace_allies depend_du_tour_suivant"
 ],
 [
 "Colleen Wing",
@@ -549,7 +616,8 @@ window.DATA={
 2,
 5,
 "colleenwing",
-0
+0,
+"quand_revelee defausse_soi"
 ],
 [
 "Dagger",
@@ -557,7 +625,8 @@ window.DATA={
 2,
 2,
 "dagger",
-0
+0,
+"quand_deplacee puissance_soi aime_bouger"
 ],
 [
 "Debrii",
@@ -565,7 +634,8 @@ window.DATA={
 3,
 7,
 "debrii",
-0
+0,
+"quand_revelee ajoute_plateau"
 ],
 [
 "Devil Dinosaur",
@@ -573,7 +643,8 @@ window.DATA={
 5,
 5,
 "devildino",
-0
+0,
+"en_continu puissance_soi depend_de_sa_main"
 ],
 [
 "Doctor Doom",
@@ -581,7 +652,8 @@ window.DATA={
 6,
 5,
 "doctordoom",
-0
+0,
+"quand_revelee ajoute_plateau"
 ],
 [
 "Doctor Strange",
@@ -589,7 +661,8 @@ window.DATA={
 2,
 4,
 "drstrange",
-0
+0,
+"quand_revelee deplace_allies"
 ],
 [
 "Domino",
@@ -597,7 +670,8 @@ window.DATA={
 2,
 3,
 "domino",
-0
+0,
+"fouille_deck"
 ],
 [
 "Dracula",
@@ -605,7 +679,8 @@ window.DATA={
 4,
 2,
 "dracula",
-0
+0,
+"fin_de_partie puissance_soi defausse_soi profite_des_defausses"
 ],
 [
 "Forge",
@@ -613,7 +688,8 @@ window.DATA={
 2,
 2,
 "forge",
-0
+0,
+"quand_revelee puissance_allies prochaine_carte"
 ],
 [
 "Ghost Rider",
@@ -621,7 +697,8 @@ window.DATA={
 4,
 6,
 "ghostrider",
-0
+0,
+"quand_revelee profite_des_defausses ressuscite"
 ],
 [
 "Ghost-Spider",
@@ -629,7 +706,8 @@ window.DATA={
 1,
 3,
 "ghostspider",
-0
+0,
+"quand_revelee deplace_allies"
 ],
 [
 "Green Goblin",
@@ -637,7 +715,8 @@ window.DATA={
 3,
 -4,
 "greengoblin",
-0
+0,
+"quand_revelee encombre_adverse change_de_camp"
 ],
 [
 "Groot",
@@ -645,7 +724,8 @@ window.DATA={
 3,
 5,
 "groot",
-0
+0,
+"quand_revelee puissance_soi si_adversaire_joue_ici"
 ],
 [
 "Hawkeye",
@@ -653,7 +733,8 @@ window.DATA={
 1,
 1,
 "hawkeye",
-0
+0,
+"quand_revelee quand_carte_jouee puissance_soi depend_du_tour_suivant"
 ],
 [
 "Hazmat",
@@ -661,7 +742,8 @@ window.DATA={
 3,
 3,
 "hazmat",
-0
+0,
+"quand_revelee affaiblit_adverse malus_pour_soi"
 ],
 [
 "Heimdall",
@@ -669,7 +751,8 @@ window.DATA={
 6,
 10,
 "heimdall",
-0
+0,
+"quand_revelee deplace_allies depend_du_placement"
 ],
 [
 "Hela",
@@ -677,7 +760,8 @@ window.DATA={
 6,
 6,
 "hela",
-0
+0,
+"quand_revelee profite_des_defausses ressuscite"
 ],
 [
 "Hobgoblin",
@@ -685,7 +769,8 @@ window.DATA={
 5,
 -8,
 "hobgoblin",
-0
+0,
+"quand_revelee encombre_adverse change_de_camp"
 ],
 [
 "Hope Summers",
@@ -693,7 +778,8 @@ window.DATA={
 3,
 4,
 "hopesummers",
-0
+0,
+"quand_carte_jouee donne_energie aime_jouer_beaucoup"
 ],
 [
 "Hulkbuster",
@@ -701,7 +787,8 @@ window.DATA={
 2,
 3,
 "hulkbuster",
-0
+0,
+"quand_revelee puissance_allies fusionne"
 ],
 [
 "Human Torch",
@@ -709,7 +796,8 @@ window.DATA={
 3,
 2,
 "humantorch",
-0
+0,
+"quand_deplacee puissance_soi aime_bouger"
 ],
 [
 "Iceman",
@@ -717,7 +805,8 @@ window.DATA={
 1,
 2,
 "iceman",
-0
+0,
+"quand_revelee augmente_couts_adverses"
 ],
 [
 "Iron Fist",
@@ -725,7 +814,8 @@ window.DATA={
 1,
 3,
 "ironfist",
-0
+0,
+"quand_revelee deplace_allies prochaine_carte depend_du_placement"
 ],
 [
 "Jeff",
@@ -733,7 +823,8 @@ window.DATA={
 2,
 4,
 "jeff",
-0
+0,
+"se_deplace"
 ],
 [
 "Jessica Jones",
@@ -741,7 +832,8 @@ window.DATA={
 4,
 5,
 "jessicajones",
-0
+0,
+"quand_revelee fin_de_tour puissance_soi depend_du_tour_suivant"
 ],
 [
 "Jubilee",
@@ -749,7 +841,8 @@ window.DATA={
 4,
 1,
 "jubilee",
-0
+0,
+"quand_revelee ajoute_plateau fouille_deck"
 ],
 [
 "Juggernaut",
@@ -757,7 +850,8 @@ window.DATA={
 4,
 5,
 "juggernaut",
-0
+0,
+"quand_revelee deplace_adverses si_adversaire_joue_ici"
 ],
 [
 "Korg",
@@ -765,7 +859,8 @@ window.DATA={
 1,
 2,
 "korg",
-0
+0,
+"quand_revelee encombre_adverse"
 ],
 [
 "Kraven",
@@ -773,7 +868,8 @@ window.DATA={
 2,
 3,
 "kraven",
-0
+0,
+"quand_autre_deplacee puissance_soi aime_bouger"
 ],
 [
 "Lady Sif",
@@ -781,7 +877,8 @@ window.DATA={
 3,
 6,
 "ladysif",
-0
+0,
+"quand_revelee defausse_soi"
 ],
 [
 "Leech",
@@ -789,7 +886,8 @@ window.DATA={
 4,
 5,
 "leech",
-0
+0,
+"quand_revelee retire_capacites punit_les_gros"
 ],
 [
 "Magneto",
@@ -797,7 +895,8 @@ window.DATA={
 6,
 12,
 "magneto",
-0
+0,
+"quand_revelee deplace_adverses grosse_carte_nue"
 ],
 [
 "Mantis",
@@ -805,7 +904,8 @@ window.DATA={
 1,
 3,
 "mantis",
-0
+0,
+"quand_revelee ajoute_main si_adversaire_joue_ici"
 ],
 [
 "Miles Morales",
@@ -813,7 +913,8 @@ window.DATA={
 4,
 6,
 "miles",
-0
+0,
+"aime_bouger cout_variable"
 ],
 [
 "Mister Negative",
@@ -821,7 +922,8 @@ window.DATA={
 4,
 -1,
 "mrnegative",
-0
+0,
+"quand_revelee puissance_main_deck reduit_ses_couts retire_du_deck"
 ],
 [
 "Mister Sinister",
@@ -829,7 +931,8 @@ window.DATA={
 2,
 3,
 "mrsinister",
-0
+0,
+"quand_revelee ajoute_plateau"
 ],
 [
 "M.O.D.O.K.",
@@ -837,7 +940,8 @@ window.DATA={
 5,
 7,
 "modok",
-0
+0,
+"quand_revelee defausse_soi"
 ],
 [
 "Moon Girl",
@@ -845,7 +949,8 @@ window.DATA={
 4,
 5,
 "moongirl",
-0
+0,
+"quand_revelee ajoute_main depend_de_sa_main"
 ],
 [
 "Moon Knight",
@@ -853,7 +958,8 @@ window.DATA={
 3,
 3,
 "moonknight",
-0
+0,
+"quand_revelee defausse_soi defausse_adverse"
 ],
 [
 "Morbius",
@@ -861,7 +967,8 @@ window.DATA={
 2,
 0,
 "morbius",
-0
+0,
+"en_continu puissance_soi profite_des_defausses"
 ],
 [
 "Multiple Man",
@@ -869,7 +976,8 @@ window.DATA={
 2,
 4,
 "multipleman",
-0
+0,
+"quand_deplacee puissance_allies aime_bouger ajoute_plateau"
 ],
 [
 "Mystique",
@@ -877,7 +985,8 @@ window.DATA={
 3,
 1,
 "mystique",
-0
+0,
+"quand_revelee copie_texte aime_les_continus"
 ],
 [
 "Nakia",
@@ -885,7 +994,8 @@ window.DATA={
 3,
 4,
 "nakia",
-0
+0,
+"quand_revelee puissance_main_deck depend_de_sa_main"
 ],
 [
 "Nightcrawler",
@@ -893,7 +1003,8 @@ window.DATA={
 1,
 3,
 "nightcrawler",
-0
+0,
+"se_deplace"
 ],
 [
 "Okoye",
@@ -901,7 +1012,8 @@ window.DATA={
 2,
 3,
 "okoye",
-0
+0,
+"quand_revelee puissance_main_deck"
 ],
 [
 "Patriot",
@@ -909,7 +1021,8 @@ window.DATA={
 3,
 2,
 "patriot",
-0
+0,
+"en_continu puissance_allies aime_les_sans_capacite"
 ],
 [
 "Polaris",
@@ -917,7 +1030,8 @@ window.DATA={
 3,
 5,
 "polaris",
-0
+0,
+"quand_revelee deplace_adverses punit_les_petits"
 ],
 [
 "Professor X",
@@ -925,7 +1039,8 @@ window.DATA={
 5,
 2,
 "professorx",
-0
+0,
+"en_continu bloque_un_lieu protege"
 ],
 [
 "Psylocke",
@@ -933,7 +1048,8 @@ window.DATA={
 2,
 2,
 "psylocke",
-0
+0,
+"quand_revelee donne_energie depend_du_tour_suivant"
 ],
 [
 "Quicksilver",
@@ -941,7 +1057,8 @@ window.DATA={
 1,
 2,
 "quicksilver",
-0
+0,
+"fouille_deck"
 ],
 [
 "Quinjet",
@@ -949,7 +1066,8 @@ window.DATA={
 1,
 1,
 "quinjet",
-0
+0,
+"en_continu reduit_ses_couts"
 ],
 [
 "Rockslide",
@@ -957,7 +1075,8 @@ window.DATA={
 4,
 5,
 "rockslide",
-0
+0,
+"quand_revelee encombre_adverse"
 ],
 [
 "Rocket Raccoon",
@@ -965,7 +1084,8 @@ window.DATA={
 1,
 1,
 "rocket",
-0
+0,
+"quand_revelee puissance_soi si_adversaire_joue_ici"
 ],
 [
 "Rogue",
@@ -973,7 +1093,8 @@ window.DATA={
 3,
 3,
 "rogue",
-0
+0,
+"quand_revelee retire_capacites copie_texte"
 ],
 [
 "Sandman",
@@ -981,7 +1102,8 @@ window.DATA={
 5,
 8,
 "sandman",
-0
+0,
+"quand_revelee augmente_couts_adverses depend_du_tour_suivant"
 ],
 [
 "Scarlet Witch",
@@ -989,7 +1111,8 @@ window.DATA={
 2,
 3,
 "scarletwitch",
-0
+0,
+"quand_revelee change_de_lieu"
 ],
 [
 "Scorpion",
@@ -997,7 +1120,8 @@ window.DATA={
 2,
 3,
 "scorpion",
-0
+0,
+"quand_revelee affaiblit_adverse"
 ],
 [
 "Sera",
@@ -1005,7 +1129,8 @@ window.DATA={
 5,
 5,
 "sera",
-0
+0,
+"en_continu reduit_ses_couts aime_jouer_beaucoup"
 ],
 [
 "Shuri",
@@ -1013,7 +1138,8 @@ window.DATA={
 4,
 3,
 "shuri",
-0
+0,
+"quand_revelee puissance_allies prochaine_carte"
 ],
 [
 "Silver Surfer",
@@ -1021,7 +1147,8 @@ window.DATA={
 3,
 2,
 "silversurfer",
-0
+0,
+"quand_revelee puissance_allies aime_les_cartes_a_3"
 ],
 [
 "Spider-Woman",
@@ -1029,7 +1156,8 @@ window.DATA={
 5,
 8,
 "spiderwoman",
-0
+0,
+"quand_revelee affaiblit_adverse"
 ],
 [
 "Storm",
@@ -1037,7 +1165,8 @@ window.DATA={
 3,
 1,
 "storm",
-0
+0,
+"quand_revelee bloque_un_lieu change_de_lieu depend_du_tour_suivant"
 ],
 [
 "Strong Guy",
@@ -1045,7 +1174,8 @@ window.DATA={
 3,
 4,
 "strongguy",
-0
+0,
+"en_continu puissance_soi depend_de_sa_main"
 ],
 [
 "Sunspot",
@@ -1053,7 +1183,8 @@ window.DATA={
 1,
 0,
 "sunspot",
-0
+0,
+"fin_de_tour puissance_soi"
 ],
 [
 "Swarm",
@@ -1061,7 +1192,8 @@ window.DATA={
 1,
 3,
 "swarm",
-0
+0,
+"quand_defaussee aime_etre_defausse ajoute_main"
 ],
 [
 "Sword Master",
@@ -1069,7 +1201,8 @@ window.DATA={
 2,
 5,
 "swordmaster",
-0
+0,
+"quand_revelee defausse_soi"
 ],
 [
 "Taskmaster",
@@ -1077,7 +1210,8 @@ window.DATA={
 6,
 0,
 "taskmaster",
-0
+0,
+"quand_revelee puissance_soi"
 ],
 [
 "The Collector",
@@ -1085,7 +1219,8 @@ window.DATA={
 2,
 3,
 "collector",
-0
+0,
+"quand_main_recoit puissance_soi aime_jouer_beaucoup"
 ],
 [
 "Titania",
@@ -1093,7 +1228,8 @@ window.DATA={
 1,
 5,
 "titania",
-0
+0,
+"quand_carte_jouee encombre_adverse change_de_camp"
 ],
 [
 "Ultron",
@@ -1101,7 +1237,8 @@ window.DATA={
 6,
 8,
 "ultron",
-0
+0,
+"quand_revelee ajoute_plateau"
 ],
 [
 "Viper",
@@ -1109,7 +1246,8 @@ window.DATA={
 3,
 4,
 "viper",
-0
+0,
+"quand_revelee encombre_adverse change_de_camp"
 ],
 [
 "Vision",
@@ -1117,7 +1255,8 @@ window.DATA={
 5,
 9,
 "vision",
-0
+0,
+"se_deplace"
 ],
 [
 "Vulture",
@@ -1125,7 +1264,8 @@ window.DATA={
 1,
 3,
 "vulture",
-0
+0,
+"quand_deplacee puissance_soi aime_bouger"
 ],
 [
 "Wasp",
@@ -1133,7 +1273,8 @@ window.DATA={
 0,
 1,
 "wasp",
-0
+0,
+"sans_capacite"
 ],
 [
 "Wave",
@@ -1141,7 +1282,8 @@ window.DATA={
 3,
 6,
 "wave",
-0
+0,
+"quand_revelee reduit_ses_couts augmente_couts_adverses depend_du_tour_suivant"
 ],
 [
 "White Queen",
@@ -1149,7 +1291,8 @@ window.DATA={
 3,
 5,
 "whitequeen",
-0
+0,
+"quand_revelee ajoute_main"
 ],
 [
 "Wolfsbane",
@@ -1157,7 +1300,8 @@ window.DATA={
 3,
 2,
 "wolfsbane",
-0
+0,
+"quand_revelee puissance_soi depend_du_placement"
 ],
 [
 "Zabu",
@@ -1165,7 +1309,8 @@ window.DATA={
 1,
 1,
 "zabu",
-0
+0,
+"quand_revelee reduit_ses_couts"
 ],
 [
 "Zero",
@@ -1173,7 +1318,8 @@ window.DATA={
 1,
 4,
 "zero",
-0
+0,
+"quand_revelee retire_capacites prochaine_carte"
 ],
 [
 "Black Panther",
@@ -1181,7 +1327,8 @@ window.DATA={
 5,
 5,
 "blackpanther",
-0
+0,
+"quand_revelee puissance_soi"
 ],
 [
 "Absorbing Man",
@@ -1189,7 +1336,8 @@ window.DATA={
 4,
 5,
 "absorbingman",
-0
+0,
+"quand_revelee copie_texte aime_les_revelations"
 ],
 [
 "Lady Deathstrike",
@@ -1197,7 +1345,8 @@ window.DATA={
 5,
 7,
 "deathstrike",
-0
+0,
+"quand_revelee detruit_allies detruit_adverses punit_les_petits"
 ],
 [
 "Gambit",
@@ -1205,7 +1354,8 @@ window.DATA={
 3,
 3,
 "gambit",
-0
+0,
+"quand_revelee detruit_adverses defausse_soi"
 ],
 [
 "Silk",
@@ -1213,7 +1363,8 @@ window.DATA={
 2,
 5,
 "silk",
-0
+0,
+"quand_carte_jouee se_deplace"
 ],
 [
 "Bast",
@@ -1221,7 +1372,8 @@ window.DATA={
 1,
 1,
 "bast",
-0
+0,
+"quand_revelee puissance_main_deck depend_de_sa_main"
 ],
 [
 "The Infinaut",
@@ -1229,7 +1381,8 @@ window.DATA={
 6,
 22,
 "infinaut",
-0
+0,
+"malus_pour_soi grosse_carte_nue"
 ],
 [
 "Crystal",
@@ -1237,7 +1390,8 @@ window.DATA={
 3,
 6,
 "crystal",
-0
+0,
+"quand_revelee pioche"
 ],
 [
 "Goose",
@@ -1245,7 +1399,8 @@ window.DATA={
 2,
 2,
 "goose",
-0
+0,
+"en_continu malus_pour_soi bloque_un_lieu"
 ],
 [
 "Sauron",
@@ -1253,7 +1408,8 @@ window.DATA={
 1,
 2,
 "sauron",
-0
+0,
+"quand_revelee retire_capacites"
 ],
 [
 "Ebony Maw",
@@ -1261,7 +1417,8 @@ window.DATA={
 1,
 7,
 "ebonymaw",
-0
+0,
+"en_continu malus_pour_soi bloque_un_lieu"
 ],
 [
 "Red Skull",
@@ -1269,7 +1426,8 @@ window.DATA={
 5,
 14,
 "redskull",
-0
+0,
+"en_continu malus_pour_soi grosse_carte_nue"
 ],
 [
 "Typhoid Mary",
@@ -1277,7 +1435,8 @@ window.DATA={
 4,
 10,
 "typhoidmary",
-0
+0,
+"en_continu malus_pour_soi grosse_carte_nue"
 ],
 [
 "Magik",
@@ -1285,7 +1444,8 @@ window.DATA={
 3,
 2,
 "magik",
-0
+0,
+"quand_revelee change_de_lieu"
 ],
 [
 "Rock",
@@ -1293,7 +1453,8 @@ window.DATA={
 1,
 0,
 "rock",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Broodling",
@@ -1301,7 +1462,8 @@ window.DATA={
 3,
 2,
 "broodling",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Sinister Clone",
@@ -1309,7 +1471,8 @@ window.DATA={
 2,
 3,
 "sinisterclone",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "DoomBot",
@@ -1317,7 +1480,8 @@ window.DATA={
 6,
 5,
 "doombot",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Drone",
@@ -1325,7 +1489,8 @@ window.DATA={
 1,
 2,
 "drone",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Monster",
@@ -1333,7 +1498,8 @@ window.DATA={
 1,
 10,
 "monster",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Ninja",
@@ -1341,7 +1507,8 @@ window.DATA={
 1,
 -2,
 "ninja",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Araña",
@@ -1349,7 +1516,8 @@ window.DATA={
 1,
 2,
 "arana",
-0
+0,
+"quand_activee puissance_allies deplace_allies prochaine_carte"
 ],
 [
 "Scarlet Spider",
@@ -1357,7 +1525,8 @@ window.DATA={
 4,
 5,
 "scarletspider",
-0
+0,
+"quand_activee ajoute_plateau"
 ],
 [
 "Symbiote Spider-Man",
@@ -1365,7 +1534,8 @@ window.DATA={
 4,
 7,
 "symbiotespiderman",
-0
+0,
+"quand_activee puissance_soi copie_texte fusionne"
 ],
 [
 "Hellcow",
@@ -1373,7 +1543,8 @@ window.DATA={
 3,
 5,
 "hellcow",
-0
+0,
+"quand_activee defausse_soi"
 ],
 [
 "Maverick",
@@ -1381,7 +1552,8 @@ window.DATA={
 3,
 2,
 "maverick",
-0
+0,
+"quand_activee puissance_allies prochaine_carte"
 ],
 [
 "Lockjaw",
@@ -1389,7 +1561,8 @@ window.DATA={
 2,
 3,
 "lockjaw",
-0
+0,
+"quand_activee fouille_deck prochaine_carte"
 ],
 [
 "Scarlet Spider Clone",
@@ -1397,7 +1570,8 @@ window.DATA={
 4,
 5,
 "scarletclone",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Nico Minoru",
@@ -1405,7 +1579,8 @@ window.DATA={
 1,
 2,
 "nicominoru",
-0
+0,
+"quand_revelee puissance_soi puissance_allies detruit_allies deplace_allies ajoute_main pioche change_de_lieu prochaine_carte"
 ],
 [
 "Luke Cage",
@@ -1413,7 +1588,8 @@ window.DATA={
 2,
 2,
 "lukecage",
-0
+0,
+"en_continu protege"
 ],
 [
 "Cassandra Nova",
@@ -1421,7 +1597,8 @@ window.DATA={
 3,
 0,
 "cassandranova",
-0
+0,
+"quand_revelee puissance_soi affaiblit_adverse depend_du_deck_adverse"
 ],
 [
 "Gorr the God Butcher",
@@ -1429,7 +1606,8 @@ window.DATA={
 6,
 1,
 "gorr",
-0
+0,
+"en_continu puissance_soi aime_les_revelations"
 ],
 [
 "Jane Foster Mighty Thor",
@@ -1437,7 +1615,8 @@ window.DATA={
 5,
 9,
 "janefoster",
-0
+0,
+"quand_revelee pioche fouille_deck"
 ],
 [
 "Ravonna Renslayer",
@@ -1445,7 +1624,8 @@ window.DATA={
 2,
 2,
 "ravonna",
-0
+0,
+"en_continu reduit_ses_couts"
 ],
 [
 "She-Hulk",
@@ -1453,7 +1633,8 @@ window.DATA={
 6,
 10,
 "shehulk",
-0
+0,
+"cout_variable grosse_carte_nue"
 ],
 [
 "Demon",
@@ -1461,7 +1642,8 @@ window.DATA={
 1,
 6,
 "demon",
-1
+1,
+"sans_capacite jeton"
 ],
 [
 "Doctor Doom Doomsday",
@@ -1469,7 +1651,8 @@ window.DATA={
 6,
 7,
 "doctordoomdoomsday",
-0
+0,
+"quand_revelee copie_texte aime_les_revelations aime_les_continus"
 ],
 [
 "Iron Lad",
@@ -1477,7 +1660,8 @@ window.DATA={
 4,
 6,
 "ironlad",
-0
+0,
+"quand_revelee copie_texte"
 ],
 [
 "Surge",
@@ -1485,7 +1669,8 @@ window.DATA={
 2,
 1,
 "surge",
-0
+0,
+"quand_revelee puissance_main_deck reduit_ses_couts"
 ],
 [
 "Arthur Pendragon",
@@ -1493,7 +1678,8 @@ window.DATA={
 4,
 4,
 "arthurpendragon",
-0
+0,
+"quand_revelee ajoute_plateau puissance_allies aime_les_cartes_cheres"
 ],
 [
 "Anti-Polar Magneto",
@@ -1501,7 +1687,8 @@ window.DATA={
 6,
 6,
 "antipolarmagneto",
-0
+0,
+"quand_revelee pose_depuis_main"
 ],
 [
 "Captain Britain",
@@ -1509,7 +1696,8 @@ window.DATA={
 2,
 3,
 "captainbritain",
-0
+0,
+"quand_carte_jouee puissance_allies reduit_ses_couts aime_les_cartes_cheres"
 ],
 [
 "Doctor Doom 2099",
@@ -1517,7 +1705,8 @@ window.DATA={
 4,
 6,
 "doctordoom2099",
-0
+0,
+"fin_de_tour ajoute_plateau"
 ],
 [
 "Dragon Lord",
@@ -1525,7 +1714,8 @@ window.DATA={
 5,
 5,
 "dragonlord",
-0
+0,
+"quand_revelee pose_depuis_main"
 ],
 [
 "Shadow King",
@@ -1533,7 +1723,8 @@ window.DATA={
 3,
 4,
 "shadowking",
-0
+0,
+"quand_revelee remet_puissance affaiblit_adverse"
 ],
 [
 "Mordred",
@@ -1541,7 +1732,8 @@ window.DATA={
 3,
 4,
 "mordred",
-0
+0,
+"en_continu puissance_soi aime_les_cartes_cheres depend_du_placement"
 ],
 [
 "Sir Percy Black Knight",
@@ -1549,7 +1741,8 @@ window.DATA={
 6,
 9,
 "sirpercy",
-0
+0,
+"cout_variable depend_de_sa_main aime_les_cartes_cheres"
 ],
 [
 "Grand Master",
@@ -1557,7 +1750,8 @@ window.DATA={
 2,
 3,
 "grandmaster",
-0
+0,
+"quand_revelee deplace_allies repete_effets aime_les_revelations"
 ],
 [
 "Psylocke Fractured Frontier",
@@ -1565,7 +1759,8 @@ window.DATA={
 3,
 4,
 "psylockeff",
-0
+0,
+"quand_revelee reduit_ses_couts depend_de_sa_main quickdraw"
 ],
 [
 "Cosmic Ghost Rider",
@@ -1573,7 +1768,8 @@ window.DATA={
 5,
 6,
 "cosmicghostrider",
-0
+0,
+"quand_revelee retire_capacites"
 ],
 [
 "Galactus First Steps",
@@ -1581,7 +1777,8 @@ window.DATA={
 6,
 11,
 "galactusfs",
-0
+0,
+"fin_de_tour puissance_soi"
 ],
 [
 "Fin Fang Foom",
@@ -1589,7 +1786,8 @@ window.DATA={
 7,
 14,
 "finfangfoom",
-0
+0,
+"quand_revelee puissance_soi"
 ],
 [
 "Monstro",
@@ -1597,7 +1795,8 @@ window.DATA={
 8,
 8,
 "monstro",
-0
+0,
+"cout_variable aime_les_cartes_cheres"
 ],
 [
 "Jane Foster Fractured Frontier",
@@ -1605,7 +1804,8 @@ window.DATA={
 3,
 3,
 "janefosterff",
-0
+0,
+"quand_revelee puissance_allies affaiblit_adverse quickdraw"
 ],
 [
 "Red Wolf Fractured Frontier",
@@ -1613,7 +1813,8 @@ window.DATA={
 2,
 1,
 "redwolfff",
-0
+0,
+"quand_revelee puissance_soi puissance_main_deck depend_de_sa_main quickdraw"
 ],
 [
 "Excalibur",
@@ -1621,7 +1822,8 @@ window.DATA={
 1,
 1,
 "excalibur",
-1
+1,
+"en_continu puissance_allies aime_les_cartes_cheres jeton"
 ],
 [
 "DoomBot 2099",
@@ -1629,7 +1831,8 @@ window.DATA={
 4,
 0,
 "doombot2099",
-1
+1,
+"en_continu puissance_allies jeton"
 ],
 [
 "Sage",
@@ -1637,7 +1840,8 @@ window.DATA={
 3,
 0,
 "sage",
-0
+0,
+"quand_revelee puissance_soi depend_du_placement"
 ],
 [
 "Gwenpool",
@@ -1645,7 +1849,8 @@ window.DATA={
 4,
 5,
 "gwenpool",
-0
+0,
+"quand_revelee puissance_main_deck depend_de_sa_main"
 ],
 [
 "Galacta",
@@ -1653,7 +1858,8 @@ window.DATA={
 4,
 6,
 "galacta",
-0
+0,
+"quand_carte_jouee puissance_allies"
 ],
 [
 "Galactus",
@@ -1661,7 +1867,8 @@ window.DATA={
 6,
 6,
 "galactus",
-0
+0,
+"quand_revelee detruit_lieux detruit_adverses detruit_allies depend_du_placement"
 ],
 [
 "Spider-Man",
@@ -1669,7 +1876,8 @@ window.DATA={
 2,
 4,
 "spiderman",
-0
+0,
+"quand_revelee se_deplace deplace_adverses"
 ],
 [
 "Red Guardian",
@@ -1677,7 +1885,8 @@ window.DATA={
 3,
 2,
 "redguardian",
-0
+0,
+"quand_revelee affaiblit_adverse retire_capacites"
 ],
 [
 "Baron Zemo",
@@ -1685,7 +1894,8 @@ window.DATA={
 3,
 5,
 "baronzemo",
-0
+0,
+"quand_revelee ajoute_plateau retire_du_deck depend_du_deck_adverse"
 ],
 [
 "Red Hulk",
@@ -1693,7 +1903,8 @@ window.DATA={
 6,
 10,
 "redhulk",
-0
+0,
+"fin_de_tour puissance_soi"
 ],
 [
 "Moonstone",
@@ -1701,7 +1912,8 @@ window.DATA={
 4,
 6,
 "moonstone",
-0
+0,
+"en_continu copie_texte aime_les_continus depend_du_placement"
 ],
 [
 "Werewolf By Night",
@@ -1709,7 +1921,8 @@ window.DATA={
 3,
 3,
 "werewolf",
-0
+0,
+"quand_carte_jouee se_deplace puissance_soi aime_les_revelations"
 ],
 [
 "Sasquatch",
@@ -1717,7 +1930,8 @@ window.DATA={
 6,
 10,
 "sasquatch",
-0
+0,
+"cout_variable aime_jouer_beaucoup"
 ],
 [
 "Ozymandias",
@@ -1725,7 +1939,8 @@ window.DATA={
 5,
 9,
 "ozymandias",
-0
+0,
+"en_continu puissance_allies"
 ],
 [
 "Merlin",
@@ -1733,7 +1948,8 @@ window.DATA={
 2,
 2,
 "merlin",
-0
+0,
+"debut_de_tour ajoute_main"
 ],
 [
 "Sebastian Shaw",
@@ -1741,7 +1957,8 @@ window.DATA={
 3,
 5,
 "sebastianshaw",
-0
+0,
+"quand_renforcee puissance_soi"
 ],
 [
 "Scorn",
@@ -1749,7 +1966,8 @@ window.DATA={
 1,
 2,
 "scorn",
-0
+0,
+"quand_defaussee aime_etre_defausse puissance_soi puissance_allies"
 ],
 [
 "Proxima Midnight",
@@ -1757,7 +1975,8 @@ window.DATA={
 4,
 7,
 "proximamidnight",
-0
+0,
+"quand_defaussee aime_etre_defausse"
 ],
 [
 "Scream",
@@ -1765,7 +1984,8 @@ window.DATA={
 2,
 1,
 "scream",
-0
+0,
+"quand_autre_deplacee puissance_soi affaiblit_adverse"
 ],
 [
 "Terrax",
@@ -1773,7 +1993,8 @@ window.DATA={
 3,
 4,
 "terrax",
-0
+0,
+"quand_revelee encombre_adverse"
 ],
 [
 "Black Widow",
@@ -1781,7 +2002,8 @@ window.DATA={
 3,
 3,
 "blackwidow",
-0
+0,
+"quand_activee encombre_adverse"
 ],
 [
 "Prowler",
@@ -1789,7 +2011,8 @@ window.DATA={
 3,
 4,
 "prowler",
-0
+0,
+"quand_revelee ajoute_main aime_bouger"
 ],
 [
 "Batroc the Leaper",
@@ -1797,7 +2020,8 @@ window.DATA={
 1,
 2,
 "batroc",
-0
+0,
+"quand_autre_deplacee se_deplace puissance_soi aime_bouger"
 ],
 [
 "Hydra Stomper",
@@ -1805,7 +2029,8 @@ window.DATA={
 3,
 3,
 "hydrastomper",
-0
+0,
+"en_continu puissance_soi aime_bouger"
 ],
 [
 "Omniversal Presence",
@@ -1813,7 +2038,8 @@ window.DATA={
 1,
 0,
 "omniversal",
-1
+1,
+"quand_revelee change_de_lieu puissance_allies sort jeton"
 ],
 [
 "Once And Future",
@@ -1821,7 +2047,8 @@ window.DATA={
 1,
 0,
 "onceandfuture",
-1
+1,
+"quand_revelee donne_energie sort jeton"
 ],
 [
 "Polymorph",
@@ -1829,7 +2056,8 @@ window.DATA={
 1,
 0,
 "polymorph",
-1
+1,
+"quand_revelee sort jeton"
 ],
 [
 "Flight Harness",
@@ -1837,7 +2065,8 @@ window.DATA={
 1,
 0,
 "flightharness",
-1
+1,
+"quand_revelee puissance_allies deplace_allies sort jeton"
 ],
 [
 "Remote Mines",
@@ -1845,7 +2074,8 @@ window.DATA={
 1,
 0,
 "remotemines",
-1
+1,
+"quand_revelee affaiblit_adverse sort jeton"
 ],
 [
 "Vibro-Shock Gauntlets",
@@ -1853,7 +2083,8 @@ window.DATA={
 1,
 0,
 "vibroshock",
-1
+1,
+"quand_revelee puissance_allies donne_energie sort jeton"
 ],
 [
 "Widow's Bite",
@@ -1861,7 +2092,8 @@ window.DATA={
 0,
 -1,
 "widowsbite",
-1
+1,
+"jeton"
 ],
 [
 "Nimrod",
@@ -1869,7 +2101,8 @@ window.DATA={
 5,
 6,
 "nimrod",
-0
+0,
+"quand_detruite aime_etre_detruit ajoute_plateau"
 ],
 [
 "Fastball Special",
@@ -1877,7 +2110,8 @@ window.DATA={
 2,
 0,
 "fastball",
-0
+0,
+"quand_revelee detruit_allies affaiblit_adverse sort"
 ],
 [
 "Adamantium Infusion",
@@ -1885,7 +2119,8 @@ window.DATA={
 4,
 0,
 "adamantium",
-0
+0,
+"quand_revelee ressuscite profite_des_destructions sort"
 ],
 [
 "Majestic Wingbeat",
@@ -1893,7 +2128,8 @@ window.DATA={
 1,
 0,
 "wingbeat",
-0
+0,
+"quand_revelee puissance_main_deck reduit_ses_couts aime_les_cartes_cheres sort"
 ],
 [
 "Echo",
@@ -1901,7 +2137,8 @@ window.DATA={
 1,
 2,
 "echo",
-0
+0,
+"quand_carte_jouee retire_capacites"
 ],
 [
 "Mister Fantastic First Steps",
@@ -1909,7 +2146,8 @@ window.DATA={
 3,
 5,
 "mffs",
-0
+0,
+"fin_de_tour puissance_main_deck reduit_ses_couts depend_de_sa_main"
 ],
 [
 "Zombie Galacti",
@@ -1917,7 +2155,8 @@ window.DATA={
 7,
 4,
 "zombiegalacti",
-0
+0,
+"quand_revelee copie_texte puissance_allies puissance_main_deck"
 ],
 [
 "Corvus Glaive",
@@ -1925,7 +2164,8 @@ window.DATA={
 3,
 5,
 "corvusglaive",
-0
+0,
+"quand_revelee defausse_soi donne_energie"
 ],
 [
 "Khonshu",
@@ -1933,7 +2173,8 @@ window.DATA={
 6,
 5,
 "khonshu",
-0
+0,
+"quand_revelee quand_defaussee aime_etre_defausse ressuscite profite_des_defausses"
 ],
 [
 "Phastos",
@@ -1941,7 +2182,8 @@ window.DATA={
 3,
 4,
 "phastos",
-0
+0,
+"quand_revelee puissance_main_deck reduit_ses_couts"
 ],
 [
 "Master Mold",
@@ -1949,7 +2191,8 @@ window.DATA={
 2,
 3,
 "mastermold",
-0
+0,
+"quand_revelee encombre_adverse"
 ],
 [
 "Darkhawk",
@@ -1957,7 +2200,8 @@ window.DATA={
 5,
 3,
 "darkhawk",
-0
+0,
+"en_continu puissance_soi depend_du_deck_adverse"
 ],
 [
 "Ronan the Accuser",
@@ -1965,7 +2209,8 @@ window.DATA={
 5,
 5,
 "ronan",
-0
+0,
+"en_continu puissance_soi"
 ],
 [
 "Nebula",
@@ -1973,7 +2218,8 @@ window.DATA={
 1,
 1,
 "nebula",
-0
+0,
+"fin_de_tour puissance_soi"
 ],
 [
 "Sam Wilson Captain America",
@@ -1981,7 +2227,8 @@ window.DATA={
 2,
 2,
 "samwilson",
-0
+0,
+"quand_revelee ajoute_plateau deplace_allies puissance_soi"
 ],
 [
 "Stegron",
@@ -1989,7 +2236,8 @@ window.DATA={
 4,
 7,
 "stegron",
-0
+0,
+"quand_revelee deplace_adverses"
 ],
 [
 "Spider-Man Brand New Day",
@@ -1997,7 +2245,8 @@ window.DATA={
 1,
 2,
 "spidermanbnd",
-0
+0,
+"quand_deplacee se_deplace aime_bouger puissance_allies"
 ],
 [
 "Superior Spider-Man",
@@ -2005,7 +2254,8 @@ window.DATA={
 3,
 4,
 "superior",
-0
+0,
+"debut_de_tour donne_energie"
 ],
 [
 "Friendly Neighborhood Carnage",
@@ -2013,7 +2263,8 @@ window.DATA={
 3,
 4,
 "fncarnage",
-0
+0,
+"quand_revelee deplace_allies puissance_soi"
 ],
 [
 "Nicholas Scratch",
@@ -2021,7 +2272,8 @@ window.DATA={
 1,
 2,
 "nicholasscratch",
-0
+0,
+"quand_carte_jouee puissance_soi"
 ],
 [
 "Cap's Shield",
@@ -2029,7 +2281,8 @@ window.DATA={
 0,
 0,
 "capsshield",
-1
+1,
+"en_continu protege puissance_allies jeton"
 ],
 [
 "Khonshu Waxing",
@@ -2037,7 +2290,8 @@ window.DATA={
 6,
 8,
 "khonshuwaxing",
-1
+1,
+"quand_revelee quand_defaussee aime_etre_defausse ressuscite profite_des_defausses jeton"
 ],
 [
 "Khonshu Full",
@@ -2045,7 +2299,8 @@ window.DATA={
 6,
 12,
 "khonshufull",
-1
+1,
+"quand_revelee ressuscite profite_des_defausses jeton"
 ],
 [
 "Bullseye",
@@ -2053,7 +2308,8 @@ window.DATA={
 3,
 2,
 "bullseye",
-0
+0,
+"quand_activee defausse_soi affaiblit_adverse depend_de_sa_main"
 ],
 [
 "Miek",
@@ -2061,7 +2317,8 @@ window.DATA={
 1,
 1,
 "miek",
-0
+0,
+"puissance_soi profite_des_defausses se_deplace"
 ],
 [
 "Prodigy",
@@ -2069,7 +2326,8 @@ window.DATA={
 3,
 4,
 "prodigy",
-0
+0,
+"quand_revelee copie_texte depend_du_placement"
 ],
 [
 "Jocasta",
@@ -2077,7 +2335,8 @@ window.DATA={
 3,
 3,
 "jocasta",
-0
+0,
+"quand_activee repete_effets depend_du_placement"
 ],
 [
 "Lady Bullseye",
@@ -2085,7 +2344,8 @@ window.DATA={
 2,
 3,
 "ladybullseye",
-0
+0,
+"quand_revelee affaiblit_adverse"
 ],
 [
 "Hellcow Fractured Frontier",
@@ -2093,7 +2353,8 @@ window.DATA={
 3,
 3,
 "hellcowff",
-0
+0,
+"fin_de_tour affaiblit_adverse detruit_allies malus_pour_soi"
 ],
 [
 "Luna Snow",
@@ -2101,7 +2362,8 @@ window.DATA={
 3,
 6,
 "lunasnow",
-0
+0,
+"quand_revelee ajoute_plateau donne_energie"
 ],
 [
 "Scorpion Brand New Day",
@@ -2109,7 +2371,8 @@ window.DATA={
 6,
 6,
 "scorpionbnd",
-0
+0,
+"en_continu affaiblit_adverse"
 ],
 [
 "Ice Cube",
@@ -2117,7 +2380,8 @@ window.DATA={
 1,
 0,
 "icecube",
-1
+1,
+"debut_de_tour donne_energie jeton"
 ]
 ],
 "LOCS": [

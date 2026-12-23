@@ -4,31 +4,112 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
-<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 239 cartes, ou on regarde l'IA et des bots s'affronter, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Fond bleu cobalt, lieux jaunes, cartes blanches sans illustration. Un bouton copie la partie pour signaler une règle fausse.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Bowlby+One&display=swap">
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 239 cartes, ou on regarde l'IA et des bots s'affronter, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Tout est dessiné comme des étiquettes de boîtes d'allumettes, en quelques encres sur une table rose, et le motif de chaque carte vient de son effet. Un bouton copie la partie pour signaler une règle fausse.">
+<link rel="stylesheet" href="fonts.css">
 <style>
-:root{color-scheme:dark;--bg:#1f35c7;--deep:#15258f;--sun:#ffd21f;--ink:#10163f;--paper:#fff;--red:#ff4b33;--soft:#c9d2ff}
+:root{color-scheme:light;--table:#f0a3ae;--deep:#e58896;--ink:#1c1a2e;--paper:#f8f3e6;--red:#c92f1b;--sun:#f0b323;--leaf:#1d7458;--sea:#2c5aa3;--thin:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
-button,select,input{font:600 16px Barlow,system-ui,sans-serif;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
-.big{min-height:44px;border:0;border-radius:8px;padding:0 18px;background:var(--deep);color:#fff}
-.big.go{background:var(--red);color:#fff}.big:disabled{opacity:.45;cursor:default}
-main,header,footer{max-width:1240px;margin:auto;padding:0 16px}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:600 17px "Sofia Sans",system-ui,sans-serif;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2,h3{font-family:var(--thin);font-weight:900;line-height:.95;margin:0}
+main,header,footer{max-width:1280px;margin:auto;padding:0 16px}
+.big{min-height:46px;border:0;border-radius:3px;padding:0 18px;background:var(--ink);color:var(--paper)}
+.big.go{background:var(--red);color:#fff}.big.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.big:disabled{opacity:.4;cursor:default}
+select,input{display:block;width:100%;min-height:46px;margin-top:3px;border:2px solid var(--ink);border-radius:3px;padding:0 10px;background:#fff;color:var(--ink)}
+
+header{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding-top:16px;padding-bottom:12px}
+h1{font-size:clamp(34px,5vw,52px);margin-right:auto}
+#stat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+#stat b{font:900 26px/1 var(--thin)}#stake em{font-style:normal;margin-left:6px}
+#turns{display:flex;align-items:center;gap:8px}#turns svg{height:44px;width:auto;display:block}
+#setup{display:none;gap:12px;flex-wrap:wrap;align-items:end;width:100%;background:var(--paper);padding:16px;border-radius:4px}
+#setup.on{display:flex}#setup label{flex:1 1 130px;font-size:15px}
+.seat{display:flex;flex:1 1 300px;gap:10px}.seat label+label{flex-grow:1.6}
+
+#builder{display:none;max-width:1280px;margin:0 auto 16px;padding:0 16px}#builder.on{display:block}
+#builder>div{background:var(--deep);border-radius:4px;padding:16px;display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row label{flex:1 1 200px;font-size:15px}
+.row h2{font-size:36px;margin-right:auto}#count{font:900 32px/1 var(--thin)}
+#pick,#pool{display:grid;gap:7px}#pick{grid-template-columns:repeat(12,minmax(0,1fr))}
+#pool{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));grid-auto-rows:112px;max-height:min(60vh,580px);overflow-y:auto;padding:4px;align-content:start}
+#pick .c,#pick .slot{aspect-ratio:.8}#pool .c{aspect-ratio:auto;height:112px}#pool .c.in{opacity:.3}
+#costs{display:flex;flex-wrap:wrap;gap:6px}
+#costs button{min-width:46px;min-height:46px;border:0;border-radius:3px;background:var(--paper)}#costs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#tell{min-height:48px;margin:0}
+
+main{display:grid;gap:18px;padding-bottom:28px}.play{display:grid;gap:12px;align-content:start}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.8vw,24px)}
+.loc{display:grid;align-content:start}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(4px,.7vw,8px)}
+.slot{border:1.5px solid #1c1a2e30;border-radius:4px;width:100%;padding:0}
+.slot.can{border:0;background:var(--ink);color:var(--paper);font:800 clamp(15px,1.8vw,20px)/1 var(--thin)}
+/* le lieu : une bande sombre, les deux totaux en têtes d'allumette */
+.plate{position:relative;isolation:isolate;border:0;border-radius:4px;width:100%;min-height:132px;margin:24px 0;padding:27px 8px;display:grid;align-content:center;justify-items:center;gap:3px;text-align:center;background:var(--ink);color:var(--paper)}
+.plate svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:4px}
+.plate b{font:900 clamp(19px,2.5vw,29px)/.92 var(--thin)}
+.plate span{font:500 clamp(13px,1.35vw,15px)/1.12 var(--thin);font-size:clamp(14px,1.5vw,17px)}
+.plate i{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);min-width:46px;height:46px;padding:0 9px;border-radius:23px;display:grid;place-items:center;font:900 30px/1 var(--thin);background:var(--deep);color:var(--ink);box-shadow:0 0 0 4px var(--table)}
+.plate i.me{top:100%}.plate i.lead{background:var(--red);color:#fff}
+.plate.shut{background:var(--deep);color:var(--ink)}
+.loc.won .plate{box-shadow:0 5px 0 var(--red)}.loc.lost .plate{box-shadow:0 -5px 0 var(--red)}.loc.gone{opacity:.4}
+
+/* une carte : une étiquette imprimée, du papier qui dépasse autour de l'encre */
+.c,.slot{aspect-ratio:.92}
+.c{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;width:100%;border:0;border-radius:4px;padding:4px 4px 0;overflow:hidden;background:var(--paper);color:var(--ink);text-align:center}
+.c svg{width:100%;height:100%;display:block;background:var(--k)}
+.c .n{display:grid;place-items:center;min-height:25px;padding:2px 0 3px;font:800 clamp(14px,1.5vw,18px)/.88 var(--thin);overflow-wrap:anywhere}
+.c .q,.c .p{position:absolute;top:0;min-width:25px;padding:4px 5px 3px;font:900 clamp(19px,1.9vw,24px)/.9 var(--thin);background:var(--paper)}
+.c .q{left:0;border-radius:4px 0 9px}.c .p{right:0;border-radius:0 4px 0 9px}
+.c .p.up{background:var(--leaf);color:#fff}.c .p.down{background:var(--red);color:#fff}
+.c.long .n{font-size:clamp(12px,1.25vw,15px)}
+.c.back{padding:4px;background:var(--paper)}.c.back::before{content:"";background:radial-gradient(circle,var(--red) 32%,transparent 35%) 0 0/14px 14px var(--ink);grid-row:1/-1}
+.c.wait{background:var(--sun)}.c.wait .q,.c.wait .p:not(.up,.down){background:var(--sun)}
+.c.sel{outline:4px solid var(--ink);outline-offset:0;z-index:1}
+#hand .c.sel{transform:translateY(-6px)}
+.c.off{opacity:.5}.c.hush svg{filter:grayscale(1) contrast(.7)}
+.c .tag{position:absolute;left:4px;right:4px;bottom:28px;background:var(--ink);color:var(--paper);font:700 14px/1 var(--thin);padding:3px 2px}
+/* une carte qui change repasse sous presse : la deuxième encre revient se caler */
+.c.hit .o{animation:press .5s cubic-bezier(.2,.9,.3,1)}@keyframes press{0%{transform:translate(-16px,9px)}60%{transform:translate(3px,-1px)}}
+
+#hand,#hand2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,.9vw,10px)}#hand .c{aspect-ratio:.86}
+#hand2,.watch #snap,.watch #flee,.watch #undo,.nobet #snap,.nobet #flee,#auto,#fast{display:none}
+.watch #hand2{display:grid}.watch #auto,.watch #fast{display:block}.watch #say,.watch #info,.watch #go{order:1}
+.whose{grid-column:1/-1;margin:0}.whose b{font-weight:800}
+#say{min-height:34px;font:800 clamp(23px,2.6vw,30px)/1.05 var(--thin)}
+#info{background:var(--paper);border-radius:4px;padding:12px 14px;min-height:92px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#info div{flex:1 1 200px}#info h2{font-size:27px}#info p{margin:3px 0 0}#info>svg{flex:none;width:96px;height:72px;background:var(--k)}
+#go{display:flex;flex-wrap:wrap;gap:10px}#go .go{flex:1 1 180px;min-height:56px;font:900 26px/1 var(--thin)}
+/* Snap : le grattoir de la boîte */
+.big.snap{min-width:104px;font:900 26px/1 var(--thin);color:#fff;background:radial-gradient(circle,#8d4a3f 30%,transparent 34%) 0 0/6px 6px,radial-gradient(circle,#8d4a3f 30%,transparent 34%) 3px 3px/6px 6px #4a2028;text-shadow:0 0 4px #4a2028,0 0 4px #4a2028,0 0 7px #4a2028}
+#flee.sure{background:var(--paper);color:var(--red)}
+#over{border-radius:4px;padding:14px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;background:var(--red);color:#fff}#over[hidden]{display:none}
+#over.lost{background:var(--ink);color:var(--paper)}#over.even{background:var(--paper);color:var(--ink)}
+#over strong{font:900 clamp(54px,9vw,96px)/.85 var(--thin)}#over p{margin:0;flex:1 1 220px;font-size:18px}#over svg{height:92px;margin:-4px 0}
+#over .big{background:var(--paper);color:var(--ink)}#over.even .big{background:var(--ink);color:var(--paper)}
+
+/* à côté : une seule feuille, coupée par des filets */
+aside{background:var(--paper);border-radius:4px;padding:4px 18px 18px;align-self:start}
+aside section{padding:16px 0;border-bottom:3px solid var(--ink)}aside section:last-child{border:0;padding-bottom:0}
+aside h2{font-size:29px;margin-bottom:10px}aside h3{font-size:20px;margin:14px 0 5px}aside h3:first-child{margin-top:0}aside p{margin:0 0 8px}
+#mind ol{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+#mind li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 8px;align-items:baseline;line-height:1.25}
+#mind b{font:900 24px/1 var(--thin)}#mind li:first-child b{color:var(--red)}
+#lost p{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#lost button{min-height:36px;border:0;border-radius:3px;padding:0 9px;background:var(--ink);color:var(--paper);font-size:15px}
+#log{max-height:320px;overflow-y:auto;font-size:16px}#log p{margin:2px 0}
+#copy,#keepit,#wipe{width:100%;margin-top:10px}#kept{margin:10px 0 0;font-size:15px;white-space:pre-line}
+footer{padding-bottom:30px;font-size:15px}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 330px;gap:32px}.play{grid-column:1}aside{grid-column:2;grid-row:1}#info{order:1}.c,.slot{aspect-ratio:1.62}#hand .c{aspect-ratio:1.02}.watch #hand .c,.watch #hand2 .c{aspect-ratio:1.5}.plate{min-height:126px;padding:25px 8px}}
+@media(max-width:999px){#stat{order:1;width:100%}#setup{order:2}.c,.slot{aspect-ratio:1.3}}
+@media(max-width:900px){#pick{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:560px){#hand,.watch #hand2{grid-template-columns:repeat(4,minmax(0,1fr))}#hand .c{aspect-ratio:1}.watch #hand .c,.watch #hand2 .c{aspect-ratio:1.3}
+.side .c,.slot{aspect-ratio:.76}.side .c{padding:3px 3px 0}.side .c .n{font-size:13px;min-height:22px}.side .c.long .n{font-size:11.5px}.side .c .q,.side .c .p{min-width:19px;padding:3px 3px 2px;font-size:18px}.plate{min-height:154px;padding:26px 4px}#turns svg{height:36px}#go .big{flex:1 1 auto;padding:0 10px}#go .go{flex-basis:100%}.big.snap{min-width:84px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:14px;padding-bottom:10px}
-h1{font:400 clamp(22px,4vw,32px)/1.05 "Bowlby One",Impact,sans-serif;margin:0 auto 0 0}
-#stat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-weight:600}#stat b{font-size:20px;color:var(--sun)}
-#setup{display:none;gap:10px;flex-wrap:wrap;align-items:end;width:100%;background:var(--deep);padding:14px;border-radius:10px}
-#setup.on{display:flex}#setup label{flex:1 1 130px;font-size:14px;color:var(--soft)}
-.seat{display:flex;flex:1 1 300px;gap:10px}.seat label+label{flex-grow:1.6}
-select,input{display:block;width:100%;min-height:44px;margin-top:4px;border:0;border-radius:8px;padding:0 10px;background:#fff;color:var(--ink)}
-</style>
 <header>
   <h1>Duel contre l'IA</h1>
   <div id="stat"></div>
@@ -41,24 +122,6 @@ select,input{display:block;width:100%;min-height:44px;margin-top:4px;border:0;bo
   </div>
 </header>
 
-<style>
-#builder{display:none;max-width:1240px;margin:0 auto 14px;padding:0 16px}#builder.on{display:block}
-#builder>div{background:var(--deep);border-radius:12px;padding:14px;display:grid;gap:12px}
-.big.alt{background:var(--bg)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row label{flex:1 1 200px;font-size:14px;color:var(--soft)}
-.row h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 auto 0 0}
-#count{font:400 20px/1.2 "Bowlby One",Impact,sans-serif;color:var(--sun)}
-#pick,#pool{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
-#pick{grid-template-columns:repeat(12,minmax(0,1fr))}
-#pool{grid-auto-rows:92px;max-height:min(56vh,520px);overflow-y:auto;padding:3px;align-content:start}
-#pick .c,#pick .slot{aspect-ratio:1}#pool .c{aspect-ratio:auto;height:92px}#pool .c .n{font-size:14px}
-#pool .c.in{opacity:.35}
-#costs{display:flex;flex-wrap:wrap;gap:6px;border:0;margin:0;padding:0}
-#costs button{min-width:44px;min-height:44px;border:0;border-radius:8px;background:var(--bg);color:#fff}
-#costs button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
-#tell{min-height:48px;margin:0}
-@media(max-width:900px){#pick{grid-template-columns:repeat(6,minmax(0,1fr))}}
-</style>
 <section id="builder" aria-label="Créateur de deck"><div>
   <div class="row"><h2>Créer un deck</h2><span id="count" role="status"></span></div>
   <div id="pick"></div>
@@ -77,54 +140,6 @@ select,input{display:block;width:100%;min-height:44px;margin-top:4px;border:0;bo
   <div id="pool" tabindex="0" aria-label="Cartes disponibles"></div>
 </div></section>
 
-<style>
-main{display:grid;gap:14px;padding-bottom:28px}
-#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.4vw,16px)}
-.loc{display:grid;grid-template-rows:auto auto auto;gap:6px;background:var(--deep);border-radius:12px;padding:clamp(5px,1vw,10px)}
-.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.plate{border:0;text-align:center;background:var(--sun) radial-gradient(#f3a90055 22%,transparent 24%) 0 0/9px 9px;color:var(--ink);border-radius:8px;padding:4px 6px;display:grid;justify-items:center;align-content:center;min-height:104px;width:100%}
-.plate b{font:700 clamp(15px,2.2vw,20px)/1.05 "Barlow Condensed",sans-serif}
-.plate span{font:500 clamp(12px,1.5vw,14px)/1.15 Barlow,sans-serif}
-.plate i{font:400 clamp(17px,2.6vw,24px)/1.1 "Bowlby One",Impact,sans-serif;opacity:.5}
-.plate i.lead{opacity:1;color:#c3200b}.plate i.lead.me{color:#1026b8}
-.plate.shut{background:#3a4fd8;color:#fff}
-.c,.slot{aspect-ratio:1.3;border-radius:8px;border:0;padding:0;position:relative;overflow:hidden;width:100%}
-.slot{border:2px dashed #ffffff2e}
-.slot.can{border:0;background:var(--red);color:#fff;font:700 clamp(13px,1.7vw,16px)/1.1 "Barlow Condensed",sans-serif}
-.c{background:var(--paper);color:var(--ink);text-align:left}
-.c svg{position:absolute;inset:0 0 34% 0;width:100%;height:66%;background:var(--k)}
-.c .n{position:absolute;left:0;right:0;bottom:0;height:34%;display:grid;place-items:center;text-align:center;padding:0 3px;font:600 clamp(11px,1.45vw,15px)/1 "Barlow Condensed",sans-serif;overflow:hidden}
-.c .q,.c .p{position:absolute;top:3px;font:400 clamp(13px,1.8vw,19px)/1 "Bowlby One",Impact,sans-serif;padding:4px 5px;border-radius:7px;background:var(--ink);color:#fff}
-.c .q{left:3px;background:#1f35c7}.c .p{right:3px}
-.c .p.up{background:#0a7d3c}.c .p.down{background:#b3180a}
-.c.back{background:repeating-linear-gradient(45deg,#ff4b33 0 8px,#e63a23 8px 16px)}
-.c.wait{outline:3px dashed #fff;outline-offset:-3px}
-.c.sel{outline:4px solid #fff;outline-offset:-1px;z-index:1}
-.c.off{opacity:.55}.c.hush svg{filter:grayscale(1)}
-.c .tag{position:absolute;left:50%;bottom:35%;transform:translateX(-50%);background:#fff;color:#c3200b;font:700 13px/1 "Barlow Condensed",sans-serif;padding:3px 6px;border-radius:4px;white-space:nowrap}
-.c.hit{animation:hit .5s}@keyframes hit{30%{transform:scale(1.12)}}
-#say{min-height:30px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;font-size:17px;font-weight:600}
-#info{background:#fff;color:var(--ink);border-radius:10px;padding:10px 14px;min-height:78px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-#info div{flex:1 1 220px}#info h2{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin:0}#info p{margin:2px 0 0}
-#hand .c{aspect-ratio:1}
-#hand{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1vw,10px)}
-#go{display:flex;flex-wrap:wrap;gap:10px}#go .go{flex:1 1 180px;min-height:52px;font-size:18px}
-@media(max-width:560px){.c,.slot{aspect-ratio:.86}.side .c .n{font-size:11.5px;height:40%}.side .c svg{height:60%}.plate{min-height:112px}#hand{grid-template-columns:repeat(4,minmax(0,1fr))}.c .n{font-size:12px}#hand .c{aspect-ratio:1.1}#hand .c .n{font-size:14px}}
-@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.play{grid-column:1}aside{grid-column:2;grid-row:1}.c,.slot{aspect-ratio:1.62}#hand .c{aspect-ratio:1.15}}
-.play{display:grid;gap:10px}
-#over{border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:var(--sun);color:var(--ink)}#over[hidden]{display:none}
-#over.lost{background:var(--red);color:#fff}#over.even{background:#fff}
-#over strong{font:400 clamp(28px,6vw,44px)/1 "Bowlby One",Impact,sans-serif}#over p{margin:0;flex:1 1 220px;font-weight:600}
-.loc.won{box-shadow:0 0 0 4px var(--sun)}.loc.lost{box-shadow:0 0 0 4px var(--red)}.loc.gone{opacity:.45}
-.big.snap{background:var(--sun);color:var(--ink)}#flee.sure{background:#fff;color:#b3180a}
-.whose{grid-column:1/-1;margin:0;font-weight:600;color:var(--soft)}.whose b{color:var(--sun)}
-#hand2,.watch #snap,.watch #flee,.watch #undo,.nobet #snap,.nobet #flee,#auto,#fast{display:none}
-.watch #hand2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1vw,10px)}.watch #auto,.watch #fast{display:block}
-.watch #say,.watch #info,.watch #go{order:1}.watch #hand .c,.watch #hand2 .c{aspect-ratio:1.62}
-@media(max-width:560px){.watch #hand2{grid-template-columns:repeat(4,minmax(0,1fr))}.watch #hand .c,.watch #hand2 .c{aspect-ratio:1.5}.watch #hand .c .n,.watch #hand2 .c .n{font-size:12px;height:44%}.watch #hand .c svg,.watch #hand2 .c svg{height:56%}}
-.c.long .n,.watch .c.long .n{font-size:clamp(10px,1.15vw,12px)!important;line-height:.95}
-#stake em{font-style:normal;font-weight:500;color:var(--soft);margin-left:6px}
-</style>
 <main>
 <section class="play" aria-label="Plateau">
   <div id="over" role="status" hidden></div>
@@ -136,22 +151,6 @@ main{display:grid;gap:14px;padding-bottom:28px}
   <div id="go"><button class="big snap" id="snap">Snap</button><button class="big" id="flee">Fuir</button><button class="big" id="auto">Pause</button><button class="big" id="fast">Aller à la fin</button><button class="big" id="undo">Annuler mes coups</button><button class="big go" id="end">Fin du tour</button></div>
 </section>
 
-<style>
-aside{display:grid;gap:14px}
-aside section{background:var(--deep);border-radius:12px;padding:14px}
-aside h2{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px}
-#mind ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-#mind li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px}
-#mind h3{font:700 17px/1 "Barlow Condensed",sans-serif;color:var(--sun);margin:12px 0 6px}#mind h3:first-child{margin-top:0}
-#mind b{font:400 18px/1.2 "Bowlby One",Impact,sans-serif;color:var(--soft)}#mind li:first-child b{color:var(--sun)}
-#lost h3{font:700 17px/1 "Barlow Condensed",sans-serif;color:var(--sun);margin:12px 0 6px}#lost h3:first-child{margin-top:0}#lost p{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;font-size:15px}
-#lost button{min-height:34px;border:0;border-radius:6px;padding:0 9px;background:var(--bg);color:#fff;font-size:14px}
-#log{max-height:300px;overflow-y:auto;font-size:15px}#log h3{font:700 17px/1 "Barlow Condensed",sans-serif;color:var(--sun);margin:12px 0 4px}#log p{margin:2px 0}
-#log h3:first-child{margin-top:0}
-aside p{margin:0 0 8px}
-#copy,#keepit,#wipe{width:100%;margin-top:10px;background:var(--bg)}#kept{margin:10px 0 0;font-size:14px;white-space:pre-line}
-footer{padding-bottom:30px;color:var(--soft);font-size:14px}
-</style>
 <aside>
   <section><h2>Ce que pensait l'IA</h2><div id="mind"><p>Ses plans du tour s'affichent ici une fois joués, avec ses chances de gagner selon elle.</p></div></section>
   <section><h2>Cartes perdues</h2><div id="lost"></div></section>
@@ -171,7 +170,64 @@ footer{padding-bottom:30px;color:var(--soft);font-size:14px}
 const $=i=>document.getElementById(i), {CARDS,LOCS,DECKS,TRAINED}=window.DATA;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela',doomsday:'Doomsday (décembre 2026)',nimrod:'Nimrod Galactus',galacti:'Zombie Galacti',khonshu:'Défausse Khonshu',shaw:'Surfer Sebastian Shaw',darkhawk:'Darkhawk et rochers',widow:'Darkhawk Black Widow',batroc:'Move Batroc',stomper:'Move Hydra Stomper',merlin:'Merlin et sorts',bullseye:'Bullseye',scorpion:'Scorpion BND'};
-const KIND=t=>t.startsWith('Révélation')?'#ff8a3d':t.startsWith('Continu')?'#19b5a5':t.startsWith('Activation')?'#ff5fa2':t&&t!='jeton'?'#8d7bff':'#9fb0c9';
+/* ---- les étiquettes : chaque dessin vient de ce que fait la carte ----
+   fond = quand elle agit ; motif = son effet ; variantes, nombre d'éléments et deuxième encre = la carte elle-même */
+const INK={k:'#1c1a2e',w:'#f8f3e6',r:'#d93a22',y:'#f0b323',g:'#1d7458',b:'#2c5aa3',p:'#f3a9b3',s:'#cbbd9c'};
+const KIND=t=>INK[t.startsWith('Révélation')?'r':t.startsWith('Continu')?'g':t.startsWith('Activation')?'y':t&&t!=='jeton'?'b':'s'];
+const PAIRS={r:['yw','pk','wk','yk','pw'],g:['yw','pw','yk','wp','pk'],y:['rk','bk','wr','gk','rw'],b:['yw','pw','rw','yk','pk'],s:['rk','bk','gk','kr','wk']};
+const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const O=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const R=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const T=(a,s)=>`<g transform="rotate(${a} 60 40)">${s}</g>`;
+const arc=(r,f,w)=>`<path d="M${60-r} 62a${r} ${r} 0 0 1 ${2*r} 0" fill="none" stroke="${f}" stroke-width="${w}"/>`;
+/* a = encre principale, z = seconde, n = 2 à 6 selon le coût, r = hasard propre à la carte, h = puissance ramenée entre 0 et 1 */
+const MOTIFS={
+  sort:(a,z,n)=>P(`M60 6l7 24 24-10-14 20 14 20-24-10-7 24-7-24-24 10 14-20-14-20 24 10z`,a)+O(60,40,11,z)+O(65,37,9,a),
+  casse:(a,z,n,r)=>T(r()*90-45,P('M60 8a32 32 0 0 0-8 63l5-14-9-8 10-9-7-12 11-6z',a)+`<g transform="translate(9 3)">${P('M60 8a32 32 0 0 1-4 64l5-15-9-8 10-9-7-12 7-7z',z)}</g>`),
+  chute:(a,z,n,r)=>seq(n+1,i=>`<g transform="rotate(${-34+i*68/n} 60 96)">${R(47,16,26,40,i%2?z:a)}${O(60,30,5,i%2?a:z)}</g>`),
+  elan:(a,z,n,r)=>T([0,-28,28,180][Math.floor(r()*4)],seq(4,i=>`<path d="M${22+i*13} 12a28 28 0 0 0 0 56" fill="none" stroke="${i%2?a:z}" stroke-width="5"/>`)+O(76,40,24,a)+O(76,40,9,z)),
+  crocs:(a,z,n)=>seq(n+2,i=>{const w=108/(n+2),x=6+i*w;return P(`M${x} 0h${w}l${-w/2} ${i%2?66:44}z`,i%2?a:z)})+R(0,0,120,9,a),
+  soleil:(a,z,n)=>seq(12+n*2,i=>`<path d="M60 40L${60+80*Math.cos(i*Math.PI/(6+n))} ${40+80*Math.sin(i*Math.PI/(6+n))}" stroke="${z}" stroke-width="4.5"/>`)+O(60,40,23,a)+O(60,40,10,z),
+  pousse:(a,z,n,r,h)=>seq(n+1,i=>P(`M60 ${72-i*62/(n+1)-16}l${34-i*3} 22v-13l${-34+i*3}-22l${-34+i*3} 22v13z`,i%2?z:a)),
+  foule:(a,z,n,r)=>seq(3,j=>seq(5,i=>{const x=16+i*22,y=17+j*23,o=(i+j*2)%n===0;return o?O(x,y,9.5,z):P(`M${x-9} ${y+9}v-9a9 9 0 0 1 18 0v9z`,a)})),
+  double:(a,z,n,r)=>T(r()*60-30,(r()<.5?[40,78].map((x,i)=>O(x,40,26,i?z:a)):[42,74].map((x,i)=>R(x-22,17,44,44,i?z:a))).join('')+P('M59 25q10 15 0 31q-9-16 0-31z',INK.k)),
+  grille:(a,z,n)=>R(24,8,72,64,a)+seq(4,i=>R(33+i*15,16,8,48,z))+R(24,34,72,9,a),
+  ecu:(a,z,n,r)=>P('M28 10h64v30q0 24-32 36q-32-12-32-36z',a)+(n%2?P('M60 10h32v30q0 24-32 36z',z):P('M28 32h64v9q-1 6-4 11h-56q-3-5-4-11z',z)),
+  oeil:(a,z,n)=>P('M8 40q52-52 104 0q-52 52-104 0z',a)+O(60,40,20,z)+O(60,40,9,INK.k)+O(65,35,3.5,INK.w),
+  flamme:(a,z,n,r)=>P('M62 2q30 24 25 48q-4 24-27 26q-25-2-26-26q0-16 12-25q1 10 8 13q8-14 8-36z',a)+P('M62 34q14 14 11 26q-3 11-13 12q-12-1-12-13q1-8 6-11q1 5 4 6q4-8 4-20z',z),
+  aube:(a,z,n)=>arc(18,z,36)+arc(43,a,6)+arc(54,z,5)+R(0,62,120,18,a)+seq(3,i=>R(38+i*6,66+i*5,44-i*12,2.6,z)),
+  sablier:(a,z,n)=>P('M30 8h60q-2 22-26 32q24 10 26 32h-60q2-22 26-32q-24-10-26-32z',a)+P('M41 19h38q-5 11-19 17q-14-6-19-17zM60 50q15 7 20 22h-40q5-15 20-22z',z),
+  poids:(a,z,n)=>R(20,6,80,42,a)+R(34,17,52,20,z)+P('M60 48l22 26h-44z',z),
+  places:(a,z,n,r)=>{const k=Math.floor(r()*4);return seq(4,i=>R(27+i%2*35,7+(i>>1)*35,31,31,i===k?z:a))+O(42.5+k%2*35,22.5+(k>>1)*35,8,a)},
+  echange:(a,z,n,r)=>T(r()<.5?0:90,P('M10 22h62v-14l32 23-32 23v-14h-62z',a)+P('M110 58h-54v12l-30-20 30-20v12h54z',z)),
+  mont:(a,z,n,r,h)=>{const y=52-h*46;return O(88,22,13,z)+P(`M60 ${y}l54 ${80-y}h-108z`,a)+P(`M60 ${y}l54 ${80-y}h-46z`,z)+P(`M60 ${y}l13 ${(80-y)*.24}l-9 5-6-5-7 6-5-5z`,INK.w)},
+};
+/* du plus parlant au plus vague : le premier trouvé donne le motif */
+const READ=[['sort','sort'],['quickdraw','flamme'],['ressuscite','aube'],['detruit_adverses detruit_allies detruit_lieux aime_etre_detruit quand_detruite profite_des_destructions','casse'],
+['defausse_soi defausse_adverse aime_etre_defausse quand_defaussee profite_des_defausses','chute'],['se_deplace deplace_allies deplace_adverses aime_bouger quand_deplacee quand_autre_deplacee','elan'],
+['copie_texte repete_effets fusionne aime_les_revelations','double'],['retire_capacites bloque_un_lieu bloque_revelations augmente_couts_adverses','grille'],['protege remet_puissance','ecu'],
+['affaiblit_adverse punit_les_petits punit_les_gros punit_le_nombre','crocs'],['change_de_camp change_de_lieu','echange'],['donne_energie reduit_ses_couts cout_variable','flamme'],['pioche fouille_deck depend_du_deck_adverse retire_du_deck','oeil'],
+['ajoute_plateau ajoute_main encombre_adverse aime_jouer_beaucoup pose_depuis_main','foule'],['prochaine_carte depend_du_tour_suivant fin_de_tour fin_de_partie debut_de_tour','sablier'],['aime_les_cartes_cheres puissance_main_deck','poids'],
+['puissance_allies puissance_lieu aime_les_continus','soleil'],['depend_du_placement si_adversaire_joue_ici','places'],['puissance_soi quand_renforcee','pousse'],['sans_capacite grosse_carte_nue jeton','mont']].map(([t,m])=>[t.split(' '),m]);
+const PRESS=new Map;
+function burst(d){
+  if(PRESS.has(d))return PRESS.get(d);
+  const [,text,cost,pw,key,,tags='']=CARDS[d],has=new Set(tags.split(' ')),r=rnd(Math.imul([...key].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261),1));
+  const g=Object.keys(INK).find(k=>INK[k]===KIND(text)),pair=PAIRS[g][Math.floor(r()*5)],a=INK[pair[0]],z=INK[pair[1]];
+  const m=MOTIFS[(READ.find(([t])=>t.some(x=>has.has(x)))||[0,'oeil'])[1]],n=Math.max(2,Math.min(6,cost)),t=Math.floor(r()*5),dark='#1c1a2e2b';
+  const back=t===0?seq(9,i=>R(i*14,0,7,80,dark)):t===1?seq(8,i=>R(0,i*11,120,4,dark)):t===2?seq(5,j=>seq(8,i=>O(8+i*15,8+j*16,2.6,dark))):t===3?P('M0 80L120 0V80z',dark):seq(5,i=>`<path d="M-4 ${12+i*16}q8-9 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0" fill="none" stroke="${dark}" stroke-width="4"/>`);
+  const s=`<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${back}<g class="o">${m(a,z,n,r,Math.max(0,Math.min(1,pw/16)))}</g></svg>`;
+  PRESS.set(d,s);return s}
+/* le paysage d'un lieu, ton sur ton */
+function land(k){
+  const r=rnd(k*7919+3),t='#35315a',u='#2a2746',x=20+r()*80,m=k%5;
+  const far=O(x,18+r()*14,9+r()*9,t);
+  const near=m===0?P(`M0 80V52l22-20 20 18 26-32 24 28 28-18V80z`,u):m===1?seq(9,i=>{const h=18+r()*36;return R(i*14,80-h,11,h,i%2?u:t)}):m===2?seq(4,i=>`<path d="M-10 ${44+i*11}q17-12 35 0t35 0t35 0t35 0" fill="none" stroke="${i%2?u:t}" stroke-width="5"/>`):m===3?P('M0 80V60q30-26 60-6t60-10V80z',t)+P('M0 80V70q36-20 70-4t50-6V80z',u):seq(5,i=>P(`M${4+i*24} 80V${46+r()*12}a9 9 0 0 1 18 0V80z`,i%2?t:u));
+  return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${far}${near}</svg>`}
+/* une allumette : neuve, allumée ou brûlée */
+const match=s=>`<svg viewBox="0 0 16 60" aria-hidden="true">${s===2?`<path d="M8 58L8 34Q8 24 11 18" fill="none" stroke="currentColor" stroke-width="3.6"/>${O(11,17,3.4,'currentColor')}`:R(6.2,20,3.6,38,INK.w)+(s?P('M8 0q7 9 6 16q-1 7-6 7t-6-7q0-6 4-8q2-3 2-8z','#d93a22')+P('M8 10q4 5 3 8q-1 3-3 3t-3-3q0-4 3-8z',INK.y):O(8,19,4.6,'#c92f1b'))}</svg>`;
 const store={get(k){try{return JSON.parse(localStorage.getItem('duel-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('duel-'+k,JSON.stringify(v))}catch{}}};
 
 /* ---- moteur et IA, dans un fil à part ---- */
@@ -204,10 +260,6 @@ const N=p=>watching()?'Joueur '+(p+1):p?who[1]==='ia'?"L'IA":'Le bot':'Toi';
 const locName=s=>s.replace(/@(\d+)@/g,(_,i)=>LOCS[i][0]);
 
 /* ---- dessin ---- */
-function burst(id){                       // un emblème différent par carte
-  const h=(id*2654435761)>>>0,n=5+h%9,r=.35+(h>>>8)%40/100,a=(h>>>16)%60,p=[];
-  for(let i=0;i<n*2;i++){const t=(i*180/n+a)*Math.PI/180,q=i%2?26*r:26;p.push((50+q*Math.cos(t)).toFixed(1)+','+(33+q*Math.sin(t)).toFixed(1))}
-  return `<svg viewBox="0 0 100 66" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon points="${p}" fill="#fff" opacity=".9"/><circle cx="50" cy="33" r="${4+(h>>>4)%8}" fill="var(--k)"/></svg>`}
 function card(c,where){
   if(c.h)return '<div class="c back" role="img" aria-label="Carte cachée"></div>';
   const [name,text,,pw]=CARDS[c.d],cls=['c'],held=where[0]==='h';if(name.length>18)cls.push('long');
@@ -225,14 +277,14 @@ function draw(){
   if(!view)return;
   const v=view;
   document.body.classList.toggle('watch',watching());document.body.classList.toggle('nobet',!betting());
-  const turn=`<span>Tour <b>${Math.min(v.turn,v.last)}/${v.last}</b></span>`;
+  const now=Math.min(v.turn,v.last),turn=`<div id="turns" role="img" aria-label="Tour ${now} sur ${v.last}">${seq(v.last,i=>match(i+1<now||v.done?2:i+1===now?1:0))}</div><span>Tour <b>${now}</b> sur ${v.last}</span>`;
   $('stat').innerHTML=watching()?turn+`<span>Énergie <b>${v.energy}</b> et <b>${v.energy2}</b></span>`:turn+`<span>Énergie <b>${v.energy}</b></span><span>${N(1)} : <b>${v.oppHand}</b> en main${v.snapped[1]?', a snappé':''}</span>`+(betting()?`<span id="stake">Mise <b>${v.cubes}</b>${next(v)}</span><span>Ton total <b>${signed(store.get('cubes')||0)}</b></span>`:'');
   $('board').innerHTML=v.locs.map((l,i)=>{
     const [n,t]=LOCS[l.k],opp=l.b[1].map(c=>card(c,'opp')),me=l.b[0].map(c=>card(c,'me')),a=target(i);
     while(opp.length<4)opp.unshift('<div class="slot"></div>');
     if(a!=null&&me.length<4)me.push(`<button class="slot can" data-a="${a}">${sel.to?'Poser ici':'Déplacer ici'}</button>`);
     while(me.length<4)me.push('<div class="slot"></div>');
-    return `<div class="loc${v.done&&v.fled<0?l.lead>0?' won':l.lead<0?' lost':'':''}${GONE===l.k?' gone':''}"><div class="side">${opp.join('')}</div><button class="plate ${l.k?'':'shut'}" data-l="${i}"><i class="${l.lead<0?'lead':''}" aria-label="${N(1)}">${l.pw[1]}</i><b>${esc(n)}</b><span>${esc(t)}</span><i class="me ${l.lead>0?'lead':''}" aria-label="${N(0)}">${l.pw[0]}</i></button><div class="side">${me.join('')}</div></div>`}).join('');
+    return `<div class="loc${v.done&&v.fled<0?l.lead>0?' won':l.lead<0?' lost':'':''}${GONE===l.k?' gone':''}"><div class="side">${opp.join('')}</div><button class="plate ${l.k?'':'shut'}" data-l="${i}">${l.k?land(l.k):''}<i class="${l.lead<0?'lead':''}" aria-label="${N(1)}">${l.pw[1]}</i><b>${esc(n)}</b><span>${esc(t)}</span><i class="me ${l.lead>0?'lead':''}" aria-label="${N(0)}">${l.pw[0]}</i></button><div class="side">${me.join('')}</div></div>`}).join('');
   const whose=p=>watching()?`<p class="whose">${N(p)} : <b>${WHO[who[p]]}</b>, ${esc(names[p])}</p>`:'';
   $('hand').innerHTML=whose(0)+v.hand.map(c=>card(c,'hand')).join('');$('hand').setAttribute('aria-label',watching()?'Main du joueur 1':'Ta main');
   $('hand2').innerHTML=v.hand2?whose(1)+v.hand2.map(c=>card(c,'hand2')).join(''):'';
@@ -251,10 +303,10 @@ function drawOver(){                       // la fin de partie, en grand
   if(was)setTimeout(()=>o.scrollIntoView({block:'nearest'}),60);   // une fois la page redessinée
   const w=v.winner,n=[1,-1].map(s=>v.locs.filter(l=>l.lead===s).length),sum=[0,1].map(p=>v.locs.reduce((t,l)=>t+l.pw[p],0));
   const last=n[0]!==n[1]?`Lieux gagnés : ${n[0]} contre ${n[1]}.`:`Autant de lieux chacun (${n[0]}). Puissance totale : ${sum[0]} contre ${sum[1]}.`;
-  if(watching()){o.className=w<0?'even':'';o.innerHTML=`<strong>${w<0?'Égalité':`Joueur ${w+1} gagne`}</strong><p>${w<0?'':`${WHO[who[w]]}, ${esc(names[w])}. `}${w===1&&n[0]!==n[1]?`Lieux gagnés : ${n[1]} contre ${n[0]}.`:w===1?`Autant de lieux chacun (${n[0]}). Puissance totale : ${sum[1]} contre ${sum[0]}.`:last}</p><button class="big" id="again">Relancer</button>`;return}
+  if(watching()){o.className=w<0?'even':'';o.innerHTML=`${match(w<0?0:1)}<strong>${w<0?'Égalité':`Joueur ${w+1} gagne`}</strong><p>${w<0?'':`${WHO[who[w]]}, ${esc(names[w])}. `}${w===1&&n[0]!==n[1]?`Lieux gagnés : ${n[1]} contre ${n[0]}.`:w===1?`Autant de lieux chacun (${n[0]}). Puissance totale : ${sum[1]} contre ${sum[0]}.`:last}</p><button class="big" id="again">Relancer</button>`;return}
   o.className=w===0?'':w===1?'lost':'even';
   const why=v.fled===1?'L\'IA a fui.':v.fled===0?'Tu as fui.':n[0]!==n[1]?`Lieux gagnés : toi ${n[0]}, ${N(1).toLowerCase().replace('ia','IA')} ${n[1]}.`:`Autant de lieux chacun (${n[0]}). Puissance totale : toi ${sum[0]}, ${N(1).toLowerCase().replace('ia','IA')} ${sum[1]}.`;
-  o.innerHTML=`<strong>${w===0?'Gagné !':w===1?'Perdu':'Égalité'}</strong><p>${why}${betting()?`<br>${w===0?'+':w===1?'−':''}${w<0?'Aucun cube échangé.':cubesWord(v.cubes)+'.'}`:''}</p><button class="big" id="again">Rejouer</button>`}
+  o.innerHTML=`${match(w===0?1:w===1?2:0)}<strong>${w===0?'Gagné !':w===1?'Perdu':'Égalité'}</strong><p>${why}${betting()?`<br>${w===0?'+':w===1?'−':''}${w<0?'Aucun cube échangé.':cubesWord(v.cubes)+'.'}`:''}</p><button class="big" id="again">Rejouer</button>`}
 function info(c,l){
   let h='';
   if(l!=null){const [n,t]=LOCS[view.locs[l].k];h=`<div><h2>${esc(n)}</h2><p>${esc(t)}</p></div>`}
@@ -262,7 +314,7 @@ function info(c,l){
     if(c.t!==c.d)x.push('Texte copié de '+CARDS[c.t][0]+' : '+CARDS[c.t][1]);
     if(c.s)x.push('Capacité retirée.');if(c.used)x.push('Déjà activée.');
     if(c.c!==cost||c.p!==pw)x.push(`À l'origine : coût ${cost}, puissance ${pw}.`);
-    h=`<div><h2>${esc(n)} · coût ${c.c}, puissance ${c.p}</h2><p>${esc(t&&t!=='jeton'?t:'Sans capacité')}</p>${x.map(s=>`<p>${esc(s)}</p>`).join('')}</div>${c.act&&!busy&&!watching()?`<button class="big go" data-a="${c.act}">Activer</button>`:''}`}
+    $('info').style.setProperty('--k',KIND(t));h=`${burst(c.d)}<div><h2>${esc(n)}</h2><p>Coût ${c.c}, puissance ${c.p}</p><p>${esc(t&&t!=='jeton'?t:'Sans capacité')}</p>${x.map(s=>`<p>${esc(s)}</p>`).join('')}</div>${c.act&&!busy&&!watching()?`<button class="big go" data-a="${c.act}">Activer</button>`:''}`}
   else if(watching())h='<div><p>Touche une carte ou un lieu pour lire son effet. Chaque joueur choisit son tour sans voir le jeu de l\'autre.</p></div>';
   else h='<div><p>Touche une carte de ta main, puis « Poser ici ». Touche une carte ou un lieu pour lire son effet.</p></div>';
   $('info').innerHTML=h}
@@ -429,7 +481,7 @@ async function replay(list){               // sert aussi à reprendre une partie
 document.addEventListener('click',e=>{
   if(e.target.id!=='flee')calm();
   const b=e.target.closest('[data-a],[data-u],[data-l],[data-d]');if(!b||!view)return;
-  if(b.dataset.d){const [n,t,c,p]=CARDS[b.dataset.d];sel=null;draw();$('info').innerHTML=`<div><h2>${esc(n)} · coût ${c}, puissance ${p}</h2><p>${esc(t&&t!=='jeton'?t:'Sans capacité')}</p></div>`;$('info').scrollIntoView({block:'nearest'});return}
+  if(b.dataset.d){const [n,t,c,p]=CARDS[b.dataset.d];sel=null;draw();$('info').style.setProperty('--k',KIND(t));$('info').innerHTML=`${burst(+b.dataset.d)}<div><h2>${esc(n)}</h2><p>Coût ${c}, puissance ${p}</p><p>${esc(t&&t!=='jeton'?t:'Sans capacité')}</p></div>`;$('info').scrollIntoView({block:'nearest'});return}
   if(b.dataset.a){if(!busy)play(+b.dataset.a);return}
   if(b.dataset.l){sel=null;draw();info(null,+b.dataset.l);return}
   const c=all().find(c=>c.u===+b.dataset.u);if(!c)return;

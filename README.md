@@ -105,6 +105,9 @@ règle (−0,28 ±0,26, 1 000 parties, 16 decks avec cartes changées). La page 
 Sur la page, chaque côté a son deck et son joueur : toi (à gauche seulement), l'IA avec réflexion ou un bot. Sans toi, la partie
 se regarde, avec pause, tour par tour ou saut à la fin. Chaque joueur choisit son tour sans voir ce que l'autre pose.
 
+Le dessin de chaque carte est calculé à partir de ses étiquettes (`MOTIFS` et `READ` dans `web/index.html`) : une carte nouvelle a donc
+son illustration sans rien faire. Polices : Sofia Sans et Sofia Sans Extra Condensed (licence OFL, `web/fonts`).
+
 `web/build.sh` compile le moteur et le modèle v7 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
 serveur local, par exemple `python -m http.server -d web/dist`). Tout tourne dans la page. L'IA n'y connaît pas le deck
 adverse.
