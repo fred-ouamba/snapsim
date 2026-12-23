@@ -21,7 +21,11 @@ def ref_obs(g, p, snap=True):
     e.g = g
     return e.obs(p)
 
+SEEN = set()            # cartes vues en jeu et lieux révélés
+
 def check(a, b, log):
+    SEEN.update(c.d.key for c in a.allies(0) + a.allies(1))
+    SEEN.update("lieu " + x.key for x, o in zip(a.locs, a.open) if o)
     x, y = flat(a.state()), b.state()
     if x != y:
         names = ["général", "main 0", "main 1", "deck 0", "deck 1", "défausse 0", "défausse 1"] + \
@@ -62,13 +66,12 @@ def test_same_tables():
     assert snapsim.DRAFT_LOCS == DRAFT
 
 def test_all_cards():
-    rng, seen, locs = Rng(1), set(), set()
+    rng = Rng(1)
+    SEEN.clear()
     for s in range(N):
-        g = play(rng.sample(POOL, 12), rng.sample(POOL, 12), s, rng, obs=s % 4 == 0)
-        seen |= {c.d.key for c in g.allies(0) + g.allies(1)}
-        locs |= {x.key for x in g.locs}
+        play(rng.sample(POOL, 12), rng.sample(POOL, 12), s, rng, obs=s % 4 == 0)
     if N >= 400:
-        assert seen == set(pysnap.CARDS) and set(DRAFT) <= locs
+        assert not (set(POOL) | {"lieu " + x for x in DRAFT}) - SEEN
 
 def test_big_combos():
     """Énergie illimitée : beaucoup d'effets se croisent dans le même tour."""
