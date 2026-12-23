@@ -60,9 +60,20 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
 - Warrior Falls : si toutes les cartes sont à égalité, aucune n'est détruite. *(retour de jeu)*
 - The Sandbar : les cartes créées coûtent 1 de plus (max 6). Baxter Building : +4. The Big House : rien à 4 ou plus. Crimson
   Cosmos : rien à 3 ou moins. Fisk Tower : -4 au lieu de détruire. Monster Island : monstre à 10. Subterranea : 4 rochers.
+- Debrii : rochers seulement de son côté. *(confirmé en jeu)*
 - Baron Zemo : la carte recrutée fait sa Révélation. *(retour de jeu)*
 - Moonstone : copie les effets Continu, mais pas la protection personnelle de Colossus. *(simplification)*
 - Werewolf By Night : gagne +2 seulement s'il se déplace vraiment. *(confirmé en jeu)*
+
+## Sorts
+- Un sort n'a pas de puissance. Il est banni après son propre effet, mais avant tout ce qui réagit aux cartes jouées, qui le
+  compte quand même comme une carte jouée. *(sourcé, notes de patch officielles du 4 mars 2025)*
+- Il lui faut une place libre sur le lieu. Les lieux qui agissent sur la carte jouée (Luke's Bar, Cloning Vats...) ne font rien,
+  puisqu'il n'est plus là. *(choix)*
+- Merlin : une des 3 incantations au hasard, après la pioche du début de tour. *(choix)* Prowler : 2 outils différents. *(choix)*
+- Omniversal Presence : +1 à tous tes Merlin en jeu. *(choix)*
+- Widow's Bite bloque toute pioche, y compris Cable. *(choix)* L'IA sait que la carte est dans la main adverse.
+- Batroc et Scream : seuls comptent les déplacements de cartes révélées. *(simplification)*
 
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*

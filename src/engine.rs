@@ -81,6 +81,10 @@ impl Card {
     pub fn has(&self, r: u32) -> bool {
         !self.silenced && rules(self.t) & r != 0
     }
+    /// Sort : pas de puissance, banni juste après son effet.
+    pub fn skill(&self) -> bool {
+        rules(self.d) & rule::SKILL != 0
+    }
     pub fn is_ongoing(&self) -> bool {
         !self.silenced && DEFS[self.t as usize].ongoing
     }
@@ -126,6 +130,7 @@ pub struct Game {
     pub cloak: (i32, i32),
     pub moved_turn: i32,
     pub discard_count: [i64; 2],
+    pub moved_count: [i64; 2],
     pub destroyed_count: i64,
     pub destroyed_power: i64,
     pub fuel: i32,
@@ -167,7 +172,7 @@ impl Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
             open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
-            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
@@ -223,8 +228,11 @@ impl Game {
         (self.cards.len() - 1) as Id
     }
 
+    pub fn can_draw(&self, p: usize) -> bool {
+        self.hand[p].len() < MAX_HAND && !self.hand[p].iter().any(|&c| self.c(c).has(rule::NO_DRAW))
+    }
     pub fn draw(&mut self, p: usize) {
-        if self.deck[p].is_empty() || self.hand[p].len() >= MAX_HAND {
+        if self.deck[p].is_empty() || !self.can_draw(p) {
             return;
         }
         let mut i = self.deck[p].len() - 1;
@@ -246,7 +254,8 @@ impl Game {
     pub fn surge(&mut self, p: usize) {
         if let Some(&t) = self.deck[p].last() {
             let x = self.m(t);
-            (x.cost_mod, x.perm, x.surged) = (x.cost_mod - 1, x.perm + 1, true)
+            (x.cost_mod, x.surged) = (x.cost_mod - 1, true);
+            self.gain(t, 1)
         }
     }
     /// Prend le texte t et joue sa Révélation. Profondeur limitée : des copies peuvent se copier entre elles.
@@ -597,13 +606,31 @@ impl Game {
         if v < 0 && (self.c(c).has(rule::NO_REDUCE) || (self.front(c) && self.shielded(self.c(c).p()))) {
             return;
         }
-        let x = self.m(c);
-        x.perm = (x.perm + v).clamp(-CAP, CAP);
-        let shown = x.revealed && x.loc >= 0;
-        self.dirty = true;
-        if self.trace.is_some() && shown && v != 0 {
+        let old = self.c(c).perm;
+        self.gain(c, v);
+        let x = self.c(c);
+        let v = x.perm - old;
+        if self.trace.is_some() && x.revealed && x.loc >= 0 && v != 0 {
             self.say(format!("{} : {v:+}", self.name(c)))
         }
+    }
+    /// Change la puissance de base, où que soit la carte. Les sorts n'en ont pas.
+    pub fn gain(&mut self, c: Id, v: i64) {
+        let x = self.m(c);
+        if !x.skill() {
+            let more = if v > 0 && x.has(rule::EMPOWERED) { 2 } else { 0 };
+            x.perm = (x.perm + v + more).clamp(-CAP, CAP);
+            self.dirty = true
+        }
+    }
+    pub fn transform(&mut self, c: Id, d: u16) {
+        if self.trace.is_some() {
+            self.say(format!("{} devient {}", self.name(c), DEFS[d as usize].name))
+        }
+        let (cost, power) = (DEFS[d as usize].cost, DEFS[d as usize].power);
+        let x = self.m(c);
+        (x.d, x.t, x.perm, x.base, x.cost_mod, x.silenced) = (d, d, power, cost, 0, false);
+        self.dirty = true
     }
 
     /// Destruction simultanée, puis déclencheurs dans l'ordre. Renvoie les cartes détruites.
@@ -668,6 +695,7 @@ impl Game {
             self.say(format!("{} se déplace vers @{}@", if x.revealed || x.owner == 0 { self.name(c) } else { "Une carte cachée" }, self.locs[l]))
         }
         self.moved_turn = self.turn;
+        self.moved_count[x.p()] += 1;
         if x.revealed {
             if !x.silenced {
                 self.on_move(c, x.l())
@@ -679,8 +707,13 @@ impl Game {
                     }
                 }
             }
+            for &o in self.in_play().iter() {
+                if o != c && !self.c(o).silenced && self.on_board(o) && self.on_board(c) {
+                    self.on_any_move(o, c)
+                }
+            }
         }
-        if self.open[l] && self.on_board(c) {
+        if self.c(c).loc == l as i8 && self.open[l] && self.on_board(c) {
             self.loc_arrival(l, c)
         }
         true
@@ -720,6 +753,20 @@ impl Game {
     }
 
     pub fn trigger_reveal(&mut self, c: Id) {
+        self.trigger(c);
+        if self.c(c).skill() && self.on_board(c) {
+            self.dispel(c) // après son effet, avant ce qui réagit aux cartes jouées
+        }
+    }
+    /// Un sort est banni une fois lancé.
+    fn dispel(&mut self, c: Id) {
+        self.remove(c);
+        if self.trace.is_some() {
+            let x = *self.c(c);
+            self.lost[x.p()].push((x.d, true))
+        }
+    }
+    fn trigger(&mut self, c: Id) {
         let x = *self.c(c);
         if !DEFS[x.t as usize].on_reveal || x.silenced || self.has_rule(x.l(), rule::NO_REVEAL) {
             return;
@@ -783,6 +830,11 @@ impl Game {
                 self.deck[p].sort_by_key(|&c| rules(cards[c as usize].d) & rule::DRAW_TURN_2 != 0)
             }
             self.draw(p)
+        }
+        for &c in self.in_play().iter() {
+            if !self.c(c).silenced {
+                self.on_start_turn(c)
+            }
         }
         self.dirty = true;
     }
@@ -979,6 +1031,11 @@ impl Game {
                 self.snap_view();
             }
         }
+        for &c in self.in_play().iter() {
+            if self.c(c).skill() {
+                self.dispel(c) // posé sans être révélé (ressuscité, par exemple)
+            }
+        }
         for l in 0..3 {
             if self.open[l] {
                 self.loc_end_turn(l)
@@ -1060,10 +1117,12 @@ impl Game {
             g.board[l][o].remove_val(c);
             g.m(c).loc = -1
         }
-        let n = g.hand[o].len() + played.len();
-        let mut pool: Vec<Id> = g.hand[o].iter().chain(played.iter()).chain(g.deck[o].iter()).copied().collect();
+        // p sait que Widow's Bite est là
+        let known: Vec<Id> = g.hand[o].iter().chain(played.iter()).copied().filter(|&c| g.c(c).d == k::WIDOWSBITE).collect();
+        let n = g.hand[o].len() + played.len() - known.len();
+        let mut pool: Vec<Id> = g.hand[o].iter().chain(played.iter()).chain(g.deck[o].iter()).copied().filter(|c| !known.contains(c)).collect();
         g.rng.shuffle(&mut pool);
-        g.hand[o] = pool[..n].iter().copied().collect();
+        g.hand[o] = known.iter().chain(pool[..n].iter()).copied().collect();
         g.deck[o] = pool[n..].to_vec();
         g.staged[o].clear();
         g.energy[o] = g.turn as i64;

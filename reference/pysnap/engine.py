@@ -30,6 +30,11 @@ class Card:
         return max(0, self.base + self.cost_mod)
 
     @property
+    def skill(self):
+        """Sort : pas de puissance, banni juste après son effet."""
+        return "skill" in self.d.rules
+
+    @property
     def is_ongoing(self):
         return self.t.is_ongoing and not self.silenced
 
@@ -96,7 +101,7 @@ class Game:
         self.next_fx = [[], []]
         self.flags = {}
         self.moved_turn = -9
-        self.discard_count = [0, 0]
+        self.discard_count, self.moved_count = [0, 0], [0, 0]
         self.destroyed_count = self.destroyed_power = 0
         self.fuel = MAX_REVEALS
         self.priority = self.rng.randrange(2)
@@ -125,9 +130,12 @@ class Game:
         x.created = True
         return x
 
+    def can_draw(self, p):
+        return len(self.hand[p]) < MAX_HAND and not any(c.has("no_draw") for c in self.hand[p])
+
     def draw(self, p):
         d = self.deck[p]
-        if not d or len(self.hand[p]) >= MAX_HAND:
+        if not d or not self.can_draw(p):
             return
         i = len(d) - 1
         if self.turn < 2:
@@ -144,7 +152,8 @@ class Game:
     def surge(self, p):
         if self.deck[p]:
             x = self.deck[p][-1]
-            x.cost_mod, x.perm, x.surged = x.cost_mod - 1, x.perm + 1, True
+            x.cost_mod, x.surged = x.cost_mod - 1, True
+            self.gain(x, 1)
 
     def run_text(self, c, t):
         """Prend le texte t et joue sa Révélation. Profondeur limitée : des copies peuvent se copier entre elles."""
@@ -349,7 +358,17 @@ class Game:
     def buff(self, c, v):
         if v < 0 and (c.has("no_reduce") or (c.loc >= 0 and c in self.board[c.loc][c.owner][:2] and self.shield(c.owner))):
             return
-        c.perm = max(-CAP, min(CAP, c.perm + v))
+        self.gain(c, v)
+
+    def gain(self, c, v):
+        """Change la puissance de base, où que soit la carte. Les sorts n'en ont pas."""
+        if not c.skill:
+            c.perm = max(-CAP, min(CAP, c.perm + v + 2 * (v > 0 and c.has("empowered"))))
+            self.dirty = True
+
+    def transform(self, c, key):
+        c.d = c.t = CARDS[key]
+        c.perm, c.base, c.cost_mod, c.silenced = c.d.power, c.d.cost, 0, False
         self.dirty = True
 
     def destroy(self, targets):
@@ -391,6 +410,7 @@ class Game:
         if quiet:
             return True
         self.moved_turn = self.turn
+        self.moved_count[c.owner] += 1
         if c.revealed:
             if c.t.on_move and not c.silenced:
                 c.t.on_move(self, c, src)
@@ -398,7 +418,10 @@ class Game:
                 for o in self.revealed(l, p):
                     if o is not c and o.t.on_arrival and not o.silenced:
                         o.t.on_arrival(self, o, c)
-        if self.open[l] and self.locs[l].on_arrival and self.on_board(c):
+            for o in self.in_play():
+                if o is not c and o.t.on_any_move and not o.silenced and self.on_board(o) and self.on_board(c):
+                    o.t.on_any_move(self, o, c)
+        if c.loc == l and self.open[l] and self.locs[l].on_arrival and self.on_board(c):
             self.locs[l].on_arrival(self, l, c)
         return True
 
@@ -437,6 +460,11 @@ class Game:
         self.set_location(l, self.rng.choice([k for k in DRAFT if k not in used]))
 
     def trigger_reveal(self, c):
+        self._trigger(c)
+        if c.skill and self.on_board(c):                # un sort est banni après son effet, avant ce qui réagit aux cartes jouées
+            self.remove(c)
+
+    def _trigger(self, c):
         if not c.t.on_reveal or c.silenced or self.has_rule(c.loc, "no_reveal_here"):
             return
         # Wong, ses copies et Kamar-Taj s'additionnent : 1 -> 2 fois, 2 -> 4, 3 -> 6. Le nombre est fixé ici :
@@ -478,6 +506,9 @@ class Game:
             if self.turn == 2:
                 self.deck[p].sort(key=lambda c: "draw_turn_2" in c.d.rules)
             self.draw(p)
+        for c in self.in_play():
+            if c.t.start_turn and not c.silenced:
+                c.t.start_turn(self, c)
         self.dirty = True
 
     def _move_targets(self, c):
@@ -607,6 +638,9 @@ class Game:
                         c.t.on_activate(self, c)
                 elif self.move(c, to):
                     c.moved = True
+        for c in self.in_play():                        # un sort posé sans être révélé (ressuscité, par exemple)
+            if c.skill:
+                self.remove(c)
         for l in range(3):                              # fin de tour : lieux d'abord...
             if self.open[l] and self.locs[l].end_turn:
                 self.locs[l].end_turn(self, l)
@@ -656,7 +690,7 @@ class Game:
         g.played_here = [x[:] for x in self.played_here]
         g.flags = dict(self.flags)
         for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn", "unspent",
-                  "discard_count"):
+                  "discard_count", "moved_count"):
             setattr(g, k, getattr(self, k)[:])
         g.rng = Rng(seed)
         if seed is None:
@@ -673,10 +707,11 @@ class Game:
         for c in played:
             g.board[c.loc][o].remove(c)
             c.loc = -1
-        pool = g.hand[o] + played + g.deck[o]
-        n = len(g.hand[o]) + len(played)
+        known = [c for c in g.hand[o] + played if c.d.key == "widowsbite"]      # p sait qu'elle est là
+        pool = [c for c in g.hand[o] + played + g.deck[o] if c not in known]
+        n = len(g.hand[o]) + len(played) - len(known)
         g.rng.shuffle(pool)
-        g.hand[o], g.deck[o], g.staged[o] = pool[:n], pool[n:], []
+        g.hand[o], g.deck[o], g.staged[o] = known + pool[:n], pool[n:], []
         g.energy[o], g.passed[o] = g.turn, False
         top = g.deck[p][-1].cost if g.deck[p] and any(c.t.key == "monstro" for c in g.hand[p]) else None
         g.rng.shuffle(g.deck[p])

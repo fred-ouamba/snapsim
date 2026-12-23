@@ -1,6 +1,6 @@
 # snapsim : un simulateur façon Marvel Snap pour entraîner une IA
 
-Moteur en Rust, utilisable depuis Python. 201 cartes jouables + 14 jetons, 69 lieux, 16 decks de 12.
+Moteur en Rust, utilisable depuis Python. 211 cartes jouables + 21 jetons, 69 lieux, 16 decks de 12.
 Projet de fan, sans lien avec Marvel ni Second Dinner.
 
 ## Installer
@@ -123,7 +123,7 @@ Ces améliorations sont dans la réflexion en Rust (`src/search.rs`), pas encore
 - `tests/test_parity.py` : joue les mêmes parties sur les deux moteurs et compare tout après chaque coup
 
 ## Étiquettes d'effet
-Chaque carte de `cards.json` a des étiquettes (`tags`, 72 en tout) : quand l'effet se produit et ce qu'il fait. Le vecteur
+Chaque carte de `cards.json` a des étiquettes (`tags`, 75 en tout) : quand l'effet se produit et ce qu'il fait. Le vecteur
 d'une carte = ce qui lui est propre + la somme de ses étiquettes, donc une carte nouvelle ne part pas de zéro.
 `tests/test_tags.py` vérifie que les étiquettes collent au code. À l'entraînement, `--hide-ids 0.15` cache l'identité de
 15 % des cartes à chaque collecte, pour forcer le modèle à apprendre ce que valent les étiquettes.
@@ -139,7 +139,7 @@ Effet pas encore prouvé : appliquées après coup à v2, elles ne font pas mieu
 4. `pip install . && PARITY_GAMES=3000 python -m pytest -q`. Si les deux versions diffèrent, le test montre où.
 
 ## Limites connues
-- Stats : les 201 cartes jouables et 2 jetons ont été recoupés le 23 décembre 2026 (voir `stats_source`). Les 12 autres jetons
+- Stats : les 211 cartes jouables et 10 jetons ont été recoupés le 23 décembre 2026 (voir `stats_source`). Les autres jetons
   viennent de sources plus anciennes ou de mémoire. Tout se corrige dans le JSON, sans toucher au code.
 - Les deux moteurs partagent la même lecture des règles : la comparaison détecte les bugs, pas une règle mal comprise.
 - Les cartes récentes manquent : sur 11 decks classés relevés en décembre 2026, 29 des 86 cartes différentes sont codées.

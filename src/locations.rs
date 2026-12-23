@@ -1,6 +1,6 @@
 //! Lieux. Pour en ajouter un : une ligne à la fin de `locs!`, puis un bras dans la ou les fonctions concernées.
 use crate::cards::{k, rule};
-use crate::engine::{Card, Game, Id, MAX_HAND};
+use crate::engine::{Card, Game, Id};
 use crate::util::List;
 use std::sync::LazyLock;
 
@@ -169,7 +169,7 @@ impl Game {
             }
             HELLS_KITCHEN => {
                 let pool: Vec<Id> = self.deck[p].iter().copied().filter(|&c| self.c(c).base == 1).collect();
-                if !pool.is_empty() && self.hand[p].len() < MAX_HAND {
+                if !pool.is_empty() && self.can_draw(p) {
                     let c = self.rng.choice(&pool);
                     self.deck[p].retain(|&x| x != c);
                     self.hand[p].push(c);
@@ -187,7 +187,7 @@ impl Game {
             }
             EMBASSY => {
                 for i in 0..self.hand[p].len() {
-                    self.m(self.hand[p][i]).perm += 2
+                    self.gain(self.hand[p][i], 2)
                 }
             }
             SUBTERRANEA => self.shuffle_in(k::ROCK, p, 4),
@@ -225,7 +225,9 @@ impl Game {
             }
             CLONING_VATS => self.create_in_hand(x.d, x.p()),
             QUANTUM_REALM => {
-                self.m(c).perm = 2;
+                if !self.c(c).skill() {
+                    self.m(c).perm = 2
+                }
                 self.dirty = true
             }
             BAR_SINISTER => {

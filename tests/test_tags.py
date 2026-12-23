@@ -8,7 +8,7 @@ from snapsim import CARDS, TAGS, TAG_MATRIX
 RULES = [       # motif dans le code -> au moins une de ces étiquettes
     (r"g\.destroy\(", "detruit_allies detruit_adverses"), (r"g\.discard\(", "defausse_soi defausse_adverse"),
     (r"g\.move(_random)?\(", "deplace_allies deplace_adverses se_deplace"), (r"g\.draw\(", "pioche"),
-    (r"g\.spawn\(", "ajoute_plateau"), (r"_from_hand\(", "pose_depuis_main"), (r"quick", "quickdraw"), (r"create_in_hand|g\.to_hand\(", "ajoute_main aime_etre_detruit aime_etre_defausse"),
+    (r"g\.spawn\(", "ajoute_plateau"), (r"_from_hand\(", "pose_depuis_main"), (r"quick", "quickdraw"), (r"create_in_hand\((?!.widow)|g\.to_hand\(", "ajoute_main aime_etre_detruit aime_etre_defausse"),
     (r"next_energy", "donne_energie"), (r"set_location|random_location", "change_de_lieu"),
     (r"silenced(, x\.silenced)? = (x\.t, )?True", "retire_capacites"), (r"switch_side", "change_de_camp"),
     (r"shuffle_in", "encombre_adverse"), (r"c\.t = x\.t|c\.t, x\.silenced = x\.t|run_text", "copie_texte"),

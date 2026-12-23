@@ -150,7 +150,7 @@ def _sokovia(g, l, p):
 
 def _kitchen(g, l, p):
     pool = [c for c in g.deck[p] if c.base == 1]
-    if pool and len(g.hand[p]) < 7:
+    if pool and g.can_draw(p):
         c = g.rng.choice(pool)
         g.deck[p].remove(c)
         g.hand[p].append(c)
@@ -165,7 +165,7 @@ def _random_hand(cost=None):
 
 def _embassy(g, l, p):
     for c in g.hand[p]:
-        c.perm += 2
+        g.gain(c, 2)
 
 def _superflow(g, l):
     for p in (0, 1):
@@ -180,7 +180,8 @@ def _vats(g, l, c):
     g.to_hand(g.fresh_copy(c, c.owner))
 
 def _quantum(g, l, c):
-    c.perm = 2
+    if not c.skill:
+        c.perm = 2
     g.dirty = True
 
 def _flooding(g, l):

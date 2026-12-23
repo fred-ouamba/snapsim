@@ -561,7 +561,7 @@ window.DATA={
 ],
 [
 "Debrii",
-"Révélation : un rocher sur chaque autre lieu, des deux côtés",
+"Révélation : un rocher de ton côté sur chaque autre lieu",
 3,
 7,
 "debrii",
@@ -1627,7 +1627,7 @@ window.DATA={
 "DoomBot 2099",
 "Continu : +1 à tes autres DoomBots et Doctor Doom",
 4,
-2,
+0,
 "doombot2099",
 1
 ],
@@ -1726,6 +1726,142 @@ window.DATA={
 9,
 "ozymandias",
 0
+],
+[
+"Merlin",
+"Début de tour : ajoute une incantation au hasard à ta main",
+2,
+2,
+"merlin",
+0
+],
+[
+"Sebastian Shaw",
+"Où qu'il soit, gagne +2 de plus à chaque fois qu'il gagne de la puissance",
+3,
+5,
+"sebastianshaw",
+0
+],
+[
+"Scorn",
+"Défaussé : revient en main avec +2, et +2 à une de tes cartes en jeu",
+1,
+2,
+"scorn",
+0
+],
+[
+"Proxima Midnight",
+"Défaussé : arrive sur ton lieu le plus faible qui a de la place",
+4,
+7,
+"proximamidnight",
+0
+],
+[
+"Scream",
+"Une fois par tour, quand une carte adverse se déplace : lui vole 2",
+2,
+1,
+"scream",
+0
+],
+[
+"Terrax",
+"Révélation : pour chaque lieu, un rocher dans le deck de celui qui y perd",
+3,
+4,
+"terrax",
+0
+],
+[
+"Black Widow",
+"Activation : ajoute Widow's Bite à la main adverse, qui ne peut plus piocher",
+3,
+3,
+"blackwidow",
+0
+],
+[
+"Prowler",
+"Révélation : ajoute 2 outils à ta main. Ils coûtent 0 si une carte s'est déplacée au tour précédent",
+3,
+4,
+"prowler",
+0
+],
+[
+"Batroc the Leaper",
+"Une fois par tour, quand une carte se déplace : la suit et gagne +2",
+1,
+2,
+"batroc",
+0
+],
+[
+"Hydra Stomper",
+"Continu : +1 par déplacement de tes cartes dans la partie",
+3,
+3,
+"hydrastomper",
+0
+],
+[
+"Omniversal Presence",
+"Révélation : remplace ce lieu par un autre, et +1 à Merlin. Sort",
+1,
+0,
+"omniversal",
+1
+],
+[
+"Once And Future",
+"Révélation : remet ta carte la plus faible ici dans ton deck, +2 énergie au tour suivant. Sort",
+1,
+0,
+"onceandfuture",
+1
+],
+[
+"Polymorph",
+"Révélation : transforme ta carte la plus faible ici en une carte qui coûte 1 de plus. Sort",
+1,
+0,
+"polymorph",
+1
+],
+[
+"Flight Harness",
+"Révélation : +1 à ta carte la plus forte ici, puis la déplace à droite. Sort",
+1,
+0,
+"flightharness",
+1
+],
+[
+"Remote Mines",
+"Révélation : -2 aux 2 cartes adverses les plus fortes ici. Sort",
+1,
+0,
+"remotemines",
+1
+],
+[
+"Vibro-Shock Gauntlets",
+"Révélation : +2 à ta carte la plus forte ici, +1 énergie au tour suivant. Sort",
+1,
+0,
+"vibroshock",
+1
+],
+[
+"Widow's Bite",
+"Tant que cette carte est dans ta main, tu ne pioches plus",
+0,
+-1,
+"widowsbite",
+1
 ]
 ],
 "LOCS": [

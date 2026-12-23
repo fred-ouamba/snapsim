@@ -233,7 +233,7 @@ def test_fuzz_all_cards_and_clone():
             assert all(c.owner == p and c.loc == l for l in range(3) for p in (0, 1) for c in g.board[l][p])
             seen_cards |= {c.d.key for c in g.allies(0) + g.allies(1)}
             seen_locs |= {x.key for x, o in zip(g.locs, g.open) if o}
-    assert seen_cards == set(CARDS) and set(DRAFT) <= seen_locs
+    assert seen_cards == {k for k, c in CARDS.items() if "skill" not in c.rules} and set(DRAFT) <= seen_locs
 
 def test_greedy_beats_random():
     wins = sum(play_game(DECKS["ongoing"], DECKS["ongoing"], GreedyAgent(s), RandomAgent(s), s).winner == 0
@@ -773,3 +773,88 @@ def test_werewolf_sasquatch_ozymandias(g):
     assert g.cost(s) == 3
     put(g, "ozymandias", 0, 2); r, e = put(g, "rock", 0, 0), put(g, "rock", 1, 0)
     assert g.power(r) == 3 and g.power(e) == 0
+
+
+# ===================== sorts, déplacements, défausse =====================
+def test_debrii_only_on_own_side(g):
+    play(g, ("debrii", 0, 1))
+    assert keys(g, 0) == keys(g, 2) == ["rock"] and not g.board[0][1] and not g.board[2][1]
+
+def test_merlin_adds_an_incantation_each_turn(g):
+    put(g, "merlin"); g.hand = [[], []]; g.deck[0] = []
+    g.start_turn(); g.start_turn()
+    assert len(g.hand[0]) == 2 and all(c.skill and c.created and c.cost == 1 for c in g.hand[0]) and not any(c.skill for c in g.hand[1])
+
+def test_skills_are_banished_before_reactions(g):
+    b, a = put(g, "bishop", 0, 1), put(g, "angela")
+    g.set_location(0, "lukes_bar")
+    n = g.discard_count[0], g.destroyed_count
+    s = play(g, ("vibroshock", 0, 0))
+    assert keys(g) == ["angela"] and s not in g.hand[0] and (g.discard_count[0], g.destroyed_count) == n
+    assert b.perm == b.d.power + 1 and a.perm == a.d.power + 2 + 1 and g.next_energy[0] == 1
+
+def test_skills_repeat_with_wong_and_have_no_power(g):
+    w = put(g, "wong"); k, = hand(g, 0, "remotemines")
+    g.buff(k, 5); assert k.perm == 0
+    a, b, c = put(g, "thing", 1), put(g, "cyclops", 1), put(g, "wasp", 1)
+    play(g, ("remotemines", 0, 0))
+    assert (a.perm, b.perm, c.perm) == (a.d.power - 4, b.d.power - 4, 1) and keys(g) == ["wong"]
+
+def test_incantations(g):
+    m, w = put(g, "merlin"), put(g, "wasp")
+    play(g, ("omniversal", 0, 0))
+    assert g.locs[0].key != "ruins" and m.perm >= 2 and "omniversal" not in keys(g)
+    g.set_location(0, "ruins"); w.perm = 1; m.perm = 9; n = len(g.deck[0]); g.next_energy[0] = 0
+    play(g, ("onceandfuture", 0, 0))
+    assert w in g.deck[0] and len(g.deck[0]) == n + 1 and g.next_energy[0] == 2 and w.loc == -1
+    play(g, ("polymorph", 0, 0))
+    assert len(keys(g)) == 1 and m.d.key != "merlin" and m.base == 3 and m.perm == m.d.power
+    g.next_energy[0] = 0
+    play(g, ("onceandfuture", 0, 2))
+    assert g.next_energy[0] == 0                                    # aucune carte à remettre : pas d'énergie
+
+def test_flight_harness_and_prowler(g):
+    a, b = put(g, "wasp"), put(g, "thing")
+    play(g, ("flightharness", 0, 0))
+    assert b.loc == 1 and b.perm == b.d.power + 1 and a.loc == 0
+    g.hand[0] = []; g.moved_turn = -9
+    play(g, ("prowler", 0, 0)); assert [c.cost for c in g.hand[0]] == [1, 1] and len({c.d.key for c in g.hand[0]}) == 2
+    g.hand[0] = []; g.moved_turn = g.turn - 1
+    play(g, ("prowler", 0, 0)); assert [c.cost for c in g.hand[0]] == [0, 0]
+
+def test_shaw_everywhere(g):
+    s, = hand(g, 0, "sebastianshaw")
+    play(g, ("nakia", 0, 0)); assert s.perm == 5 + 1 + 2
+    g.hand[0] = []; g.deck[0] = [s]
+    play(g, ("okoye", 0, 0)); assert s.perm == 8 + 3
+    t = put(g, "sebastianshaw", 0, 1); g.buff(t, -1); assert t.perm == 4
+    g.buff(t, 2); assert t.perm == 8
+
+def test_scorn_and_proxima(g):
+    s, x = hand(g, 0, "scorn", "proximamidnight"); w = put(g, "wasp", 0, 1); put(g, "thing", 0, 2)
+    g.discard(0, [s]); assert s in g.hand[0] and s.perm == 4 and w.perm + g.board[2][0][0].perm == 1 + g.board[2][0][0].d.power + 2
+    g.discard(0, [x]); assert x.loc == 0 and x.revealed and x not in g.discarded[0]
+
+def test_scream_and_batroc_once_per_turn(g):
+    s, b = put(g, "scream", 0, 2), put(g, "batroc", 0, 2)
+    a, c = put(g, "thing", 1, 0), put(g, "cyclops", 1, 0)
+    g.move(a, 1); g.move(c, 1)
+    assert a.perm == a.d.power - 2 and c.perm == c.d.power and s.perm == 3 and b.loc == 1 and b.perm == 4
+    g.turn += 1; g.move(c, 0); assert b.loc == 0 and b.perm == 6 and s.perm == 5
+    k = put(g, "colossus", 1, 2); g.turn += 1
+    assert not g.move(k, 0) and b.loc == 0
+
+def test_hydra_terrax_widow(g):
+    h, w = put(g, "hydrastomper", 0, 1), put(g, "wasp")
+    g.move(w, 2); g.move(w, 0); g.move(put(g, "wasp", 1), 1)
+    assert g.power(h) == 3 + 2
+    put(g, "thing", 1, 2); n = len(g.deck[0]), len(g.deck[1])
+    h2 = g.margin(0, 0), g.margin(1, 0), g.margin(2, 0); assert h2[0] > 0 > h2[2] and h2[1] > 0
+    play(g, ("terrax", 0, 1))
+    assert (len(g.deck[0]), len(g.deck[1])) == (n[0] + 1, n[1] + 2)
+    g.hand[1] = []; b = put(g, "blackwidow", 0, 0); b.t.on_activate(g, b)
+    assert [c.d.key for c in g.hand[1]] == ["widowsbite"]
+    g.draw(1); assert len(g.hand[1]) == 1
+    for i in range(20):
+        assert any(c.d.key == "widowsbite" for c in g.determinize(0, i).hand[1])
+    g.hand[1] = []; g.draw(1); assert len(g.hand[1]) == 1
