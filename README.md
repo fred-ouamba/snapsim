@@ -131,6 +131,36 @@ Ces améliorations sont dans la réflexion en Rust (`src/search.rs`), pas encore
 - `reference/pysnap` : le même moteur en Python, lent mais lisible
 - `tests/test_parity.py` : joue les mêmes parties sur les deux moteurs et compare tout après chaque coup
 
+## Score d'un deck
+`deck_score.py` estime le taux de victoire moyen d'un deck quand v7 joue des deux côtés, sans réflexion. Le champ de référence :
+un adversaire sur deux est un des 25 decks connus, l'autre un des 3 400 decks variés (modifiés, cohérents, au hasard).
+
+    python deck_score.py score destroy          # ou 12 cartes : le score, et ce qui le tire vers le haut ou le bas
+    python deck_score.py classement             # les 25 decks connus
+    python deck_score.py ameliorer destroy      # les échanges d'une carte à essayer
+
+Aucun paramètre par carte : 98 poids sur la courbe de coût, la puissance, les étiquettes portées par 3 cartes ou plus et 14 synergies.
+Une carte ajoutée à `cards.json` a donc un score tout de suite. Appris sur 753 664 parties. Erreur moyenne en points, et corrélation r
+entre taux prédit et mesuré (le bruit des parties limite r à 0,95 sur les decks et 0,93 sur les cartes) :
+
+| Modèle | poids | decks jamais vus | 20 cartes jamais vues |
+|---|---|---|---|
+| taux constant | 0 | 8,2 | 7,2 |
+| coûts + puissance | 11 | 8,1 (r 0,21) | 6,8 (r 0,32) |
+| étiquettes + coûts | 66 | 7,8 (r 0,34) | 6,1 (r 0,55) |
+| + puissance | 70 | 7,8 (r 0,35) | 6,1 (r 0,57) |
+| + synergies | 84 | 7,0 (r 0,53) | 5,7 (r 0,62) |
+| + racine des synergies (livré) | 98 | 6,7 (r 0,58) | 5,7 (r 0,63) |
+| repère non livré : un effet par carte | 315 | 6,1 (r 0,66) | 5,1 (r 0,72) |
+
+- Limite principale : un vrai deck que le score n'a pas appris est sous-estimé de 13 points en moyenne (25 decks connus, r 0,45).
+  Le score trie des decks à la louche ; pour un verdict, il faut faire jouer des parties.
+- Avec réflexion des deux côtés (4 500 parties, 60 decks), le taux mesuré suit de près celui sans réflexion (r 0,94) ; le score y fait r 0,63.
+- `ameliorer` est trop optimiste. Sur 9 échanges proposés pour 3 decks, le score annonçait +7,4 points en moyenne, les parties ont
+  donné +1,5 (9 échanges au hasard : −4,7). Mesuré sur une version du score presque identique, avant le regroupement de 3 synergies.
+- C'est la force du deck entre les mains de cette IA et avec les règles de ce simulateur, pas son taux dans le vrai jeu.
+- Tout refaire : `parties`, puis `apprendre`, `reflexion`, `evaluer` et `echanges`.
+
 ## Étiquettes d'effet
 Chaque carte de `cards.json` a des étiquettes (`tags`, 75 en tout) : quand l'effet se produit et ce qu'il fait. Le vecteur
 d'une carte = ce qui lui est propre + la somme de ses étiquettes, donc une carte nouvelle ne part pas de zéro.
