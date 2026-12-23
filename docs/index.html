@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
 <meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 239 cartes, ou on regarde l'IA et des bots s'affronter, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Tout est dessiné comme des étiquettes de boîtes d'allumettes, en quelques encres sur une table bleu pétrole, et le motif de chaque carte vient de son effet. Un bouton copie la partie pour signaler une règle fausse.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="fonts.css">
 <style>
 :root{--ink:#14161c;--paper:#f6f3ea;--red:#e0391f;--sun:#f3b51f;--leaf:#13795a;--thin:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;
@@ -23,7 +25,7 @@ main,header,footer{max-width:1280px;margin:auto;padding:0 16px}
 select,input{display:block;width:100%;min-height:46px;margin-top:3px;border:0;border-radius:10px;padding:0 12px;background:var(--field);color:var(--text)}
 
 header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 26px;align-items:center;padding-top:16px;padding-bottom:12px}
-h1{font-size:clamp(34px,5vw,52px);margin-right:auto}
+h1{font-size:clamp(34px,5vw,52px);margin-right:auto;white-space:nowrap}h1 svg{height:.98em;width:auto;margin-left:.02em;vertical-align:baseline;overflow:visible}
 #stat{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:2px 18px}#setup{grid-column:1/-1}
 #stat b{font:900 26px/1 var(--thin)}#stake em{font-style:normal;margin-left:6px}
 #turns{display:flex;align-items:center;gap:8px}#turns svg{height:44px;width:auto;display:block}
@@ -116,7 +118,7 @@ footer{padding-bottom:30px;font-size:15px}
 </head>
 <body>
 <header>
-  <h1>Duel contre l'IA</h1>
+  <h1 aria-label="Duel contre l'IA"><span aria-hidden="true">Duel contre l'I<svg viewBox="10 0 44 58"><path d="M13.5 58L30 24M50.5 58L34 24" stroke="currentColor" stroke-width="8.5"/><path d="M33 0C45 11 46 19 44 26Q41 35 32 35T20 26Q18 17 26 11Q27 17 30 18Q34 12 33 0Z" fill="#e0391f"/><path d="M33 16Q39 22 37 27Q36 31 32 31T27 27Q27 23 29 21Q30 24 31 24Q33 21 33 16Z" fill="#f3b51f"/></svg></span></h1>
   <div id="stat"></div>
   <button class="big" id="menu" aria-expanded="false" aria-controls="setup">Nouvelle partie</button>
   <div id="setup">
