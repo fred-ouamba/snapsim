@@ -7,7 +7,7 @@ from snapsim import DECKS, POOL, VecEnv
 def pick(o, rng):
     return np.array([rng.choice(np.flatnonzero(m)) for m in o["mask"]])
 
-@pytest.mark.parametrize("opponent", ["self", "random", "greedy"])
+@pytest.mark.parametrize("opponent", ["self", "random", "greedy", "planner", "finisher", "self:0.5,planner:0.3,finisher:0.2"])
 @pytest.mark.parametrize("snap", [False, True])
 def test_runs(opponent, snap):
     env, rng = VecEnv(32, list(DECKS.values()), snap=snap, seed=1, opponent=opponent), np.random.default_rng(0)

@@ -39,6 +39,7 @@ pub mod rule {
     pub const OPENING_HAND: u32 = 1 << 13;
     pub const DRAW_TURN_2: u32 = 1 << 14;
     pub const INVERTED: u32 = 1 << 15;
+    pub const SHIELD_FRONT: u32 = 1 << 16; // les 2 premières places de chaque lieu ne perdent pas de puissance
 }
 
 #[inline]
@@ -58,6 +59,7 @@ pub fn rules(t: u16) -> u32 {
         k::VISION => MOVE_ALWAYS,
         k::QUICKSILVER => OPENING_HAND,
         k::DOMINO => DRAW_TURN_2,
+        k::LUKECAGE => SHIELD_FRONT,
         _ => 0,
     }
 }
@@ -504,6 +506,33 @@ impl Game {
             }
             k::KORG => self.shuffle_in(k::ROCK, o, 1),
             k::ROCKSLIDE => self.shuffle_in(k::ROCK, o, 2),
+            k::NICOMINORU => self.next_fx[p].push((x.t, self.turn as i64)),
+            k::CASSANDRANOVA => {
+                let mut n = 0;
+                for i in 0..self.deck[o].len() {
+                    let y = self.m(self.deck[o][i]);
+                    if !y.has(rule::NO_REDUCE) {
+                        y.perm -= 1;
+                        n += 1
+                    }
+                }
+                self.buff(c, n)
+            }
+            k::JANEFOSTER => {
+                let mut zero = vec![];
+                for t in self.deck[p].clone() {
+                    if self.cost(t) == 0 {
+                        zero.push(t)
+                    }
+                }
+                for t in zero {
+                    if self.hand[p].len() < MAX_HAND {
+                        self.deck[p].retain(|&y| y != t);
+                        self.hand[p].push(t)
+                    }
+                }
+                self.dirty = true
+            }
             // copie de texte
             k::MYSTIQUE => {
                 if let Some(t) = self.last_played[p].filter(|&t| self.c(t).is_ongoing()) {
@@ -585,7 +614,7 @@ impl Game {
         }
     }
     /// Juste après sa Révélation.
-    pub fn next_after(&mut self, key: u16, c: Id, _v: i64) {
+    pub fn next_after(&mut self, key: u16, c: Id, v: i64) {
         let (p, l) = (self.c(c).p(), self.c(c).l());
         match key {
             k::IRONFIST => {
@@ -599,6 +628,33 @@ impl Game {
                     self.move_to(c, l + 1);
                 }
             }
+            k::NICOMINORU => match v {
+                1 => {
+                    let x = self.m(c);
+                    let y = Card::new(k::DEMON, p);
+                    (x.d, x.t, x.perm, x.base, x.cost_mod, x.silenced) = (y.d, y.t, y.perm, y.base, 0, false);
+                    self.dirty = true
+                }
+                2 => {
+                    self.destroy(&[c]);
+                    self.draw(p);
+                    self.draw(p)
+                }
+                3 if l < 2 => {
+                    self.move_to(c, l + 1);
+                }
+                4 => self.buff(c, 2),
+                5 => self.random_location(l),
+                6 => self.create_in_hand(self.c(c).d, p),
+                7 => {
+                    for &a in self.allies(p).iter() {
+                        if self.c(a).t == k::NICOMINORU {
+                            self.buff(a, self.c(a).perm)
+                        }
+                    }
+                }
+                _ => {}
+            },
             k::LOCKJAW => {
                 // Professor X : rien n'entre ni ne sort
                 if !self.deck[p].is_empty() && !self.has_rule(l, rule::LOCK) {
@@ -762,12 +818,18 @@ impl Game {
     pub fn cost_fn(&self, x: &Card) -> i64 {
         match x.t {
             k::DEATH => -self.destroyed_count,
+            k::SHEHULK => -self.unspent[x.p()],
             k::MILES if self.moved_turn == self.turn - 1 => 1 - x.base,
             _ => 0,
         }
     }
     pub fn cost_aura(&self, t: u16, x: &Card, v: i64) -> i64 {
-        v - (v > 1 && (t == k::SERA || x.created)) as i64
+        let ok = match t {
+            k::SERA => true,
+            k::RAVONNA => x.perm <= 1,
+            _ => x.created, // Quinjet
+        };
+        v - (v > 1 && ok) as i64
     }
     pub fn card_can_play(&self, x: &Card) -> bool {
         match x.t {
@@ -837,6 +899,10 @@ impl Game {
                         self.acc(a, 1)
                     }
                 }
+            }
+            k::GORR => {
+                let n = self.in_play().iter().filter(|&&a| !self.c(a).silenced && DEFS[self.c(a).t as usize].on_reveal).count();
+                self.acc(c, 2 * n as i64)
             }
             k::MORBIUS => self.acc(c, 2 * self.discard_count[p]),
             k::PATRIOT => {

@@ -173,6 +173,15 @@ impl PyGame {
         s
     }
 }
+/// "self", "greedy"... ou un mélange pondéré : "self:0.7,planner:0.2,finisher:0.1".
+fn parse_mix(s: &str) -> PyResult<Mix> {
+    let v: Option<Mix> = s.split(',').map(|x| {
+        let (k, w) = x.split_once(':').unwrap_or((x, "1"));
+        Some((Opponent::parse(k.trim())?, w.trim().parse().ok().filter(|w: &f64| *w >= 0.0)?))
+    }).collect();
+    v.filter(|v| v.iter().map(|x| x.1).sum::<f64>() > 0.0)
+        .ok_or_else(|| PyValueError::new_err("opponent : self, random, greedy, planner, finisher, ou un mélange comme self:0.7,planner:0.3"))
+}
 fn check_player(p: usize) -> PyResult<()> {
     if p > 1 { Err(PyValueError::new_err("joueur 0 ou 1")) } else { Ok(()) }
 }
@@ -182,7 +191,7 @@ struct VecEnv {
     envs: Vec<Env>,
     pool: Vec<Vec<u16>>,
     snap: bool,
-    opp: Opponent,
+    mix: Mix,
     threads: rayon::ThreadPool,
     buf: Buf,
 }
@@ -199,16 +208,16 @@ impl VecEnv {
         for d in &pool {
             Game::new([d, d], 0, None).map_err(PyValueError::new_err)?;
         }
-        let opp = match opponent {
-            "self" => Opponent::SelfPlay,
-            "greedy" => Opponent::Greedy,
-            "random" => Opponent::Random,
-            _ => return Err(PyValueError::new_err("opponent : self, greedy ou random")),
-        };
+        let mix = parse_mix(opponent)?;
         let threads = rayon::ThreadPoolBuilder::new().num_threads(threads).build().map_err(|e| PyValueError::new_err(e.to_string()))?;
         let mut r = Rng(seed);
-        let envs = (0..n).map(|_| Env::new(&pool, r.next(), opp)).collect();
-        Ok(VecEnv { envs, pool, snap, opp, threads, buf: Buf::new(n) })
+        let envs = (0..n).map(|_| Env::new(&pool, r.next(), &mix)).collect();
+        Ok(VecEnv { envs, pool, snap, mix, threads, buf: Buf::new(n) })
+    }
+    /// Change les adversaires des prochaines parties, par exemple "self:0.7,planner:0.3".
+    fn set_opponent(&mut self, opponent: &str) -> PyResult<()> {
+        self.mix = parse_mix(opponent)?;
+        Ok(())
     }
     /// Observations actuelles, sans rien changer.
     fn observe<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
@@ -346,17 +355,17 @@ impl VecEnv {
     fn run(&mut self, actions: Option<&[i64]>) -> (Vec<f32>, Vec<bool>) {
         let n = self.envs.len();
         let (mut rew, mut done) = (vec![0f32; n * 2], vec![false; n]);
-        let (pool, snap, opp) = (&self.pool, self.snap, self.opp);
+        let (pool, snap, mix) = (&self.pool, self.snap, &self.mix);
         let mut rows = self.buf.rows();
         let envs = &mut self.envs;
         self.threads.install(|| {
             envs.par_iter_mut().zip(rows.par_iter_mut()).zip(rew.par_chunks_mut(2)).zip(done.par_iter_mut()).enumerate().with_min_len(16)
                 .for_each(|(i, (((e, o), r), d))| {
                     if let Some(a) = actions {
-                        if e.step(a[i] as usize, opp) {
+                        if e.step(a[i] as usize) {
                             r.copy_from_slice(&e.rewards(snap));
                             *d = true;
-                            e.reset(pool, opp)
+                            e.reset(pool, mix)
                         }
                     }
                     observe(&mut e.g, e.player, snap, o)
@@ -369,6 +378,7 @@ impl VecEnv {
         let player: Vec<i64> = self.envs.iter().map(|e| e.player as i64).collect();
         let decks: Vec<i64> = self.envs.iter().flat_map(|e| e.decks.map(|x| x as i64)).collect();
         d.set_item("player", PyArray1::from_vec(py, player))?;
+        d.set_item("bot", PyArray1::from_vec(py, self.envs.iter().map(|e| e.opp != Opponent::SelfPlay).collect()))?;
         d.set_item("decks", PyArray1::from_vec(py, decks).reshape([n, 2])?)?;
         d.set_item("reward", PyArray1::from_vec(py, rew).reshape([n, 2])?)?;
         d.set_item("done", PyArray1::from_vec(py, done))?;
@@ -392,10 +402,11 @@ impl Brain {
         let (l, v) = self.net.eval(&mut g.g, p, true, true);
         Ok((l.to_vec(), v))
     }
-    /// Victoires, défaites et nuls contre le bot glouton. known vide : l'IA connaît la liste adverse ; sinon elle devine.
-    #[pyo3(signature = (decks, known, n, plans=16, worlds=16, rollouts=1, seed=0))]
+    /// Victoires, défaites et nuls contre un bot. known vide : l'IA connaît la liste adverse ; sinon elle devine.
+    #[pyo3(signature = (decks, known, n, plans=16, worlds=16, rollouts=1, seed=0, bot="greedy"))]
     #[allow(clippy::too_many_arguments)]
-    fn versus_greedy(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, rollouts: usize, seed: u64) -> PyResult<[u64; 3]> {
+    fn versus(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, rollouts: usize, seed: u64, bot: &str) -> PyResult<[u64; 3]> {
+        let bot = Opponent::parse(bot).filter(|&o| o != Opponent::SelfPlay).ok_or_else(|| PyValueError::new_err("bot inconnu"))?;
         let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
         let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
         let b = crate::search::Budget { plans, worlds, rollouts, temp: 1.3 };
@@ -407,11 +418,7 @@ impl Brain {
             while !g.done {
                 let t = crate::search::think(&self.net, &g, me, b, (!known.is_empty()).then_some(&known[..]), r.next());
                 for &a in &t.plans[0].0 { g.act(me, a) }
-                let turn = g.turn;
-                while !g.done && g.turn == turn {
-                    let a = greedy_action(&mut g, 1 - me, &mut r);
-                    g.act(1 - me, a)
-                }
+                bot.turn(&mut g, 1 - me, &mut r)
             }
             match g.winner { Some(w) if w == me => 0, Some(_) => 1, None => 2 }
         }).collect());
@@ -419,13 +426,14 @@ impl Brain {
     }
 }
 
-/// Parties entre deux agents (« random » ou « greedy »), en parallèle : [victoires j0, j1, nuls].
+/// Parties entre deux bots (random, greedy, planner, finisher), en parallèle : [victoires j0, j1, nuls].
 #[pyfunction]
 #[pyo3(signature = (deck0, deck1, agent0, agent1, n, seed=0))]
 fn play_many(py: Python<'_>, deck0: Vec<String>, deck1: Vec<String>, agent0: &str, agent1: &str, n: u64, seed: u64) -> PyResult<[u64; 3]> {
     let (d0, d1) = (deck_index(&deck0)?, deck_index(&deck1)?);
     Game::new([&d0, &d1], 0, None).map_err(PyValueError::new_err)?;
-    let greedy = [agent0 == "greedy", agent1 == "greedy"];
+    let bot = |s: &str| Opponent::parse(s).filter(|&o| o != Opponent::SelfPlay).ok_or_else(|| PyValueError::new_err("bot inconnu"));
+    let bots = [bot(agent0)?, bot(agent1)?];
     Ok(py.detach(|| {
         (0..n).into_par_iter().map(|i| {
             let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
@@ -433,8 +441,7 @@ fn play_many(py: Python<'_>, deck0: Vec<String>, deck1: Vec<String>, agent0: &st
             let mut rng = [Rng(r.next()), Rng(r.next())];
             while !g.done {
                 let p = g.passed[0] as usize;
-                let a = if greedy[p] { greedy_action(&mut g, p, &mut rng[p]) } else { random_action(&mut g, p, &mut rng[p]) };
-                g.act(p, a)
+                bots[p].turn(&mut g, p, &mut rng[p])
             }
             let mut o = [0u64; 3];
             o[g.winner.unwrap_or(2)] = 1;

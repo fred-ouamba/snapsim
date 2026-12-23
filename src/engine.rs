@@ -111,6 +111,9 @@ pub struct Game {
     pub resolving: bool,
     pub played_here: [[i32; 2]; 3],
     pub played_last_turn: [i32; 2],
+    /// Énergie non dépensée au tour précédent (She-Hulk).
+    pub unspent: [i64; 2],
+    shield: [bool; 2],
     pub last_played: [Option<Id>; 2],
     pub next_fx: [Vec<(u16, i64)>; 2],
     pub sandman: i32,
@@ -154,7 +157,7 @@ impl Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
             open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
-            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], last_played: [None; 2],
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, done: false, winner: None, retreated: None, seq: 0,
@@ -349,6 +352,13 @@ impl Game {
     pub fn loc_is(&self, l: usize, key: u8) -> bool {
         self.open[l] && self.locs[l] == key
     }
+    fn front(&self, c: Id) -> bool {
+        let x = self.c(c);
+        x.loc >= 0 && self.board[x.l()][x.p()].iter().take(2).any(|&y| y == c)
+    }
+    fn shielded(&self, p: usize) -> bool {
+        (0..3).any(|l| self.side_rule(l, rule::SHIELD_FRONT, p))
+    }
     fn loc_mult(&self, l: usize) -> i64 {
         if self.open[l] { loc::ongoing_mult(self.locs[l]) } else { 1 }
     }
@@ -407,6 +417,7 @@ impl Game {
         self.side = [[0; 2]; 3];
         self.mult = [[1; 2]; 3];
         self.auras = Default::default();
+        self.shield = [self.shielded(0), self.shielded(1)];
         for l in 0..3 {
             for p in 0..2 {
                 for c in self.board[l][p] .iter() {
@@ -434,7 +445,7 @@ impl Game {
                     if x.t == k::CEREBRO {
                         late[n_late] = (c, n);
                         n_late += 1
-                    } else if (x.t == k::SERA || x.t == k::QUINJET) && n > 0 {
+                    } else if matches!(x.t, k::SERA | k::QUINJET | k::RAVONNA) && n > 0 {
                         self.aura_n[p][self.auras[p].len()] = n as u8;
                         self.auras[p].push(c)
                     }
@@ -455,7 +466,7 @@ impl Game {
     /// Bonus continu, depuis `ongoing` seulement.
     #[inline]
     pub fn acc(&mut self, c: Id, v: i64) {
-        if v < 0 && self.c(c).has(rule::NO_REDUCE) {
+        if v < 0 && (self.c(c).has(rule::NO_REDUCE) || (self.shield[self.c(c).p()] && self.front(c))) {
             return;
         }
         self.m(c).add += v
@@ -495,10 +506,10 @@ impl Game {
 
     // ================= effets =================
     pub fn buff(&mut self, c: Id, v: i64) {
-        let x = self.m(c);
-        if v < 0 && x.has(rule::NO_REDUCE) {
+        if v < 0 && (self.c(c).has(rule::NO_REDUCE) || (self.front(c) && self.shielded(self.c(c).p()))) {
             return;
         }
+        let x = self.m(c);
         x.perm = (x.perm + v).clamp(-CAP, CAP);
         let shown = x.revealed && x.loc >= 0;
         self.dirty = true;
@@ -873,6 +884,7 @@ impl Game {
             self.played_last_turn[p] = self.played_cards(p).len() as i32;
             self.staged[p].clear()
         }
+        self.unspent = self.energy;
         self.resolving = false;
         self.dirty = true;
         self.snap_view();

@@ -11,6 +11,15 @@ from pysnap.env import SnapEnv
 from pysnap.agents import RandomAgent, GreedyAgent, play_game
 
 
+# Stats figées : ces tests vérifient les règles, pas l'équilibrage du moment (qui vit dans cards.json).
+FROZEN = {"wolverine": (2, 2), "deathlok": (3, 5), "mrfantastic": (3, 2), "enchantress": (4, 5), "odin": (6, 8), "kazar": (4, 4), "bluemarvel": (5, 3), "mistyknight": (1, 2), "shocker": (2, 3), "cyclops": (3, 4), "thing": (4, 6), "hulk": (6, 12), "greengoblin": (3, -3), "groot": (3, 4), "hazmat": (2, 2), "mrsinister": (2, 2), "mystique": (3, 0), "nightcrawler": (1, 2), "patriot": (3, 1), "rockslide": (3, 3), "rogue": (3, 2), "scorpion": (2, 2), "wolfsbane": (3, 1), "absorbingman": (4, 4)}
+
+@pytest.fixture(autouse=True)
+def frozen_stats(monkeypatch):
+    for k, (cost, power) in FROZEN.items():
+        monkeypatch.setattr(CARDS[k], "cost", cost)
+        monkeypatch.setattr(CARDS[k], "power", power)
+
 @pytest.fixture
 def g():
     x = Game(DECKS["destroy"], DECKS["ongoing"], 0, ["ruins"] * 3)
@@ -501,3 +510,45 @@ def test_text_prefix_matches_hooks():
     for c in CARDS.values():
         assert c.text.startswith("Révélation") == bool(c.on_reveal), c.key
         assert c.text.startswith("Activation") == bool(c.on_activate), c.key
+
+
+# ===================== decks classiques =====================
+def test_nico_spells(g):
+    for turn, check in ((1, lambda h, c: c.d.key == "demon" and c.perm == 6),
+                        (3, lambda h, c: c.loc == 1),
+                        (4, lambda h, c: c.perm == 3),
+                        (6, lambda h, c: h.hand[0][-1].d.key == "wasp")):
+        h = g.clone()
+        h.turn = turn
+        play(h, ("nicominoru", 0, 0), ("wasp", 0, 0))
+        w = h.board[1][0][-1] if turn == 3 else h.board[0][0][-1]
+        assert check(h, w), turn
+    g.turn, n = 2, len(g.hand[0])
+    play(g, ("nicominoru", 0, 0), ("wasp", 0, 0))
+    assert keys(g) == ["nicominoru"] and len(g.hand[0]) == n + 2
+
+def test_luke_cage_front_row(g):
+    cs = [put(g, "wasp") for _ in range(3)]
+    put(g, "lukecage", 0, 1)
+    play(g, ("hazmat", 1, 2))
+    assert [c.perm for c in cs] == [1, 1, 0]
+    g.set_location(0, "negative_zone")
+    assert [g.power(c) for c in cs] == [1, 1, -3]
+
+def test_cassandra_gorr(g):
+    n, before = len(g.deck[1]), [c.perm for c in g.deck[1]]
+    c = play(g, ("cassandranova", 0, 0))
+    k = sum(not x.has("no_reduce") for x in g.deck[1])
+    assert c.perm == k and sum(before) - sum(x.perm for x in g.deck[1]) == k
+    put(g, "medusa", 1, 1); put(g, "thing", 1, 1)
+    assert g.power(put(g, "gorr", 0, 2)) == 1 + 2 * 2
+
+def test_negative_jane_ravonna_shehulk(g):
+    g.deck[0] = [g.new_card(k, 0) for k in ("ironman", "knull", "thing")]
+    play(g, ("mrnegative", 0, 0), ("janefoster", 0, 0))
+    assert sorted(c.d.key for c in g.hand[0]) == ["ironman", "knull"] and all(g.cost(c) == 0 for c in g.hand[0])
+    put(g, "ravonna", 0, 1)
+    assert g.cost(g.new_card("ironman", 0)) == 4 and g.cost(g.new_card("thing", 0)) == 4
+    g.energy = [3, 0]
+    g.resolve()
+    assert g.cost(g.new_card("shehulk", 0)) == 3

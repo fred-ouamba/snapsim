@@ -47,15 +47,16 @@ class Card:
 
 class Acc:
     """Accumulateur des effets continus."""
-    __slots__ = ("g", "add", "side", "mult", "auras")
+    __slots__ = ("g", "add", "side", "mult", "auras", "front")
 
     def __init__(self, g):
         self.g, self.add, self.auras = g, {}, ([], [])
         self.side = [[0, 0], [0, 0], [0, 0]]
         self.mult = [[1, 1], [1, 1], [1, 1]]
+        self.front = {c.uid for l in range(3) for p in (0, 1) if g.shield(p) for c in g.board[l][p][:2]}
 
     def card(self, c, v):
-        if v < 0 and c.has("no_reduce"):
+        if v < 0 and (c.has("no_reduce") or c.uid in self.front):
             return
         self.add[c.uid] = self.add.get(c.uid, 0) + v
 
@@ -88,6 +89,7 @@ class Game:
         self.passed, self.resolving = [False, False], False
         self.played_here = [[0, 0] for _ in range(3)]
         self.played_last_turn = [0, 0]
+        self.unspent = [0, 0]
         self.last_played = [None, None]
         self.next_fx = [[], []]
         self.flags = {}
@@ -229,6 +231,9 @@ class Game:
                     return True
         return False
 
+    def shield(self, p):
+        return any(self.has_rule(l, "shield_front", (p,)) for l in range(3))
+
     def loc_mult(self, l):
         return self.locs[l].ongoing_mult if self.open[l] else 1
 
@@ -308,7 +313,7 @@ class Game:
 
     # ================= effets =================
     def buff(self, c, v):
-        if v < 0 and c.has("no_reduce"):
+        if v < 0 and (c.has("no_reduce") or (c.loc >= 0 and c in self.board[c.loc][c.owner][:2] and self.shield(c.owner))):
             return
         c.perm = max(-CAP, min(CAP, c.perm + v))
         self.dirty = True
@@ -550,6 +555,7 @@ class Game:
             if c.t.end_turn and not c.silenced and self.on_board(c):
                 c.t.end_turn(self, c)
         self.played_last_turn = [len(self.played_cards(p)) for p in (0, 1)]
+        self.unspent = self.energy[:]
         self.staged = [[], []]
         self.resolving, self.dirty = False, True
 
@@ -586,7 +592,7 @@ class Game:
         g.next_fx = [x[:] for x in self.next_fx]
         g.played_here = [x[:] for x in self.played_here]
         g.flags = dict(self.flags)
-        for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn",
+        for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn", "unspent",
                   "discard_count"):
             setattr(g, k, getattr(self, k)[:])
         g.rng = Rng(seed)

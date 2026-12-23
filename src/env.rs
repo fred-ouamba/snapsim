@@ -103,7 +103,7 @@ pub fn random_action(g: &mut Game, p: usize, rng: &mut Rng) -> usize {
     if !plays.is_empty() && rng.random() < 0.9 { rng.choice(&plays) } else { END_TURN }
 }
 
-fn value(g: &mut Game, p: usize) -> f64 {
+pub fn value(g: &mut Game, p: usize) -> f64 {
     (0..3).fold(0.0, |v, l| {
         let d = g.margin(l, p).clamp(-200, 200) as f64;
         v + (1.0 / (1.0 + (-(d / 4.0).clamp(-60.0, 60.0)).exp()) + 0.005 * d)
@@ -138,7 +138,42 @@ pub enum Opponent {
     SelfPlay,
     Greedy,
     Random,
+    Planner,
+    Finisher,
 }
+impl Opponent {
+    pub fn parse(s: &str) -> Option<Opponent> {
+        Some(match s {
+            "self" => Opponent::SelfPlay,
+            "greedy" => Opponent::Greedy,
+            "random" => Opponent::Random,
+            "planner" => Opponent::Planner,
+            "finisher" => Opponent::Finisher,
+            _ => return None,
+        })
+    }
+    /// Le bot joue tout son tour, fin de tour comprise.
+    pub fn turn(self, g: &mut Game, p: usize, rng: &mut Rng) {
+        match self {
+            Opponent::Planner | Opponent::Finisher => {
+                let f = if self == Opponent::Planner { crate::bots::planner_turn } else { crate::bots::finisher_turn };
+                for a in f(g, p, rng) {
+                    g.act(p, a)
+                }
+            }
+            _ => {
+                let t = g.turn;
+                while !g.done && g.turn == t && !g.passed[p] {
+                    let a = if self == Opponent::Greedy { greedy_action(g, p, rng) } else { random_action(g, p, rng) };
+                    g.act(p, a)
+                }
+            }
+        }
+    }
+}
+
+/// Adversaires possibles et leur poids : tiré au sort à chaque nouvelle partie.
+pub type Mix = Vec<(Opponent, f64)>;
 
 /// Une partie en cours. Contre un bot, `seat` est la place de l'apprenant et le bot joue tout seul.
 pub struct Env {
@@ -147,42 +182,48 @@ pub struct Env {
     pub seat: usize,
     pub decks: [usize; 2],
     pub rng: Rng,
+    /// Adversaire de la partie en cours.
+    pub opp: Opponent,
 }
 
 impl Env {
-    pub fn new(pool: &[Vec<u16>], seed: u64, opp: Opponent) -> Env {
+    pub fn new(pool: &[Vec<u16>], seed: u64, mix: &Mix) -> Env {
         let mut rng = Rng(seed);
         rng.next();
         let g = Game::new([&pool[0], &pool[0]], 0, None).unwrap();
-        let mut e = Env { g, player: 0, seat: 0, decks: [0; 2], rng };
-        e.reset(pool, opp);
+        let mut e = Env { g, player: 0, seat: 0, decks: [0; 2], rng, opp: Opponent::SelfPlay };
+        e.reset(pool, mix);
         e
     }
-    pub fn reset(&mut self, pool: &[Vec<u16>], opp: Opponent) {
+    pub fn reset(&mut self, pool: &[Vec<u16>], mix: &Mix) {
         self.decks = [self.rng.below(pool.len()), self.rng.below(pool.len())];
         self.g = Game::new([&pool[self.decks[0]], &pool[self.decks[1]]], self.rng.next(), None).unwrap();
         self.seat = self.rng.below(2);
-        self.player = if opp == Opponent::SelfPlay { self.rng.below(2) } else { self.seat };
-        self.bot(opp)
+        if mix.len() > 1 {
+            let mut x = self.rng.random() * mix.iter().map(|m| m.1).sum::<f64>();
+            self.opp = mix.iter().find(|m| { x -= m.1; x < 0.0 }).unwrap_or(&mix[0]).0
+        } else {
+            self.opp = mix[0].0
+        }
+        self.player = if self.opp == Opponent::SelfPlay { self.rng.below(2) } else { self.seat };
+        self.bot()
     }
     /// Le bot planifie tout son tour d'un coup ; ses cartes restent cachées pour l'apprenant.
-    fn bot(&mut self, opp: Opponent) {
-        let b = 1 - self.seat;
-        while opp != Opponent::SelfPlay && !self.g.done && !self.g.passed[b] {
-            let a = if opp == Opponent::Greedy { greedy_action(&mut self.g, b, &mut self.rng) } else { random_action(&mut self.g, b, &mut self.rng) };
-            self.g.act(b, a)
+    fn bot(&mut self) {
+        if self.opp != Opponent::SelfPlay && !self.g.done {
+            self.opp.turn(&mut self.g, 1 - self.seat, &mut self.rng)
         }
     }
     /// Renvoie vrai si la partie est finie. L'action doit être légale.
-    pub fn step(&mut self, a: usize, opp: Opponent) -> bool {
+    pub fn step(&mut self, a: usize) -> bool {
         let turn = self.g.turn;
         self.g.act(self.player, a);
         if self.g.done {
             return true;
         }
-        if opp != Opponent::SelfPlay {
+        if self.opp != Opponent::SelfPlay {
             if self.g.turn != turn {
-                self.bot(opp)
+                self.bot()
             }
         } else if self.g.turn != turn {
             self.player = self.rng.below(2) // ordre de décision aléatoire, sans effet sur les règles

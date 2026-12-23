@@ -61,6 +61,7 @@ RULES = {
     "vision": {"move_always"},
     "quicksilver": {"opening_hand"},
     "domino": {"draw_turn_2"},
+    "lukecage": {"shield_front"},           # les 2 premières places de chaque lieu
 }
 for _k, _r in RULES.items():
     CARDS[_k].rules = frozenset(_r)
@@ -491,6 +492,29 @@ def _lockjaw(g, c, v):
         g.place(x, l)
         g.trigger_reveal(x)
 
+def _nico(g, c, spell):
+    if spell == 1:
+        c.d = c.t = CARDS["demon"]
+        c.perm, c.base, c.cost_mod, c.silenced = c.d.power, c.d.cost, 0, False
+        g.dirty = True
+    elif spell == 2:
+        p = c.owner
+        g.destroy([c])
+        g.draw(p)
+        g.draw(p)
+    elif spell == 3 and c.loc < 2:
+        g.move(c, c.loc + 1)
+    elif spell == 4:
+        g.buff(c, 2)
+    elif spell == 5:
+        g.random_location(c.loc)
+    elif spell == 6:
+        g.to_hand(g.fresh_copy(c, c.owner))
+    elif spell == 7:
+        for a in g.allies(c.owner):
+            if a.t.key == "nicominoru":
+                g.buff(a, a.perm)
+
 NEXT_FX = {     # clé : (moment, effet(g, carte jouée, valeur mémorisée))
     "forge": ("avant", lambda g, c, v: g.buff(c, 2)),
     "shuri": ("avant", _shuri),
@@ -499,6 +523,7 @@ NEXT_FX = {     # clé : (moment, effet(g, carte jouée, valeur mémorisée))
     "maverick": ("avant", lambda g, c, v: g.buff(c, v)),
     "arana": ("après", _arana),
     "lockjaw": ("après", _lockjaw),
+    "nicominoru": ("après", _nico),
 }
 
 def _next(key):
@@ -863,6 +888,41 @@ def _(g, c):
         if not x.silenced:
             c.t = x.t
             g.trigger_reveal(c)
+
+
+# ---------- v4 : cartes des decks classiques
+@hook("on_reveal", "nicominoru")
+def _(g, c):
+    g.next_fx[c.owner].append(("nicominoru", g.turn))
+
+@hook("on_reveal", "cassandranova")
+def _(g, c):
+    n = 0
+    for x in g.deck[1 - c.owner]:
+        if not x.has("no_reduce"):
+            x.perm -= 1
+            n += 1
+    g.buff(c, n)
+
+@hook("on_reveal", "janefoster")
+def _(g, c):
+    for x in [x for x in g.deck[c.owner] if g.cost(x) == 0]:
+        if len(g.hand[c.owner]) < 7:
+            g.deck[c.owner].remove(x)
+            g.hand[c.owner].append(x)
+    g.dirty = True
+
+@hook("ongoing", "gorr")
+def _(g, c, acc):
+    acc.card(c, 2 * sum(1 for x in g.in_play() if x.t.on_reveal and not x.silenced))
+
+@hook("cost_aura", "ravonna")
+def _(g, c, x, cost):
+    return cost - 1 if x.perm <= 1 and cost > 1 else cost
+
+@hook("cost_fn", "shehulk")
+def _(g, c):
+    return -g.unspent[c.owner]
 
 
 POOL = [k for k, d in CARDS.items() if not d.token]
