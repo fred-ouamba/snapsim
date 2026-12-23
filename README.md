@@ -31,18 +31,29 @@ En self-play, le joueur qui décide change en cours de tour : garde une trajecto
     python train.py --minutes 45 --lr 2.5e-3 --batch 2048 --ent 0.02     # reprend models/latest.pt s'il existe
     python train.py --eval-only
 
-Pour partir du modèle fourni : `mkdir models && cp pretrained/v1.pt models/latest.pt`.
+Pour partir du modèle fourni : `mkdir models && cp pretrained/v2.pt models/latest.pt`.
 
-`pretrained/v1.pt` : 45 minutes sur 2 coeurs, sans carte graphique, 13 millions de décisions en self-play, sur les
-4 decks de `STARTER` (47 cartes) et tous les lieux, sans snap ni fuite. Sur 20 000 parties neuves (marge ±0,7 point) :
+## Réfléchir avant de jouer
+`snapsim/search.py` : à chaque tour, l'IA compare plusieurs plans complets dans plusieurs mondes possibles (main adverse,
+pioches et lieux cachés tirés au sort), puis joue le meilleur. Comme le bot glouton, elle connaît la liste du deck adverse,
+mais ni sa main ni l'ordre de sa pioche.
 
-| Adversaire | Victoires (nul = 0,5) |
-|---|---|
-| bot au hasard | 87,6 % |
-| bot glouton | 54,6 % |
+    python arena.py --model pretrained/v2.pt --plans 16 --worlds 16 --rollouts 1
+    python expert.py --model pretrained/v2.pt --rounds 4 --minutes 13      # apprendre de sa propre réflexion
 
-Par deck contre le glouton : Patriot 60 %, Ongoing 60 %, Activate 57 %, Destroy 42 %. Si on lui interdit d'activer ses
-cartes, le deck Activate tombe de 57 % à 46 %.
+Victoires (nul = 0,5), sur les 4 decks de `STARTER` (47 cartes), tous les lieux, sans snap ni fuite :
+
+| IA | contre le bot glouton | contre le bot au hasard |
+|---|---|---|
+| v1 seule | 54,6 % ±0,7 | 87,6 % |
+| v2 seule | 56,2 % ±0,7 | 88,5 % |
+| v1 + réflexion | 67,8 % ±1,7 | |
+| v2 + réflexion | 71,4 % ±1,6 | 94,0 % |
+| v2 + réflexion profonde (32 plans, 48 mondes) | 73,2 % ±2,5 | |
+
+- `v1.pt` : 45 minutes de PPO sur 2 coeurs, sans carte graphique.
+- `v2.pt` : v1 + 55 minutes d'apprentissage sur ses propres parties jouées avec réflexion.
+- Si on interdit à v1 d'activer ses cartes, le deck Activate tombe de 57 % à 46 %.
 
 ## Fichiers
 - `RULES.md` : ordre de résolution, avec ce qui est sourcé et ce qui est un choix
@@ -50,6 +61,7 @@ cartes, le deck Activate tombe de 57 % à 46 %.
 - `src/cards.rs`, `src/locations.rs` : effets des cartes et des lieux
 - `src/engine.rs` : règles ; `src/env.rs` : observations, bots, self-play ; `src/py.rs` : liaison Python
 - `python/snapsim/model.py`, `train.py` : réseau et entraînement PPO
+- `python/snapsim/search.py`, `arena.py`, `expert.py` : réflexion, mesures, apprentissage par la réflexion
 - `reference/pysnap` : le même moteur en Python, lent mais lisible
 - `tests/test_parity.py` : joue les mêmes parties sur les deux moteurs et compare tout après chaque coup
 

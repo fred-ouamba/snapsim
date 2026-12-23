@@ -4,7 +4,7 @@ use crate::engine::{self, Game, N_ACTIONS};
 use crate::env::*;
 use crate::locations::LOCS;
 use crate::util::Rng;
-use numpy::{PyArray1, PyArrayMethods, PyReadonlyArray1};
+use numpy::{PyArray1, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
@@ -230,9 +230,116 @@ impl VecEnv {
         let (r, d) = py.detach(|| self.run(Some(a)));
         self.info(py, r, d)
     }
+    /// Pour chaque partie de `idx`, `copies` mondes possibles vus par le joueur qui doit décider : la main adverse,
+    /// l'ordre des decks et les lieux non révélés sont retirés au sort, le plan adverse est effacé.
+    fn worlds(&self, py: Python<'_>, idx: Vec<usize>, copies: usize, seed: u64) -> PyResult<Games> {
+        if idx.iter().any(|&i| i >= self.envs.len()) {
+            return Err(PyValueError::new_err("partie inconnue"));
+        }
+        let envs = &self.envs;
+        let games = py.detach(|| {
+            (0..idx.len() * copies).into_par_iter().with_min_len(32).map(|j| {
+                let e = &envs[idx[j / copies]];
+                let s = Rng(seed.wrapping_add((j as u64).wrapping_mul(0xD1342543DE82EF95))).next();
+                (e.g.determinize(e.player, s), e.player as u8)
+            }).collect()
+        });
+        Ok(Games { games })
+    }
     #[getter]
     fn n(&self) -> usize {
         self.envs.len()
+    }
+}
+
+/// Un lot de parties imaginées, pour la recherche. Chaque partie a son « moi » : le joueur qui réfléchit.
+#[pyclass]
+struct Games {
+    games: Vec<(Game, u8)>,
+}
+impl Games {
+    fn check(&self, idx: &[i64]) -> PyResult<()> {
+        // strictement croissant : pas de doublon, donc accès parallèle sans conflit
+        if idx.windows(2).any(|w| w[0] >= w[1]) || idx.first().is_some_and(|&i| i < 0) || idx.last().is_some_and(|&i| i as usize >= self.games.len()) {
+            return Err(PyValueError::new_err("index croissants et valides attendus"));
+        }
+        Ok(())
+    }
+    fn pick(&mut self, idx: &[i64]) -> Vec<&mut (Game, u8)> {
+        let mut want = idx.iter().peekable();
+        self.games.iter_mut().enumerate().filter_map(|(i, g)| (want.peek() == Some(&&(i as i64))).then(|| { want.next(); g })).collect()
+    }
+}
+#[pymethods]
+impl Games {
+    #[getter]
+    fn n(&self) -> usize {
+        self.games.len()
+    }
+    /// Observations des parties `idx`, vues par « moi » ou par l'adversaire.
+    fn observe<'py>(&mut self, py: Python<'py>, idx: PyReadonlyArray1<'py, i64>, me: bool) -> PyResult<Bound<'py, PyDict>> {
+        let idx = idx.as_slice()?;
+        self.check(idx)?;
+        let mut b = Buf::new(idx.len());
+        let mut gs = self.pick(idx);
+        let mut rows = b.rows();
+        py.detach(|| {
+            gs.par_iter_mut().zip(rows.par_iter_mut()).with_min_len(64).for_each(|(g, o)| {
+                let p = g.1 as usize;
+                observe(&mut g.0, if me { p } else { 1 - p }, false, o)
+            })
+        });
+        drop(rows);
+        b.dict(py)
+    }
+    /// Une action par partie de `idx`. Elle doit venir du masque d'`observe`.
+    fn act(&mut self, py: Python<'_>, idx: PyReadonlyArray1<'_, i64>, me: bool, actions: PyReadonlyArray1<'_, i64>) -> PyResult<()> {
+        let (idx, a) = (idx.as_slice()?, actions.as_slice()?);
+        self.check(idx)?;
+        if a.len() != idx.len() {
+            return Err(PyValueError::new_err("il faut une action par partie"));
+        }
+        let mut gs = self.pick(idx);
+        let bad = py.detach(|| {
+            gs.par_iter_mut().zip(a.par_iter()).with_min_len(64).map(|(g, &x)| {
+                let p = if me { g.1 as usize } else { 1 - g.1 as usize };
+                let ok = x >= 0 && (x as usize) < N_ACTIONS && g.0.legal(p, false)[x as usize];
+                if ok { g.0.act(p, x as usize) }
+                !ok
+            }).any(|b| b)
+        });
+        if bad { Err(PyValueError::new_err("action illégale")) } else { Ok(()) }
+    }
+    /// Pour chaque k : copie la partie src[k], y joue le plan plans[k] (complété par des -1) pour « moi », et résout.
+    fn play_plans(&self, py: Python<'_>, src: PyReadonlyArray1<'_, i64>, plans: PyReadonlyArray2<'_, i64>) -> PyResult<Games> {
+        let (src, w, flat) = (src.as_slice()?, plans.shape()[1], plans.as_slice()?);
+        if w == 0 || flat.len() != src.len() * w || src.iter().any(|&i| i < 0 || i as usize >= self.games.len()) {
+            return Err(PyValueError::new_err("plans et parties incompatibles"));
+        }
+        let games = &self.games;
+        let out: Option<Vec<_>> = py.detach(|| {
+            src.par_iter().zip(flat.par_chunks(w)).with_min_len(32).map(|(&i, plan)| {
+                let mut g = games[i as usize].clone();
+                let p = g.1 as usize;
+                for &a in plan.iter().take_while(|&&a| a >= 0) {
+                    if a as usize >= N_ACTIONS || !g.0.legal(p, false)[a as usize] {
+                        return None;
+                    }
+                    g.0.act(p, a as usize)
+                }
+                Some(g)
+            }).collect()
+        });
+        out.map(|games| Games { games }).ok_or_else(|| PyValueError::new_err("plan illégal"))
+    }
+    /// (finie, résultat pour « moi » : -1, 0, 1)
+    fn results<'py>(&self, py: Python<'py>) -> (Bound<'py, PyArray1<bool>>, Bound<'py, PyArray1<f32>>) {
+        let done = self.games.iter().map(|g| g.0.done).collect();
+        let r = self.games.iter().map(|g| match g.0.winner { Some(w) => if w == g.1 as usize { 1.0 } else { -1.0 }, None => 0.0 }).collect();
+        (PyArray1::from_vec(py, done), PyArray1::from_vec(py, r))
+    }
+    fn turns<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray1<i64>> {
+        PyArray1::from_vec(py, self.games.iter().map(|g| g.0.turn as i64).collect())
     }
 }
 impl VecEnv {
@@ -297,6 +404,7 @@ fn play_many(py: Python<'_>, deck0: Vec<String>, deck1: Vec<String>, agent0: &st
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyGame>()?;
     m.add_class::<VecEnv>()?;
+    m.add_class::<Games>()?;
     m.add_function(wrap_pyfunction!(play_many, m)?)?;
     m.add("CARD_KEYS", DEFS.iter().map(|d| d.key).collect::<Vec<_>>())?;
     m.add("LOC_KEYS", LOCS.iter().map(|x| x.0).collect::<Vec<_>>())?;
