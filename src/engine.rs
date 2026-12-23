@@ -578,6 +578,7 @@ impl Game {
         }
         let mut late: [(Id, u16, i64); 8] = [(0, 0, 0); 8];
         let mut n_late = 0;
+        let mut worst = [0i64; 2];
         for l in 0..3 {
             if self.open[l] {
                 self.loc_ongoing(l)
@@ -619,11 +620,13 @@ impl Game {
                         }
                         if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT) {
                             // par joueur et par texte : le même effet s'additionne
+                            if t == k::SCORPIONBND {
+                                worst[p] = worst[p].max(n)
+                            }
                             match late[..n_late].iter_mut().find(|y| y.1 == t && self.cards[y.0 as usize].owner == x.owner) {
-                                Some(y) if t == k::SCORPIONBND => y.2 = (y.2 * (2 * n).max(1)).min(1 << 16), // pertes x 2n
                                 Some(y) => y.2 += n,
                                 None => {
-                                    late[n_late] = (c, t, if t == k::SCORPIONBND { (2 * n).max(1) } else { n });
+                                    late[n_late] = (c, t, n);
                                     n_late += 1
                                 }
                             }
@@ -643,7 +646,11 @@ impl Game {
         }
         for &(c, t, n) in &late[..n_late] {
             if t == k::SCORPIONBND {
-                self.worsen(1 - self.c(c).p(), n);
+                // les Scorpion s'additionnent : x2 seul, x3 à deux, le tout fois n avec Onslaught (x4, x6)
+                let p = self.c(c).p();
+                if n > 0 {
+                    self.worsen(1 - p, n + worst[p])
+                }
                 continue;
             }
             for _ in 0..n {

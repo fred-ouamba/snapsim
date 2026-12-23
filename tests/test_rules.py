@@ -1083,3 +1083,9 @@ def test_onslaught_copies_do_not_feed_back(g):
     m = put(g, "mystique", 0, 1); m.t = CARDS["onslaught"]; g.dirty = True; assert g.power(e) == w - 24
     i = put(g, "ironman", 0, 2); h = put(g, "hulk", 0, 2); assert g.loc_power(2, 0) == 2 * (i.perm + h.perm)
     put(g, "onslaught", 0, 2); assert g.loc_power(2, 0) == 4 * (i.perm + h.perm + g.board[2][0][2].perm)
+
+def test_two_scorpions_add_up(g):
+    e = put(g, "hulk", 1, 0); w = e.perm; g.buff(e, -2); put(g, "scorpionbnd", 0, 1)
+    m = put(g, "mystique", 0, 1); m.t = CARDS["scorpionbnd"]; g.dirty = True; assert g.power(e) == w - 6
+    o = put(g, "onslaught", 0, 1); assert g.power(e) == w - 12
+    g.move(m, 2); assert g.power(e) == w - 10                               # un seul des deux est doublé : 4 + 1

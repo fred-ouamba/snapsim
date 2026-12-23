@@ -88,7 +88,8 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
 Textes : jetpunk.com, snapcomplete.com et snap.fan, 23 déc. 2026. Ce que les textes ne précisent pas, donc nos choix :
 - **Bullseye** compte les cartes à leur coût actuel, défausse d'abord, puis -2 à des cartes adverses révélées, n'importe où.
 - **Scorpion Brand New Day** double toutes les pertes subies par chaque carte adverse (permanentes et continues), pas les gains
-  reçus entre-temps : une carte à +3 puis -2 passe de +1 à -1. Avec Onslaught : x4 ; avec Onslaught et Mystique qui le copie : x12. Une carte
+  reçus entre-temps : une carte à +3 puis -2 passe de +1 à -1. Avec Onslaught : x4 ; avec Onslaught et Mystique qui le copie : x12.
+  Deux Scorpion s'additionnent : x3, puis x6 avec Onslaught. Une carte
   dont la puissance est remplacée (transformée, inversée) repart sans perte.
 - **Miek** est déplaçable une fois, au tour qui suit une défausse.
 - **Prodigy** : le second rang, ce sont les 3e et 4e places du lieu ; devant lui, la carte posée deux places plus tôt. Il joue aussi la Révélation copiée.

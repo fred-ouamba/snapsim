@@ -346,6 +346,7 @@ class Game:
     def _acc(self):
         if self.dirty:
             acc = Acc(self)
+            worst = [0, 0]
             late, auras = {}, ({}, {})                   # par joueur et par texte : le même effet s'additionne
             for l in range(3):
                 if self.open[l] and self.locs[l].ongoing:
@@ -367,18 +368,17 @@ class Game:
                                         t.ongoing(self, c, acc)
                                 if t.ongoing_late:
                                     k = (p, t.key)
-                                    if t.key == "scorpionbnd":           # chaque Scorpion multiplie les pertes par 2n
-                                        m = min(1 << 16, late.get(k, (c, t, 1))[2] * (2 * n or 1))
-                                    else:
-                                        m = late.get(k, (c, t, 0))[2] + n
-                                    late[k] = (c, t, m)
+                                    late[k] = (c, t, late.get(k, (c, t, 0))[2] + n)
+                                    if t.key == "scorpionbnd":
+                                        worst[p] = max(worst[p], n)
                                 if t.cost_aura and n:
                                     auras[p][t.key] = (c, t, auras[p].get(t.key, (c, t, 0))[2] + n)
             acc.auras = tuple(list(a.values()) for a in auras)
             for c, t, n in late.values():
                 if t.key == "scorpionbnd":
-                    acc.times = n
-                    n = 1
+                    # les Scorpion s'additionnent : x2 seul, x3 à deux, le tout fois n avec Onslaught (x4, x6)
+                    acc.times = n + worst[c.owner]
+                    n = int(n > 0)
                 for _ in range(n):
                     t.ongoing_late(self, c, acc)
             for l in range(3):
