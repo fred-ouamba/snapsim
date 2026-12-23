@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 
 CAP = 10 ** 9            # plafond de puissance (les combos Wong + Black Panther explosent)
-HOOKS = ("on_reveal", "on_destroy", "on_discard", "end_turn", "game_end", "after_play", "on_move", "on_arrival",
+HOOKS = ("on_reveal", "on_destroy", "on_discard", "end_turn", "game_end", "after_play", "before_reveal", "on_move", "on_arrival",
          "on_hand_add", "on_activate", "ongoing", "ongoing_late", "cost_fn", "cost_aura", "can_play")
 
 
@@ -1071,6 +1071,28 @@ def _(g, c):
     if c.quick == g.turn:
         for x in g.hand[c.owner]:
             x.perm += 1
+
+
+@hook("on_reveal", "sage")
+def _(g, c):
+    g.buff(c, 2 * len({g.power(x) for p in (0, 1) for x in g.revealed(c.loc, p) if x is not c}))
+
+@hook("on_reveal", "gwenpool")
+def _(g, c):
+    for _ in range(3):
+        if g.hand[c.owner]:
+            g.rng.choice(g.hand[c.owner]).perm += 2
+
+@hook("before_reveal", "galacta")
+def _(g, c, x):
+    if x.loc != c.loc and c.mark != g.turn:
+        c.mark = g.turn
+        g.buff(x, 2)
+
+@hook("on_reveal", "galactus")
+def _(g, c):
+    if len(g.board[c.loc][c.owner]) == 1 and g.margin(c.loc, c.owner) > 0:
+        g.destroy_locations([l for l in range(3) if l != c.loc])
 
 
 POOL = [k for k, d in CARDS.items() if not d.token]

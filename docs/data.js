@@ -1630,6 +1630,38 @@ window.DATA={
 2,
 "doombot2099",
 1
+],
+[
+"Sage",
+"Révélation : +2 par puissance différente parmi les autres cartes ici",
+3,
+0,
+"sage",
+0
+],
+[
+"Gwenpool",
+"Révélation : 3 fois, +2 à une carte au hasard de ta main",
+4,
+5,
+"gwenpool",
+0
+],
+[
+"Galacta",
+"Chaque tour, la première carte que tu joues sur un autre lieu arrive avec +2",
+4,
+6,
+"galacta",
+0
+],
+[
+"Galactus",
+"Révélation : si tu mènes ici et que c'est ta seule carte ici, détruit les deux autres lieux",
+6,
+6,
+"galactus",
+0
 ]
 ],
 "LOCS": [
@@ -1912,6 +1944,10 @@ window.DATA={
 [
 "Titan",
 "Les cartes à 6 coûtent 1 de moins"
+],
+[
+"Lieu détruit",
+"Galactus l'a détruit"
 ]
 ],
 "DECKS": {

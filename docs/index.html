@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
-<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 189 cartes, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Fond bleu cobalt, lieux jaunes, cartes blanches sans illustration. Un bouton copie la partie pour signaler une règle fausse.">
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 193 cartes, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Fond bleu cobalt, lieux jaunes, cartes blanches sans illustration. Un bouton copie la partie pour signaler une règle fausse.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Bowlby+One&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#1f35c7;--deep:#15258f;--sun:#ffd21f;--ink:#10163f;--paper:#fff;--red:#ff4b33;--soft:#c9d2ff}
@@ -111,11 +111,16 @@ main{display:grid;gap:14px;padding-bottom:28px}
 @media(max-width:560px){.c,.slot{aspect-ratio:.86}.side .c .n{font-size:11.5px;height:40%}.side .c svg{height:60%}.plate{min-height:112px}#hand{grid-template-columns:repeat(4,minmax(0,1fr))}.c .n{font-size:12px}#hand .c{aspect-ratio:1.1}#hand .c .n{font-size:14px}}
 @media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.play{grid-column:1}aside{grid-column:2;grid-row:1}.c,.slot{aspect-ratio:1.62}#hand .c{aspect-ratio:1.15}}
 .play{display:grid;gap:10px}
+#over{border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:var(--sun);color:var(--ink)}#over[hidden]{display:none}
+#over.lost{background:var(--red);color:#fff}#over.even{background:#fff}
+#over strong{font:400 clamp(28px,6vw,44px)/1 "Bowlby One",Impact,sans-serif}#over p{margin:0;flex:1 1 220px;font-weight:600}
+.loc.won{box-shadow:0 0 0 4px var(--sun)}.loc.lost{box-shadow:0 0 0 4px var(--red)}.loc.gone{opacity:.45}
 .big.snap{background:var(--sun);color:var(--ink)}#flee.sure{background:#fff;color:#b3180a}
 #stake em{font-style:normal;font-weight:500;color:var(--soft);margin-left:6px}
 </style>
 <main>
 <section class="play" aria-label="Plateau">
+  <div id="over" role="status" hidden></div>
   <div id="board"></div>
   <div id="say" role="status">Chargement du moteur…</div>
   <div id="info"></div>
@@ -133,19 +138,19 @@ aside h2{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px}
 #log{max-height:300px;overflow-y:auto;font-size:15px}#log h3{font:700 17px/1 "Barlow Condensed",sans-serif;color:var(--sun);margin:12px 0 4px}#log p{margin:2px 0}
 #log h3:first-child{margin-top:0}
 aside p{margin:0 0 8px}
-#copy{width:100%;margin-top:10px;background:var(--bg)}
+#copy,#keepit,#wipe{width:100%;margin-top:10px;background:var(--bg)}#kept{margin:10px 0 0;font-size:14px;white-space:pre-line}
 footer{padding-bottom:30px;color:var(--soft);font-size:14px}
 </style>
 <aside>
   <section><h2>Ce que pensait l'IA</h2><div id="mind"><p>Ses plans du tour s'affichent ici une fois joués, avec ses chances de gagner selon elle.</p></div></section>
   <section><h2>Journal</h2><div id="log" tabindex="0" aria-label="Journal de la partie"></div></section>
   <section><h2>Une règle te paraît fausse ?</h2>
-    <p>Décris-la, copie le rapport et colle-le à Claude : il contient toute la partie, coup par coup.</p>
+    <p>Note-la ici, autant de fois que tu veux. Claude ne reçoit rien tout seul : quand tu as fini, copie tout et colle-le dans la conversation.</p>
     <label for="note">Ce qui cloche</label><input id="note" placeholder="Carnage aurait dû faire +4">
-    <button class="big" id="copy">Copier le rapport</button></section>
+    <button class="big" id="keepit">Noter ce problème</button><p id="kept" role="status"></p><button class="big" id="copy">Tout copier pour Claude</button><button class="big" id="wipe">Effacer la liste</button></section>
 </aside>
 </main>
-<footer>L'IA s'est entraînée avec les 189 cartes, sur 10 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 16 decks proposés. Certaines puissances et certains coûts datent de 2024. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer>L'IA s'est entraînée avec les 193 cartes, sur 10 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 16 decks proposés. Certaines puissances et certains coûts datent de 2024. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -197,6 +202,7 @@ function card(c,where){
   const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'';
   return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--k:${KIND(CARDS[c.t][1])}" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}">${burst(c.d)}<span class="q">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'?`<span class="tag">${tag}</span>`:''}<span class="n">${esc(name)}</span></button>`}
 const all=()=>[...view.hand,...view.locs.flatMap(l=>l.b.flat())];
+const GONE=LOCS.findIndex(l=>l[0]==='Lieu détruit');
 const target=l=>{if(!sel||busy)return null;const a=(sel.to||sel.mv||[]).find(a=>a%3===l);return a??null};
 function draw(){
   if(!view)return;
@@ -207,12 +213,20 @@ function draw(){
     while(opp.length<4)opp.unshift('<div class="slot"></div>');
     if(a!=null&&me.length<4)me.push(`<button class="slot can" data-a="${a}">${sel.to?'Poser ici':'Déplacer ici'}</button>`);
     while(me.length<4)me.push('<div class="slot"></div>');
-    return `<div class="loc"><div class="side">${opp.join('')}</div><button class="plate ${l.k?'':'shut'}" data-l="${i}"><i class="${l.lead<0?'lead':''}" aria-label="IA">${l.pw[1]}</i><b>${esc(n)}</b><span>${esc(t)}</span><i class="me ${l.lead>0?'lead':''}" aria-label="Toi">${l.pw[0]}</i></button><div class="side">${me.join('')}</div></div>`}).join('');
+    return `<div class="loc${v.done&&v.fled<0?l.lead>0?' won':l.lead<0?' lost':'':''}${GONE===l.k?' gone':''}"><div class="side">${opp.join('')}</div><button class="plate ${l.k?'':'shut'}" data-l="${i}"><i class="${l.lead<0?'lead':''}" aria-label="IA">${l.pw[1]}</i><b>${esc(n)}</b><span>${esc(t)}</span><i class="me ${l.lead>0?'lead':''}" aria-label="Toi">${l.pw[0]}</i></button><div class="side">${me.join('')}</div></div>`}).join('');
   $('hand').innerHTML=v.hand.map(c=>card(c,'hand')).join('');
+  drawOver();
   $('end').disabled=$('undo').disabled=$('flee').disabled=busy||v.done;$('snap').disabled=busy||v.done||v.snapped[0];
   $('snap').textContent=v.snapped[0]?'Tu as snappé':'Snap';if(busy)calm();
   if(busy&&!v.done&&hist.length>1){$('end').disabled=false;$('end').textContent='Passer l\'animation'}else $('end').textContent='Fin du tour';
 }
+function drawOver(){                       // la fin de partie, en grand
+  const v=view,o=$('over');was=o.hidden;o.hidden=!v.done||busy;if(o.hidden)return;
+  if(was)requestAnimationFrame(()=>o.scrollIntoView({block:'nearest'}));
+  const w=v.winner,n=[1,-1].map(s=>v.locs.filter(l=>l.lead===s).length),sum=[0,1].map(p=>v.locs.reduce((t,l)=>t+l.pw[p],0));
+  o.className=w===0?'':w===1?'lost':'even';
+  const why=v.fled===1?'L\'IA a fui.':v.fled===0?'Tu as fui.':n[0]!==n[1]?`Lieux gagnés : toi ${n[0]}, l'IA ${n[1]}.`:`Autant de lieux chacun (${n[0]}). Puissance totale : toi ${sum[0]}, l'IA ${sum[1]}.`;
+  o.innerHTML=`<strong>${w===0?'Gagné !':w===1?'Perdu':'Égalité'}</strong><p>${why}<br>${w===0?'+':w===1?'−':''}${w<0?'Aucun cube échangé.':cubesWord(v.cubes)+'.'}</p><button class="big" id="again">Rejouer</button>`}
 function info(c,l){
   let h='';
   if(l!=null){const [n,t]=LOCS[view.locs[l].k];h=`<div><h2>${esc(n)}</h2><p>${esc(t)}</p></div>`}
@@ -363,12 +377,22 @@ document.addEventListener('click',e=>{
   const c=all().find(c=>c.u===+b.dataset.u);if(!c)return;
   sel=sel&&sel.u===c.u?null:c;draw();info(sel);
   document.querySelector(`[data-u="${c.u}"]`)?.focus({preventScroll:true})});
-$('end').onclick=()=>endTurn().catch(fail);$('undo').onclick=()=>undo().catch(fail);$('snap').onclick=()=>snap().catch(fail);$('flee').onclick=()=>flee().catch(fail);$('start').onclick=()=>start().catch(fail);
+$('end').onclick=()=>endTurn().catch(fail);$('undo').onclick=()=>undo().catch(fail);$('over').addEventListener('click',e=>{if(e.target.id==='again')start().catch(fail)});$('snap').onclick=()=>snap().catch(fail);$('flee').onclick=()=>flee().catch(fail);$('start').onclick=()=>start().catch(fail);
 $('menu').onclick=()=>{const on=$('setup').classList.toggle('on');$('menu').setAttribute('aria-expanded',on);if(!on)openBuilder(false)};
+/* ---- signalements : gardés dans le navigateur jusqu'à ce que tu les effaces ---- */
+let bugs=store.get('bugs')||[];
+const report=note=>['Problème : '+note,'Coups :',...hist,'Journal :',...log.flatMap(l=>['Tour '+l.n,...l.x.map(x=>'- '+x)])].join('\n');
+function drawBugs(){$('kept').textContent=bugs.length?bugs.map((b,i)=>`${i+1}. ${b.note}`).join('\n'):'Rien de noté pour l\'instant.';$('wipe').style.display=bugs.length?'':'none'}
+$('keepit').onclick=()=>{
+  const note=$('note').value.trim();if(!note){$('kept').textContent='Écris d\'abord ce qui cloche.';$('note').focus();return}
+  bugs.push({note,text:report(note)});store.set('bugs',bugs);$('note').value='';drawBugs()};
+$('wipe').onclick=()=>{bugs=[];store.set('bugs',bugs);drawBugs()};
 $('copy').onclick=async()=>{
-  const t=['Rapport de partie, duel contre l\'IA','Problème : '+($('note').value||'(non précisé)'),'Coups :',...hist,'Journal :',...log.flatMap(l=>['Tour '+l.n,...l.x.map(x=>'- '+x)])].join('\n');
-  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copié'}catch{$('copy').textContent='Copie refusée par le navigateur'}
-  setTimeout(()=>$('copy').textContent='Copier le rapport',2000)};
+  if($('note').value.trim())$('keepit').onclick();
+  const t='Rapport de partie, duel contre l\'IA\n\n'+(bugs.length?bugs.map(b=>b.text).join('\n\n---\n\n'):report('(non précisé)'));
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copié : colle-le à Claude'}catch{$('copy').textContent='Copie refusée par le navigateur'}
+  setTimeout(()=>$('copy').textContent='Tout copier pour Claude',3000)};
+drawBugs();
 function fail(x){console.error(x);busy=false;say('Erreur : '+x.message+'. Lance une nouvelle partie.')}
 
 listDecks('ongoing');

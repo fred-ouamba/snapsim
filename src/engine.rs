@@ -294,10 +294,34 @@ impl Game {
     /// Places libres, en réservant celles des déplacements prévus.
     pub fn free(&self, l: usize, p: usize) -> i32 {
         let moving = self.staged[p].iter().filter(|x| x.1 == Plan::Move(l as u8)).count();
-        SLOTS as i32 - self.board[l][p].len() as i32 - moving as i32
+        if self.gone(l) { 0 } else { SLOTS as i32 - self.board[l][p].len() as i32 - moving as i32 }
+    }
+    /// Lieu détruit par Galactus : plus de cartes, plus de puissance.
+    pub fn gone(&self, l: usize) -> bool {
+        self.loc_is(l, loc::DESTROYED)
+    }
+    /// Les cartes y sont détruites, avec leurs effets ; celles qui sont indestructibles disparaissent sans effet.
+    pub fn destroy_others(&mut self, l: usize) {
+        let ls: Vec<usize> = (0..3).filter(|&x| x != l && !self.gone(x)).collect();
+        for &x in &ls {
+            if self.trace.is_some() {
+                self.say(if self.open[x] { format!("@{}@ est détruit", self.locs[x]) } else { format!("Le lieu {} est détruit", x + 1) })
+            }
+            (self.locs[x], self.open[x], self.loc_mark[x]) = (loc::DESTROYED, true, self.turn)
+        }
+        self.dirty = true;
+        let all: Vec<Id> = ls.iter().flat_map(|&x| self.board[x][0].iter().chain(self.board[x][1].iter()).copied().collect::<Vec<_>>()).collect();
+        self.destroy(&all);
+        for &x in &ls {
+            for p in 0..2 {
+                for &c in self.board[x][p].clone().iter() {
+                    self.remove(c)
+                }
+            }
+        }
     }
     pub fn can_add(&self, l: usize, p: usize) -> bool {
-        self.board[l][p].len() < SLOTS && !self.has_rule(l, rule::LOCK)
+        self.board[l][p].len() < SLOTS && !self.gone(l) && !self.has_rule(l, rule::LOCK)
     }
     /// Ajoute une carte déjà révélée, sans la « jouer » ni déclencher sa Révélation.
     pub fn place(&mut self, c: Id, l: usize) -> bool {
@@ -509,6 +533,9 @@ impl Game {
         x.perm + if x.loc >= 0 { x.add } else { 0 }
     }
     pub fn loc_power(&mut self, l: usize, p: usize) -> i64 {
+        if self.gone(l) {
+            return 0;
+        }
         self.ensure();
         self.raw_total(l, p)
     }
@@ -592,7 +619,7 @@ impl Game {
 
     pub fn shift(&mut self, c: Id, l: usize, quiet: bool) -> bool {
         let x = *self.c(c);
-        if l == x.l() || self.board[l][x.p()].len() >= SLOTS || x.has(rule::IMMOVABLE) {
+        if l == x.l() || self.gone(l) || self.board[l][x.p()].len() >= SLOTS || x.has(rule::IMMOVABLE) {
             return false;
         }
         self.remove(c);
@@ -627,7 +654,7 @@ impl Game {
     }
     pub fn move_random(&mut self, c: Id) {
         let x = *self.c(c);
-        let ls: List<3> = (0..3).filter(|&l| l != x.l() && self.board[l][x.p()].len() < SLOTS).map(|l| l as u16).collect();
+        let ls: List<3> = (0..3).filter(|&l| l != x.l() && !self.gone(l) && self.board[l][x.p()].len() < SLOTS).map(|l| l as u16).collect();
         if !ls.is_empty() {
             let l = self.rng.choice(&ls);
             self.move_to(c, l as usize);
@@ -839,6 +866,11 @@ impl Game {
         if self.trace.is_some() {
             self.say(format!("{} {} sur @{}@", WHO_PLAYS[p], self.name(c), self.locs[place]))
         }
+        for &o in self.allies(p).iter() {
+            if o != c && !self.c(o).silenced {
+                self.before_reveal(o, c)
+            }
+        }
         self.trigger_reveal(c);
         for &(key, v) in &fx {
             if self.on_board(c) {
@@ -880,8 +912,10 @@ impl Game {
             for i in 0..self.staged[p].len() {
                 let (c, plan) = self.staged[p][i];
                 if plan == Plan::Play {
-                    self.reveal(p, c);
-                    self.snap_view();
+                    if self.on_board(c) {
+                        self.reveal(p, c); // sauf si son lieu vient d'être détruit
+                        self.snap_view()
+                    }
                     continue;
                 }
                 if !self.on_board(c) || self.c(c).p() != p {

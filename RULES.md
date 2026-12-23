@@ -45,6 +45,13 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
   *(sourcé, snap.fan)*
 - Le coût de Monstro révèle le coût de la carte du dessus de ton deck ; l'IA en tient compte, sans connaître la carte.
 
+## Galactus et Galacta
+- Un lieu détruit n'a plus de cartes ni de puissance, et rien ne peut y entrer. Le gagnant se décide sur les lieux restants.
+- Les cartes d'un lieu détruit sont détruites et déclenchent leurs effets ; celles qui sont indestructibles disparaissent sans
+  effet. Les cartes face cachée posées là disparaissent sans se révéler. *(choix)*
+- Galacta : le +2 arrive avant la Révélation de la carte. *(sourcé : « reveals with »)* Le tour où elle arrive, elle compte à
+  partir des cartes révélées après elle. *(choix)*
+
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*

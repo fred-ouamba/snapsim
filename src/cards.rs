@@ -628,6 +628,25 @@ impl Game {
                     }
                 }
             }
+            k::SAGE => {
+                let mut v: Vec<i64> = self.here(l).iter().copied().filter(|&a| a != c).map(|a| self.power(a)).collect();
+                v.sort_unstable();
+                v.dedup();
+                self.buff(c, 2 * v.len() as i64)
+            }
+            k::GWENPOOL => {
+                for _ in 0..3 {
+                    let h = self.hand[p];
+                    if let Some(t) = self.any(&h) {
+                        self.m(t).perm += 2
+                    }
+                }
+            }
+            k::GALACTUS => {
+                if self.board[l][p].len() == 1 && self.margin(l, p) > 0 {
+                    self.destroy_others(l)
+                }
+            }
             // copie de texte
             k::MYSTIQUE => {
                 if let Some(t) = self.last_played[p].filter(|&t| self.c(t).is_ongoing()) {
@@ -843,6 +862,14 @@ impl Game {
                 self.place(y, src);
             }
             _ => {}
+        }
+    }
+    /// Une carte alliée se révèle, juste avant son propre effet.
+    pub fn before_reveal(&mut self, c: Id, played: Id) {
+        let x = *self.c(c);
+        if x.t == k::GALACTA && self.c(played).loc != x.loc && x.mark as i32 != self.turn {
+            self.m(c).mark = self.turn as i8;
+            self.buff(played, 2)
         }
     }
     /// Une carte vient d'être jouée par `by` sur le lieu `l`.

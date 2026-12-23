@@ -183,10 +183,14 @@ class Game:
 
     def free(self, l, p):
         """Places libres, en réservant celles des déplacements prévus."""
-        return SLOTS - len(self.board[l][p]) - sum(1 for _, to in self.staged[p] if to == l)
+        return 0 if self.gone(l) else SLOTS - len(self.board[l][p]) - sum(1 for _, to in self.staged[p] if to == l)
 
     def can_add(self, l, p):
-        return len(self.board[l][p]) < SLOTS and not self.has_rule(l, "lock_here")
+        return len(self.board[l][p]) < SLOTS and not self.gone(l) and not self.has_rule(l, "lock_here")
+
+    def gone(self, l):
+        """Lieu détruit par Galactus : plus de cartes, plus de puissance."""
+        return self.open[l] and self.locs[l].key == "destroyed"
 
     def place(self, c, l):
         """Ajoute une carte déjà révélée, sans la « jouer » ni déclencher sa Révélation."""
@@ -315,7 +319,7 @@ class Game:
         return self._acc().power(c) if c.loc >= 0 else c.perm
 
     def loc_power(self, l, p):
-        return self._acc().total(l, p)
+        return 0 if self.gone(l) else self._acc().total(l, p)
 
     def margin(self, l, p):
         """Avance de p sur le lieu (> 0 = il le gagne)."""
@@ -368,7 +372,7 @@ class Game:
                 c.t.on_discard(self, c)
 
     def move(self, c, l, quiet=False):
-        if l == c.loc or len(self.board[l][c.owner]) >= SLOTS or c.has("immovable"):
+        if l == c.loc or self.gone(l) or len(self.board[l][c.owner]) >= SLOTS or c.has("immovable"):
             return False
         src = c.loc
         self.remove(c)
@@ -390,7 +394,7 @@ class Game:
         return True
 
     def move_random(self, c):
-        locs = [l for l in range(3) if l != c.loc and len(self.board[l][c.owner]) < SLOTS]
+        locs = [l for l in range(3) if l != c.loc and not self.gone(l) and len(self.board[l][c.owner]) < SLOTS]
         return bool(locs) and self.move(c, self.rng.choice(locs))
 
     def switch_side(self, c):
@@ -401,6 +405,17 @@ class Game:
         c.owner = o
         self.board[c.loc][o].append(c)
         return True
+
+    def destroy_locations(self, ls):
+        """Les cartes y sont détruites, avec leurs effets ; celles qui sont indestructibles disparaissent sans effet."""
+        ls = [l for l in ls if not self.gone(l)]
+        for l in ls:
+            self.set_location(l, "destroyed")
+        self.destroy([c for l in ls for p in (0, 1) for c in self.board[l][p]])
+        for l in ls:
+            for p in (0, 1):
+                for c in self.board[l][p][:]:
+                    self.remove(c)
 
     def set_location(self, l, key):
         self.locs[l], self.open[l], self.loc_mark[l] = LOCATIONS[key], True, self.turn
@@ -540,6 +555,9 @@ class Game:
         self._seq += 1
         c.revealed, c.seq = True, self._seq
         self.dirty = True
+        for o in self.allies(p):
+            if o is not c and o.t.before_reveal and not o.silenced:
+                o.t.before_reveal(self, o, c)
         self.trigger_reveal(c)
         for key, v in fx:
             if NEXT_FX[key][0] == "après" and self.on_board(c):
@@ -566,7 +584,8 @@ class Game:
         for p in (self.priority, 1 - self.priority):
             for c, to in self.staged[p]:
                 if to is None:
-                    self._reveal(p, c)
+                    if self.on_board(c):                # sauf si son lieu vient d'être détruit
+                        self._reveal(p, c)
                 elif not self.on_board(c) or c.owner != p:
                     pass
                 elif to == ACTIVATE:                # ni Cosmo ni Wong n'agissent sur Activate

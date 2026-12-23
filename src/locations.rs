@@ -33,7 +33,7 @@ locs! {
     QUANTUM_REALM "quantum_realm" true, BAR_SINISTER "bar_sinister" true, MONSTER_ISLAND "monster_island" true,
     SHADOWLAND "shadowland" true, SOKOVIA "sokovia" true, HELLS_KITCHEN "hells_kitchen" true,
     CAMP_LEHIGH "camp_lehigh" true, HUB "hub" true, EMBASSY "embassy" true, SUBTERRANEA "subterranea" true,
-    TINKERER "tinkerer" true, SUPERFLOW "superflow" true, TITAN "titan" true,
+    TINKERER "tinkerer" true, SUPERFLOW "superflow" true, TITAN "titan" true, DESTROYED "destroyed" false,
 }
 pub static DRAFT: LazyLock<Vec<u8>> = LazyLock::new(|| (1..LOCS.len() as u8).filter(|&i| LOCS[i as usize].1).collect());
 
@@ -67,7 +67,7 @@ impl Game {
     pub fn loc_can_play(&self, key: u8, x: &Card, cost: i64) -> bool {
         match key {
             BIG_HOUSE => !(4..=6).contains(&cost),
-            FLOODED | SANCTUM => false,
+            FLOODED | SANCTUM | DESTROYED => false,
             CRIMSON_COSMOS => !(1..=3).contains(&cost),
             HELLFIRE => cost != 1,
             PLUNDER => cost == 6,

@@ -273,6 +273,7 @@ _LIST = [
     L("tinkerer", "Tinkerer's Workshop", "+1 énergie ce tour", on_open=_energy(1)),
     L("superflow", "The Superflow", "+1 énergie par tour si tu n'as pas de carte ici", start_turn=_superflow),
     L("titan", "Titan", "Les cartes à 6 coûtent 1 de moins", cost_mod=lambda g, c: -(c.base == 6)),
+    L("destroyed", "Lieu détruit", "Galactus l'a détruit", can_play=lambda g, l, c: False, draftable=False),
 ]
 LOCATIONS = {x.key: x for x in _LIST}
 assert len(LOCATIONS) == len(_LIST)

@@ -649,3 +649,43 @@ def test_monstro_sirpercy_costs_and_worlds(g):
         assert x.cost(x.hand[0][0]) == 4
         tops.add(x.deck[0][-1].d.key)
     assert tops == {"thing", "namor", "shangchi"}                   # sait le coût, pas la carte
+
+
+def test_sage_gwenpool(g):
+    put(g, "wasp"); put(g, "antman"); put(g, "thing", 1); put(g, "wasp", 1)     # 1, 1, 7, 1
+    assert play(g, ("sage", 0, 0)).perm == 4
+    a, = hand(g, 0, "hulk")
+    play(g, ("gwenpool", 0, 1))
+    assert a.perm == 12 + 6                                          # Hulk figé à 12 dans les tests
+
+def test_galacta_first_card_elsewhere_each_turn(g):
+    put(g, "galacta", 0, 1)
+    play(g, ("wasp", 0, 1), ("wasp", 0, 0), ("wasp", 0, 2))
+    assert [g.board[l][0][-1].perm for l in range(3)] == [3, 1, 1]
+    play(g, ("medusa", 1, 0))
+    assert g.board[0][1][0].perm == 2                               # pas les cartes adverses
+    g.turn += 1
+    s = play(g, ("sage", 0, 0))
+    assert s.perm == 2 + 2 * 2                                      # le +2 arrive avant la Révélation
+
+def test_galactus_destroys_other_locations(g):
+    put(g, "nova", 0, 0); put(g, "wolverine", 0, 2); put(g, "colossus", 1, 0); put(g, "thing", 1, 2)
+    x = play(g, ("galactus", 0, 1))
+    assert [g.locs[l].key for l in range(3)] == ["destroyed", "ruins", "destroyed"]
+    assert keys(g, 1) == ["galactus", "wolverine"] and not any(g.board[l][p] for l in (0, 2) for p in (0, 1))
+    assert x.perm == 6 + 1 and not g.can_play(0, g.new_card("wasp", 0), 0) and not g.can_add(2, 1) and not g.move(x, 2)
+    assert g.leader() == 0 and g.loc_power(0, 0) == 0
+
+def test_galactus_needs_to_be_alone_and_winning(g):
+    put(g, "wasp"); play(g, ("galactus", 0, 0))
+    assert g.locs[1].key == "ruins"
+    put(g, "hulk", 1, 1); play(g, ("galactus", 0, 1))
+    assert g.locs[0].key == "ruins"
+
+def test_galactus_removes_cards_not_yet_revealed(g):
+    g.priority = 0
+    a, b = g.new_card("galactus", 0), g.new_card("medusa", 1)
+    for c, l in ((a, 1), (b, 0)):
+        c.loc = l; g.board[l][c.owner].append(c); g.staged[c.owner].append((c, None))
+    g.resolve()
+    assert not g.board[0][1] and not b.revealed
