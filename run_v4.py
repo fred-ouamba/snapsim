@@ -31,7 +31,7 @@ def run(name, start, *more):
         res[k] = v
         print(k, v, flush=True)
         (D / "resultats.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
-    sets = (("9 decks de v3", TRAIN, {}), ("6 decks jamais vus", HELD_OUT, {}), ("Doomsday", META, {}),
+    sets = (("9 decks de v3", TRAIN, {}), (f"{len(HELD_OUT)} decks jamais vus", HELD_OUT, {}), ("decks récents", META, {}),
             ("cartes au hasard", TRAIN, dict(random_decks=1.0)))
     for g, decks, _ in sets[:2]:
         note(f"duel {name} contre {start}, {g}", duel(new, old, decks, 8000))

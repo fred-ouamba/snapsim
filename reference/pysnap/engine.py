@@ -16,13 +16,13 @@ MAX_REVEALS = 300       # garde-fou contre les boucles de Révélations dans un 
 class Card:
     """d = carte d'origine, t = texte actif (diffère après Mystique, Rogue, Absorbing Man)."""
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
-                 "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged")
+                 "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
         self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
         self.loc, self.seq, self.mark, self.n = -1, 0, -9, 0
-        self.quick, self.surged = -9, False         # quick : tour où son Quickdraw est actif
+        self.quick, self.surged, self.chosen = -9, False, False         # quick : tour où son Quickdraw est actif
         self.revealed = self.silenced = self.created = self.moved = self.displaced = self.mordo = self.used = False
 
     @property
@@ -81,12 +81,17 @@ class Game:
         self.dirty, self._cache = True, None
         self.turn, self.nest, self.resolving = 0, 0, False
         self.deck = [[self.new_card(k, p) for k in d] for p, d in enumerate((deck0, deck1))]
+        self.roster = [z[:] for z in self.deck]                     # les 12 cartes de départ, dans l'ordre de la liste
+        self.grave = [[], []]                                       # cartes détruites et pas revenues
+        self.max_energy = [0, 0]                                    # énergie en plus à chaque tour
         for d in self.deck:
             keys = [c.d.key for c in d]
             if len(keys) != 12 or len(set(keys)) != 12 or any(c.d.token for c in d):
                 raise ValueError("un deck = 12 cartes différentes, sans jeton")
             self.rng.shuffle(d)
             d.sort(key=lambda c: "opening_hand" in c.d.rules)       # le dessus du deck est à la fin
+        for p in (0, 1):
+            self.choose(p)
         self.hand, self.discarded, self.staged = [[], []], [[], []], [[], []]
         self.board = [[[], []] for _ in range(3)]                   # board[lieu][joueur]
         self.locs = [LOCATIONS[k] for k in (locations or self.rng.sample(DRAFT, 3))]
@@ -129,6 +134,16 @@ class Game:
         x = self.new_card(c.d.key, owner)
         x.created = True
         return x
+
+    def choose(self, p):
+        """Zombie Galacti choisit 6 autres cartes de son deck au début de la partie."""
+        r = self.roster[p]
+        if any("chooser" in c.d.rules for c in r):
+            pool = [c for c in r if "chooser" not in c.d.rules and not c.skill]
+            for c in r:
+                c.chosen = False
+            for c in self.rng.sample(pool, min(6, len(pool))):
+                c.chosen = True
 
     def can_draw(self, p):
         return len(self.hand[p]) < MAX_HAND and not any(c.has("no_draw") for c in self.hand[p])
@@ -385,6 +400,9 @@ class Game:
         for c, _ in hit:
             if c.t.on_destroy and c.revealed and not c.silenced:
                 c.t.on_destroy(self, c)
+        for c, _ in hit:
+            if not self.on_board(c) and c not in self.hand[c.owner]:
+                self.grave[c.owner].append(c)
         return [c for c, _ in hit]
 
     def discard(self, p, cards):
@@ -487,7 +505,7 @@ class Game:
         self.turn += 1
         if self.pending:
             self.cubes, self.pending = self.cubes * 2 ** self.pending, 0
-        self.energy = [self.turn + self.next_energy[p] for p in (0, 1)]
+        self.energy = [self.turn + self.max_energy[p] + self.next_energy[p] for p in (0, 1)]
         self.next_energy = [0, 0]
         self.passed = [False, False]
         self.played_here = [[0, 0] for _ in range(3)]
@@ -514,7 +532,8 @@ class Game:
     def _move_targets(self, c):
         if c.has("immovable") or not c.revealed:
             return []
-        if c.has("move_always") or (c.has("move_once") and not c.moved):
+        if (c.has("move_always") or (c.has("move_once") and not c.moved) or (c.has("move_twice") and c.n < 2)
+                or (c.d.key == "capsshield" and any(a.t.key == "samwilson" and not a.silenced for a in self.allies(c.owner)))):
             t = {0, 1, 2}
         else:
             t = {l for l in range(3) if self.open[l] and self.locs[l].key == "new_york" and self.turn == 6}
@@ -638,6 +657,7 @@ class Game:
                         c.t.on_activate(self, c)
                 elif self.move(c, to):
                     c.moved = True
+                    c.n += c.has("move_twice")
         for c in self.in_play():                        # un sort posé sans être révélé (ressuscité, par exemple)
             if c.skill:
                 self.remove(c)
@@ -681,7 +701,7 @@ class Game:
                 m[c.uid] = c.copy()
             return m[c.uid]
 
-        for k in ("deck", "hand", "discarded"):
+        for k in ("deck", "hand", "discarded", "roster", "grave"):
             setattr(g, k, [[one(c) for c in z] for z in getattr(self, k)])
         g.board = [[[one(c) for c in s] for s in loc] for loc in self.board]
         g.staged = [[(one(c), to) for c, to in z] for z in self.staged]
@@ -690,7 +710,7 @@ class Game:
         g.played_here = [x[:] for x in self.played_here]
         g.flags = dict(self.flags)
         for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn", "unspent",
-                  "discard_count", "moved_count"):
+                  "discard_count", "moved_count", "max_energy"):
             setattr(g, k, getattr(self, k)[:])
         g.rng = Rng(seed)
         if seed is None:
@@ -707,12 +727,14 @@ class Game:
         for c in played:
             g.board[c.loc][o].remove(c)
             c.loc = -1
-        known = [c for c in g.hand[o] + played if c.d.key == "widowsbite"]      # p sait qu'elle est là
+        known = [c for c in g.hand[o] + played if c.d.key == "widowsbite" or (c.d.key == "sentinel" and c.created)]   # p sait qu'elles sont là
         pool = [c for c in g.hand[o] + played + g.deck[o] if c not in known]
         n = len(g.hand[o]) + len(played) - len(known)
         g.rng.shuffle(pool)
         g.hand[o], g.deck[o], g.staged[o] = known + pool[:n], pool[n:], []
-        g.energy[o], g.passed[o] = g.turn, False
+        if any("chooser" in c.d.rules for c in pool):               # p ne sait pas quelles cartes sont choisies
+            g.choose(o)
+        g.energy[o], g.passed[o] = g.turn + g.max_energy[o], False
         top = g.deck[p][-1].cost if g.deck[p] and any(c.t.key == "monstro" for c in g.hand[p]) else None
         g.rng.shuffle(g.deck[p])
         if top is not None:                             # le coût de Monstro révèle celui de la carte du dessus

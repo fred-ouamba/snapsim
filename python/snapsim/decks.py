@@ -17,6 +17,17 @@ DECKS = {
     "hela": "zabu ladysif swordmaster jubilee sandman ghostrider hellcow captainmarvel hela infinaut death magneto".split(),
     # Le deck le plus suivi sur snapcomplete.com, semaine du 23 déc. 2026
     "doomsday": "captainbritain psylockeff jubilee arthurpendragon ironman dragonlord cosmicghostrider doctordoomdoomsday sirpercy galactusfs finfangfoom monstro".split(),
+    # Decks suivis en classé sur marvelsnapzone.com et untapped.gg, automne 2026 (sources dans DECKS.md)
+    "nimrod": "fastball carnage magik venom adamantium shuri symbiotespiderman blackpanther nimrod zola knull galactus".split(),
+    "galacti": "wingbeat zabu americachavez echo adamwarlock surge magik mffs wong shuri gwenpool zombiegalacti".split(),
+    "khonshu": "scorn blade morbius colleenwing gambit corvusglaive ladysif dracula proximamidnight modok khonshu apocalypse".split(),
+    "shaw": "nova forge brood silversurfer killmonger rogue nakia phastos sebastianshaw absorbingman galacta sera".split(),
+    "darkhawk": "iceman korg mordo grandmaster mastermold cassandranova terrax rockslide ironlad darkhawk ronan doctordoomdoomsday".split(),
+    "widow": "nebula zabu korg adamwarlock lukecage mystique blackwidow cosmo terrax rockslide ironlad darkhawk".split(),
+    "batroc": "batroc scream samwilson kraven spiderman silk hydrastomper prowler polaris miles stegron aero".split(),
+    "stomper": "batroc spidermanbnd samwilson kraven silk cosmo hydrastomper fncarnage prowler superior juggernaut galactusfs".split(),
+    # Adapté d'une liste avec Merlin et Prowler, en remplaçant les cartes qui manquent encore
+    "merlin": "nicholasscratch spidermanbnd wingbeat quinjet merlin angela bishop hydrastomper werewolf prowler gwenpool sasquatch".split(),
 }
 
 # Pour un premier modèle : 4 archétypes différents, dont un bâti sur Activate.
@@ -26,4 +37,6 @@ STARTER = {k: DECKS[k] for k in ("ongoing", "patriot", "destroy", "activate")}
 CLASSIC = {k: DECKS[k] for k in ("deadpool", "serasurfer", "negative", "shuri", "hela")}
 TRAIN = {**STARTER, **CLASSIC}
 HELD_OUT = {k: DECKS[k] for k in ("reveal", "zoo", "discard", "move", "surfer", "control")}
-META = {"doomsday": DECKS["doomsday"]}
+META = {k: DECKS[k] for k in ("doomsday", "nimrod", "galacti", "khonshu", "shaw", "darkhawk", "batroc", "stomper", "merlin")}
+# Decks récents jamais montrés à l'entraînement
+HELD_OUT = {**HELD_OUT, "widow": DECKS["widow"]}

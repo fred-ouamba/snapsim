@@ -10,4 +10,20 @@ Pas de classement « depuis la sortie du jeu » trouvé : ce sont cinq archétyp
 | shuri | https://toucharcade.com/2023/03/01/best-marvel-snap-decks-pool-1-2-3-march-2023/ |
 | hela | https://progameguides.com/marvel-snap/the-best-hela-deck-in-marvel-snap/ |
 
+# Decks de l'automne 2026
+
+Listes suivies en classé, sauf mention contraire. Consultées le 23 décembre 2026.
+
+| Deck | Source |
+|---|---|
+| nimrod | https://marvelsnapzone.com/decks/galactus/ (320 parties, 2 nov.) |
+| galacti | https://marvelsnapzone.com/cards/zombie-galacti/ (342 parties, 5 déc.) |
+| khonshu | https://snap.untapped.gg/fr/meta/cards/proxima-midnight (761 parties) |
+| shaw | https://marvelsnapzone.com/decks/sebastian-shaw/ (3 565 parties, 12 sept.) |
+| darkhawk | https://marvelsnapzone.com/cards/darkhawk/ (222 parties, 5 déc.) |
+| widow | https://marvelsnapzone.com/decks/darkhawk/ (319 parties, 7 sept.), jamais montré à l'entraînement |
+| stomper | https://marvelsnapzone.com/cards/batroc-the-leaper/ (435 parties) |
+| batroc | https://marvelsnapzone.com/variants/batroc-the-leaper-04/ (liste d'un joueur, sans statistiques) |
+| merlin | adapté d'une liste de https://marvelsnapzone.com/decks/prowler/ : 5 cartes remplacées |
+
 Les autres decks de `decks.py` ont été composés pour ce projet.

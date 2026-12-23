@@ -63,7 +63,9 @@ RULES = {
     "domino": {"draw_turn_2"},
     "psylockeff": {"quickdraw"}, "janefosterff": {"quickdraw"}, "redwolfff": {"quickdraw"},
     "moonstone": {"borrow_ongoing"}, "sebastianshaw": {"empowered"}, "widowsbite": {"no_draw"},
-    **{k: {"skill"} for k in ("omniversal", "onceandfuture", "polymorph", "flightharness", "remotemines", "vibroshock")}, "lukecage": {"shield_front"},           # les 2 premières places de chaque lieu
+    **{k: {"skill"} for k in ("omniversal", "onceandfuture", "polymorph", "flightharness", "remotemines", "vibroshock",
+                              "fastball", "adamantium", "wingbeat")},
+    "spidermanbnd": {"move_twice"}, "capsshield": {"indestructible"}, "zombiegalacti": {"chooser"}, "lukecage": {"shield_front"},           # les 2 premières places de chaque lieu
 }
 for _k, _r in RULES.items():
     CARDS[_k].rules = frozenset(_r)
@@ -1169,7 +1171,7 @@ def _(g, c):
 @hook("on_reveal", "polymorph")
 def _(g, c):
     for x in _ally(g, c, False):
-        pool = [k for k in POOL if CARDS[k].cost == x.base + 1]
+        pool = [k for k in POOL if CARDS[k].cost == x.base + 1 and "skill" not in CARDS[k].rules]
         if pool:
             g.transform(x, g.rng.choice(pool))
 
@@ -1247,6 +1249,159 @@ def _(g, c):
 @hook("ongoing", "hydrastomper")
 def _(g, c, acc):
     acc.card(c, g.moved_count[c.owner])
+
+
+# ---------- v8 : cartes des decks de décembre 2026
+@hook("on_destroy", "nimrod")
+def _(g, c):
+    for l in range(3):
+        if l != c.loc:
+            g.place(g.copy_card(c, c.owner), l)
+
+@hook("on_reveal", "fastball")
+def _(g, c):
+    for x in _ally(g, c, True):
+        v = max(0, g.power(x))
+        if g.destroy([x]):
+            foes = [y for y in g.revealed(c.loc, 1 - c.owner) if not y.skill]
+            if foes:
+                g.buff(g.rng.choice(foes), -v)
+
+@hook("on_reveal", "adamantium")
+def _(g, c):
+    pile = [x for x in g.grave[c.owner] if not x.skill]
+    if c.skill:
+        g.remove(c)                                     # banni d'abord : libère sa place, et Wong ne le répète pas
+    for x in _pick(g, pile, lambda x: x.perm, True):
+        if g.can_add(c.loc, c.owner):
+            g.grave[c.owner].remove(x)
+            x.perm = min(CAP, x.perm * 2)
+            g.place(x, c.loc)
+
+@hook("on_reveal", "wingbeat")
+def _(g, c):
+    if g.hand[c.owner]:
+        x = g.hand[c.owner][0]
+        if g.cost(x) >= 5:
+            x.cost_mod -= 1
+        g.gain(x, 2)
+
+@hook("after_play", "echo")
+def _(g, c, x, p, l):
+    if p != c.owner and l == c.loc and g.on_board(x) and x.is_ongoing:
+        x.silenced = True
+        g.dirty = True
+
+@hook("end_turn", "mffs")
+def _(g, c):
+    if g.hand[c.owner]:
+        x = g.rng.choice(g.hand[c.owner])
+        if g.rng.randrange(2):
+            g.gain(x, 3)
+        else:
+            x.cost_mod -= 1
+
+@hook("on_reveal", "zombiegalacti")
+def _(g, c):
+    p = c.owner
+    for x in g.roster[p]:
+        if x.chosen and x is not c and x.owner == p and (x in g.hand[p] or x in g.deck[p] or g.on_board(x)):
+            x.d = x.t = c.d
+            x.perm, x.base, x.cost_mod, x.silenced = c.perm, c.base, c.cost_mod, False
+    g.dirty = True
+
+@hook("on_reveal", "corvusglaive")
+def _(g, c):
+    cards = g.rng.sample(g.hand[c.owner], min(2, len(g.hand[c.owner])))
+    g.discard(c.owner, cards)
+    if len(cards) == 2:
+        g.max_energy[c.owner] += 1
+
+def _khonshu(power, after):
+    def reveal(g, c):
+        pool = [x for x in g.discarded[c.owner] if not x.skill]
+        locs = [l for l in range(3) if l != c.loc and g.can_add(l, c.owner)]
+        if pool and locs:
+            x = g.rng.choice(pool)
+            if g.place(x, g.rng.choice(locs)):
+                x.perm = power
+    def discard(g, c):
+        g.transform(c, after)
+        g.to_hand(c)
+    return reveal, discard
+
+for _k, _p, _next in (("khonshu", 5, "khonshuwaxing"), ("khonshuwaxing", 8, "khonshufull"), ("khonshufull", 12, None)):
+    _r, _d = _khonshu(_p, _next)
+    hook("on_reveal", _k)(_r)
+    if _next:
+        hook("on_discard", _k)(_d)
+
+@hook("on_reveal", "phastos")
+def _(g, c):
+    for x in g.deck[c.owner]:
+        if g.rng.randrange(2):
+            g.gain(x, 2)
+        else:
+            x.cost_mod -= 1
+
+@hook("on_reveal", "mastermold")
+def _(g, c):
+    for _ in range(2):
+        g.create_in_hand("sentinel", 1 - c.owner)
+
+@hook("ongoing", "darkhawk")
+def _(g, c, acc):
+    acc.card(c, 2 * len(g.deck[1 - c.owner]))
+
+@hook("ongoing", "ronan")
+def _(g, c, acc):                                       # pendant la planification, les cartes posées face cachée comptent encore
+    acc.card(c, 2 * (len(g.hand[1 - c.owner]) + (0 if g.resolving else len(g.played_cards(1 - c.owner)))))
+
+@hook("end_turn", "nebula")
+def _(g, c):
+    if not g.played_here[c.loc][1 - c.owner] and c not in g.played_cards(c.owner):
+        g.buff(c, 2)
+
+@hook("on_reveal", "samwilson")
+def _(g, c):
+    locs = [l for l in range(3) if l != c.loc and g.can_add(l, c.owner)]
+    if locs:
+        g.spawn("capsshield", c.owner, g.rng.choice(locs))
+
+@hook("on_move", "capsshield")
+def _(g, c, src):
+    for x in g.others_here(c):
+        if x.d.key == "samwilson":
+            g.buff(x, 2)
+
+@hook("on_reveal", "stegron")
+def _(g, c):
+    pool = g.revealed(c.loc, 1 - c.owner)
+    if pool and c.loc < 2:
+        g.move(g.rng.choice(pool), c.loc + 1)
+
+@hook("on_move", "spidermanbnd")
+def _(g, c, src):
+    pool = [x for x in g.board[c.loc][c.owner] if x is not c and not x.skill]
+    if pool:
+        g.buff(g.rng.choice(pool), 1)
+
+@hook("start_turn", "superior")
+def _(g, c):
+    if any(g.power(x) > x.d.power for x in g.allies(c.owner)):
+        g.energy[c.owner] += 1
+
+@hook("on_reveal", "fncarnage")
+def _(g, c):
+    if c.loc < 2:
+        for x in g.others_here(c):
+            if g.move(x, c.loc + 1):
+                g.buff(c, 2)
+
+@hook("after_play", "nicholasscratch")
+def _(g, c, x, p, l):
+    if p == c.owner and x.skill:
+        g.buff(c, 1)
 
 
 POOL = [k for k, d in CARDS.items() if not d.token]

@@ -75,6 +75,15 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
 - Widow's Bite bloque toute pioche, y compris Cable. *(choix)* L'IA sait que la carte est dans la main adverse.
 - Batroc et Scream : seuls comptent les déplacements de cartes révélées. *(simplification)*
 
+## Cartes des decks de décembre 2026
+- Zombie Galacti : 6 cartes tirées au hasard en début de partie, hors sorts. Elles se transforment en main, dans le deck et en
+  jeu, avec sa puissance du moment. *(choix)* L'IA ne sait pas lesquelles l'adversaire a.
+- Adamantium Infusion : banni d'abord, donc Wong ne le répète pas. Les cartes revenues d'elles-mêmes ne comptent pas. *(choix)*
+- Khonshu, Hela, Ghost Rider : la carte ressuscitée ne refait pas sa Révélation. *(choix)*
+- Corvus Glaive : l'énergie ne vient que si 2 cartes sont défaussées. *(choix)*
+- Mister Fantastic First Steps, Phastos : une chance sur deux pour chaque effet. *(choix)*
+- Ronan : la puissance affichée compte aussi les cartes posées face cachée, pour ne pas les trahir.
+
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*

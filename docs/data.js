@@ -1862,6 +1862,190 @@ window.DATA={
 -1,
 "widowsbite",
 1
+],
+[
+"Nimrod",
+"Détruit : une copie sur chaque autre lieu",
+5,
+6,
+"nimrod",
+0
+],
+[
+"Fastball Special",
+"Révélation : détruit ta carte la plus forte ici, une carte adverse ici perd autant. Sort",
+2,
+0,
+"fastball",
+0
+],
+[
+"Adamantium Infusion",
+"Révélation : ressuscite ici ta carte détruite la plus forte, puissance doublée. Sort",
+4,
+0,
+"adamantium",
+0
+],
+[
+"Majestic Wingbeat",
+"Révélation : +2 à la carte la plus à gauche de ta main, et -1 de coût si elle coûte 5 ou plus. Sort",
+1,
+0,
+"wingbeat",
+0
+],
+[
+"Echo",
+"Après chaque carte Continu que l'adversaire joue ici : retire son texte",
+1,
+2,
+"echo",
+0
+],
+[
+"Mister Fantastic First Steps",
+"Fin de tour : une carte de ta main coûte 1 de moins ou gagne +3",
+3,
+5,
+"mffs",
+0
+],
+[
+"Zombie Galacti",
+"Révélation : 6 cartes de ton deck, choisies en début de partie, deviennent des copies de celle-ci",
+7,
+4,
+"zombiegalacti",
+0
+],
+[
+"Corvus Glaive",
+"Révélation : défausse 2 cartes, puis +1 énergie à chaque tour",
+3,
+5,
+"corvusglaive",
+0
+],
+[
+"Khonshu",
+"Révélation : ressuscite ailleurs une carte défaussée, à 5 de puissance. Défaussé : revient dans sa phase suivante",
+6,
+5,
+"khonshu",
+0
+],
+[
+"Phastos",
+"Révélation : chaque carte de ton deck coûte 1 de moins ou gagne +2",
+3,
+4,
+"phastos",
+0
+],
+[
+"Master Mold",
+"Révélation : ajoute 2 Sentinel à la main adverse",
+2,
+3,
+"mastermold",
+0
+],
+[
+"Darkhawk",
+"Continu : +2 par carte dans le deck adverse",
+5,
+3,
+"darkhawk",
+0
+],
+[
+"Ronan the Accuser",
+"Continu : +2 par carte dans la main adverse",
+5,
+5,
+"ronan",
+0
+],
+[
+"Nebula",
+"Chaque tour où l'adversaire ne joue pas ici : +2, sauf le tour où tu la joues",
+1,
+1,
+"nebula",
+0
+],
+[
+"Sam Wilson Captain America",
+"Révélation : pose Cap's Shield sur un autre lieu. Tu peux déplacer le bouclier",
+2,
+2,
+"samwilson",
+0
+],
+[
+"Stegron",
+"Révélation : déplace une carte adverse d'ici vers la droite",
+4,
+7,
+"stegron",
+0
+],
+[
+"Spider-Man Brand New Day",
+"Déplaçable deux fois. Déplacé : +1 à une autre de tes cartes à l'arrivée",
+1,
+2,
+"spidermanbnd",
+0
+],
+[
+"Superior Spider-Man",
+"Début de tour : +1 énergie si une de tes cartes en jeu a plus que sa puissance d'origine",
+3,
+4,
+"superior",
+0
+],
+[
+"Friendly Neighborhood Carnage",
+"Révélation : déplace tes autres cartes d'ici vers la droite, +2 par carte déplacée",
+3,
+4,
+"fncarnage",
+0
+],
+[
+"Nicholas Scratch",
+"+1 après chaque sort que tu joues",
+1,
+2,
+"nicholasscratch",
+0
+],
+[
+"Cap's Shield",
+"Continu : indestructible. +2 à ton Captain America quand le bouclier rejoint son lieu",
+0,
+0,
+"capsshield",
+1
+],
+[
+"Khonshu Waxing",
+"Révélation : ressuscite ailleurs une carte défaussée, à 8 de puissance. Défaussé : revient dans sa dernière phase",
+6,
+8,
+"khonshuwaxing",
+1
+],
+[
+"Khonshu Full",
+"Révélation : ressuscite ailleurs une carte défaussée, à 12 de puissance",
+6,
+12,
+"khonshufull",
+1
 ]
 ],
 "LOCS": [
@@ -2374,6 +2558,132 @@ window.DATA={
 "galactusfs",
 "finfangfoom",
 "monstro"
+],
+"nimrod": [
+"fastball",
+"carnage",
+"magik",
+"venom",
+"adamantium",
+"shuri",
+"symbiotespiderman",
+"blackpanther",
+"nimrod",
+"zola",
+"knull",
+"galactus"
+],
+"galacti": [
+"wingbeat",
+"zabu",
+"americachavez",
+"echo",
+"adamwarlock",
+"surge",
+"magik",
+"mffs",
+"wong",
+"shuri",
+"gwenpool",
+"zombiegalacti"
+],
+"khonshu": [
+"scorn",
+"blade",
+"morbius",
+"colleenwing",
+"gambit",
+"corvusglaive",
+"ladysif",
+"dracula",
+"proximamidnight",
+"modok",
+"khonshu",
+"apocalypse"
+],
+"shaw": [
+"nova",
+"forge",
+"brood",
+"silversurfer",
+"killmonger",
+"rogue",
+"nakia",
+"phastos",
+"sebastianshaw",
+"absorbingman",
+"galacta",
+"sera"
+],
+"darkhawk": [
+"iceman",
+"korg",
+"mordo",
+"grandmaster",
+"mastermold",
+"cassandranova",
+"terrax",
+"rockslide",
+"ironlad",
+"darkhawk",
+"ronan",
+"doctordoomdoomsday"
+],
+"widow": [
+"nebula",
+"zabu",
+"korg",
+"adamwarlock",
+"lukecage",
+"mystique",
+"blackwidow",
+"cosmo",
+"terrax",
+"rockslide",
+"ironlad",
+"darkhawk"
+],
+"batroc": [
+"batroc",
+"scream",
+"samwilson",
+"kraven",
+"spiderman",
+"silk",
+"hydrastomper",
+"prowler",
+"polaris",
+"miles",
+"stegron",
+"aero"
+],
+"stomper": [
+"batroc",
+"spidermanbnd",
+"samwilson",
+"kraven",
+"silk",
+"cosmo",
+"hydrastomper",
+"fncarnage",
+"prowler",
+"superior",
+"juggernaut",
+"galactusfs"
+],
+"merlin": [
+"nicholasscratch",
+"spidermanbnd",
+"wingbeat",
+"quinjet",
+"merlin",
+"angela",
+"bishop",
+"hydrastomper",
+"werewolf",
+"prowler",
+"gwenpool",
+"sasquatch"
 ]
 },
 "TRAINED": [
@@ -2386,6 +2696,14 @@ window.DATA={
 "negative",
 "shuri",
 "hela",
-"doomsday"
+"doomsday",
+"nimrod",
+"galacti",
+"khonshu",
+"shaw",
+"darkhawk",
+"batroc",
+"stomper",
+"merlin"
 ]
 };

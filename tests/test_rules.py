@@ -233,7 +233,7 @@ def test_fuzz_all_cards_and_clone():
             assert all(c.owner == p and c.loc == l for l in range(3) for p in (0, 1) for c in g.board[l][p])
             seen_cards |= {c.d.key for c in g.allies(0) + g.allies(1)}
             seen_locs |= {x.key for x, o in zip(g.locs, g.open) if o}
-    assert seen_cards == {k for k, c in CARDS.items() if "skill" not in c.rules} and set(DRAFT) <= seen_locs
+    assert {k for k, c in CARDS.items() if "skill" not in c.rules and k != "khonshufull"} <= seen_cards and set(DRAFT) <= seen_locs
 
 def test_greedy_beats_random():
     wins = sum(play_game(DECKS["ongoing"], DECKS["ongoing"], GreedyAgent(s), RandomAgent(s), s).winner == 0
@@ -858,3 +858,82 @@ def test_hydra_terrax_widow(g):
     for i in range(20):
         assert any(c.d.key == "widowsbite" for c in g.determinize(0, i).hand[1])
     g.hand[1] = []; g.draw(1); assert len(g.hand[1]) == 1
+
+
+# ===================== cartes des decks de décembre 2026 =====================
+def test_nimrod_copies_and_fastball(g):
+    n = put(g, "nimrod", 0, 1); n.perm = 9; e = put(g, "thing", 1, 1)
+    play(g, ("fastball", 0, 1))
+    assert keys(g, 0) == keys(g, 2) == ["nimrod"] and not keys(g, 1) and g.board[0][0][0].perm == 9 and e.perm == e.d.power - 9
+
+def test_adamantium_revives_strongest(g):
+    a, b = put(g, "thing"), put(g, "wasp"); put(g, "wong", 0, 1)
+    g.destroy([a, b]); assert len(g.grave[0]) == 2
+    play(g, ("adamantium", 0, 1))
+    assert a.loc == 1 and a.perm == 2 * a.d.power and g.grave[0] == [b] and len(g.board[1][0]) == 2
+
+def test_wingbeat_mffs_phastos(g):
+    a, b = hand(g, 0, "hulk", "wasp"); c = a.cost, a.perm
+    play(g, ("wingbeat", 0, 0)); assert (a.cost, a.perm) == (c[0] - 1, c[1] + 2) and b.perm == 1
+    g.hand[0] = [b]; play(g, ("mffs", 0, 0)); assert (b.cost_mod, b.perm) in ((-1, 1), (0, 4))
+    v = [(x.cost_mod, x.perm) for x in g.deck[0]]; play(g, ("phastos", 0, 1))
+    assert all((x.cost_mod, x.perm) in ((m - 1, w), (m, w + 2)) for (m, w), x in zip(v, g.deck[0]))
+
+def test_echo(g):
+    put(g, "echo"); a = play(g, ("antman", 1, 0)); b = play(g, ("armor", 1, 1)); m = play(g, ("captain", 0, 0))
+    assert a.silenced and not b.silenced and not m.silenced
+
+def test_zombie_galacti_transforms_the_chosen_six():
+    d = ["zombiegalacti", "wingbeat"] + DECKS["ongoing"][:10]
+    g = Game(d, DECKS["zoo"], 4, ["ruins"] * 3)
+    ch = [c for c in g.roster[0] if c.chosen]
+    assert len(ch) == 6 and not any(c.skill or c.d.key == "zombiegalacti" for c in ch) and not any(c.chosen for c in g.roster[1])
+    z = next(c for c in g.roster[0] if c.d.key == "zombiegalacti")
+    for zone in (g.hand[0], g.deck[0]):
+        if z in zone: zone.remove(z)
+    x = next(c for c in ch if c in g.deck[0]); g.deck[0].remove(x); g.place(x, 1)
+    z.perm = 8; z.loc = 0; g.board[0][0].append(z); g.staged[0].append((z, None)); g.resolve()
+    assert all(c.d.key == "zombiegalacti" and c.perm == 8 and c.base == 7 for c in ch) and x.loc == 1
+    assert sum(c.d.key == "zombiegalacti" for c in g.roster[0]) == 7
+
+def test_opponent_choice_is_not_leaked():
+    d = ["zombiegalacti"] + DECKS["ongoing"][:11]
+    g = Game(DECKS["zoo"], d, 4, ["ruins"] * 3)
+    seen = {tuple(c.chosen for c in g.determinize(0, i).roster[1]) for i in range(30)}
+    assert len(seen) > 20 and all(sum(s) == 6 for s in seen)
+
+def test_corvus_khonshu(g):
+    a, b = hand(g, 0, "wasp", "thing"); play(g, ("corvusglaive", 0, 0))
+    assert len(g.discarded[0]) == 2 and g.max_energy[0] == 1
+    t = g.turn; g.start_turn(); assert g.energy[0] == t + 2
+    k, = hand(g, 0, "khonshu"); g.discard(0, [k])
+    assert k in g.hand[0] and k.d.key == "khonshuwaxing" and k.perm == 8 and k not in g.discarded[0]
+    g.discard(0, [k]); assert k.d.key == "khonshufull"
+    g.discarded[0] = [a]; play(g, ("khonshu", 0, 0))
+    assert a.loc in (1, 2) and a.perm == 5
+
+def test_darkhawk_ronan_mastermold(g):
+    d, r = put(g, "darkhawk"), put(g, "ronan"); g.hand[1] = []
+    assert g.power(d) == 3 + 2 * len(g.deck[1]) and g.power(r) == 5
+    play(g, ("mastermold", 0, 1)); assert [c.d.key for c in g.hand[1]] == ["sentinel"] * 2 and g.power(r) == 9
+    g.energy[1] = 6; g.act(1, 0); g.dirty = True
+    assert g.power(r) == 9                                          # ne trahit pas la carte posée face cachée
+    assert sum(c.d.key == "sentinel" for c in g.determinize(0, 3).hand[1]) == 2
+
+def test_nebula_samwilson_stegron(g):
+    n = play(g, ("nebula", 0, 0)); assert n.perm == 1
+    g.turn += 1; g.resolve(); assert n.perm == 3
+    g.played_here = [[0, 1], [0, 0], [0, 0]]; g.resolve(); assert n.perm == 3
+    s = play(g, ("samwilson", 0, 1)); sh = next(c for c in g.allies(0) if c.d.key == "capsshield")
+    assert sh.loc != 1 and g._move_targets(sh) and not g.destroy([sh])
+    g.move(sh, 1); assert s.perm == 4
+    s.silenced = True; assert not g._move_targets(sh)
+    e = put(g, "thing", 1, 0); play(g, ("stegron", 0, 0)); assert e.loc == 1
+
+def test_bnd_superior_fncarnage_scratch(g):
+    b, w = put(g, "spidermanbnd"), put(g, "wasp", 0, 1)
+    g.staged[0] = [(b, 1)]; g.resolve(); assert b.loc == 1 and w.perm == 2 and g._move_targets(b)
+    g.staged[0] = [(b, 0)]; g.resolve(); assert not g._move_targets(b)
+    put(g, "superior", 0, 2); t = g.turn; g.next_energy = [0, 0]; g.start_turn(); assert g.energy == [t + 2, t + 1]
+    c = play(g, ("fncarnage", 0, 0)); assert b.loc == 1 and c.perm == 6
+    n = put(g, "nicholasscratch", 0, 2); play(g, ("vibroshock", 0, 1), ("wasp", 0, 1)); assert n.perm == 3

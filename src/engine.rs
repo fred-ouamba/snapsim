@@ -49,6 +49,8 @@ pub struct Card {
     pub used: bool,
     pub displaced: bool,
     pub mordo: bool,
+    /// Choisie par Zombie Galacti au début de la partie.
+    pub chosen: bool,
     /// Déjà vue par les deux joueurs (jouée, défaussée, ajoutée).
     pub seen: bool,
     /// Tour où son Quickdraw est actif.
@@ -63,7 +65,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, seen: false, quick: -9, surged: false,
+            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false,
         }
     }
     #[inline]
@@ -131,6 +133,10 @@ pub struct Game {
     pub moved_turn: i32,
     pub discard_count: [i64; 2],
     pub moved_count: [i64; 2],
+    /// Énergie en plus à chaque tour (Corvus Glaive).
+    pub max_energy: [i64; 2],
+    /// Cartes détruites et pas revenues.
+    pub grave: [Vec<Id>; 2],
     pub destroyed_count: i64,
     pub destroyed_power: i64,
     pub fuel: i32,
@@ -172,7 +178,7 @@ impl Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
             open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
-            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
@@ -187,6 +193,8 @@ impl Game {
             d.sort_by_key(|&c| rules(g.cards[c as usize].d) & rule::OPENING_HAND != 0); // le dessus est à la fin
             g.deck[p] = d;
         }
+        g.choose(0);
+        g.choose(1);
         g.locs = locs.unwrap_or_else(|| g.sample_locs(DRAFT.to_vec()));
         g.priority = g.rng.below(2);
         for p in 0..2 {
@@ -228,6 +236,21 @@ impl Game {
         (self.cards.len() - 1) as Id
     }
 
+    /// Zombie Galacti choisit 6 autres cartes de son deck au début de la partie.
+    fn choose(&mut self, p: usize) {
+        let own = (p * 12) as Id..(p * 12 + 12) as Id;
+        if own.clone().any(|c| rules(self.c(c).d) & rule::CHOOSER != 0) {
+            let mut pool: Vec<Id> = own.clone().filter(|&c| rules(self.c(c).d) & (rule::CHOOSER | rule::SKILL) == 0).collect();
+            for c in own {
+                self.m(c).chosen = false
+            }
+            let n = pool.len().min(6);
+            self.rng.sample(&mut pool, n);
+            for &c in &pool[..n] {
+                self.m(c).chosen = true
+            }
+        }
+    }
     pub fn can_draw(&self, p: usize) -> bool {
         self.hand[p].len() < MAX_HAND && !self.hand[p].iter().any(|&c| self.c(c).has(rule::NO_DRAW))
     }
@@ -658,6 +681,12 @@ impl Game {
                 self.on_destroy(c)
             }
         }
+        for &c in hit.iter() {
+            let p = self.c(c).p();
+            if !self.on_board(c) && !self.hand[p].contains(&c) {
+                self.grave[p].push(c)
+            }
+        }
         hit
     }
 
@@ -759,7 +788,7 @@ impl Game {
         }
     }
     /// Un sort est banni une fois lancé.
-    fn dispel(&mut self, c: Id) {
+    pub fn dispel(&mut self, c: Id) {
         self.remove(c);
         if self.trace.is_some() {
             let x = *self.c(c);
@@ -803,7 +832,7 @@ impl Game {
         self.cubes <<= self.pending;
         self.pending = 0;
         for p in 0..2 {
-            self.energy[p] = self.turn as i64 + self.next_energy[p]
+            self.energy[p] = self.turn as i64 + self.max_energy[p] + self.next_energy[p]
         }
         self.next_energy = [0; 2];
         self.passed = [false; 2];
@@ -843,6 +872,8 @@ impl Game {
         l != x.l()
             && (x.has(rule::MOVE_ALWAYS)
                 || (x.has(rule::MOVE_ONCE) && !x.moved)
+                || (x.has(rule::MOVE_TWICE) && x.n < 2)
+                || (x.d == k::CAPSSHIELD && self.allies(x.p()).iter().any(|&a| self.c(a).t == k::SAMWILSON && !self.c(a).silenced))
                 || (self.loc_is(l, loc::NEW_YORK) && self.turn == 6)
                 || self.cloak == (self.turn, l as i32))
     }
@@ -1014,7 +1045,8 @@ impl Game {
                 match plan {
                     Plan::Move(l) => {
                         if self.move_to(c, l as usize) {
-                            self.m(c).moved = true
+                            self.m(c).moved = true;
+                            self.m(c).n += self.c(c).has(rule::MOVE_TWICE) as u16
                         }
                     }
                     _ => {
@@ -1117,15 +1149,18 @@ impl Game {
             g.board[l][o].remove_val(c);
             g.m(c).loc = -1
         }
-        // p sait que Widow's Bite est là
-        let known: Vec<Id> = g.hand[o].iter().chain(played.iter()).copied().filter(|&c| g.c(c).d == k::WIDOWSBITE).collect();
+        // p sait que Widow's Bite et les Sentinel ajoutés sont là
+        let known: Vec<Id> = g.hand[o].iter().chain(played.iter()).copied().filter(|&c| g.c(c).d == k::WIDOWSBITE || (g.c(c).d == k::SENTINEL && g.c(c).created)).collect();
         let n = g.hand[o].len() + played.len() - known.len();
         let mut pool: Vec<Id> = g.hand[o].iter().chain(played.iter()).chain(g.deck[o].iter()).copied().filter(|c| !known.contains(c)).collect();
         g.rng.shuffle(&mut pool);
         g.hand[o] = known.iter().chain(pool[..n].iter()).copied().collect();
         g.deck[o] = pool[n..].to_vec();
         g.staged[o].clear();
-        g.energy[o] = g.turn as i64;
+        if pool.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
+            g.choose(o) // p ne sait pas quelles cartes sont choisies
+        }
+        g.energy[o] = g.turn as i64 + g.max_energy[o];
         g.passed[o] = false;
         let mut d = std::mem::take(&mut g.deck[p]);
         let top = d.last().map(|&c| g.c(c).cost()).filter(|_| g.hand[p].iter().any(|&c| g.c(c).t == k::MONSTRO));
@@ -1174,6 +1209,9 @@ impl Game {
         for &c in &slots {
             let d = rest.pop().unwrap_or_else(|| g.random_card(None));
             *g.m(c) = Card::new(d, o)
+        }
+        if slots.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
+            g.choose(o)
         }
         g.dirty = true;
         g

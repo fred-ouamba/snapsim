@@ -153,7 +153,7 @@ footer{padding-bottom:30px;color:var(--soft);font-size:14px}
     <button class="big" id="keepit">Noter ce problème</button><p id="kept" role="status"></p><button class="big" id="copy">Tout copier pour Claude</button><button class="big" id="wipe">Effacer la liste</button></section>
 </aside>
 </main>
-<footer>L'IA s'est entraînée avec 189 des 211 cartes, sur 10 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 16 decks proposés. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer>L'IA s'est entraînée avec 189 des 231 cartes, sur 10 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 25 decks proposés. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -161,7 +161,7 @@ footer{padding-bottom:30px;color:var(--soft);font-size:14px}
 {
 const $=i=>document.getElementById(i), {CARDS,LOCS,DECKS,TRAINED}=window.DATA;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela',doomsday:'Doomsday (décembre 2026)'};
+const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela',doomsday:'Doomsday (décembre 2026)',nimrod:'Nimrod Galactus',galacti:'Zombie Galacti',khonshu:'Défausse Khonshu',shaw:'Surfer Sebastian Shaw',darkhawk:'Darkhawk et rochers',widow:'Darkhawk Black Widow',batroc:'Move Batroc',stomper:'Move Hydra Stomper',merlin:'Merlin et sorts'};
 const KIND=t=>t.startsWith('Révélation')?'#ff8a3d':t.startsWith('Continu')?'#19b5a5':t.startsWith('Activation')?'#ff5fa2':t&&t!='jeton'?'#8d7bff':'#9fb0c9';
 const store={get(k){try{return JSON.parse(localStorage.getItem('duel-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('duel-'+k,JSON.stringify(v))}catch{}}};
 
