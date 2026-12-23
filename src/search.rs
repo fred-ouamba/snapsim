@@ -114,34 +114,44 @@ pub fn view(g: &mut Game) -> String {
         hand.push(card(g, c, cost, format!(",\"to\":{}", list(to))))
     }
     let _ = write!(s, ",\"hand\":{},\"locs\":[", list(hand));
+    // une carte dont le départ est prévu s'affiche déjà à l'arrivée
+    let mut rows: [[Vec<String>; 2]; 3] = Default::default();
+    for l in 0..3 {
+        for p in 0..2 {
+            for i in 0..g.board[l][p].len() {
+                let c = g.board[l][p][i];
+                let x = *g.c(c);
+                if p == 1 && !x.revealed {
+                    rows[l][p].push("{\"h\":1}".to_string());
+                    continue;
+                }
+                let k = l * 4 + i.min(3);
+                let can = p == 0 && x.revealed;
+                let mv: Vec<String> = (0..3).filter(|t| can && legal[MOVE0 + k * 3 + t]).map(|t| (MOVE0 + k * 3 + t).to_string()).collect();
+                let plan = g.staged[p].iter().filter(|y| y.0 == c && p == 0).fold(-1, |m, y| match y.1 {
+                    Plan::Move(t) => t as i32,
+                    Plan::Activate if m < 0 => 3,
+                    _ => m,
+                });
+                let act = if can && legal[ACTIVATE0 + k] { ACTIVATE0 + k } else { 0 };
+                let at = if (0..3).contains(&plan) { plan as usize } else { l };
+                let s = card(g, c, x.cost(), format!(",\"mv\":{},\"act\":{act},\"plan\":{plan}", list(mv)));
+                rows[at][p].push(s)
+            }
+        }
+    }
     for l in 0..3 {
         let m = g.margin(l, 0).signum();
         let _ = write!(s, "{}{{\"k\":{},\"pw\":[{},{}],\"lead\":{m},\"b\":[", if l > 0 { "," } else { "" },
             if g.open[l] { g.locs[l] } else { 0 }, g.loc_power(l, 0), g.loc_power(l, 1));
         for p in 0..2 {
-            let mut v = vec![];
-            for i in 0..g.board[l][p].len() {
-                let c = g.board[l][p][i];
-                let x = *g.c(c);
-                if p == 1 && !x.revealed {
-                    v.push("{\"h\":1}".to_string());
-                    continue;
-                }
-                let k = l * 4 + i;
-                let mv: Vec<String> = (0..3).filter(|t| p == 0 && legal[MOVE0 + k * 3 + t]).map(|t| (MOVE0 + k * 3 + t).to_string()).collect();
-                let plan = g.staged[p].iter().filter(|y| y.0 == c && p == 0).find_map(|y| match y.1 {
-                    Plan::Move(t) => Some(t as i32),
-                    Plan::Activate => Some(3),
-                    _ => None,
-                });
-                let act = if p == 0 && legal[ACTIVATE0 + k] { ACTIVATE0 + k } else { 0 };
-                v.push(card(g, c, x.cost(), format!(",\"mv\":{},\"act\":{act},\"plan\":{}", list(mv), plan.unwrap_or(-1))))
-            }
-            let _ = write!(s, "{}{}", list(v), if p == 0 { "," } else { "]}" });
+            let _ = write!(s, "{}{}", list(std::mem::take(&mut rows[l][p])), if p == 0 { "," } else { "]}" });
         }
     }
     let piles: Vec<String> = (0..2).map(|p| list(g.discarded[p].iter().map(|&c| g.c(c).d.to_string()).collect())).collect();
-    let _ = write!(s, "],\"disc\":{}}}", list(piles));
+    // cartes détruites ou bannies, par propriétaire : [carte, bannie]
+    let lost: Vec<String> = (0..2).map(|p| list(g.lost[p].iter().map(|&(d, b)| format!("[{d},{}]", b as u8)).collect())).collect();
+    let _ = write!(s, "],\"disc\":{},\"lost\":{}}}", list(piles), list(lost));
     s
 }
 

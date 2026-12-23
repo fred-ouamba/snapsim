@@ -1331,7 +1331,7 @@ window.DATA={
 "Monster",
 "jeton",
 1,
-9,
+10,
 "monster",
 1
 ],
@@ -1662,6 +1662,70 @@ window.DATA={
 6,
 "galactus",
 0
+],
+[
+"Spider-Man",
+"Révélation : va sur un autre lieu et y entraîne une carte adverse d'ici",
+2,
+4,
+"spiderman",
+0
+],
+[
+"Red Guardian",
+"Révélation : -2 à la carte adverse la plus faible ici, et retire son texte",
+3,
+2,
+"redguardian",
+0
+],
+[
+"Baron Zemo",
+"Révélation : recrute ici la carte la moins chère du deck adverse",
+3,
+5,
+"baronzemo",
+0
+],
+[
+"Red Hulk",
+"Fin de tour : +3 s'il reste de l'énergie à l'adversaire (en main ou en jeu)",
+6,
+10,
+"redhulk",
+0
+],
+[
+"Moonstone",
+"Continu : a les effets Continu de tes cartes à 3 ou moins ici",
+4,
+6,
+"moonstone",
+0
+],
+[
+"Werewolf By Night",
+"Après chaque carte Révélation que tu joues : va sur son lieu et gagne +2",
+3,
+3,
+"werewolf",
+0
+],
+[
+"Sasquatch",
+"Coûte 1 de moins par carte que tu as jouée au tour précédent",
+6,
+10,
+"sasquatch",
+0
+],
+[
+"Ozymandias",
+"Continu : +3 à tes rochers",
+5,
+9,
+"ozymandias",
+0
 ]
 ],
 "LOCS": [
@@ -1711,7 +1775,7 @@ window.DATA={
 ],
 [
 "The Big House",
-"Pas de carte à 4, 5 ou 6 ici"
+"Pas de carte à 4 ou plus ici"
 ],
 [
 "Nova Roma",
@@ -1771,7 +1835,7 @@ window.DATA={
 ],
 [
 "Baxter Building",
-"Mener ici donne +3 aux deux autres lieux"
+"Mener ici donne +4 aux deux autres lieux"
 ],
 [
 "Bar With No Name",
@@ -1803,7 +1867,7 @@ window.DATA={
 ],
 [
 "Warrior Falls",
-"Chaque tour, les plus faibles ici sont détruites"
+"Chaque tour, les plus faibles ici sont détruites, sauf égalité générale"
 ],
 [
 "Rickety Bridge",
@@ -1843,7 +1907,7 @@ window.DATA={
 ],
 [
 "Crimson Cosmos",
-"Pas de carte à 1, 2 ou 3 ici"
+"Pas de carte à 3 ou moins ici"
 ],
 [
 "Hellfire Club",
@@ -1863,7 +1927,7 @@ window.DATA={
 ],
 [
 "The Sandbar",
-"Pas de carte avec capacité ici"
+"Les cartes créées coûtent 1 de plus (max 6)"
 ],
 [
 "New York",
@@ -1875,7 +1939,7 @@ window.DATA={
 ],
 [
 "Fisk Tower",
-"Carte déplacée ici : détruite"
+"Carte déplacée ici : -4"
 ],
 [
 "Shuri's Lab",
@@ -1903,7 +1967,7 @@ window.DATA={
 ],
 [
 "Monster Island",
-"Un monstre à 9 de chaque côté"
+"Un monstre à 10 de chaque côté"
 ],
 [
 "Shadowland",
@@ -1931,7 +1995,7 @@ window.DATA={
 ],
 [
 "Subterranea",
-"5 rochers dans chaque deck"
+"4 rochers dans chaque deck"
 ],
 [
 "Tinkerer's Workshop",

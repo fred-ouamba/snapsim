@@ -52,6 +52,18 @@ Une carte face cachée occupe une place, mais n'a ni puissance ni effet, et Carn
 - Galacta : le +2 arrive avant la Révélation de la carte. *(sourcé : « reveals with »)* Le tour où elle arrive, elle compte à
   partir des cartes révélées après elle. *(choix)*
 
+## Déplacer puis jouer
+- Une carte dont le départ est prévu libère sa place tout de suite : on peut y poser une carte le même tour.
+- Si le départ échoue pendant la résolution (lieu d'arrivée rempli entre-temps), la carte posée à sa place revient en main. *(choix)*
+
+## Cartes et lieux revus le 23 déc. 2026 (textes de snap.fan)
+- Warrior Falls : si toutes les cartes sont à égalité, aucune n'est détruite. *(retour de jeu)*
+- The Sandbar : les cartes créées coûtent 1 de plus (max 6). Baxter Building : +4. The Big House : rien à 4 ou plus. Crimson
+  Cosmos : rien à 3 ou moins. Fisk Tower : -4 au lieu de détruire. Monster Island : monstre à 10. Subterranea : 4 rochers.
+- Baron Zemo : la carte recrutée ne fait pas sa Révélation. *(choix)*
+- Moonstone : copie les effets Continu, mais pas la protection personnelle de Colossus. *(simplification)*
+- Werewolf By Night : gagne +2 seulement s'il se déplace vraiment. *(interprétation du texte)*
+
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*

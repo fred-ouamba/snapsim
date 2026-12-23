@@ -81,7 +81,7 @@ impl Game {
             self.discard(p, &[c])
         }
     }
-    fn any(&mut self, xs: &[Id]) -> Option<Id> {
+    pub fn any(&mut self, xs: &[Id]) -> Option<Id> {
         (!xs.is_empty()).then(|| self.rng.choice(xs))
     }
     fn foes_here(&self, c: Id) -> List<4> {
@@ -368,7 +368,7 @@ impl Game {
                 for &t in self.played_cards(o).iter() {
                     if self.c(t).loc == x.loc && self.on_board(t) {
                         self.m(t).displaced = !self.c(t).revealed; // ne compte plus comme « jouée ici »
-                        self.move_random(t)
+                        self.move_random(t);
                     }
                 }
             }
@@ -408,7 +408,8 @@ impl Game {
                 if let Some(low) = self.deck[o].iter().map(|&t| self.c(t).cost()).min() {
                     let pool: Vec<Id> = self.deck[o].iter().copied().filter(|&t| self.c(t).cost() == low).collect();
                     let t = self.rng.choice(&pool);
-                    self.deck[o].retain(|&y| y != t)
+                    self.deck[o].retain(|&y| y != t);
+                    self.banish(t)
                 }
             }
             k::AGENT13 => {
@@ -645,6 +646,32 @@ impl Game {
             k::GALACTUS => {
                 if self.board[l][p].len() == 1 && self.margin(l, p) > 0 {
                     self.destroy_others(l)
+                }
+            }
+            k::SPIDERMAN => {
+                if self.move_random(c) {
+                    let t = self.revealed(l, o);
+                    if let Some(t) = self.any(&t) {
+                        self.move_to(t, self.c(c).l());
+                    }
+                }
+            }
+            k::REDGUARDIAN => {
+                let t = self.revealed(l, o);
+                if let Some(t) = self.pick(&t, |g, c| g.power(c), false) {
+                    self.buff(t, -2);
+                    self.m(t).silenced = true;
+                    self.dirty = true
+                }
+            }
+            k::BARONZEMO => {
+                if self.can_add(l, p) {
+                    let d = self.deck[o].clone();
+                    if let Some(t) = self.pick(&d, |g, c| g.c(c).cost(), false) {
+                        self.deck[o].retain(|&y| y != t);
+                        self.m(t).owner = p as u8;
+                        self.place(t, l);
+                    }
                 }
             }
             // copie de texte
@@ -884,11 +911,18 @@ impl Game {
                     self.m(t).cost_mod -= 1
                 }
             }
+            k::WEREWOLF if mine && DEFS[self.c(played).d as usize].on_reveal => {
+                if self.move_to(c, l) {
+                    self.buff(c, 2)
+                }
+            }
             k::BISHOP if mine => self.buff(c, 1),
             k::ANGELA if mine && here => self.buff(c, 1),
             k::HOPESUMMERS if mine && here => self.next_energy[by] += 1,
             k::TITANIA if here => self.switch_side(c),
-            k::SILK if here => self.move_random(c),
+            k::SILK if here => {
+                self.move_random(c);
+            }
             k::HAWKEYE if mine && here && x.mark as i32 == self.turn - 1 && x.n > 0 => {
                 self.buff(c, 4 * x.n as i64);
                 self.m(c).n = 0
@@ -925,6 +959,7 @@ impl Game {
                     }
                 }
             }
+            k::REDHULK if self.energy[1 - x.p()] > 0 => self.buff(c, 3),
             k::GALACTUSFS => {
                 for &h in self.in_play().iter() {
                     if h + 1 == x.n && self.margin(self.c(h).l(), x.p()) > 0 {
@@ -974,6 +1009,7 @@ impl Game {
     pub fn cost_fn(&self, c: Id, x: &Card) -> i64 {
         match x.t {
             k::DEATH => -self.destroyed_count,
+            k::SASQUATCH => -(self.played_last_turn[x.p()] as i64),
             k::SHEHULK => -self.unspent[x.p()],
             k::MONSTRO => self.deck[x.p()].last().map_or(0, |&t| -self.c(t).cost()),
             k::SIRPERCY => -(self.hand[x.p()].iter().filter(|&&t| t != c && self.c(t).base >= 4).count() as i64),
@@ -998,10 +1034,18 @@ impl Game {
     }
 
     // ---------- Continu (uniquement self.acc, self.side, self.mult) ----------
-    pub fn ongoing(&mut self, c: Id) {
+    /// Effet Continu du texte `t`, porté par `c` (son propre texte, ou celui d'un allié pour Moonstone).
+    pub fn ongoing(&mut self, c: Id, t: u16) {
         let x = *self.c(c);
         let (p, l) = (x.p(), x.l());
-        match x.t {
+        match t {
+            k::OZYMANDIAS => {
+                for &a in self.allies(p).iter() {
+                    if self.c(a).d == k::ROCK {
+                        self.acc(a, 3)
+                    }
+                }
+            }
             k::KNULL => self.acc(c, self.destroyed_power),
             k::ANTMAN => {
                 if self.revealed(l, p).len() == 4 {

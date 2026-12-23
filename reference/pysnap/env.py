@@ -79,6 +79,8 @@ class SnapEnv:
             if g.open[l]:
                 lid[l] = g.locs[l].idx
             for k, c in enumerate(g.board[l][p]):
+                if k >= SLOTS:                  # posée à la place d'une carte qui s'en va
+                    k = g.leaving(l, p)[k - SLOTS]
                 m = MOVE0 + (l * SLOTS + k) * 3
                 put(MAX_HAND + l * SLOTS + k, c, c.cost, g.power(c), 0, mask[m:m + 3].any(),
                     mask[ACTIVATE0 + l * SLOTS + k], c.uid in moving)
@@ -86,7 +88,7 @@ class SnapEnv:
             for k, c in enumerate(opp):
                 put(OFF_OPP + l * SLOTS + k, c, c.cost, g.power(c))
             lf[l] = (clip(g.loc_power(l, p), 20), clip(g.loc_power(l, o), 20), clip(g.margin(l, p), 20),
-                     (SLOTS - len(g.board[l][p])) / 4, (SLOTS - len(opp)) / 4)
+                     max(0, SLOTS - len(g.board[l][p])) / 4, (SLOTS - len(opp)) / 4)
         # deck trié : l'ordre reste caché
         for k, c in enumerate(sorted(g.deck[p], key=lambda c: (c.d.idx, c.perm, c.cost))[:DECK_SLOTS]):
             put(OFF_DECK + k, c, c.cost, c.perm)

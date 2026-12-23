@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
-<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 193 cartes, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Fond bleu cobalt, lieux jaunes, cartes blanches sans illustration. Un bouton copie la partie pour signaler une règle fausse.">
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 201 cartes, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Fond bleu cobalt, lieux jaunes, cartes blanches sans illustration. Un bouton copie la partie pour signaler une règle fausse.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Bowlby+One&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#1f35c7;--deep:#15258f;--sun:#ffd21f;--ink:#10163f;--paper:#fff;--red:#ff4b33;--soft:#c9d2ff}
@@ -135,6 +135,8 @@ aside h2{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px}
 #mind ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 #mind li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px}
 #mind b{font:400 18px/1.2 "Bowlby One",Impact,sans-serif;color:var(--soft)}#mind li:first-child b{color:var(--sun)}
+#lost h3{font:700 17px/1 "Barlow Condensed",sans-serif;color:var(--sun);margin:12px 0 6px}#lost h3:first-child{margin-top:0}#lost p{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;font-size:15px}
+#lost button{min-height:34px;border:0;border-radius:6px;padding:0 9px;background:var(--bg);color:#fff;font-size:14px}
 #log{max-height:300px;overflow-y:auto;font-size:15px}#log h3{font:700 17px/1 "Barlow Condensed",sans-serif;color:var(--sun);margin:12px 0 4px}#log p{margin:2px 0}
 #log h3:first-child{margin-top:0}
 aside p{margin:0 0 8px}
@@ -143,6 +145,7 @@ footer{padding-bottom:30px;color:var(--soft);font-size:14px}
 </style>
 <aside>
   <section><h2>Ce que pensait l'IA</h2><div id="mind"><p>Ses plans du tour s'affichent ici une fois joués, avec ses chances de gagner selon elle.</p></div></section>
+  <section><h2>Cartes perdues</h2><div id="lost"></div></section>
   <section><h2>Journal</h2><div id="log" tabindex="0" aria-label="Journal de la partie"></div></section>
   <section><h2>Une règle te paraît fausse ?</h2>
     <p>Note-la ici, autant de fois que tu veux. Claude ne reçoit rien tout seul : quand tu as fini, copie tout et colle-le dans la conversation.</p>
@@ -150,7 +153,7 @@ footer{padding-bottom:30px;color:var(--soft);font-size:14px}
     <button class="big" id="keepit">Noter ce problème</button><p id="kept" role="status"></p><button class="big" id="copy">Tout copier pour Claude</button><button class="big" id="wipe">Effacer la liste</button></section>
 </aside>
 </main>
-<footer>L'IA s'est entraînée avec les 193 cartes, sur 10 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 16 decks proposés. Certaines puissances et certains coûts datent de 2024. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer>L'IA s'est entraînée avec 189 des 201 cartes, sur 10 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 16 decks proposés. Certaines puissances et certains coûts datent de 2024. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -215,11 +218,15 @@ function draw(){
     while(me.length<4)me.push('<div class="slot"></div>');
     return `<div class="loc${v.done&&v.fled<0?l.lead>0?' won':l.lead<0?' lost':'':''}${GONE===l.k?' gone':''}"><div class="side">${opp.join('')}</div><button class="plate ${l.k?'':'shut'}" data-l="${i}"><i class="${l.lead<0?'lead':''}" aria-label="IA">${l.pw[1]}</i><b>${esc(n)}</b><span>${esc(t)}</span><i class="me ${l.lead>0?'lead':''}" aria-label="Toi">${l.pw[0]}</i></button><div class="side">${me.join('')}</div></div>`}).join('');
   $('hand').innerHTML=v.hand.map(c=>card(c,'hand')).join('');
-  drawOver();
+  drawLost();drawOver();
   $('end').disabled=$('undo').disabled=$('flee').disabled=busy||v.done;$('snap').disabled=busy||v.done||v.snapped[0];
   $('snap').textContent=v.snapped[0]?'Tu as snappé':'Snap';if(busy)calm();
   if(busy&&!v.done&&hist.length>1){$('end').disabled=false;$('end').textContent='Passer l\'animation'}else $('end').textContent='Fin du tour';
 }
+function drawLost(){                       // détruites, défaussées et bannies, pour chacun
+  const row=(t,ds)=>{const n=new Map;for(const d of ds)n.set(d,(n.get(d)||0)+1);
+    return n.size?`<p>${t} : ${[...n].map(([d,k])=>`<button data-d="${d}">${esc(CARDS[d][0])}${k>1?' ×'+k:''}</button>`).join('')}</p>`:''};
+  $('lost').innerHTML=['Toi','L\'IA'].map((w,p)=>`<h3>${w}</h3>${row('Détruites',view.lost[p].filter(x=>!x[1]).map(x=>x[0]))+row('Défaussées',view.disc[p])+row('Bannies',view.lost[p].filter(x=>x[1]).map(x=>x[0]))||'<p>Aucune.</p>'}`).join('')}
 function drawOver(){                       // la fin de partie, en grand
   const v=view,o=$('over');was=o.hidden;o.hidden=!v.done||busy;if(o.hidden)return;
   if(was)requestAnimationFrame(()=>o.scrollIntoView({block:'nearest'}));
@@ -371,7 +378,8 @@ async function replay(list){               // sert aussi à reprendre une partie
 
 document.addEventListener('click',e=>{
   if(e.target.id!=='flee')calm();
-  const b=e.target.closest('[data-a],[data-u],[data-l]');if(!b||!view)return;
+  const b=e.target.closest('[data-a],[data-u],[data-l],[data-d]');if(!b||!view)return;
+  if(b.dataset.d){const [n,t,c,p]=CARDS[b.dataset.d];sel=null;draw();$('info').innerHTML=`<div><h2>${esc(n)} · coût ${c}, puissance ${p}</h2><p>${esc(t&&t!=='jeton'?t:'Sans capacité')}</p></div>`;$('info').scrollIntoView({block:'nearest'});return}
   if(b.dataset.a){if(!busy)play(+b.dataset.a);return}
   if(b.dataset.l){sel=null;draw();info(null,+b.dataset.l);return}
   const c=all().find(c=>c.u===+b.dataset.u);if(!c)return;

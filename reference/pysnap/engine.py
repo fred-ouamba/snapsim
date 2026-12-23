@@ -182,8 +182,13 @@ class Game:
             self.deck[p].insert(self.rng.randint(0, len(self.deck[p])), c)
 
     def free(self, l, p):
-        """Places libres, en réservant celles des déplacements prévus."""
-        return 0 if self.gone(l) else SLOTS - len(self.board[l][p]) - sum(1 for _, to in self.staged[p] if to == l)
+        """Places libres : un déplacement prévu en libère une au départ et en réserve une à l'arrivée."""
+        return 0 if self.gone(l) else SLOTS - len(self.board[l][p]) + len(self.leaving(l, p)) - sum(1 for _, to in self.staged[p] if to == l)
+
+    def leaving(self, l, p):
+        """Rang, sur le lieu, des cartes dont le départ est prévu ce tour."""
+        go = [c for c, to in self.staged[p] if isinstance(to, int) and 0 <= to < 3]
+        return [k for k, c in enumerate(self.board[l][p]) if c in go] if go else []
 
     def can_add(self, l, p):
         return len(self.board[l][p]) < SLOTS and not self.gone(l) and not self.has_rule(l, "lock_here")
@@ -280,9 +285,9 @@ class Game:
         v = max(0, v)
         if self.flags.get("sandman") == self.turn and v < 6:
             v += 1
-        for src, n in self._acc().auras[c.owner]:
+        for src, t, n in self._acc().auras[c.owner]:
             for _ in range(n):
-                v = src.t.cost_aura(self, src, c, v)
+                v = t.cost_aura(self, src, c, v)
         if c.mordo and self.turn < 6:
             v = 6
         if self.flags.get("wave", -9) >= self.turn:
@@ -300,15 +305,19 @@ class Game:
                     for c in self.board[l][p]:
                         if c.revealed and not c.silenced and c.t.is_ongoing:
                             n = self.ongoing_times(c)
-                            if c.t.ongoing:
-                                for _ in range(n):
-                                    c.t.ongoing(self, c, acc)
-                            if c.t.ongoing_late:
-                                late += [c] * n
-                            if c.t.cost_aura and n:
-                                acc.auras[p].append((c, n))
-            for c in late:
-                c.t.ongoing_late(self, c, acc)
+                            texts = [c.t] if c.t.key != "moonstone" else [
+                                a.t for a in self.board[l][p] if a is not c and a.revealed and a.is_ongoing and a.base <= 3
+                                and a.t.key != "moonstone"]
+                            for t in texts:
+                                if t.ongoing:
+                                    for _ in range(n):
+                                        t.ongoing(self, c, acc)
+                                if t.ongoing_late:
+                                    late += [(c, t)] * n
+                                if t.cost_aura and n:
+                                    acc.auras[p].append((c, t, n))
+            for c, t in late:
+                t.ongoing_late(self, c, acc)
             for l in range(3):
                 if self.open[l] and self.locs[l].ongoing_late:
                     self.locs[l].ongoing_late(self, l, acc)
@@ -548,6 +557,10 @@ class Game:
 
     def _reveal(self, p, c):
         where = c.loc
+        if len(self.board[where][p]) > SLOTS:           # la carte qui devait lui laisser sa place n'est pas partie
+            self.remove(c)
+            self.to_hand(c)
+            return
         fx, self.next_fx[p] = self.next_fx[p], []
         for key, v in fx:
             if NEXT_FX[key][0] == "avant":
@@ -600,9 +613,9 @@ class Game:
         for c in self.in_play():                        # ... puis cartes, dans l'ordre de révélation
             if c.t.end_turn and not c.silenced and self.on_board(c):
                 c.t.end_turn(self, c)
-        for p in (self.priority, 1 - self.priority):    # Galactus First Steps grandit aussi en main
+        for p in (self.priority, 1 - self.priority):    # Galactus First Steps et Red Hulk grandissent aussi en main
             for c in self.hand[p][:]:
-                if c.t.key == "galactusfs" and not c.silenced:
+                if c.t.key in ("galactusfs", "redhulk") and not c.silenced:
                     c.t.end_turn(self, c)
         self.played_last_turn = [len(self.played_cards(p)) for p in (0, 1)]
         self.unspent = self.energy[:]

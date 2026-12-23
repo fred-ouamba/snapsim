@@ -228,7 +228,7 @@ def test_fuzz_all_cards_and_clone():
                 assert repr(g.board) == repr(h.board) and repr(g.hand) == repr(h.hand)
             uids = [c.uid for z in g.hand + g.deck + [x for l in g.board for x in l] for c in z]
             assert len(uids) == len(set(uids))
-            assert all(len(h) <= 7 for h in g.hand) and all(len(x) <= 4 for l in g.board for x in l)
+            assert all(len(h) <= 7 for h in g.hand) and all(len(g.board[l][q]) - len(g.leaving(l, q)) <= 4 for l in range(3) for q in (0, 1))
             assert min(g.energy) >= 0
             assert all(c.owner == p and c.loc == l for l in range(3) for p in (0, 1) for c in g.board[l][p])
             seen_cards |= {c.d.key for c in g.allies(0) + g.allies(1)}
@@ -689,3 +689,82 @@ def test_galactus_removes_cards_not_yet_revealed(g):
         c.loc = l; g.board[l][c.owner].append(c); g.staged[c.owner].append((c, None))
     g.resolve()
     assert not g.board[0][1] and not b.revealed
+
+
+# ===================== retours de jeu, 23 déc. 2026 =====================
+def test_warrior_falls_spares_everyone_on_a_tie(g):
+    g.set_location(0, "warrior_falls")
+    put(g, "wasp"); put(g, "antman", 1); put(g, "wasp", 1)
+    g.resolve()
+    assert len(g.board[0][0]) == 1 and len(g.board[0][1]) == 2
+    put(g, "thing"); g.resolve()
+    assert keys(g) == ["thing"] and not g.board[0][1]
+
+def test_updated_locations(g):
+    g.set_location(1, "sandbar")
+    a, b = g.new_card("wasp", 0), g.new_card("hulk", 0)
+    n = g.new_card("wasp", 0)
+    a.created = b.created = True
+    assert (g.cost(a), g.cost(b), g.cost(n)) == (a.cost + 1, 6, n.cost)
+    g.hand[0] = [g.new_card("medusa", 0)]; g.energy[0] = 6
+    assert 1 in g.legal_actions(0)                                  # une carte avec capacité s'y joue
+    g.set_location(2, "fisk_tower")
+    t = put(g, "thing"); g.move(t, 2)
+    assert t.loc == 2 and t.perm == 2
+    g.set_location(0, "baxter"); put(g, "wasp")
+    assert g.loc_power(1, 0) == 4
+
+def test_play_in_the_slot_of_a_leaving_card(g):
+    v = put(g, "vision"); [put(g, k) for k in ("wasp", "antman", "thing")]
+    m, = hand(g, 0, "medusa"); g.energy[0] = 6
+    assert 0 not in g.legal_actions(0)
+    g.act(0, 24 + 1)                                                # Vision (place 0) vers le lieu 1
+    assert 0 in g.legal_actions(0)
+    g.act(0, 0)
+    assert len(g.board[0][0]) == 5 and not any(a % 3 == 0 for a in g.legal_actions(0) if a < 21)
+    g.act(1, END_TURN); g.act(0, END_TURN)
+    assert v.loc == 1 and keys(g) == ["wasp", "antman", "thing", "medusa"]
+
+def test_leaving_card_blocked_sends_the_new_one_back(g):
+    v = put(g, "vision"); [put(g, k) for k in ("wasp", "antman", "thing")]; [put(g, "wasp", 0, 1) for _ in range(3)]
+    m, = hand(g, 0, "medusa"); g.energy[0] = 6
+    g.act(0, 24 + 1); g.act(0, 0)
+    put(g, "rock", 0, 1)                                            # la destination se remplit entre-temps
+    g.resolve()
+    assert v.loc == 0 and len(g.board[0][0]) == 4 and m in g.hand[0]
+
+def test_spiderman_redguardian_zemo(g):
+    a = put(g, "wasp", 1)
+    s = play(g, ("spiderman", 0, 0))
+    assert s.loc != 0 and a.loc == s.loc
+    x, y = put(g, "lizard", 1), put(g, "thing", 1)
+    play(g, ("redguardian", 0, 0))
+    assert x.silenced and x.perm == x.d.power - 2 and not y.silenced
+    low = min(c.cost for c in g.deck[1]); n = len(g.deck[1])
+    play(g, ("baronzemo", 0, 0))
+    z = g.board[0][0][-1]
+    assert z.owner == 0 and z.cost == low and len(g.deck[1]) == n - 1
+
+def test_redhulk_in_hand_and_play(g):
+    h, = hand(g, 0, "redhulk"); r = put(g, "redhulk")
+    g.energy = [5, 0]; g.resolve(); assert (h.perm, r.perm) == (10, 10)
+    g.energy = [0, 2]; g.resolve(); assert (h.perm, r.perm) == (13, 13)
+
+def test_moonstone_borrows_cheap_ongoings(g):
+    m = put(g, "moonstone"); put(g, "antman"); put(g, "punisher"); put(g, "wasp", 1); put(g, "wasp", 1)
+    assert g.power(m) == 6 + 2
+    put(g, "klaw")                                                  # à 5 : pas copié ; mais le côté est plein
+    assert g.power(m) == 6 + 2 + 4 and g.loc_power(1, 0) == 6
+    put(g, "ravonna", 0, 2); put(g, "moonstone", 0, 2)
+    a, = hand(g, 0, "odin"); a.perm = 1
+    assert g.cost(a) == a.cost - 2
+
+def test_werewolf_sasquatch_ozymandias(g):
+    w = put(g, "werewolf")
+    play(g, ("medusa", 0, 1)); assert w.loc == 1 and w.perm == 5
+    play(g, ("medusa", 0, 1)); assert w.perm == 5                   # déjà sur place
+    play(g, ("wasp", 0, 2)); assert w.loc == 1
+    s, = hand(g, 0, "sasquatch"); g.played_last_turn[0] = 3
+    assert g.cost(s) == 3
+    put(g, "ozymandias", 0, 2); r, e = put(g, "rock", 0, 0), put(g, "rock", 1, 0)
+    assert g.power(r) == 3 and g.power(e) == 0

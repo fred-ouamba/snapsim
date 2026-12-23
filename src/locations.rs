@@ -61,19 +61,19 @@ impl Game {
             ELYSIUM => -1,
             DREAM => (self.turn == 5) as i64,
             TITAN => -((x.base == 6) as i64),
+            SANDBAR => (x.created && x.cost() < 6) as i64,
             _ => 0,
         }
     }
-    pub fn loc_can_play(&self, key: u8, x: &Card, cost: i64) -> bool {
+    pub fn loc_can_play(&self, key: u8, cost: i64) -> bool {
         match key {
-            BIG_HOUSE => !(4..=6).contains(&cost),
+            BIG_HOUSE => cost < 4,
             FLOODED | SANCTUM | DESTROYED => false,
-            CRIMSON_COSMOS => !(1..=3).contains(&cost),
+            CRIMSON_COSMOS => cost > 3,
             HELLFIRE => cost != 1,
             PLUNDER => cost == 6,
             VAULT => self.turn != 6,
             KYLN => self.turn <= 4,
-            SANDBAR => x.vanilla(),
             _ => true,
         }
     }
@@ -126,7 +126,7 @@ impl Game {
                 if d != 0 {
                     for x in 0..3 {
                         if x != l {
-                            self.side[x][(d < 0) as usize] += 3
+                            self.side[x][(d < 0) as usize] += 4
                         }
                     }
                 }
@@ -190,7 +190,7 @@ impl Game {
                     self.m(self.hand[p][i]).perm += 2
                 }
             }
-            SUBTERRANEA => self.shuffle_in(k::ROCK, p, 5),
+            SUBTERRANEA => self.shuffle_in(k::ROCK, p, 4),
             _ => {}
         }
     }
@@ -240,9 +240,7 @@ impl Game {
     pub fn loc_arrival(&mut self, l: usize, c: Id) {
         match self.locs[l] {
             KUN_LUN => self.buff(c, 2),
-            FISK_TOWER => {
-                self.destroy(&[c]);
-            }
+            FISK_TOWER => self.buff(c, -4),
             _ => {}
         }
     }
@@ -276,7 +274,8 @@ impl Game {
             (WARRIOR_FALLS, _) => {
                 let r = self.here(l);
                 let pw: Vec<i64> = r.iter().map(|&c| self.power(c)).collect();
-                if let Some(&low) = pw.iter().min() {
+                // toutes à égalité : personne ne perd
+                if let Some(&low) = pw.iter().min().filter(|&low| pw.iter().any(|v| v != low)) {
                     let t: List<8> = r.iter().zip(&pw).filter(|x| *x.1 == low).map(|x| *x.0).collect();
                     self.destroy(&t);
                 }

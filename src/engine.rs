@@ -104,7 +104,8 @@ pub struct Game {
     pub hand: [List<MAX_HAND>; 2],
     pub discarded: [Vec<Id>; 2],
     pub staged: [Vec<(Id, Plan)>; 2],
-    pub board: [[List<SLOTS>; 2]; 3],
+    /// 4 places, mais une carte peut être posée à la place d'une autre dont le départ est prévu : la liste est alors plus longue.
+    pub board: [[List<8>; 2]; 3],
     pub locs: [u8; 3],
     pub open: [bool; 3],
     pub loc_mark: [i32; 3],
@@ -135,6 +136,8 @@ pub struct Game {
     pub snapped: [bool; 2],
     /// Journal lisible, seulement pour la page de jeu.
     pub trace: Option<Vec<Step>>,
+    /// Pour la page seulement (rempli quand `trace` existe) : cartes détruites (false) ou bannies (true), par propriétaire.
+    pub lost: [Vec<(u16, bool)>; 2],
     pub done: bool,
     pub winner: Option<usize>,
     pub retreated: Option<usize>,
@@ -142,8 +145,10 @@ pub struct Game {
     pub dirty: bool,
     pub side: [[i64; 2]; 3],
     pub mult: [[i64; 2]; 3],
-    auras: [List<12>; 2],
-    aura_n: [[u8; 12]; 2],
+    auras: [List<24>; 2],
+    aura_n: [[u8; 24]; 2],
+    /// Texte de chaque aura : celui de la carte, ou celui d'un allié pour Moonstone.
+    aura_t: [List<24>; 2],
 }
 
 impl Game {
@@ -165,8 +170,8 @@ impl Game {
             resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
-            cubes: 1, pending: 0, snapped: [false; 2], trace: None, done: false, winner: None, retreated: None, seq: 0,
-            dirty: true, side: [[0; 2]; 3], mult: [[1; 2]; 3], auras: Default::default(), aura_n: [[0; 12]; 2],
+            cubes: 1, pending: 0, snapped: [false; 2], trace: None, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
+            dirty: true, side: [[0; 2]; 3], mult: [[1; 2]; 3], auras: Default::default(), aura_n: [[0; 24]; 2], aura_t: Default::default(),
         };
         for p in 0..2 {
             g.deck[p] = decks[p].iter().map(|&d| g.new_card(d, p)).collect();
@@ -294,7 +299,21 @@ impl Game {
     /// Places libres, en réservant celles des déplacements prévus.
     pub fn free(&self, l: usize, p: usize) -> i32 {
         let moving = self.staged[p].iter().filter(|x| x.1 == Plan::Move(l as u8)).count();
-        if self.gone(l) { 0 } else { SLOTS as i32 - self.board[l][p].len() as i32 - moving as i32 }
+        if self.gone(l) { 0 } else { (SLOTS + self.leaving(l, p).len()) as i32 - self.board[l][p].len() as i32 - moving as i32 }
+    }
+    /// Rang, sur le lieu, des cartes dont le départ est prévu ce tour.
+    pub fn leaving(&self, l: usize, p: usize) -> List<8> {
+        self.board[l][p].iter().enumerate()
+            .filter(|x| self.staged[p].iter().any(|y| y.0 == *x.1 && matches!(y.1, Plan::Move(_)))).map(|x| x.0 as u16).collect()
+    }
+    /// Carte retirée de la partie, montrée aux deux joueurs.
+    pub fn banish(&mut self, c: Id) {
+        self.m(c).seen = true;
+        if self.trace.is_some() {
+            let x = *self.c(c);
+            self.say(format!("{} est bannie {}", self.name(c), ["de ton deck", "du deck de l'IA"][x.p()]));
+            self.lost[x.p()].push((x.d, true))
+        }
     }
     /// Lieu détruit par Galactus : plus de cartes, plus de puissance.
     pub fn gone(&self, l: usize) -> bool {
@@ -448,7 +467,7 @@ impl Game {
         }
         let p = x.p();
         for i in 0..self.auras[p].len() {
-            let t = self.c(self.auras[p][i]).t;
+            let t = self.aura_t[p][i];
             for _ in 0..self.aura_n[p][i] {
                 v = self.cost_aura(t, &x, v)
             }
@@ -468,6 +487,7 @@ impl Game {
         self.side = [[0; 2]; 3];
         self.mult = [[1; 2]; 3];
         self.auras = Default::default();
+        self.aura_t = Default::default();
         self.shield = [self.shielded(0), self.shielded(1)];
         for l in 0..3 {
             for p in 0..2 {
@@ -476,7 +496,7 @@ impl Game {
                 }
             }
         }
-        let mut late: [(Id, i64); 24] = [(0, 0); 24];
+        let mut late: [(Id, i64); 64] = [(0, 0); 64];
         let mut n_late = 0;
         for l in 0..3 {
             if self.open[l] {
@@ -490,15 +510,29 @@ impl Game {
                         continue;
                     }
                     let n = self.ongoing_times(c);
-                    for _ in 0..n {
-                        self.ongoing(c)
+                    let mut texts = List::<8>::default();
+                    if x.t == k::MOONSTONE {
+                        for &a in b.iter() {
+                            let y = self.c(a);
+                            if a != c && y.revealed && y.is_ongoing() && y.base <= 3 && y.t != k::MOONSTONE {
+                                texts.push(y.t)
+                            }
+                        }
+                    } else {
+                        texts.push(x.t)
                     }
-                    if x.t == k::CEREBRO {
-                        late[n_late] = (c, n);
-                        n_late += 1
-                    } else if matches!(x.t, k::SERA | k::QUINJET | k::RAVONNA) && n > 0 {
-                        self.aura_n[p][self.auras[p].len()] = n as u8;
-                        self.auras[p].push(c)
+                    for &t in texts.iter() {
+                        for _ in 0..n {
+                            self.ongoing(c, t)
+                        }
+                        if t == k::CEREBRO {
+                            late[n_late] = (c, n);
+                            n_late += 1
+                        } else if matches!(t, k::SERA | k::QUINJET | k::RAVONNA) && n > 0 {
+                            self.aura_n[p][self.auras[p].len()] = n as u8;
+                            self.auras[p].push(c);
+                            self.aura_t[p].push(t)
+                        }
                     }
                 }
             }
@@ -584,7 +618,9 @@ impl Game {
         }
         for (i, &c) in hit.iter().enumerate() {
             if self.trace.is_some() {
-                self.say(format!("{} est détruit", self.name(c)))
+                self.say(format!("{} est détruit", self.name(c)));
+                let x = *self.c(c);
+                self.lost[x.p()].push((x.d, false))
             }
             self.remove(c);
             self.destroyed_count += 1;
@@ -652,13 +688,10 @@ impl Game {
     pub fn move_to(&mut self, c: Id, l: usize) -> bool {
         self.shift(c, l, false)
     }
-    pub fn move_random(&mut self, c: Id) {
+    pub fn move_random(&mut self, c: Id) -> bool {
         let x = *self.c(c);
         let ls: List<3> = (0..3).filter(|&l| l != x.l() && !self.gone(l) && self.board[l][x.p()].len() < SLOTS).map(|l| l as u16).collect();
-        if !ls.is_empty() {
-            let l = self.rng.choice(&ls);
-            self.move_to(c, l as usize);
-        }
+        self.any(&ls).is_some_and(|l| self.move_to(c, l as usize))
     }
     pub fn switch_side(&mut self, c: Id) {
         let (l, o) = (self.c(c).l(), 1 - self.c(c).p());
@@ -771,7 +804,7 @@ impl Game {
             return true;
         }
         let cost = self.cost(c);
-        if self.open[l] && !self.loc_can_play(self.locs[l], &x, cost) {
+        if self.open[l] && !self.loc_can_play(self.locs[l], cost) {
             return false;
         }
         !(self.has_rule(l, rule::LOCK) || self.side_rule(l, rule::NO_OWN_PLAY, p) || (cost >= 4 && self.has_rule(l, rule::NO_BIG)))
@@ -854,6 +887,11 @@ impl Game {
 
     fn reveal(&mut self, p: usize, c: Id) {
         let place = self.c(c).l();
+        if self.board[place][p].len() > SLOTS {
+            // la carte qui devait lui laisser sa place n'est pas partie
+            self.remove(c);
+            return self.to_hand(c);
+        }
         let fx = std::mem::take(&mut self.next_fx[p]);
         for &(key, v) in &fx {
             self.next_before(key, c, v)
@@ -953,7 +991,7 @@ impl Game {
         }
         for p in [self.priority, 1 - self.priority] {
             for &c in self.hand[p].clone().iter() {
-                if self.c(c).t == k::GALACTUSFS && !self.c(c).silenced {
+                if matches!(self.c(c).t, k::GALACTUSFS | k::REDHULK) && !self.c(c).silenced {
                     self.end_turn(c) // grandit aussi en main
                 }
             }

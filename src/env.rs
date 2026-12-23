@@ -57,10 +57,11 @@ pub fn observe(g: &mut Game, p: usize, snap: bool, out: &mut ObsOut) {
         for i in 0..g.board[l][p].len() {
             let c = g.board[l][p][i];
             let (pw, x) = (g.power(c), *g.c(c));
-            let m = MOVE0 + (l * SLOTS + i) * 3;
             let planned = g.staged[p].iter().any(|y| y.0 == c && y.1 != Plan::Play);
-            put(MAX_HAND + l * SLOTS + i, &x, x.cost(), pw,
-                [false, mask[m..m + 3].contains(&true), mask[ACTIVATE0 + l * SLOTS + i], planned], played.contains(&c))
+            // au-delà de 4 : posée à la place d'une carte qui s'en va
+            let at = if i < SLOTS { i } else { g.leaving(l, p)[i - SLOTS] as usize };
+            let own = [false, mask[MOVE0 + (l * SLOTS + at) * 3..][..3].contains(&true), mask[ACTIVATE0 + l * SLOTS + at], planned];
+            put(MAX_HAND + l * SLOTS + at, &x, x.cost(), pw, own, played.contains(&c))
         }
         let opp = g.revealed(l, o); // les cartes adverses non révélées restent cachées
         for (i, &c) in opp.iter().enumerate() {
@@ -69,7 +70,7 @@ pub fn observe(g: &mut Game, p: usize, snap: bool, out: &mut ObsOut) {
         }
         out.loc_feats[l * N_LOC_FEATS..(l + 1) * N_LOC_FEATS].copy_from_slice(&[
             clip(g.loc_power(l, p), 20.0), clip(g.loc_power(l, o), 20.0), clip(g.margin(l, p), 20.0),
-            (SLOTS - g.board[l][p].len()) as f32 / 4.0, (SLOTS - opp.len()) as f32 / 4.0,
+            SLOTS.saturating_sub(g.board[l][p].len()) as f32 / 4.0, (SLOTS - opp.len()) as f32 / 4.0,
         ])
     }
     // deck trié : l'ordre reste caché

@@ -106,12 +106,14 @@ def _baxter(g, l, acc):
     if d:
         for x in range(3):
             if x != l:
-                acc.side[x][d < 0] += 3
+                acc.side[x][d < 0] += 4
 
 def _warrior(g, l):
     r = _here(g, l)
     if r:
         low = min(g.power(c) for c in r)
+        if low == max(g.power(c) for c in r):       # toutes à égalité : personne ne perd
+            return
         g.destroy([c for c in r if g.power(c) == low])
 
 def _rickety(g, l):
@@ -210,7 +212,7 @@ _LIST = [
     L("elysium", "Elysium", "Les cartes coûtent 1 de moins", cost_mod=lambda g, c: -1),
     L("dream", "Dream Dimension", "Tour 5 : les cartes coûtent 1 de plus", cost_mod=lambda g, c: int(g.turn == 5)),
     L("citadel", "Onslaught's Citadel", "Effets Continu ici doublés", ongoing_mult=2),
-    L("big_house", "The Big House", "Pas de carte à 4, 5 ou 6 ici", can_play=lambda g, l, c: not 4 <= g.cost(c) <= 6),
+    L("big_house", "The Big House", "Pas de carte à 4 ou plus ici", can_play=lambda g, l, c: g.cost(c) < 4),
     L("nova_roma", "Nova Roma", "Chacun pioche 1 carte", on_open=_draw(1)),
     L("olympia", "Olympia", "Chacun pioche 2 cartes", on_open=_draw(2)),
     L("pegasus", "Project Pegasus", "+5 énergie ce tour", on_open=_energy(5)),
@@ -227,7 +229,7 @@ _LIST = [
       ongoing=_flat(3, lambda g, l, c: c.silenced or not c.t.has_ability)),
     L("monster_metropolis", "Monster Metropolis", "+3 aux cartes les plus puissantes ici", ongoing_late=_strongest),
     L("mojoworld", "Mojoworld", "+100 au joueur qui a le plus de cartes ici", ongoing=_mojo),
-    L("baxter", "Baxter Building", "Mener ici donne +3 aux deux autres lieux", ongoing_late=_baxter),
+    L("baxter", "Baxter Building", "Mener ici donne +4 aux deux autres lieux", ongoing_late=_baxter),
     L("bar_no_name", "Bar With No Name", "Le moins de puissance gagne ici", rules=["inverted"]),
     L("muir_island", "Muir Island", "Chaque tour, +1 aux cartes ici", end_turn=_buff_all(1)),
     L("jotunheim", "Jotunheim", "Chaque tour, -1 aux cartes ici", end_turn=_buff_all(-1)),
@@ -236,7 +238,7 @@ _LIST = [
       end_turn=_at(3, lambda g, l: g.destroy(_here(g, l)))),
     L("asgard", "Asgard", "Fin du tour 4 : le joueur en tête ici pioche 2", end_turn=_at(4, _asgard)),
     L("hala", "Hala", "Fin du tour 4 : les cartes du perdant ici sont détruites", end_turn=_at(4, _hala)),
-    L("warrior_falls", "Warrior Falls", "Chaque tour, les plus faibles ici sont détruites", end_turn=_warrior),
+    L("warrior_falls", "Warrior Falls", "Chaque tour, les plus faibles ici sont détruites, sauf égalité générale", end_turn=_warrior),
     L("rickety_bridge", "Rickety Bridge", "Chaque tour, détruit tout s'il y a plus d'une carte", end_turn=_rickety),
     L("oscorp", "Oscorp Tower", "Fin du tour 3 : les cartes changent de camp", end_turn=_at(3, _oscorp)),
     L("bifrost", "The Bifrost", "Fin du tour 4 : tout glisse d'un lieu à droite", end_turn=_at(4, _bifrost)),
@@ -246,30 +248,31 @@ _LIST = [
     L("flooding", "Flooding", "Dernier tour où jouer ici", end_turn=_flooding, draftable=False),
     L("flooded", "Flooded", "On ne peut pas jouer ici", can_play=lambda g, l, c: False, draftable=False),
     L("sanctum", "Sanctum Sanctorum", "On ne peut pas jouer ici", can_play=lambda g, l, c: False),
-    L("crimson_cosmos", "Crimson Cosmos", "Pas de carte à 1, 2 ou 3 ici", can_play=lambda g, l, c: not 1 <= g.cost(c) <= 3),
+    L("crimson_cosmos", "Crimson Cosmos", "Pas de carte à 3 ou moins ici", can_play=lambda g, l, c: g.cost(c) > 3),
     L("hellfire", "Hellfire Club", "Pas de carte à 1 ici", can_play=lambda g, l, c: g.cost(c) != 1),
     L("plunder", "Plunder Castle", "Seulement des cartes à 6 ici", can_play=_cost_in(6, 6)),
     L("vault", "The Vault", "Tour 6 : on ne peut pas jouer ici", can_play=lambda g, l, c: g.turn != 6),
     L("kyln", "Kyln", "On ne peut plus jouer ici après le tour 4", can_play=lambda g, l, c: g.turn <= 4),
-    L("sandbar", "The Sandbar", "Pas de carte avec capacité ici", can_play=lambda g, l, c: c.silenced or not c.t.has_ability),
+    L("sandbar", "The Sandbar", "Les cartes créées coûtent 1 de plus (max 6)",
+      cost_mod=lambda g, c: int(c.created and c.cost < 6)),
     L("new_york", "New York", "Tour 6 : on peut déplacer des cartes ici"),
     L("kun_lun", "K'un-Lun", "Carte déplacée ici : +2", on_arrival=lambda g, l, c: g.buff(c, 2)),
-    L("fisk_tower", "Fisk Tower", "Carte déplacée ici : détruite", on_arrival=lambda g, l, c: g.destroy([c])),
+    L("fisk_tower", "Fisk Tower", "Carte déplacée ici : -4", on_arrival=lambda g, l, c: g.buff(c, -4)),
     L("shuri_lab", "Shuri's Lab", "Carte jouée ici : puissance doublée", after_play=lambda g, l, c: g.buff(c, c.perm)),
     L("danger_room", "Danger Room", "Carte jouée ici : 25 % de chances d'être détruite", after_play=_danger),
     L("lukes_bar", "Luke's Bar", "Carte jouée ici : revient en main", after_play=_lukes),
     L("cloning_vats", "Cloning Vats", "Carte jouée ici : copie en main", after_play=_vats),
     L("quantum_realm", "Quantum Realm", "Carte jouée ici : puissance de base à 2", after_play=_quantum),
     L("bar_sinister", "Bar Sinister", "Carte jouée ici : remplit ton côté de copies", after_play=_sinister),
-    L("monster_island", "Monster Island", "Un monstre à 9 de chaque côté", on_open=_spawn("monster")),
+    L("monster_island", "Monster Island", "Un monstre à 10 de chaque côté", on_open=_spawn("monster")),
     L("shadowland", "Shadowland", "Un ninja à -2 de chaque côté", on_open=_spawn("ninja")),
     L("sokovia", "Sokovia", "Chacun défausse une carte", on_open=_both(_sokovia)),
     L("hells_kitchen", "Hell's Kitchen", "Chacun pioche une carte à 1", on_open=_both(_kitchen)),
     L("camp_lehigh", "Camp Lehigh", "Chacun reçoit une carte à 3", on_open=_random_hand(3)),
     L("hub", "The Hub", "Chacun reçoit une carte au hasard", on_open=_random_hand()),
     L("embassy", "Wakandan Embassy", "+2 aux cartes en main", on_open=_both(_embassy)),
-    L("subterranea", "Subterranea", "5 rochers dans chaque deck",
-      on_open=_both(lambda g, l, p: g.shuffle_in("rock", p, 5))),
+    L("subterranea", "Subterranea", "4 rochers dans chaque deck",
+      on_open=_both(lambda g, l, p: g.shuffle_in("rock", p, 4))),
     L("tinkerer", "Tinkerer's Workshop", "+1 énergie ce tour", on_open=_energy(1)),
     L("superflow", "The Superflow", "+1 énergie par tour si tu n'as pas de carte ici", start_turn=_superflow),
     L("titan", "Titan", "Les cartes à 6 coûtent 1 de moins", cost_mod=lambda g, c: -(c.base == 6)),

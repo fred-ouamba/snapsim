@@ -62,7 +62,7 @@ RULES = {
     "quicksilver": {"opening_hand"},
     "domino": {"draw_turn_2"},
     "psylockeff": {"quickdraw"}, "janefosterff": {"quickdraw"}, "redwolfff": {"quickdraw"},
-    "lukecage": {"shield_front"},           # les 2 premières places de chaque lieu
+    "moonstone": {"borrow_ongoing"}, "lukecage": {"shield_front"},           # les 2 premières places de chaque lieu
 }
 for _k, _r in RULES.items():
     CARDS[_k].rules = frozenset(_r)
@@ -1093,6 +1093,50 @@ def _(g, c, x):
 def _(g, c):
     if len(g.board[c.loc][c.owner]) == 1 and g.margin(c.loc, c.owner) > 0:
         g.destroy_locations([l for l in range(3) if l != c.loc])
+
+
+@hook("on_reveal", "spiderman")
+def _(g, c):
+    src = c.loc
+    if g.move_random(c):
+        pool = g.revealed(src, 1 - c.owner)
+        if pool:
+            g.move(g.rng.choice(pool), c.loc)
+
+@hook("on_reveal", "redguardian")
+def _(g, c):
+    for x in _pick(g, g.revealed(c.loc, 1 - c.owner), g.power):
+        g.buff(x, -2)
+        x.silenced = True
+        g.dirty = True
+
+@hook("on_reveal", "baronzemo")
+def _(g, c):
+    if g.can_add(c.loc, c.owner):
+        for x in _pick(g, g.deck[1 - c.owner], lambda x: x.cost):
+            g.deck[1 - c.owner].remove(x)
+            x.owner = c.owner
+            g.place(x, c.loc)
+
+@hook("end_turn", "redhulk")
+def _(g, c):
+    if g.energy[1 - c.owner] > 0:
+        g.buff(c, 3)
+
+@hook("after_play", "werewolf")
+def _(g, c, x, p, l):
+    if p == c.owner and x.d.on_reveal and g.move(c, l):
+        g.buff(c, 2)
+
+@hook("cost_fn", "sasquatch")
+def _(g, c):
+    return -g.played_last_turn[c.owner]
+
+@hook("ongoing", "ozymandias")
+def _(g, c, acc):
+    for a in g.allies(c.owner):
+        if a.d.key == "rock":
+            acc.card(a, 3)
 
 
 POOL = [k for k, d in CARDS.items() if not d.token]

@@ -30,6 +30,7 @@ fn visible(g: &Game, p: usize) -> Game {
     for c in g.hand[1 - p].iter().copied().chain(g.deck[1 - p].iter().copied()).collect::<Vec<_>>() {
         *g.m(c) = Card::new(blank, 1 - p)
     }
+    g.energy[1 - p] = 0; // on suppose qu'il dépense tout (Red Hulk)
     g.rng = Rng(1);
     g
 }
