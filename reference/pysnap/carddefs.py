@@ -496,7 +496,8 @@ def _arana(g, c, v):
 def _lockjaw(g, c, v):
     g.swap_deck(c)                      # un personnage contre un autre, jamais un sort
 
-def _nico(g, c, spell):
+def _nico(g, c, v):
+    spell, nico = v
     if spell == 1:
         g.transform(c, "demon")
     elif spell == 2:
@@ -514,7 +515,7 @@ def _nico(g, c, spell):
         g.to_hand(g.fresh_copy(c, c.owner))
     elif spell == 7:
         for a in g.allies(c.owner):
-            if a.t.key == "nicominoru":
+            if a.uid == nico:
                 g.double(a)
 
 NEXT_FX = {     # clé : (moment, effet(g, carte jouée, valeur mémorisée))
@@ -824,7 +825,7 @@ def _(g, c):
 def _(g, c):
     x = g.last_played[c.owner]
     if x is not None and g.on_board(x) and not x.silenced and x.t.on_reveal and x.t is not c.t:
-        g.run_text(c, x.t)
+        g.run_text(c, x)
 
 @hook("on_reveal", "rogue")
 def _(g, c):
@@ -899,7 +900,8 @@ def _(g, c):
 # ---------- v4 : cartes des decks classiques
 @hook("on_reveal", "nicominoru")
 def _(g, c):
-    g.next_fx[c.owner].append(("nicominoru", g.turn))
+    g.next_spell(c, True)
+    g.next_fx[c.owner].append(("nicominoru", (c.spell, c.uid)))
 
 @hook("on_reveal", "cassandranova")
 def _(g, c):
@@ -943,7 +945,7 @@ def _(g, c):
     before = g.allies(c.owner)                          # il ne peut pas copier une carte ajoutée par cette Révélation
     others = [a for a in before if a is not c and not a.silenced and a.t is not me]
     for x in _pick(g, [a for a in others if a.t.on_reveal], lambda a: a.base, True):
-        g.run_text(c, x.t)
+        g.run_text(c, x)
     others = [a for a in g.allies(c.owner) if a is not c and a.is_ongoing and a in before]
     if g.on_board(c):
         for x in _pick(g, others, lambda a: a.base, True):
@@ -955,7 +957,7 @@ def _(g, c):
     if g.deck[c.owner]:
         x = g.deck[c.owner][-1]
         if not x.silenced and x.t is not c.t:
-            g.run_text(c, x.t)
+            g.run_text(c, x)
 
 @hook("on_reveal", "surge")
 def _(g, c):
@@ -1432,7 +1434,7 @@ def _(g, c):
     side = g.board[c.loc][c.owner]
     k = side.index(c)
     if k >= 2 and side[k - 2].revealed and not side[k - 2].silenced and side[k - 2].t is not c.t:
-        g.run_text(c, side[k - 2].t)
+        g.run_text(c, side[k - 2])
 
 @hook("on_activate", "jocasta")
 def _(g, c):
@@ -1612,7 +1614,7 @@ def _(g, c):
 def _(g, c):
     pool = [x for x in g.others_here(c) if x.t.on_reveal and not x.silenced]
     if pool and g.margin(c.loc, c.owner) > 0:
-        g.run_text(c, g.rng.choice(pool).t)
+        g.run_text(c, g.rng.choice(pool))
 
 
 # ---------- v11 : Thanos et les Infinity Stones, fins de tour, Blob, Clea...
@@ -1957,7 +1959,7 @@ def _(g, c):
     for x in _pick(g, _people(g.hand[1 - c.owner]), g.cost, True):
         if not x.silenced:
             x.silenced = True
-            g.run_text(c, x.t)
+            g.run_text(c, x)
 
 @hook("on_activate", "omegasentinel")
 def _(g, c):
@@ -2221,7 +2223,7 @@ def _(g, c):
 @hook("on_reveal", "frigga")
 def _(g, c):
     x = g.last_played[c.owner]
-    if x is not None and x is not c:
+    if x is not None and x is not c and g.on_board(x):
         g.to_hand(g.copy_card(x, c.owner))
 
 @hook("on_activate", "sparky")

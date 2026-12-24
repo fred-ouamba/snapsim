@@ -548,18 +548,43 @@ def test_text_prefix_matches_hooks():
 
 # ===================== decks classiques =====================
 def test_nico_spells(g):
-    for turn, check in ((1, lambda h, c: c.d.key == "demon" and c.perm == 6),
-                        (3, lambda h, c: c.loc == 1),
-                        (4, lambda h, c: c.perm == 3),
-                        (6, lambda h, c: h.hand[0][-1].d.key == "wasp")):
-        h = g.clone()
-        h.turn = turn
-        play(h, ("nicominoru", 0, 0), ("wasp", 0, 0))
-        w = h.board[1][0][-1] if turn == 3 else h.board[0][0][-1]
-        assert check(h, w), turn
-    g.turn, n = 2, len(g.hand[0])
-    play(g, ("nicominoru", 0, 0), ("wasp", 0, 0))
-    assert keys(g) == ["nicominoru"] and len(g.hand[0]) == n + 2
+    def cast(h, spell):
+        n, w = put(h, "nicominoru"), h.new_card("wasp", 0)
+        n.spell = spell; n.t.on_reveal(h, n)
+        w.loc = 0; h.board[0][0].append(w); h.staged[0].append((w, None)); h.fuel = 300; h.resolve()
+        return n, w
+    P = lambda k: CARDS[k].power
+    h = g.clone(); n, w = cast(h, 1); assert w.d.key == "demon"
+    h = g.clone(); k = len(h.hand[0]); n, w = cast(h, 2); assert keys(h) == ["nicominoru"] and len(h.hand[0]) == k + 2
+    h = g.clone(); n, w = cast(h, 3); assert w.loc == 1
+    h = g.clone(); n, w = cast(h, 4); assert w.perm == P("wasp") + 2
+    h = g.clone(); n, w = cast(h, 6); assert h.hand[0][-1].d.key == "wasp"
+    h = g.clone(); other = put(h, "nicominoru", 0, 1); n, w = cast(h, 7)
+    assert n.perm == 2 * P("nicominoru") and other.perm == P("nicominoru")       # seulement celle qui a lancé le sort
+
+def test_nico_spell_cycle(g):
+    n, d = g.new_card("nicominoru", 0), g.new_card("nicominoru", 1)
+    g.to_hand(n); g.deck[1].insert(0, d)
+    assert n.spell                                                     # un sort dès son arrivée en main
+    seen = [n.spell]
+    for _ in range(13):
+        g.next_spell(n); seen.append(n.spell)
+    assert set(seen[:7]) == set(range(1, 8)) and seen[7] != seen[6]     # les 7, puis un nouveau cycle
+    assert set(seen[6:13]) == set(range(1, 8))
+    g.turn, s = 2, n.spell; g.start_turn(); assert n.spell != s and d.spell       # en main et dans le deck
+    s, past = n.spell, n.past
+    g.next_spell(n, True); assert (n.spell, n.past) == (s, past)
+    w = g.determinize(1, 0)
+    assert all(not c.spell for c in w.hand[0] + w.deck[0] + w.deck[1])            # l'adversaire ne connaît pas le sort
+
+def test_absorbingman_takes_nicos_current_spell(g):
+    n = play(g, ("nicominoru", 0, 0))
+    a = play(g, ("absorbingman", 0, 1)); assert a.spell == n.spell
+
+def test_frigga_needs_the_card_in_play(g):
+    x = play(g, ("wasp", 0, 0)); g.destroy([x]); k = len(g.hand[0])
+    play(g, ("frigga", 0, 0)); assert len(g.hand[0]) == k
+    play(g, ("wasp", 0, 1), ("frigga", 0, 1)); assert g.hand[0][-1].d.key == "wasp"
 
 def test_luke_cage_front_row(g):
     cs = [put(g, "wasp") for _ in range(3)]

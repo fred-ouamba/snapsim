@@ -298,7 +298,7 @@ function card(c,where){
   if(where==='hand'&&!watching()&&!c.to.length)cls.push('off');
   if(c.s)cls.push('hush');
   if(seen&&(held?c.u in seen&&seen[c.u]!==c.c+'/'+c.p:seen[c.u]!==(c.r?c.p:'x')))cls.push('hit');
-  const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'',ate=c.ab?`${c.ab.length} absorbée${c.ab.length>1?'s':''}`:c.t!==c.d&&(c.r||held)?(CARDS[c.t][0]==='Evolved '+name?'évoluée':'= '+CARDS[c.t][0]):c.zz?'cachée jusqu\'à la fin':c.ob?`objectif ${c.ob[0]}/${c.ob[1]}`:c.ev?'EVIL':'';
+  const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'',ate=c.ab?`${c.ab.length} absorbée${c.ab.length>1?'s':''}`:c.t!==c.d&&(c.r||held)?(CARDS[c.t][0]==='Evolved '+name?'évoluée':'= '+CARDS[c.t][0]):c.zz?'cachée jusqu\'à la fin':c.ob?`objectif ${c.ob[0]}/${c.ob[1]}`:c.sp?c.sp[0]+(c.ev?', EVIL':''):c.ev?'EVIL':'';
   return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--k:${KIND(CARDS[c.t][1])}" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}">${burst(c.d)}<span class="q ${c.c>cost?'down':c.c<cost?'up':''}">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'&&!watching()?`<span class="tag">${tag}</span>`:ate?`<span class="tag">${ate}</span>`:''}<span class="n">${esc(name)}</span></button>`}
 const all=()=>[...view.hand,...view.hand2||[],...view.locs.flatMap(l=>l.b.flat())];
 const GONE=LOCS.findIndex(l=>l[0]==='Lieu détruit');
@@ -345,6 +345,7 @@ function info(c,l){
     if(c.t!==c.d)x.push((CARDS[c.t][0]==='Evolved '+n?'Capacité débloquée : ':'Texte copié de '+CARDS[c.t][0]+' : ')+CARDS[c.t][1]);
     if(c.s)x.push('Capacité retirée.');if(c.used)x.push('Déjà activée.');
     if(c.c!==cost||c.p!==pw)x.push(`À l'origine : coût ${cost}, puissance ${pw}.`);
+    if(c.sp)x.push(`Sort ${c.r?'lancé':'du moment'} : ${c.sp[1]}.`);
     if(c.next)x.push(`Prochaine carte créée : à ${c.next}.`);
     const ate=c.ab?`<p>A absorbé :</p><ul class="ate">${c.ab.map(([d,p])=>`<li style="--k:${KIND(CARDS[d][1])}">${burst(d)}<b>${p}</b><span>${esc(CARDS[d][0])}</span></li>`).join('')}</ul>`:'';
     $('info').style.setProperty('--k',KIND(t));h=`${burst(c.d)}<div><h2>${esc(n)}</h2><p>Coût ${c.c}, puissance ${c.p}</p><p>${CARDS[c.t][0]==='Evolved '+n?'':esc(t&&t!=='jeton'?t:'Sans capacité')}</p>${x.map(s=>`<p>${esc(s)}</p>`).join('')}${ate}</div>${c.act&&!busy&&!watching()?`<button class="big go" data-a="${c.act}">Activer</button>`:''}`}

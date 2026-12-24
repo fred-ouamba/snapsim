@@ -165,16 +165,25 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 - **Fantomex**, **Wild Child** : comptent toute la partie, même avant d'arriver en jeu. **Marrow** : 7 fois -1, chacun sur une carte adverse au hasard. *(choix)*
 - **Zombie Captain Marvel** : lieu perdu au hasard s'il y en a deux ; s'il n'y en a pas, elle reste. *(choix)*
 - **Blink** : la nouvelle carte fait sa Révélation, comme avec Lockjaw. *(choix)*
-- **Frigga** copie la carte avec sa puissance et son coût du moment, même si elle n'est plus en jeu, sorts compris. *(choix)*
+- **Frigga** copie la carte avec sa puissance et son coût du moment *(choix)*, seulement si elle est encore en jeu, donc jamais un sort. *(confirmé par un joueur, déc. 2026)*
 - **Shanna** : les 3 personnages arrivent, puis font leur Révélation de gauche à droite. *(confirmé par un joueur)*
 - **Techno-Organic Virus** : remplace aussi le texte d'une carte qui n'en avait plus. Tous les Virus joués comptent, sur tous les lieux. *(choix)*
 - **Shadowlands Daredevil** : compte la puissance de la carte au moment de la pioche. **Deafening Chord** : cible au hasard parmi les cartes à 3 ou moins (coût de base).
 
+## Nico Minoru
+- Son sort est tiré au hasard et change à chaque début de tour, dans la main comme dans le deck ; aucun ne revient avant que les 7 soient passés. Il ne change plus
+  une fois en jeu, et recommence si elle revient en main. Chaque Nico a son propre cycle. *(sourcé, réponses des développeurs, oct. 2023, et confirmé par un joueur)*
+- Quand les 7 sont passés, un nouveau cycle commence sans répéter le dernier. Une copie garde le sort et les sorts passés. *(choix)*
+- « Double » double la puissance de la Nico qui a lancé le sort, si elle est encore en jeu. *(choix : les sources se contredisent)*
+- Le joueur voit le sort de sa Nico en main ; l'adversaire le voit quand elle est en jeu. *(choix pour l'adversaire)* L'IA ne connaît ni le sort de ta Nico cachée, ni celui
+  d'une Nico dans son propre deck.
+
 ## Puissance de base
 - **Quantum Realm** met la puissance de base à 2, puis les bonus, les pertes et les doublements déjà reçus s'appliquent de nouveau, dans l'ordre : une carte à
   +3 puis doublée passe à (2 + 3) x 2 = 10. *(confirmé par un joueur, déc. 2026 ; sourcé pour Deadpool : snap.fan, guide Destroy)* Il agit après la Révélation.
-- Une puissance fixée par Bast, Valkyrie, Taskmaster ou Khonshu compte comme une modification : elle reste telle quelle. *(choix, à vérifier en jeu)*
-- L'échange de Mister Negative et le retour à l'origine de Shadow King changent la puissance de base et effacent le reste. *(choix)*
+- Une puissance fixée par Bast, Valkyrie, Taskmaster ou Khonshu compte comme une modification : elle reste telle quelle. *(confirmé par un joueur, déc. 2026)*
+- L'échange de Mister Negative change la puissance de base : la carte passe à 2 sur Quantum Realm. *(confirmé par un joueur, déc. 2026)* Le retour à l'origine
+  de Shadow King aussi. *(choix)*
 
 ## Copier la dernière carte jouée
 - **Mystique** et **Absorbing Man** ne copient ta dernière carte jouée que si elle est encore en jeu : rien si elle a été détruite, bannie (un sort l'est

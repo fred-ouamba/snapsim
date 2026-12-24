@@ -17,11 +17,13 @@ class Card:
     """d = carte d'origine, t = texte actif (diffère après Mystique, Rogue, Absorbing Man)."""
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
                  "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen", "cut",
-                 "roam", "cheap", "less", "evil", "stole", "due", "spot", "root", "times")
+                 "roam", "cheap", "less", "evil", "stole", "due", "spot", "root", "times",
+                 "spell", "past")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
         self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
+        self.spell = self.past = 0                                  # Nico Minoru : sort du moment (1 à 7, 0 = pas encore tiré), sorts déjà passés
         self.root, self.times = d.power, 1                          # puissance de base, et combien de fois elle compte dans perm
         self.loc, self.seq, self.mark, self.n = -1, 0, -9, 0
         self.quick, self.surged, self.chosen, self.cut = -9, False, False, 0         # quick : tour où son Quickdraw est actif
@@ -219,6 +221,17 @@ class Game:
         o = self.deck[1 - c.owner]
         if c.t.key == "copycat" and o:
             c.t = o[0].t                                # la dernière carte du deck adverse
+        self.next_spell(c, True)
+
+    def next_spell(self, c, fresh=False):
+        """Nico Minoru change de sort au hasard ; aucun ne revient avant que les 7 soient passés. fresh : seulement si elle n'en a pas."""
+        if c.t.key == "nicominoru" and not c.silenced and not (fresh and c.spell):
+            left = [s for s in range(1, 8) if not c.past >> s & 1]
+            if not left:
+                c.past = 1 << c.spell
+                left = [s for s in range(1, 8) if s != c.spell]
+            c.spell = self.rng.choice(left)
+            c.past |= 1 << c.spell
 
     def surge(self, p):
         if self.deck[p]:
@@ -226,9 +239,10 @@ class Game:
             x.cost_mod, x.surged = x.cost_mod - 1, True
             self.gain(x, 1)
 
-    def run_text(self, c, t):
-        """Prend le texte t et joue sa Révélation. Profondeur limitée : des copies peuvent se copier entre elles."""
-        c.t = t
+    def run_text(self, c, x):
+        """Prend le texte de la carte x et joue sa Révélation. Profondeur limitée : des copies peuvent se copier entre elles."""
+        t = c.t = x.t
+        c.spell, c.past = x.spell, x.past
         self.dirty = True
         if t.on_reveal and self.nest < 6:
             self.nest += 1
@@ -244,6 +258,7 @@ class Game:
             return False
         c.loc, c.revealed, c.moved, c.displaced, c.used, c.roam = -1, False, False, False, False, 0
         h.append(c)
+        self.next_spell(c, True)
         self.dirty = True
         for a in self.allies(c.owner):
             if a.t.on_hand_add and not a.silenced:
@@ -600,7 +615,7 @@ class Game:
             if c.t.on_reveal and c.revealed and not c.silenced:
                 for o in self.allies(c.owner):
                     if o is not c and o.t.key == "firehair" and not o.silenced:
-                        self.echo(o, c.t)
+                        self.echo(o, c)
         for c, _ in hit:
             if not self.on_board(c) and c not in self.hand[c.owner]:
                 self.grave[c.owner].append(c)
@@ -610,11 +625,12 @@ class Game:
         """Soul Stone : Thanos ne peut être ni défaussé ni détruit."""
         return c.d.key == "thanos" and any(self.has_rule(l, "guard_thanos", (c.owner,)) for l in range(3))
 
-    def echo(self, c, t):
-        """Firehair utilise la Révélation t, puis retrouve son texte. Cosmo bloque, Wong répète."""
+    def echo(self, c, x):
+        """Firehair utilise la Révélation de x, puis retrouve son texte. Cosmo bloque, Wong répète."""
         if self.nest < 6 and self.on_board(c) and not self.has_rule(c.loc, "no_reveal_here"):
-            n = self.repeats(c)
+            n, t = self.repeats(c), x.t
             old, c.t = c.t, t
+            c.spell, c.past = x.spell, x.past
             self.nest, self.dirty = self.nest + 1, True
             for _ in range(n):
                 if self.fuel <= 0 or not self.on_board(c) or c.t is not t:
@@ -750,6 +766,9 @@ class Game:
         l = self.turn - 1
         if l < 3 and not self.open[l]:
             self.set_location(l, self.locs[l].key)
+        for p in (0, 1):
+            for c in self.hand[p] + self.deck[p]:
+                self.next_spell(c)
         for p in (0, 1):
             if self.turn == 2:
                 self.deck[p].sort(key=lambda c: "draw_turn_2" in c.d.rules)
@@ -1067,6 +1086,8 @@ class Game:
             c.loc = l
             g.board[l][o][j], g.asleep[i] = c, (c, g.asleep[i][1])
         self.hide_evil(g, o, pool)
+        for c in pool + known + g.deck[p]:                          # p ne sait pas quel sort Nico Minoru a dans une main ou un deck cachés
+            c.spell = c.past = 0
         if any("chooser" in c.d.rules for c in pool):               # p ne sait pas quelles cartes sont choisies
             g.choose(o)
         g.energy[o], g.passed[o] = max(0, g.turn + g.max_energy[o]), False
@@ -1106,7 +1127,7 @@ class Game:
         def cs(z):
             return [[c.d.idx, c.t.idx, c.owner, c.loc, c.perm, c.base, c.cost_mod, self.power(c), self.cost(c),
                      int(c.revealed) | c.silenced << 1 | c.created << 2 | c.moved << 3 | c.displaced << 4
-                     | c.mordo << 5 | c.used << 6, c.root, c.times] for c in z]
+                     | c.mordo << 5 | c.used << 6, c.root, c.times, c.spell, c.past] for c in z]
         w = -1 if self.winner is None else self.winner
         return [[self.turn, self.last_turn, *self.energy, *self.next_energy, self.priority, self.cubes, self.pending,
                  self.destroyed_count, self.destroyed_power, *self.discard_count, self.fuel, self.done, w,

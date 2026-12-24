@@ -1575,7 +1575,7 @@ window.DATA={
 ],
 [
 "Nico Minoru",
-"Révélation : lance un sort après ta prochaine carte. Tour 1 démon, 2 détruit et pioche 2, 3 déplace à droite, 4 +2, 5 change le lieu, 6 copie en main, 7 double Nico",
+"Révélation : lance son sort après ta prochaine carte. Il change au hasard à chaque tour, en main et dans le deck, et ne revient pas avant que les 7 soient passés",
 1,
 2,
 "nicominoru",
@@ -3564,7 +3564,7 @@ window.DATA={
 ],
 [
 "Frigga",
-"Révélation : ajoute à ta main une copie de la dernière carte que tu as jouée",
+"Révélation : ajoute à ta main une copie de la dernière carte que tu as jouée, si elle est encore en jeu",
 3,
 3,
 "frigga",

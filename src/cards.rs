@@ -129,6 +129,17 @@ pub fn evolved(d: u16) -> Option<u16> {
     })
 }
 
+/// Sorts de Nico Minoru : sur la carte, et en entier.
+pub const SPELLS: [(&str, &str); 7] = [
+    ("Demon", "ta prochaine carte devient un Demon"),
+    ("pioche 2", "ta prochaine carte est détruite, et tu pioches 2 cartes"),
+    ("à droite", "ta prochaine carte se déplace d'un lieu à droite"),
+    ("+2", "ta prochaine carte gagne +2"),
+    ("change lieu", "le lieu de ta prochaine carte est remplacé"),
+    ("copie", "tu ajoutes à ta main une copie de ta prochaine carte"),
+    ("double Nico", "après ta prochaine carte, la puissance de Nico Minoru double"),
+];
+
 impl Game {
     // ---------- petits outils ----------
     /// Carte au plus petit (ou plus grand) critère, égalité au hasard.
@@ -590,7 +601,14 @@ impl Game {
             }
             k::KORG => self.shuffle_in(k::ROCK, o, 1),
             k::ROCKSLIDE => self.shuffle_in(k::ROCK, o, 2),
-            k::NICOMINORU => self.next_fx[p].push((x.t, self.turn as i64)),
+            k::NICOMINORU => {
+                self.next_spell(c, true);
+                let s = self.c(c).spell;
+                if self.trace.is_some() {
+                    self.say(format!("{} prépare son sort : {}", self.name(c), SPELLS[s as usize - 1].1))
+                }
+                self.next_fx[p].push((x.t, s as i64 + 8 * c as i64))
+            }
             k::CASSANDRANOVA => {
                 let mut n = 0;
                 for i in 0..self.deck[o].len() {
@@ -630,7 +648,7 @@ impl Game {
                     a != c && !y.silenced && y.t != x.t && DEFS[y.t as usize].on_reveal
                 }).collect();
                 if let Some(a) = self.pick(&v, |g, c| g.c(c).base, true) {
-                    self.run_text(c, self.c(a).t)
+                    self.run_text(c, *self.c(a))
                 }
                 let v: List<12> = self.allies(self.c(c).p()).iter().copied().filter(|&a| a != c && self.c(a).is_ongoing() && before.contains(&a)).collect();
                 if self.on_board(c) {
@@ -643,7 +661,7 @@ impl Game {
             k::IRONLAD => {
                 if let Some(y) = self.deck[p].last().map(|&t| *self.c(t)) {
                     if !y.silenced && y.t != x.t {
-                        self.run_text(c, y.t)
+                        self.run_text(c, y)
                     }
                 }
             }
@@ -871,7 +889,7 @@ impl Game {
                 if i >= 2 {
                     let y = *self.c(side[i - 2]);
                     if y.revealed && !y.silenced && y.t != x.t {
-                        self.run_text(c, y.t)
+                        self.run_text(c, y)
                     }
                 }
             }
@@ -1070,7 +1088,7 @@ impl Game {
             k::ABSORBINGMAN => {
                 if let Some(t) = self.last_in_play(p).map(|t| *self.c(t)) {
                     if !t.silenced && DEFS[t.t as usize].on_reveal && t.t != x.t {
-                        self.run_text(c, t.t)
+                        self.run_text(c, t)
                     }
                 }
             }
@@ -1188,7 +1206,7 @@ impl Game {
                 if let Some(t) = self.pick(&h, Game::cost, true) {
                     if !self.c(t).silenced {
                         self.m(t).silenced = true;
-                        self.run_text(c, self.c(t).t)
+                        self.run_text(c, *self.c(t))
                     }
                 }
             }
@@ -1342,7 +1360,7 @@ impl Game {
                 self.buff(c, 2 * n)
             }
             k::FRIGGA => {
-                if let Some(t) = self.last_played[p].filter(|&t| t != c) {
+                if let Some(t) = self.last_in_play(p).filter(|&t| t != c) {
                     let y = self.copy_card(t, p);
                     self.to_hand(y)
                 }
@@ -1659,7 +1677,7 @@ impl Game {
                     self.move_to(c, l + 1);
                 }
             }
-            k::NICOMINORU => match v {
+            k::NICOMINORU => match v % 8 {
                 1 => {
                     let x = self.m(c);
                     let y = Card::new(k::DEMON, p);
@@ -1679,10 +1697,9 @@ impl Game {
                 5 => self.random_location(l),
                 6 => self.create_in_hand(self.c(c).d, p),
                 7 => {
-                    for &a in self.allies(p).iter() {
-                        if self.c(a).t == k::NICOMINORU {
-                            self.double(a)
-                        }
+                    let nico = (v / 8) as Id;
+                    if self.on_board(nico) && self.c(nico).p() == p {
+                        self.double(nico)
                     }
                 }
                 _ => {}
@@ -2076,7 +2093,7 @@ impl Game {
                 let v: Vec<Id> = self.others_here(c).iter().copied().filter(|&a| DEFS[self.c(a).t as usize].on_reveal && !self.c(a).silenced).collect();
                 if !v.is_empty() && self.margin(x.l(), x.p()) > 0 {
                     let t = self.rng.choice(&v);
-                    self.run_text(c, self.c(t).t)
+                    self.run_text(c, *self.c(t))
                 }
             }
             k::HELLCOWFF => {

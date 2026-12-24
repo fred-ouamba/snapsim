@@ -78,6 +78,9 @@ pub struct Card {
     /// Puissance de base, et combien de fois elle compte dans `perm` (1, 2 une fois doublée, 0 si la puissance a été fixée).
     pub root: i64,
     pub times: i64,
+    /// Nico Minoru : sort du moment (1 à 7, 0 = pas encore tiré), et sorts déjà passés, un bit chacun.
+    pub spell: u8,
+    pub past: u8,
 }
 
 impl Card {
@@ -86,7 +89,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1,
+            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0,
         }
     }
     #[inline]
@@ -413,6 +416,21 @@ impl Game {
                 }
             }
         }
+        self.next_spell(c, true)
+    }
+    /// Nico Minoru change de sort au hasard ; aucun ne revient avant que les 7 soient passés. `fresh` : seulement si elle n'en a pas.
+    pub fn next_spell(&mut self, c: Id, fresh: bool) {
+        let x = *self.c(c);
+        if x.t != k::NICOMINORU || x.silenced || (fresh && x.spell > 0) {
+            return;
+        }
+        let mut past = x.past;
+        if (1..8).all(|s| past >> s & 1 == 1) {
+            past = 1 << x.spell
+        }
+        let left: List<7> = (1..8).filter(|s| past >> s & 1 == 0).collect();
+        let s = self.rng.choice(&left) as u8;
+        (self.m(c).spell, self.m(c).past) = (s, past | 1 << s)
     }
     pub fn surge(&mut self, p: usize) {
         if let Some(&t) = self.deck[p].last() {
@@ -427,8 +445,10 @@ impl Game {
             self.say(format!("{} copie le texte de {}", self.name(c), DEFS[t as usize].name))
         }
     }
-    /// Prend le texte t et joue sa Révélation. Profondeur limitée : des copies peuvent se copier entre elles.
-    pub fn run_text(&mut self, c: Id, t: u16) {
+    /// Prend le texte de `x` et joue sa Révélation. Profondeur limitée : des copies peuvent se copier entre elles.
+    pub fn run_text(&mut self, c: Id, x: Card) {
+        let t = x.t;
+        (self.m(c).spell, self.m(c).past) = (x.spell, x.past);
         self.take_text(c, t);
         self.dirty = true;
         if DEFS[t as usize].on_reveal && self.nest < 6 {
@@ -455,6 +475,7 @@ impl Game {
         let x = self.m(c);
         (x.loc, x.revealed, x.moved, x.displaced, x.used, x.roam) = (-1, false, false, false, false, 0);
         self.hand[p].push(c);
+        self.next_spell(c, true);
         self.dirty = true;
         for &a in self.allies(p).iter() {
             if self.c(a).t == k::COLLECTOR && !self.c(a).silenced {
@@ -1053,7 +1074,7 @@ impl Game {
             if DEFS[x.t as usize].on_reveal && x.revealed && !x.silenced {
                 for &o in self.allies(x.p()).iter() {
                     if o != c && self.c(o).t == k::FIREHAIR && !self.c(o).silenced {
-                        self.echo(o, x.t)
+                        self.echo(o, x)
                     }
                 }
             }
@@ -1072,12 +1093,13 @@ impl Game {
         let x = self.c(c);
         x.d == k::THANOS && (0..3).any(|l| self.side_rule(l, rule::GUARD_THANOS, x.p()))
     }
-    /// Firehair utilise la Révélation t, puis retrouve son texte. Cosmo bloque, Wong répète.
-    fn echo(&mut self, c: Id, t: u16) {
+    /// Firehair utilise la Révélation de `x`, puis retrouve son texte. Cosmo bloque, Wong répète.
+    fn echo(&mut self, c: Id, x: Card) {
+        let t = x.t;
         if self.nest < 6 && self.on_board(c) && !self.has_rule(self.c(c).l(), rule::NO_REVEAL) {
             let n = self.repeats(self.c(c));
             let old = self.c(c).t;
-            self.m(c).t = t;
+            (self.m(c).t, self.m(c).spell, self.m(c).past) = (t, x.spell, x.past);
             self.dirty = true;
             self.nest += 1;
             if self.trace.is_some() {
@@ -1294,6 +1316,11 @@ impl Game {
         let l = (self.turn - 1) as usize;
         if l < 3 && !self.open[l] {
             self.set_location(l, self.locs[l])
+        }
+        for p in 0..2 {
+            for c in self.hand[p].iter().chain(&self.deck[p]).copied().collect::<Vec<_>>() {
+                self.next_spell(c, false)
+            }
         }
         for p in 0..2 {
             if self.turn == 2 {
@@ -1771,6 +1798,10 @@ impl Game {
         }
         g.staged[o].clear();
         g.hide_evil(o, &pool);
+        for c in pool.iter().chain(&known).chain(&self.deck[p]).copied() {
+            // p ne sait pas quel sort Nico Minoru a dans une main ou un deck cachés
+            (g.m(c).spell, g.m(c).past) = (0, 0)
+        }
         if pool.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
             g.choose(o) // p ne sait pas quelles cartes sont choisies
         }
@@ -1927,7 +1958,7 @@ impl Game {
                 let (pw, cost, x) = (self.power(c), self.cost(c), *self.c(c));
                 let f = [x.revealed, x.silenced, x.created, x.moved, x.displaced, x.mordo, x.used];
                 let bits = f.iter().enumerate().map(|(i, &b)| (b as i64) << i).sum();
-                v.extend([x.d as i64, x.t as i64, x.owner as i64, x.loc as i64, x.perm, x.base, x.cost_mod, pw, cost, bits, x.root, x.times])
+                v.extend([x.d as i64, x.t as i64, x.owner as i64, x.loc as i64, x.perm, x.base, x.cost_mod, pw, cost, bits, x.root, x.times, x.spell as i64, x.past as i64])
             }
             out.push(v)
         }

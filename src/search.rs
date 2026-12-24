@@ -114,6 +114,10 @@ pub fn view(g: &mut Game) -> String {
         if let Some((n, of)) = g.progress(c) {
             let _ = write!(extra, ",\"ob\":[{},{of}]", n.min(of));
         }
+        if x.t == crate::cards::k::NICOMINORU && x.spell > 0 && !x.silenced {
+            let (tag, all) = crate::cards::SPELLS[x.spell as usize - 1];
+            let _ = write!(extra, ",\"sp\":[\"{tag}\",\"{all}\"]");
+        }
         if x.t == crate::cards::k::ASKANISON {
             let _ = write!(extra, ",\"next\":{}", (1 + x.n).min(6));
         }
