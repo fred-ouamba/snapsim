@@ -518,12 +518,14 @@ impl Brain {
     }
     /// Parties contre un bot : 1 gagnée, 0 perdue, 0,5 nulle, une par partie.
     /// known vide : l'IA connaît la liste adverse ; sinon elle devine à partir de ces decks.
+    /// foes : decks du bot (par défaut, les mêmes que ceux de l'IA).
     /// changed : nombre de cartes du deck adverse remplacées au hasard (même coût à 1 près), pour qu'il soit inconnu.
-    #[pyo3(signature = (decks, known, n, plans=16, worlds=16, rollouts=1, beam=6, changed=0, seed=0, bot="greedy"))]
+    #[pyo3(signature = (decks, known, n, plans=16, worlds=16, rollouts=1, beam=6, changed=0, seed=0, bot="greedy", foes=None))]
     #[allow(clippy::too_many_arguments)]
-    fn versus(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, rollouts: usize, beam: usize, changed: usize, seed: u64, bot: &str) -> PyResult<Vec<f32>> {
+    fn versus(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, rollouts: usize, beam: usize, changed: usize, seed: u64, bot: &str, foes: Option<Vec<Vec<String>>>) -> PyResult<Vec<f32>> {
         let bot = Opponent::parse(bot).filter(|&o| o != Opponent::SelfPlay).ok_or_else(|| PyValueError::new_err("bot inconnu"))?;
         let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let field = foes.map(|f| f.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()).transpose()?.filter(|f| !f.is_empty());
         let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
         if pool.is_empty() || plans == 0 || worlds == 0 || changed > 12 {
             return Err(PyValueError::new_err("réglages invalides"));
@@ -533,6 +535,9 @@ impl Brain {
             let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
             let me = (i % 2) as usize;
             let mut d = [pool[r.below(pool.len())].clone(), pool[r.below(pool.len())].clone()];
+            if let Some(f) = &field {
+                d[1 - me] = f[r.below(f.len())].clone()
+            }
             let foe = &mut d[1 - me];
             r.shuffle(foe);
             for k in 0..changed {

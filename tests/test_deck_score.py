@@ -58,3 +58,9 @@ def test_every_input_covers_several_cards():
     for name, a, b in D.PAIRS:
         for side in (a, b):
             assert "coût" in side or n(side.replace("|", " ").split()) >= 3, name
+
+def test_fast_score_is_the_same():
+    from snapsim import POOL
+    s, r = D.Score(), np.random.default_rng(0)
+    idx = np.array([r.choice(len(POOL), 12, False) for _ in range(50)])
+    assert np.allclose(D.sigm(D.Fast(s)(idx)), [s([POOL[i] for i in d]) for d in idx], atol=1e-5)

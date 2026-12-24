@@ -1,0 +1,11 @@
+10 meilleurs decks selon le score seul (330 cartes, 6 cartes communes au plus), 24 décembre 2026. python deck_score.py top
+ 92.9%  captainbritain caliban mordred arthurpendragon spiderwoman thanosff thingfs vision galactusfs redhulk sirpercy monstro
+ 91.2%  captainbritain chamber caliban arthurpendragon gamora thingfs valkyrie whitetiger sinistersix sirpercy finfangfoom monstro
+ 90.9%  clea hydrabob nebula yelena zombieblade caliban marvelboy silversurfer venus deaconfrost doctordoom2099 kazar
+ 90.6%  bast clea hydrabob nebula silversable squirrelgirl sunspot falcon yelena marvelboy kazar thanos
+ 90.5%  hydrabob captainbritain yelena caliban marvelboy silversurfer venus arthurpendragon gambithod thingfs galactusfs redhulk
+ 90.3%  wingbeat chamber caliban mordred arthurpendragon darkhawk devildino thanosff sirpercy ultron finfangfoom monstro
+ 90.0%  captainbritain zombieblade caliban mordred arthurpendragon aero blackpanther valkyrie sirpercy ultron vampenchantress monstro
+ 89.8%  captainbritain caliban mffs arthurpendragon deaconfrost gambithod bluemarvel ozymandias thingfs sirpercy ultron monstro
+ 89.6%  wingbeat chamber zombieblade caliban arthurpendragon ozymandias spiderwoman thingfs doctordoom sirpercy vampenchantress monstro
+ 89.5%  clea hydrabob yelena zombieblade janefosterff marvelboy mffs silversurfer gambithod kahhori selenehof thingfs

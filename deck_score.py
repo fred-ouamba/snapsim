@@ -3,6 +3,7 @@
     python deck_score.py score destroy                 # un deck de decks.py, ou 12 cartes séparées par des espaces
     python deck_score.py classement                    # les decks connus
     python deck_score.py ameliorer destroy             # les échanges d'une carte les plus prometteurs selon le score
+    python deck_score.py top                           # les 10 meilleurs decks possibles selon le score, sans partie
     python deck_score.py parties --minutes 30          # fait jouer l'IA (reprenable), dans data/
     python deck_score.py apprendre                     # apprend le score et écrit pretrained/deck_score.json
     python deck_score.py evaluer                       # compare les modèles sur des decks et des cartes jamais vus
@@ -475,6 +476,72 @@ def swaps(s, deck, top=5):
     return sorted(out, reverse=True)[:top]
 
 
+class Fast:
+    """Le même score que Score, calculé d'un coup pour des milliers de decks."""
+    def __init__(self, s, field="champ"):
+        cs = [CARDS[k] for k in POOL]
+        slot = np.array([max(1, min(6, c["cost"])) - 1 for c in cs])
+        cols = [*CURVE, *TAGS]
+        self.at = {k: i for i, k in enumerate(cols)}
+        self.n = np.array([[i == sl for i in range(6)] + [t in c["tags"] for t in TAGS] for c, sl in zip(cs, slot)], float)
+        pw = np.array([c["power"] for c in cs], float)
+        self.p = np.stack([pw * (slot <= 1), pw * ((slot == 2) | (slot == 3)), pw * (slot >= 4), pw / np.array([c["cost"] + 1 for c in cs])], 1)
+        w = dict(zip(s.names, s.m[field]["poids"]))
+        self.c, self.lin = s.m[field]["constante"], np.zeros(len(cols))
+        for (g, k), v in w.items():
+            if g == "étiquette" or k in CURVE:
+                self.lin[self.at[k]] += v
+        self.sq = w.get(("coût", "courbe déséquilibrée"), 0)
+        self.pw = np.array([w.get(("puissance", k), 0) for k in ("puissance des petites cartes (0-2)", "puissance des moyennes (3-4)", "puissance des grosses (5+)", "puissance par énergie")])
+        def side(t):
+            v = np.zeros(len(cols))
+            v[[i for k, i in self.at.items() if (k in t if "coût" in t else k in t.split())]] = 1
+            return v
+        self.pairs = [([(side(u), side(v)) for u, v in zip(a.split("|"), b.split("|"))], w.get(("synergie", k), 0), w.get(("synergie (racine)", k), 0)) for k, a, b in PAIRS]
+
+    def __call__(self, idx):
+        """idx : (n, 12) numéros dans POOL ; renvoie les logits."""
+        n, p = self.n[idx].sum(1), self.p[idx].sum(1)
+        z = self.c + n @ self.lin + self.sq * (n[:, :6] ** 2).sum(1) + p @ self.pw
+        for uv, a, b in self.pairs:
+            v = sum((n @ u) * (n @ t) for u, t in uv)
+            z += a * v + b * np.sqrt(v)
+        return z
+
+
+def top_decks(s, n=10, common=6, seed=1, chance=300):
+    """Les n meilleurs decks selon le score seul, sans aucune partie, avec toutes les cartes codées. Deux decks de la liste ont au plus
+    `common` cartes en commun. Départs : les decks connus et `chance` decks au hasard ; on échange une carte tant que le score monte."""
+    f, rng, M = Fast(s), np.random.default_rng(seed), len(POOL)
+    at = {k: i for i, k in enumerate(POOL)}
+    starts = [np.array([at[k] for k in d]) for d in DECKS.values()] + [rng.choice(M, 12, False) for _ in range(chance)]
+    out, taken = [], np.zeros((0, M))
+    for _ in range(n):
+        best = (-9.0, None)
+        for d in starts:
+            d, z = d.copy(), None
+            if len(taken) and (taken[:, d].sum(1) > common).any():
+                continue
+            while True:
+                new = np.setdiff1d(np.arange(M), d)
+                C = np.repeat(d[None], 12 * len(new), 0)
+                C[np.arange(len(C)), np.repeat(np.arange(12), len(new))] = np.tile(new, 12)
+                if len(taken):
+                    C = C[(taken[:, C].sum(2) <= common).all(0)]
+                q = f(C); i = int(q.argmax())
+                if z is not None and q[i] <= z + 1e-9:
+                    break
+                if z is None and q[i] <= f(d[None])[0]:
+                    z = f(d[None])[0]
+                    break
+                d, z = C[i], q[i]
+            if z > best[0]:
+                best = (float(z), d)
+        out.append((float(sigm(best[0])), sorted((POOL[i] for i in best[1]), key=lambda k: (CARDS[k]["cost"], k))))
+        taken = np.vstack([taken, np.isin(np.arange(M), best[1])])
+    return out
+
+
 def check_swaps(names=("deadpool", "surfer", "galacti"), shards=8):
     """Vraies parties : les 3 meilleurs échanges selon le score, et 3 échanges au hasard (même coût à 1 près), contre le champ."""
     from snapsim.model import load
@@ -512,7 +579,7 @@ def read_deck(words):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("quoi", choices=["score", "classement", "ameliorer", "parties", "apprendre", "evaluer", "reflexion", "echanges"])
+    ap.add_argument("quoi", choices=["score", "classement", "ameliorer", "parties", "apprendre", "evaluer", "reflexion", "echanges", "top"])
     ap.add_argument("deck", nargs="*")
     ap.add_argument("--minutes", type=float, default=30)
     ap.add_argument("--modele", default="f", choices=list(GROUPS), help="caractéristiques utilisées par `apprendre`")
@@ -531,6 +598,10 @@ def main():
             think_study(next(v["q"] for k, v in res.items() if k.startswith(a.modele + " ")))
         return
     s = Score()
+    if a.quoi == "top":
+        for q, d in top_decks(s):
+            print(f"{q:6.1%}  {' '.join(d)}")
+        return
     if a.quoi == "classement":
         for k in sorted(DECKS, key=lambda k: -s(DECKS[k])):
             print(f"{k:12s} {s(DECKS[k]):6.1%}   contre les {K} connus seuls {s(DECKS[k], 'connus'):6.1%}")
