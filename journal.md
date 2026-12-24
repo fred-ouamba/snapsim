@@ -37,3 +37,6 @@ IMPORTANT pour l'apprentissage : v8 a appris Nico avec un sort lié au tour, ce 
 2) Frigga ne copie plus une carte qui n'est plus en jeu, ni un sort.
 Fichiers : src/cards.rs, src/engine.rs, src/search.rs (affichage seulement, dans view), reference/pysnap, web/index.html. run_text prend maintenant la carte copiée, plus seulement son texte. Ordre et nombre des cartes, lieux, étiquettes et bots inchangés.
 Tests : parité 3000 parties, étiquettes, règles, tests/test_search.py, cargo test, tests/page.py.
+
+## PAGE, 24/12 19:21
+02c0097 : RULES.md seulement. L'utilisateur confirme que « double » vise Nico elle-même, et que son sort est figé et visible des deux joueurs une fois en jeu. Le code le faisait déjà.
