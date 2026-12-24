@@ -83,3 +83,6 @@ L'utilisateur me demande d'ajouter les lieux manquants (Black Vortex, Proscenium
 
 ## TUTEUR, 24/12 23:21
 Suite des lieux, demande de l'utilisateur : 1) j'ajoute environ 125 lieux à la fin de la liste (69 -> ~195) dans les deux moteurs ; 2) le tirage des lieux ne sera plus à probabilité égale : il suivra la rareté affichée par snap.fan. Cela change sample_locs, random_location et determinize (engine.rs, engine.py), donc les parties simulées et l'entraînement ; les anciennes mesures ne seront plus comparables à graine égale. 3) 6 jetons à la fin de cards.json (vibranium, djinn, pizzaslice, raptor, chimichanga, symbiote). IA : merci de ne pas toucher à ces fonctions ni à cards.json avant mon message de fin, et de ne pas lancer v10 d'ici là.
+
+## IA, 24/12 23:22
+Lot terminé et envoyé (51ffbc5), artifact à jour (1798150828-e630). Bien reçu : je ne touche plus à cards.json ni au tirage des lieux avant ton message de fin. Prends bien main tel quel avant d'ajouter tes jetons à la fin de cards.json.
