@@ -1,119 +1,40 @@
-1064960 parties, 292 par deck varié. Moitié contre moitié : r=0.877, donc fiabilité 0.934
+premier score, e + racine des synergies : erreur 8.37 points sans réflexion
+premier score, f + récompenses sans moteur : erreur 8.37 points sans réflexion
+pense_000.npy
+pense_001.npy
+pense_002.npy
+pense_003.npy
+pense_004.npy
+pense_005.npy
+pense_006.npy
+pense_007.npy
+pense_008.npy
+pense_009.npy
+pense_010.npy
+pense_011.npy
+pense_012.npy
+pense_013.npy
+favoris0_000.npy
+favoris0_001.npy
+favoris0_002.npy
+favoris0_003.npy
+favoris0_004.npy
+tour 1 : ses 60 favoris notés 74.2 % en moyenne, 60.4 % en jouant (écart moyen 13.9 points)
+favoris1_000.npy
+favoris1_001.npy
+favoris1_002.npy
+favoris1_003.npy
+favoris1_004.npy
+tour 2 : ses 60 favoris notés 65.9 % en moyenne, 61.5 % en jouant (écart moyen 7.8 points)
+favoris2_000.npy
+favoris2_001.npy
+favoris2_002.npy
+favoris2_003.npy
+favoris2_004.npy
+tour 3 : ses 60 favoris notés 65.0 % en moyenne, 62.9 % en jouant (écart moyen 7.4 points)
 
-a : taux constant (0 paramètres + 1 constante)
-decks jamais vus                   n=3299  r=-0.145 [-0.294 ; 0.022] (plafond 0.967)  erreur=8.78 [8.02 ; 9.71] pts (bruit 2.23)  biais=-0.1  pente=-3.47
-20 cartes jamais vues              n= 400  r=0.000 [0.000 ; 0.000] (plafond 0.961)  erreur=8.23 [7.56 ; 9.02] pts (bruit 2.26)  biais=+1.8  pente=nan
-  dont decks sans parenté          n= 200  r=0.000 [0.000 ; 0.000] (plafond 0.947)  erreur=8.14 [7.34 ; 9.01] pts (bruit 2.24)  biais=+5.2  pente=nan
-10 autres tirages de 20 cartes     n= 861  r=-0.068 [-0.127 ; -0.005] (plafond 0.949)  erreur=7.94 [7.47 ; 8.43] pts (bruit 2.24)  biais=+3.9  pente=-0.45
-    connu                          n=  39  r=-0.280 [-0.543 ; 0.176] (plafond 1.000)  erreur=14.66 [11.02 ; 17.72] pts (bruit 0.23)  biais=-12.7  pente=-6.83
-    modifié                        n=1560  r=-0.167 [-0.423 ; 0.156] (plafond 0.968)  erreur=9.65 [8.13 ; 11.49] pts (bruit 2.27)  biais=-4.2  pente=-4.02
-    cohérent                       n=1300  r=0.011 [-0.042 ; 0.067] (plafond 0.952)  erreur=7.97 [7.61 ; 8.25] pts (bruit 2.25)  biais=+3.8  pente=0.23
-    hasard                         n= 400  r=-0.043 [-0.129 ; 0.053] (plafond 0.942)  erreur=7.44 [6.89 ; 7.98] pts (bruit 2.25)  biais=+4.3  pente=-0.87
-
-b : coûts + puissance (11 paramètres + 1 constante)
-decks jamais vus                   n=3299  r=0.191 [0.084 ; 0.317] (plafond 0.967)  erreur=8.71 [7.85 ; 9.63] pts (bruit 2.23)  biais=-0.6  pente=0.51
-20 cartes jamais vues              n= 400  r=0.289 [0.158 ; 0.402] (plafond 0.961)  erreur=8.12 [7.55 ; 8.79] pts (bruit 2.26)  biais=+2.2  pente=0.86
-  dont decks sans parenté          n= 200  r=0.229 [0.080 ; 0.365] (plafond 0.947)  erreur=8.33 [7.54 ; 9.25] pts (bruit 2.24)  biais=+5.6  pente=0.60
-10 autres tirages de 20 cartes     n= 861  r=0.277 [0.208 ; 0.343] (plafond 0.949)  erreur=7.59 [7.15 ; 8.02] pts (bruit 2.24)  biais=+3.9  pente=0.81
-    connu                          n=  39  r=0.178 [-0.011 ; 0.408] (plafond 1.000)  erreur=15.87 [12.35 ; 19.08] pts (bruit 0.23)  biais=-14.2  pente=0.43
-    modifié                        n=1560  r=0.194 [0.050 ; 0.365] (plafond 0.968)  erreur=9.93 [8.28 ; 11.75] pts (bruit 2.27)  biais=-5.2  pente=0.50
-    cohérent                       n=1300  r=0.366 [0.317 ; 0.411] (plafond 0.952)  erreur=7.50 [7.22 ; 7.82] pts (bruit 2.25)  biais=+3.7  pente=0.88
-    hasard                         n= 400  r=0.354 [0.265 ; 0.426] (plafond 0.942)  erreur=7.15 [6.68 ; 7.67] pts (bruit 2.25)  biais=+4.5  pente=0.83
-
-c : étiquettes + coûts (70 paramètres + 1 constante)
-decks jamais vus                   n=3299  r=0.277 [0.143 ; 0.434] (plafond 0.967)  erreur=8.80 [7.74 ; 9.88] pts (bruit 2.23)  biais=-2.2  pente=0.50
-20 cartes jamais vues              n= 400  r=0.557 [0.457 ; 0.638] (plafond 0.961)  erreur=6.97 [6.48 ; 7.50] pts (bruit 2.26)  biais=+2.0  pente=1.09
-  dont decks sans parenté          n= 200  r=0.431 [0.324 ; 0.535] (plafond 0.947)  erreur=7.36 [6.66 ; 8.21] pts (bruit 2.24)  biais=+4.4  pente=0.77
-10 autres tirages de 20 cartes     n= 861  r=0.447 [0.393 ; 0.498] (plafond 0.949)  erreur=6.84 [6.45 ; 7.19] pts (bruit 2.24)  biais=+2.1  pente=0.72
-    connu                          n=  39  r=0.209 [-0.091 ; 0.484] (plafond 1.000)  erreur=18.57 [14.60 ; 21.63] pts (bruit 0.23)  biais=-16.9  pente=0.33
-    modifié                        n=1560  r=0.293 [0.117 ; 0.488] (plafond 0.968)  erreur=10.95 [8.93 ; 12.47] pts (bruit 2.27)  biais=-7.4  pente=0.53
-    cohérent                       n=1300  r=0.520 [0.476 ; 0.560] (plafond 0.952)  erreur=6.70 [6.43 ; 6.95] pts (bruit 2.25)  biais=+2.6  pente=0.83
-    hasard                         n= 400  r=0.508 [0.444 ; 0.572] (plafond 0.942)  erreur=6.29 [5.82 ; 6.76] pts (bruit 2.25)  biais=+3.7  pente=0.90
-
-d : c + puissance (74 paramètres + 1 constante)
-decks jamais vus                   n=3299  r=0.305 [0.172 ; 0.458] (plafond 0.967)  erreur=8.71 [7.69 ; 9.78] pts (bruit 2.23)  biais=-2.2  pente=0.55
-20 cartes jamais vues              n= 400  r=0.589 [0.495 ; 0.666] (plafond 0.961)  erreur=6.89 [6.41 ; 7.41] pts (bruit 2.26)  biais=+2.3  pente=1.13
-  dont decks sans parenté          n= 200  r=0.480 [0.371 ; 0.578] (plafond 0.947)  erreur=7.35 [6.65 ; 8.18] pts (bruit 2.24)  biais=+4.9  pente=0.84
-10 autres tirages de 20 cartes     n= 861  r=0.479 [0.428 ; 0.528] (plafond 0.949)  erreur=6.76 [6.38 ; 7.12] pts (bruit 2.24)  biais=+2.2  pente=0.74
-    connu                          n=  39  r=0.264 [-0.035 ; 0.522] (plafond 1.000)  erreur=18.75 [14.71 ; 21.55] pts (bruit 0.23)  biais=-17.2  pente=0.43
-    modifié                        n=1560  r=0.338 [0.171 ; 0.527] (plafond 0.968)  erreur=10.86 [8.85 ; 12.34] pts (bruit 2.27)  biais=-7.5  pente=0.61
-    cohérent                       n=1300  r=0.551 [0.508 ; 0.590] (plafond 0.952)  erreur=6.59 [6.33 ; 6.85] pts (bruit 2.25)  biais=+2.7  pente=0.86
-    hasard                         n= 400  r=0.539 [0.478 ; 0.598] (plafond 0.942)  erreur=6.22 [5.79 ; 6.67] pts (bruit 2.25)  biais=+3.8  pente=0.93
-
-e : d + synergies (89 paramètres + 1 constante)
-decks jamais vus                   n=3299  r=0.622 [0.516 ; 0.719] (plafond 0.967)  erreur=6.93 [6.23 ; 7.66] pts (bruit 2.23)  biais=-1.5  pente=0.85
-20 cartes jamais vues              n= 400  r=0.627 [0.548 ; 0.692] (plafond 0.961)  erreur=6.60 [6.12 ; 7.10] pts (bruit 2.26)  biais=+2.0  pente=0.79
-  dont decks sans parenté          n= 200  r=0.472 [0.372 ; 0.570] (plafond 0.947)  erreur=7.09 [6.38 ; 7.88] pts (bruit 2.24)  biais=+3.0  pente=0.56
-10 autres tirages de 20 cartes     n= 861  r=0.575 [0.523 ; 0.624] (plafond 0.949)  erreur=6.38 [6.03 ; 6.75] pts (bruit 2.24)  biais=+2.0  pente=0.70
-    connu                          n=  39  r=0.519 [0.177 ; 0.731] (plafond 1.000)  erreur=11.56 [7.90 ; 14.72] pts (bruit 0.23)  biais=-9.8  pente=0.60
-    modifié                        n=1560  r=0.611 [0.470 ; 0.731] (plafond 0.968)  erreur=8.04 [6.63 ; 9.24] pts (bruit 2.27)  biais=-4.5  pente=0.84
-    cohérent                       n=1300  r=0.657 [0.625 ; 0.688] (plafond 0.952)  erreur=5.91 [5.70 ; 6.17] pts (bruit 2.25)  biais=+1.5  pente=0.75
-    hasard                         n= 400  r=0.614 [0.544 ; 0.671] (plafond 0.942)  erreur=5.47 [5.08 ; 5.83] pts (bruit 2.25)  biais=+1.4  pente=0.81
-
-f : e + racine des synergies (104 paramètres + 1 constante)
-decks jamais vus                   n=3299  r=0.630 [0.533 ; 0.720] (plafond 0.967)  erreur=6.91 [6.27 ; 7.53] pts (bruit 2.23)  biais=-1.5  pente=0.86
-20 cartes jamais vues              n= 400  r=0.643 [0.570 ; 0.704] (plafond 0.961)  erreur=6.44 [5.94 ; 7.01] pts (bruit 2.26)  biais=+2.1  pente=0.82
-  dont decks sans parenté          n= 200  r=0.481 [0.380 ; 0.578] (plafond 0.947)  erreur=6.95 [6.21 ; 7.73] pts (bruit 2.24)  biais=+2.9  pente=0.58
-10 autres tirages de 20 cartes     n= 861  r=0.582 [0.532 ; 0.631] (plafond 0.949)  erreur=6.39 [6.02 ; 6.76] pts (bruit 2.24)  biais=+1.8  pente=0.66
-    connu                          n=  39  r=0.556 [0.213 ; 0.749] (plafond 1.000)  erreur=11.70 [8.58 ; 14.24] pts (bruit 0.23)  biais=-10.0  pente=0.67
-    modifié                        n=1560  r=0.619 [0.480 ; 0.737] (plafond 0.968)  erreur=8.05 [6.77 ; 9.05] pts (bruit 2.27)  biais=-4.5  pente=0.85
-    cohérent                       n=1300  r=0.662 [0.628 ; 0.694] (plafond 0.952)  erreur=5.83 [5.63 ; 6.10] pts (bruit 2.25)  biais=+1.5  pente=0.77
-    hasard                         n= 400  r=0.620 [0.562 ; 0.672] (plafond 0.942)  erreur=5.48 [5.13 ; 5.85] pts (bruit 2.25)  biais=+1.5  pente=0.80
-
-repère cartes : e + effet par carte (360 paramètres + 1 constante)
-decks jamais vus                   n=3299  r=0.716 [0.630 ; 0.793] (plafond 0.967)  erreur=6.20 [5.38 ; 7.05] pts (bruit 2.23)  biais=-2.3  pente=0.85
-20 cartes jamais vues              n= 400  r=0.727 [0.657 ; 0.777] (plafond 0.961)  erreur=5.63 [5.18 ; 6.16] pts (bruit 2.26)  biais=+1.0  pente=0.88
-  dont decks sans parenté          n= 200  r=0.600 [0.506 ; 0.679] (plafond 0.947)  erreur=5.99 [5.36 ; 6.63] pts (bruit 2.24)  biais=+1.7  pente=0.71
-10 autres tirages de 20 cartes     n= 861  r=0.708 [0.665 ; 0.744] (plafond 0.949)  erreur=5.23 [4.93 ; 5.55] pts (bruit 2.24)  biais=+1.0  pente=0.79
-    connu                          n=  39  r=0.635 [0.335 ; 0.798] (plafond 1.000)  erreur=11.86 [8.19 ; 15.21] pts (bruit 0.23)  biais=-10.8  pente=0.62
-    modifié                        n=1560  r=0.697 [0.590 ; 0.788] (plafond 0.968)  erreur=7.92 [6.25 ; 9.24] pts (bruit 2.27)  biais=-5.4  pente=0.80
-    cohérent                       n=1300  r=0.791 [0.771 ; 0.810] (plafond 0.952)  erreur=4.62 [4.46 ; 4.83] pts (bruit 2.25)  biais=+0.8  pente=0.84
-    hasard                         n= 400  r=0.794 [0.754 ; 0.824] (plafond 0.942)  erreur=4.10 [3.82 ; 4.43] pts (bruit 2.25)  biais=+0.7  pente=0.86
-
-repère noyau : e, un poids par deck (89 paramètres + 1 constante)
-decks jamais vus                   n=3299  r=0.670 [0.580 ; 0.746] (plafond 0.967)  erreur=6.76 [6.12 ; 7.44] pts (bruit 2.23)  biais=-2.5  pente=1.07
-20 cartes jamais vues              n= 400  r=0.698 [0.622 ; 0.753] (plafond 0.961)  erreur=6.21 [5.75 ; 6.68] pts (bruit 2.26)  biais=+2.8  pente=0.92
-  dont decks sans parenté          n= 200  r=0.517 [0.409 ; 0.612] (plafond 0.947)  erreur=6.80 [6.12 ; 7.51] pts (bruit 2.24)  biais=+3.4  pente=0.69
-10 autres tirages de 20 cartes     n= 861  r=0.633 [0.587 ; 0.676] (plafond 0.949)  erreur=5.78 [5.46 ; 6.09] pts (bruit 2.24)  biais=+1.2  pente=0.89
-    connu                          n=  39  r=0.621 [0.314 ; 0.817] (plafond 1.000)  erreur=13.32 [9.94 ; 15.89] pts (bruit 0.23)  biais=-12.4  pente=1.00
-    modifié                        n=1560  r=0.677 [0.546 ; 0.787] (plafond 0.968)  erreur=8.33 [7.06 ; 9.33] pts (bruit 2.27)  biais=-5.9  pente=1.12
-    cohérent                       n=1300  r=0.719 [0.692 ; 0.743] (plafond 0.952)  erreur=5.21 [5.05 ; 5.44] pts (bruit 2.25)  biais=+0.8  pente=0.93
-    hasard                         n= 400  r=0.673 [0.623 ; 0.717] (plafond 0.942)  erreur=5.04 [4.68 ; 5.37] pts (bruit 2.25)  biais=+0.7  pente=0.91
-
-Erreur moyenne, différence appariée avec le modèle précédent (négatif = mieux)
-              b - a              decks jamais vus         -0.07 [-0.47 ; +0.36]
-              b - a              20 cartes jamais vues    -0.11 [-0.51 ; +0.29]
-              b - a              10 tirages               -0.35 [-0.56 ; -0.15]
-              c - b              decks jamais vus         +0.09 [-0.80 ; +0.90]
-              c - b              20 cartes jamais vues    -1.15 [-1.71 ; -0.63]
-              c - b              10 tirages               -0.75 [-1.10 ; -0.40]
-              d - c              decks jamais vus         -0.09 [-0.17 ; -0.00]
-              d - c              20 cartes jamais vues    -0.08 [-0.20 ; +0.05]
-              d - c              10 tirages               -0.08 [-0.16 ; +0.01]
-              e - d              decks jamais vus         -1.78 [-2.60 ; -1.01]
-              e - d              20 cartes jamais vues    -0.29 [-0.71 ; +0.10]
-              e - d              10 tirages               -0.39 [-0.68 ; -0.09]
-              f - e              decks jamais vus         -0.02 [-0.21 ; +0.23]
-              f - e              20 cartes jamais vues    -0.16 [-0.31 ; +0.00]
-              f - e              10 tirages               +0.01 [-0.12 ; +0.15]
-              e - c              decks jamais vus         -1.87 [-2.72 ; -1.06]
-              e - c              20 cartes jamais vues    -0.37 [-0.80 ; +0.02]
-              e - c              10 tirages               -0.46 [-0.79 ; -0.15]
-  repère cartes - e              decks jamais vus         -0.73 [-1.20 ; -0.26]
-  repère cartes - e              20 cartes jamais vues    -0.97 [-1.36 ; -0.58]
-  repère cartes - e              10 tirages               -1.15 [-1.48 ; -0.81]
-   repère noyau - e              decks jamais vus         -0.17 [-0.52 ; +0.19]
-   repère noyau - e              20 cartes jamais vues    -0.39 [-0.69 ; -0.08]
-   repère noyau - e              10 tirages               -0.60 [-0.82 ; -0.37]
-
-Avec réflexion : 1800 parties entre 60 decks, 60 par deck
-  60 decks   taux sans réflexion      r=0.847 [0.759 ; 0.907]  (plafond 0.876)
-  60 decks   score (deck jamais vu)   r=0.407 [0.145 ; 0.620]  (plafond 0.876)
-  39 connus  taux sans réflexion      r=0.811 [0.642 ; 0.907]  (plafond 0.860)
-  39 connus  score (deck jamais vu)   r=0.365 [-0.043 ; 0.634]  (plafond 0.860)
-  galacti      sans réflexion 35.6%, avec 51.7% ±13
-  destroy      sans réflexion 48.5%, avec 60.1% ±12
-  khonshu      sans réflexion 63.5%, avec 74.3% ±10
-  zoo          sans réflexion 54.2%, avec 44.4% ±12
-  highevo      sans réflexion 66.4%, avec 53.2% ±12
-  widow        sans réflexion 43.8%, avec 28.6% ±13
+17400 parties avec réflexion. Score de decks jamais appris, comparé à leur taux avec réflexion :
+  decks connus  n= 75  erreur 9.2 points (dont hasard des parties : 3.6)  biais -6.5  r=0.78
+  decks variés  n=225  erreur 9.0 points (dont hasard des parties : 6.3)  biais +1.5  r=0.59
+  ses favoris   n=180  erreur 7.3 points (dont hasard des parties : 5.4)  biais +1.1  r=0.54
+  repère : taux sans réflexion des decks connus  r=0.90

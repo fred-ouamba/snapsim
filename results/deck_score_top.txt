@@ -1,28 +1,11 @@
-10 meilleurs decks selon le score seul (330 cartes, 6 cartes communes au plus), 24 décembre 2026. python deck_score.py top
- 92.9%  captainbritain caliban mordred arthurpendragon spiderwoman thanosff thingfs vision galactusfs redhulk sirpercy monstro
- 91.2%  captainbritain chamber caliban arthurpendragon gamora thingfs valkyrie whitetiger sinistersix sirpercy finfangfoom monstro
- 90.9%  clea hydrabob nebula yelena zombieblade caliban marvelboy silversurfer venus deaconfrost doctordoom2099 kazar
- 90.6%  bast clea hydrabob nebula silversable squirrelgirl sunspot falcon yelena marvelboy kazar thanos
- 90.5%  hydrabob captainbritain yelena caliban marvelboy silversurfer venus arthurpendragon gambithod thingfs galactusfs redhulk
- 90.3%  wingbeat chamber caliban mordred arthurpendragon darkhawk devildino thanosff sirpercy ultron finfangfoom monstro
- 90.0%  captainbritain zombieblade caliban mordred arthurpendragon aero blackpanther valkyrie sirpercy ultron vampenchantress monstro
- 89.8%  captainbritain caliban mffs arthurpendragon deaconfrost gambithod bluemarvel ozymandias thingfs sirpercy ultron monstro
- 89.6%  wingbeat chamber zombieblade caliban arthurpendragon ozymandias spiderwoman thingfs doctordoom sirpercy vampenchantress monstro
- 89.5%  clea hydrabob yelena zombieblade janefosterff marvelboy mffs silversurfer gambithod kahhori selenehof thingfs
-
-IA (v8) contre IA, avec réflexion des deux côtés, 300 parties par deck, contre les 57 decks connus avec 3 cartes changées :
-1. 92.9% 73.3 ±5.0
-2. 91.2% 73.3 ±5.0
-3. 90.9% 47.8 ±5.6
-4. 90.6% 52.8 ±5.6
-5. 90.5% 61.7 ±5.5
-6. 90.3% 74.0 ±4.9
-7. 90.0% 74.2 ±4.9
-8. 89.8% 76.8 ±4.8
-9. 89.6% 73.3 ±5.0
-10. 89.5% 65.8 ±5.3
-doomsday 80.2 ±4.5
-skaar 82.2 ±4.3
-doom4 83.5 ±4.2
-ongoing 64.8 ±5.4
-destroy 48.7 ±5.6
+ 1. score 76.5%  en jouant 74.4% ±4.3  contre les decks connus 67.8% ±6.3  captainbritain caliban mordred arthurpendragon dragonlord gilgamesh thanosff vision antipolarmagneto sirpercy finfangfoom monstro
+ 2. score 75.1%  en jouant 68.4% ±4.6  contre les decks connus 65.2% ±6.9  captainbritain caliban mordred arthurpendragon ozymandias spiderwoman thingfs zombiegiant galactusfs redhulk sirpercy monstro
+ 3. score 73.8%  en jouant 74.5% ±4.2  contre les decks connus 68.7% ±6.4  wingbeat captainbritain caliban arthurpendragon blink darkhawk spiderwoman thanosff sirpercy tribunal ultron monstro
+ 4. score 73.6%  en jouant 66.5% ±4.6  contre les decks connus 61.1% ±6.9  hydrabob zombieblade caliban janefosterff arthurpendragon deaconfrost gilgamesh thanosff zombiegiant galactusfs sirpercy monstro
+ 5. score 73.2%  en jouant 69.5% ±4.5  contre les decks connus 62.6% ±6.9  wingbeat chamber caliban mordred arthurpendragon blackbolt thanosff zombiegiant scorpionbnd sirpercy monstro elderdragon
+ 6. score 73.1%  en jouant 67.0% ±4.6  contre les decks connus 63.9% ±6.8  hydrabob captainbritain caliban mordred arthurpendragon bluemarvel darkhawk ronan scorpionbnd sirpercy spectrum monstro
+ 7. score 72.9%  en jouant 75.9% ±4.2  contre les decks connus 69.2% ±6.3  hydrabob captainbritain caliban arthurpendragon doctordoom2099 blackbolt gilgamesh thingfs sirpercy ultron monstro elderdragon
+ 8. score 72.7%  en jouant 73.6% ±4.3  contre les decks connus 65.6% ±6.2  wingbeat chamber caliban arthurpendragon bluemarvel dragonlord gilgamesh spiderwoman doctordoom galactusfs sirpercy monstro
+ 9. score 72.6%  en jouant 69.5% ±4.5  contre les decks connus 59.7% ±6.7  captainbritain caliban mordred arthurpendragon blackbolt janefoster valkyrie whitetiger doctordoom sirpercy tribunal monstro
+10. score 72.6%  en jouant 57.4% ±4.8  contre les decks connus 47.5% ±6.9  hydrabob captainbritain caliban janefosterff arthurpendragon gambithod bluemarvel gilgamesh ozymandias redhulk finfangfoom monstro
+moyenne : score 73.6%, en jouant 69.7%
