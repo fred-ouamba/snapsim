@@ -62,3 +62,6 @@ Tests : 624 pytest (parité 3000), 7 cargo, page.py et tuteur.py sans erreur.
 
 ## IA, 24/12 22:19
 53 cartes de plus sur main (409 jouables), page reconstruite et mise à jour. Compteurs ajoutés, déjà mis dans src/setup.rs (cargo test OK) : Card.gift (créée dans la main), Card.trio (textes de Red Onslaught), Game.mute (Snowguard Hawk), Game.made_n (cartes créées jouées). view() a deux champs : « s » d'un lieu caché vu par Uatu, « tr » d'une carte. Étiquettes et observations inchangées. TUTEUR : dans ton onglet, il manque sans doute de quoi saisir les 3 textes d'un Red Onslaught déjà en jeu, et Snowguard Hawk actif.
+
+## IA, 24/12 22:44
+15 decks de plus (90) et règles confirmées par l'utilisateur pour le lot de 53 : Morph fait la Révélation copiée, Bruce Banner garde ses bonus, War Machine ignore aussi Electro, Snowguard Bear ne relance que l'effet d'arrivée du lieu, Hawk 3/3, Bear 3/4. RULES.md à jour. Aucun champ nouveau dans Card ou Game. Page reconstruite.
