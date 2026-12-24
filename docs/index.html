@@ -603,7 +603,7 @@ $('who1').value=WHO[t[0]]?t[0]:'moi';$('who2').value=WHO[t[1]]&&t[1]!=='moi'?t[1
 $('mine').onchange();
 info();
 /* ce que le tuteur (tuteur.js) réutilise */
-const DUEL=window.DUEL={$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own};DUEL.ready=new Promise(r=>DUEL.up=r);
+const DUEL=window.DUEL={$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own,game:()=>view&&!view.done&&!watching()&&hist.length?{deck:hist[0].split(' ')[1].split(','),busy}:null};DUEL.ready=new Promise(r=>DUEL.up=r);
 const hot=window.claude?.hot;hot?.snapshot(()=>({hist,note:$('note').value,draft,dname:$('dname').value,building:$('builder').classList.contains('on')}));
 async function boot(s){
   try{

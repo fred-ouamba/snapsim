@@ -206,7 +206,7 @@ const LIMITS=['La vraie main et le vrai deck de l\'adversaire : l\'IA les imagin
 'Une carte de ton deck volée sans être montrée, par Cable par exemple : elle reste comptée dans ton deck.',
 'Les tirs déjà chargés de Thanos First Family, et la carte de ton deck qui sera piochée.',
 'Ce que l\'adversaire pense de sa partie : le conseil pour snapper ou fuir vient de tes chances et de la mise, pas de ses réactions.',
-'85 cartes récentes que l\'IA joue sans les avoir apprises : son avis y est moins sûr.'];
+'138 cartes récentes que l\'IA joue sans les avoir apprises : son avis y est moins sûr.'];
 function draw(){paint();const e=$('pen');if(e){e.focus({preventScroll:true});e.select()}}
 function paint(){
   document.body.classList.toggle('tut',mode==='tut');
@@ -259,7 +259,7 @@ function picker(o){                            // {title, sub(), groups:()=>[[ti
 function list(){
   const f=flat($('pfind').value.trim()),hit=i=>flat(CARDS[i][0]).includes(f),eff=i=>!hit(i)&&flat(CARDS[i][1]).includes(f);
   $('psub').textContent=P.sub?.()||'';
-  let g=P.groups();if(P.all!==false)g=[...g,['Toutes les cartes',PLAY],['Cartes créées par des effets',TOKENS]];
+  let g=P.pool?[['Capacités Continu',P.pool]]:P.groups();if(P.all!==false)g=[...g,['Toutes les cartes',PLAY],['Cartes créées par des effets',TOKENS]];
   const seen=new Set;
   if(f){const u=[...new Set(g.flatMap(x=>x[1]))],s=i=>flat(CARDS[i][0]).startsWith(f)?0:1;g=[['',u.filter(hit).sort((a,b)=>s(a)-s(b))],['Dans le texte de la carte',f.length>2?u.filter(eff):[]]]}
   $('plist').innerHTML=g.map(([t,l])=>[t,l.filter(i=>!seen.has(i)&&seen.add(i))]).filter(x=>x[1].length).map(([t,l])=>`${t?`<h3>${t}</h3>`:''}<div class="tgrid">${l.map(i=>tile(i)).join('')}</div>`).join('')||'<p>Aucune carte ne porte ce nom.</p>'}
@@ -291,7 +291,7 @@ const fresh=()=>({phase:'edit',moves:[],next:'?',todo:[],drawn:0,seed:0,log:[],f
 
 /* une carte : sa puissance, son état, et où elle est */
 const SPELL=['Demon','pioche 2','à droite','+2','change lieu','copie','double Nico'];
-const NEXT={forge:0,shuri:0,zero:0,ironfist:0,arana:0,lockjaw:0,maverick:0,nicominoru:0};           // « ta prochaine carte »
+const NEXT={forge:0,shuri:0,zero:0,ironfist:0,arana:0,lockjaw:0,maverick:0,nicominoru:0,grapplearrow:0};           // « ta prochaine carte »
 const COPIES=['mystique','rogue','absorbingman','doctordoomdoomsday','ironlad','copycat','prodigy','hulkling','ssfs','symbiotespiderman','roguescion','firehair'];
 const has=k=>D.deck.includes(k)||D.cards.some(c=>c.d===k||c.t===k);
 let at=-1;
@@ -303,11 +303,11 @@ function sheet(i){
     const to=[0,1,2].filter(l=>l!==c.z);
     return open(esc(n),esc(tx||'Sans capacité'),on?`<h3>Ce tour-ci, cette carte…</h3><div class="dests">${to.map(l=>`<button data-do="mv:${l}">se déplace vers ${esc(place(l))}</button>`).join('')}${tx.includes('Activation')?'<button data-do="act">s\'active</button>':''}</div>`:'')}
   if(on){
-    if(tx.includes('Activation')||tx.startsWith('Objectif')||c.d==='negasonic')o.push(b('used',tx.startsWith('Objectif')?'Objectif déjà accompli':c.d==='negasonic'?'A déjà détruit une carte':'Activation déjà utilisée',c.used));
+    if(tx.includes('Activation')||tx.startsWith('Objectif')||['negasonic','blackknight'].includes(c.d))o.push(b('used',tx.startsWith('Objectif')?'Objectif déjà accompli':c.d==='negasonic'?'A déjà détruit une carte':c.d==='blackknight'?'A déjà créé son Ebony Blade':'Activation déjà utilisée',c.used));
     if(mine)o.push(b('roam','Peut se déplacer ce tour',c._mv?.length||c.roam===turn));
     if(tx)o.push(b('sil','Capacité retirée',c.sil));
     if((c.t||c.d) in NEXT)o.push(b('next','Son effet attend la prochaine carte',(D.g['fx'+c.s]||'').split(',').some(x=>x.startsWith((c.t||c.d)+':'))));
-    if(['hawkeye','rescue','jessicajones'].includes(c.t||c.d))o.push(b('prev','Jouée au tour précédent',c.mark===turn-1));
+    if(['hawkeye','rescue','jessicajones','arrow'].includes(c.t||c.d))o.push(b('prev','Jouée au tour précédent',c.mark===turn-1));
     if(['htfs','thingfs'].includes(c.t||c.d))o.push(b('once','Son effet unique a déjà servi',c.n));
     if(has('galactusfs'))o.push(b('her','C\'est le héraut de Galactus',c.her));
     (['mystique','absorbingman','taskmaster','ghostspider','frigga','manspider','blink','aero'].some(has)?o:plus).push(b('last',mine?'C\'est ma dernière carte jouée':'C\'est sa dernière carte jouée',c._last));
@@ -316,18 +316,20 @@ function sheet(i){
   if(mine&&D.deck.includes('zombiegalacti')&&!c.cr)o.push(b('ch','Choisie par Zombie Galacti',c.ch||c._ch));
   if(mine&&D.deck.includes('sinistersix')&&!c.cr)plus.push(b('evil','Carte EVIL de Sinister Six',c._ev));
   if(c.z==='h'&&mine&&/ondée ce tour|Quickdraw|pioch/.test(tx)||c.d==='thanosff')plus.push(b('quick','Piochée ce tour-ci',c.quick===turn));
+  if(mine&&has('victoriahand'))o.push(b('gift','Créée dans ma main (Victoria Hand)',c.gift));
   if(!CARDS[k][5])plus.push(b('cr','Copie, ou créée par un effet',c.cr));
   if(on&&!c.cr)plus.push(b('os',mine?'Vient du deck adverse':'Vient de mon deck',c.os!=null));
   const val=(id,l,v)=>`<div class="line"><span>${l}</span><span class="num"><button data-do="step:${id}:-1" aria-label="Moins">−</button><input id="v_${id}" inputmode="numeric" value="${v}" aria-label="${l}"><button data-do="step:${id}:1" aria-label="Plus">+</button></span></div>`;
   const D0=mine?[['h','Ma main'],[0,place(0)],[1,place(1)],[2,place(2)],['x','Défaussées'],['g','Détruites'],['b','Bannies'],['k','Mon deck']]:[[0,place(0)],[1,place(1)],[2,place(2)],['x','Défaussées'],['g','Détruites'],['b','Bannies'],['h','Sa main ou son deck']];
   const copy=COPIES.includes(c.d)?`<div class="line"><span>Texte copié : <b>${c.t&&c.t!==c.d?esc(CARDS[byKey[c.t]][0]):'aucun'}</b></span><span class="opts"><button data-do="copy">Choisir</button>${c.t&&c.t!==c.d?'<button data-do="uncopy">Aucun</button>':''}</span></div>`:'';
   open(esc(n),'',`<div class="cardhead" style="--k:${KIND(t)}"><div class="art">${burst(k)}</div><p>${esc(t&&t!=='jeton'?t:'Sans capacité')}</p></div>
-    ${val('p','Puissance affichée',c._p)}${on?'':val('c','Coût affiché',c._c)}${copy}
+    ${val('p','Puissance affichée',c._p)}${on?'':val('c','Coût affiché',c._c)}${copy}${(c.t||c.d)==='redonslaught'?`<div class="line"><span>Ses 3 capacités</span><span class="opts">${[0,1,2].map(j=>`<button data-do="trio:${j}">${trio(c)[j]?esc(CARDS[trio(c)[j]][0]):'Choisir'}</button>`).join('')}</span></div>`:''}
     ${c.d==='nicominoru'?`<h3>Son sort${on?'':' du moment'}</h3><div class="opts">${SPELL.map((s,j)=>`<button data-do="spell:${j+1}" aria-pressed="${c.sp===j+1}">${s}</button>`).join('')}</div>`:''}
     ${o.length?`<div class="opts">${o.join('')}</div>`:''}
     <h3>La mettre ailleurs</h3><div class="dests">${D0.filter(x=>x[0]!==c.z).map(([z,l])=>`<button data-do="to:${z}">${esc(cap(l))}</button>`).join('')}<button data-do="rm">${mine?'L\'enlever':'Jamais vue : l\'enlever'}</button></div>
     ${plus.length?`<details><summary>Cas particuliers</summary><div class="opts" style="margin-top:8px">${plus.join('')}</div></details>`:''}`,reSheet);
   for(const id of ['p','c']){const e=$('v_'+id);if(e){e.onchange=()=>set(id,e.value);e.onfocus=()=>e.select()}}}
+const trio=c=>[1,1000,1e6].map(k=>Math.floor((c.trio||0)/k)%1000);
 const reSheet=()=>sheet(at);
 async function set(id,v){v=parseInt(String(v).replace('−','-'),10);if(Number.isNaN(v))return sheet(at);
   await change(d=>{d.cards[at][id]=v;delete d.cards[at].db});sheet(at)}
@@ -338,7 +340,7 @@ function flag(id){
   tweak((c,d)=>{
     const tog=k=>{if(c[k])delete c[k];else c[k]=1};
     if(id==='roam'){if(v._mv?.length||c.roam===turn){delete c.roam;c.moved=1;if((c.t||c.d)==='spidermanbnd')c.n=2}else{c.roam=turn;delete c.moved}}
-    else if(id==='next'){const k='fx'+c.s,key=c.t||c.d,l=(d.g[k]||'').split(',').filter(Boolean),r=l.filter(x=>!x.startsWith(key+':'));if(r.length===l.length)r.push(`${key}:${key==='shuri'?c.z:key==='maverick'?v._p:key==='nicominoru'?c.sp||4:0}`);if(key==='nicominoru'&&!c.sp)c.sp=4;if(r.length)d.g[k]=r.join(',');else delete d.g[k]}
+    else if(id==='next'){const k='fx'+c.s,key=c.t||c.d,l=(d.g[k]||'').split(',').filter(Boolean),r=l.filter(x=>!x.startsWith(key+':'));if(r.length===l.length)r.push(`${key}:${key==='shuri'||key==='grapplearrow'?c.z:key==='maverick'?v._p:key==='nicominoru'?c.sp||4:0}`);if(key==='nicominoru'&&!c.sp)c.sp=4;if(r.length)d.g[k]=r.join(',');else delete d.g[k]}
     else if(id==='prev'){if(c.mark===turn-1){delete c.mark;delete c.n}else{c.mark=turn-1;c.n=1}}
     else if(id==='once')tog('n');
     else if(id==='last'){for(const x of d.cards)if(x.s===c.s)delete x.last;if(!v.last)c.last=1;delete d.g['nolast'+c.s]}
@@ -351,11 +353,11 @@ function flag(id){
     else tog(id)})}
 
 /* compteurs : d'abord ceux qui servent à une carte de cette partie */
-const COUNT=[['lostx','Cartes détruites en tout',['death','knull','wildchild','fantomex','deadpool'],'lost'],['discx','Cartes défaussées en tout',['morbius','wildchild','fantomex','apocalypse'],'disc'],
+const COUNT=[['lostx','Cartes détruites en tout',['death','knull','wildchild','fantomex','deadpool'],'lost'],['discx','Cartes défaussées en tout',['morbius','wildchild','fantomex','apocalypse','stature'],'disc'],
   ['last','Cartes jouées au tour précédent',['sasquatch','infinaut']],['unsp','Énergie non dépensée au tour précédent',['shehulk']],['moved','Déplacements depuis le début',['hydrastomper']],
-  ['made','Coût total des cartes créées qui ont été jouées',['gambithod']],['full','Tours où toute l\'énergie a été dépensée',['speed']],['thief','Cartes qui ont volé de la puissance',['deaconfrost']],
+  ['made','Coût total des cartes créées qui ont été jouées',['gambithod']],['maden','Cartes créées qui ont été jouées',['granddesign','merlinavalon']],['full','Tours où toute l\'énergie a été dépensée',['speed','wiccan']],['thief','Cartes qui ont volé de la puissance',['deaconfrost']],
   ['virus','Techno-Organic Virus joués',['virus','infection']],['max','Énergie en plus à chaque tour',['electro','corvusglaive','havok']]];
-const NOW=[['wave','Wave a été jouée au tour précédent',['wave'],t=>t],['sandman','Sandman a été joué au tour précédent',['sandman'],t=>t],['veil','Supergiant a été jouée au tour précédent',['supergiant'],t=>t],['mt','Une carte s\'est déplacée au tour précédent',['miles','prowler'],t=>t-1]];
+const NOW=[['wave','Wave a été jouée au tour précédent',['wave'],t=>t],['sandman','Sandman a été joué au tour précédent',['sandman'],t=>t],['veil','Supergiant a été jouée au tour précédent',['supergiant'],t=>t],['mute','Snowguard Hawk a été jouée au tour précédent',['snowhawk','snowguard'],t=>t],['mt','Une carte s\'est déplacée au tour précédent',['miles','prowler'],t=>t-1]];
 const WHERE=[['cloak','Cloak, joué au tour précédent : on peut se déplacer vers',['cloak']],['loose','Incursion Event, joué au tour précédent : on peut partir de',['incursion']]];
 function extra(){
   const g=D.g,row=([k,l,,d])=>[0,1].map(s=>{const v=(d?D._[d][s]:g[k+s])||0;return `<div class="line"><span>${s?'Lui':'Moi'} : ${l.toLowerCase()}</span>${num(`cnt:${k}:${s}`,v,k==='max'?-9:0,99,l)}</div>`}).join('');
@@ -446,7 +448,8 @@ const DO={
   fine:()=>change(d=>{for(const c of d.cards)delete c.db},{s:{from:null,places:[]}}),
   plan(i){show=+i;draw()},
   flag,step:(id,v)=>set(id,(id==='p'?D.cards[at]._p:D.cards[at]._c)+ +v),spell:v=>tweak(c=>{c.sp=+v;c.past=1<<v}),
-  copy(){const i=at;picker({title:'Quel texte a-t-elle pris ?',groups:()=>[['En jeu',D.cards.filter(c=>c.d&&typeof c.z==='number').map(cardOf)]],async pick(k){at=i;await change(d=>{d.cards[i].t=k});sheet(i)}})},uncopy:()=>tweak(c=>{delete c.t}),
+  copy(){const i=at;picker({title:'Quel texte a-t-elle pris ?',groups:()=>[['En jeu',D.cards.filter(c=>c.d&&typeof c.z==='number').map(cardOf)]],async pick(k){at=i;await change(d=>{d.cards[i].t=k});sheet(i)}})},trio(j){const i=at;picker({title:'Quelle capacité ?',groups:()=>[],all:false,pool:CARDS.map((c,k)=>k).filter(k=>k&&CARDS[k][1].startsWith('Continu')&&!CARDS[k][5]),
+    async pick(k){at=i;const v=trio(D.cards[i]);v[j]=byKey[k];await change(d=>{d.cards[i].trio=v[0]+v[1]*1000+v[2]*1e6});sheet(i)}})},uncopy:()=>tweak(c=>{delete c.t}),
   known(){const i=at;picker({title:'Quelle est cette carte cachée ?',groups:()=>[['Probables',likely()]],async pick(k){if(await change(d=>{const c=d.cards[i];delete c.hid;c.d=k}))close()}})},
   async to(z){const i=at,n=nm(D.cards[i]);if(await change(d=>{const c=d.cards[i],hid=c.s===1&&c.z==='h';put(d,i,/\d/.test(z)?+z:z);if(hid)less(d,-1);if(c.s===1&&z==='h'&&!hid)less(d,1)})){close();toast(`${n} est déplacée.`)}},
   async rm(){const i=at,n=nm(D.cards[i]);if(await change(d=>{const [c]=d.cards.splice(i,1);if(c.s===1&&!c.cr&&c.z!=='h')less(d,1)})){close();toast(`${n} est enlevée.`)}},

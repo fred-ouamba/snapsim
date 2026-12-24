@@ -60,7 +60,7 @@ def test_no_entry_crashes():
         for _ in range(rng.randrange(22)):
             s = rng.randrange(2)
             d = rng.choice(deck) if s == 0 and rng.random() < .8 else rng.choice(keys)
-            extra = "".join(f" {k}={rng.choice([-9, -1, 0, 1, 2, 5, 40])}" for k in rng.sample(["cr", "p", "c", "sil", "used", "moved", "n", "mark", "roam", "evil", "ch", "sp", "last", "her", "lm", "zz", "times", "cut", "os"], rng.choice([0, 0, 1, 2])))
+            extra = "".join(f" {k}={rng.choice([-9, -1, 0, 1, 2, 5, 40])}" for k in rng.sample(["cr", "p", "c", "sil", "used", "moved", "n", "mark", "roam", "evil", "ch", "sp", "last", "her", "lm", "zz", "times", "cut", "os", "trio", "gift"], rng.choice([0, 0, 1, 2])))
             rows.append(f"c s={s} z={rng.choice('h012012012xgbk')} d={d}{extra}")
         locs = [rng.choice(DRAFT_LOCS) if rng.random() < .8 else "?" for _ in range(3)]
         r = ask("voir", f"g turn={rng.randint(1, 6)} fx0={rng.choice(['forge:1', 'nicominoru:7', 'lockjaw:3', ''])}\ndeck {','.join(deck)}\nlocs {' '.join(locs)}\n" + "\n".join(rows))
