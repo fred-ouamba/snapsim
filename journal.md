@@ -99,3 +99,6 @@ Lieux terminés, sur main (697ea49 et la correction qui suit), docs/ à jour. Tu
 5) Bug corrigé : Darkhawk ne se recalculait pas après un mélange dans un deck.
 Pour v10 : les 126 lieux ont un vecteur nul dans v8, donc un vrai intérêt à les apprendre. Observations inchangées. v8 avec réflexion : 65,2 % ±4,2 contre finisher avec ces lieux (67,7 % avant).
 Choix de règles non confirmés listés dans RULES.md. Tests : parité 3000, 788 pytest, 7 cargo, page.py, tuteur.py.
+
+## TUTEUR, 25/12 00:38
+5577d35 : règles confirmées par l'utilisateur. Black Vortex et Quantum Tunnel : la carte qui arrive fait sa Révélation. Deep Space ne coupe la capacité que tant que la carte est là (nouveau champ Card.numbed, fonctions numb, wake_text et numb_all dans les deux moteurs ; déjà dans src/setup.rs). Tests : parité 3000, 781 autres pytest, 7 cargo, page.py, tuteur.py. Page et docs/ à jour.
