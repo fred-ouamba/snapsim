@@ -64,3 +64,10 @@ def test_fast_score_is_the_same():
     s, r = D.Score(), np.random.default_rng(0)
     idx = np.array([r.choice(len(POOL), 12, False) for _ in range(50)])
     assert np.allclose(D.sigm(D.Fast(s)(idx)), [s([POOL[i] for i in d]) for d in idx], atol=1e-5)
+
+def test_games_against_other_decks():
+    from snapsim import Brain
+    from snapsim.model import Net, export
+    B, r = Brain(list(export(Net(8, 16, look=0), None))), [(9.0, -9.0)] * 2
+    x = B.cubes(B, r[0], B, B, r[1], [DECKS["zoo"]], [DECKS["destroy"]], 4, plans=1, worlds=1, changed=0, foes=[DECKS["ongoing"]])
+    assert len(x) == 4 and set(np.abs(x)) <= {0.0, 2.0}

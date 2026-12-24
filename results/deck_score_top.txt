@@ -9,3 +9,20 @@
  89.8%  captainbritain caliban mffs arthurpendragon deaconfrost gambithod bluemarvel ozymandias thingfs sirpercy ultron monstro
  89.6%  wingbeat chamber zombieblade caliban arthurpendragon ozymandias spiderwoman thingfs doctordoom sirpercy vampenchantress monstro
  89.5%  clea hydrabob yelena zombieblade janefosterff marvelboy mffs silversurfer gambithod kahhori selenehof thingfs
+
+IA (v8) contre IA, avec réflexion des deux côtés, 300 parties par deck, contre les 57 decks connus avec 3 cartes changées :
+1. 92.9% 73.3 ±5.0
+2. 91.2% 73.3 ±5.0
+3. 90.9% 47.8 ±5.6
+4. 90.6% 52.8 ±5.6
+5. 90.5% 61.7 ±5.5
+6. 90.3% 74.0 ±4.9
+7. 90.0% 74.2 ±4.9
+8. 89.8% 76.8 ±4.8
+9. 89.6% 73.3 ±5.0
+10. 89.5% 65.8 ±5.3
+doomsday 80.2 ±4.5
+skaar 82.2 ±4.3
+doom4 83.5 ±4.2
+ongoing 64.8 ±5.4
+destroy 48.7 ±5.6

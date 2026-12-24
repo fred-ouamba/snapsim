@@ -542,6 +542,18 @@ def top_decks(s, n=10, common=6, seed=1, chance=300):
     return out
 
 
+def ai_games(decks, n=200, seed=5):
+    """Taux de victoire (et marge) de chaque deck, IA contre IA, avec réflexion des deux côtés et le deck adverse à deviner.
+    En face : un deck connu au hasard, avec 3 cartes changées. Aucune mise."""
+    from snapsim import Brain
+    from snapsim.model import export, load
+    B, field = Brain(list(export(load(HERE / BEST)[0], None))), list(DECKS.values())
+    for d in decks:
+        known = [x for x in field if set(x) != set(d)]              # l'autre IA ne doit pas l'avoir dans sa liste
+        r = (np.sign(B.cubes(B, (9.0, -9.0), B, B, (9.0, -9.0), [list(d)], known, n, plans=16, worlds=16, changed=3, seed=seed, foes=known)) + 1) / 2
+        yield float(r.mean()), float(1.96 * r.std() / n ** 0.5)
+
+
 def check_swaps(names=("deadpool", "surfer", "galacti"), shards=8):
     """Vraies parties : les 3 meilleurs échanges selon le score, et 3 échanges au hasard (même coût à 1 près), contre le champ."""
     from snapsim.model import load
