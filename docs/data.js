@@ -3660,6 +3660,573 @@ window.DATA={
 "infection",
 1,
 "en_continu puissance_soi jeton"
+],
+[
+"Angel",
+"Quand une de tes cartes est détruite, sort de ta main ou de ton deck pour la remplacer",
+2,
+4,
+"angel",
+0,
+"profite_des_destructions"
+],
+[
+"Black Cat",
+"Fin de tour : se défausse si elle est dans ta main",
+1,
+4,
+"blackcat",
+0,
+"fin_de_tour defausse_soi"
+],
+[
+"Giganto",
+"Ne se joue que sur le lieu de gauche",
+6,
+16,
+"giganto",
+0,
+"depend_du_placement"
+],
+[
+"Invisible Woman",
+"Continu : les cartes que tu joues ici restent cachées jusqu'à la fin de la partie",
+2,
+4,
+"invisiblewoman",
+0,
+"en_continu depend_du_placement"
+],
+[
+"Leader",
+"Révélation : copie de ton côté la carte adverse la plus puissante jouée ce tour (toutes en cas d'égalité)",
+6,
+5,
+"leader",
+0,
+"quand_revelee ajoute_plateau"
+],
+[
+"Mojo",
+"Continu : +6 si les deux côtés de ce lieu sont pleins",
+2,
+2,
+"mojo",
+0,
+"en_continu puissance_soi depend_du_placement"
+],
+[
+"Morph",
+"Révélation : devient la copie d'une carte de la main adverse",
+3,
+0,
+"morph",
+0,
+"quand_revelee copie_texte"
+],
+[
+"Mysterio",
+"Révélation : ajoute une Illusion! sur un autre lieu. Activation : échange sa puissance avec elle",
+2,
+5,
+"mysterio",
+0,
+"quand_revelee quand_activee ajoute_plateau"
+],
+[
+"Nick Fury",
+"Révélation : ajoute 3 cartes à 6 au hasard à ta main",
+4,
+6,
+"nickfury",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Orka",
+"Continu : +7 si c'est ta seule carte ici",
+6,
+11,
+"orka",
+0,
+"en_continu puissance_soi depend_du_placement"
+],
+[
+"Quake",
+"Révélation : échange la place des deux autres lieux",
+2,
+3,
+"quake",
+0,
+"quand_revelee change_de_lieu"
+],
+[
+"Rhino",
+"Révélation : ajoute un Rock de ton côté ici",
+2,
+5,
+"rhino",
+0,
+"quand_revelee ajoute_plateau malus_pour_soi"
+],
+[
+"Silver Samurai",
+"Révélation : chaque joueur défausse le personnage le plus faible de sa main",
+4,
+6,
+"silversamurai",
+0,
+"quand_revelee defausse_soi defausse_adverse"
+],
+[
+"Stature",
+"Coûte 1 si ton adversaire a défaussé une carte dans la partie",
+5,
+7,
+"stature",
+0,
+"cout_variable"
+],
+[
+"Uatu the Watcher",
+"Début de partie : tu vois les lieux pas encore révélés",
+1,
+2,
+"uatu",
+0,
+"depend_du_placement"
+],
+[
+"Yellowjacket",
+"Révélation : -1 à tes autres cartes ici",
+0,
+2,
+"yellowjacket",
+0,
+"quand_revelee malus_pour_soi"
+],
+[
+"Ares",
+"Révélation : +6 si les 3 cartes du dessus de ton deck sont plus puissantes que celles du deck adverse",
+4,
+7,
+"ares",
+0,
+"quand_revelee puissance_soi"
+],
+[
+"Black Knight",
+"Quand tu défausses une carte, ajoute à ta main une Ebony Blade de la même puissance (une fois par partie)",
+1,
+2,
+"blackknight",
+0,
+"profite_des_defausses ajoute_main"
+],
+[
+"Bruce Banner",
+"Fin de tour : s'il te reste de l'énergie, 1 chance sur 3 de devenir Hulk",
+2,
+1,
+"brucebanner",
+0,
+"fin_de_tour puissance_soi"
+],
+[
+"Cull Obsidian",
+"Ne se joue que là où tu as une carte à 1",
+4,
+10,
+"cullobsidian",
+0,
+"aime_les_cartes_a_1 depend_du_placement"
+],
+[
+"Makkari",
+"Fin de tour : court de ta main vers un lieu au hasard",
+3,
+3,
+"makkari",
+0,
+"fin_de_tour pose_depuis_main"
+],
+[
+"Namora",
+"Révélation : +5 à chacune de tes cartes seule sur un autre lieu",
+5,
+7,
+"namora",
+0,
+"quand_revelee puissance_allies"
+],
+[
+"Surtur",
+"Quand tu joues une carte à 10 de puissance ou plus : +2",
+3,
+5,
+"surtur",
+0,
+"quand_carte_jouee puissance_soi"
+],
+[
+"War Machine",
+"Continu : rien ne peut t'empêcher de jouer tes cartes où tu veux",
+5,
+9,
+"warmachine",
+0,
+"en_continu depend_du_placement"
+],
+[
+"Wiccan",
+"Révélation : si tu as dépensé toute ton énergie aux tours précédents, +2 d'énergie à chaque tour",
+4,
+6,
+"wiccan",
+0,
+"quand_revelee donne_energie"
+],
+[
+"Agent Coulson",
+"Révélation : ajoute une carte à 4 et une carte à 5 au hasard à ta main",
+3,
+5,
+"coulson",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Hawkeye Kate Bishop",
+"Révélation : ajoute 2 flèches à ta main",
+2,
+3,
+"katebishop",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Loki",
+"Révélation : remplace ton deck par le deck de départ adverse, chaque carte coûte 1 de moins",
+1,
+2,
+"loki",
+0,
+"quand_revelee reduit_ses_couts"
+],
+[
+"Mirage",
+"Révélation : copie dans ta main le personnage le moins cher de la main adverse, avec +2",
+2,
+3,
+"mirage",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Pixie",
+"Révélation : mélange les coûts de base des cartes de départ de ton deck",
+2,
+3,
+"pixie",
+0,
+"quand_revelee reduit_ses_couts"
+],
+[
+"Sersi",
+"Révélation : transforme tes autres cartes ici en cartes au hasard qui coûtent 1 de plus",
+5,
+7,
+"sersi",
+0,
+"quand_revelee puissance_allies"
+],
+[
+"Valentina",
+"Révélation : ajoute à ta main une carte à 6 au hasard, avec -2 de coût et -2 de puissance",
+2,
+3,
+"valentina",
+0,
+"quand_revelee ajoute_main reduit_ses_couts"
+],
+[
+"Victoria Hand",
+"Continu : +2 à tes cartes créées dans ta main",
+2,
+3,
+"victoriahand",
+0,
+"en_continu puissance_allies"
+],
+[
+"Ajax",
+"Continu : +1 par carte en jeu qui a perdu de la puissance",
+5,
+7,
+"ajax",
+0,
+"en_continu puissance_soi"
+],
+[
+"Anti-Venom",
+"Révélation : la carte du dessus de ton deck passe à 0 de coût et 0 de puissance",
+4,
+6,
+"antivenom",
+0,
+"quand_revelee reduit_ses_couts"
+],
+[
+"Cannonball",
+"Révélation : déplace ailleurs la carte adverse la plus puissante d'ici, ou la détruit et met un Rock à sa place si c'est impossible",
+5,
+5,
+"cannonball",
+0,
+"ajoute_plateau quand_revelee deplace_adverses detruit_adverses punit_les_gros"
+],
+[
+"Man-Thing",
+"Continu : -2 aux cartes à 3 ou moins ici",
+4,
+7,
+"manthing",
+0,
+"en_continu affaiblit_adverse punit_les_petits"
+],
+[
+"Nocturne",
+"Peut se déplacer une fois. Quand elle se déplace, son lieu est remplacé par un autre",
+3,
+5,
+"nocturne",
+0,
+"se_deplace quand_deplacee change_de_lieu"
+],
+[
+"Snowguard",
+"Révélation : ajoute Snowguard Hawk et Snowguard Bear à ta main",
+1,
+2,
+"snowguard",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"U.S. Agent",
+"Continu : -3 aux cartes à 4 ou plus ici",
+2,
+3,
+"usagent",
+0,
+"en_continu affaiblit_adverse punit_les_gros"
+],
+[
+"White Widow",
+"Révélation : ajoute un Widow's Kiss du côté adverse ici",
+2,
+2,
+"whitewidow",
+0,
+"ajoute_plateau quand_revelee encombre_adverse affaiblit_adverse"
+],
+[
+"Hercules",
+"La première fois qu'une autre de tes cartes arrive ici à chaque tour, la déplace sur un autre lieu",
+3,
+5,
+"hercules",
+0,
+"quand_autre_deplacee deplace_allies"
+],
+[
+"Spider-Man 2099",
+"Peut se déplacer une fois. Quand il se déplace, -3 à une carte adverse de son nouveau lieu",
+4,
+5,
+"spiderman2099",
+0,
+"se_deplace quand_deplacee affaiblit_adverse"
+],
+[
+"Merlin of Avalon",
+"Révélation : ajoute The Grand Design à ta main",
+1,
+2,
+"merlinavalon",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Mister Fantastic & Beast Doomsday",
+"Révélation : au premier rang, ajoute à ta main un personnage au hasard avec +3. Continu : au second rang, +1 par carte créée alliée",
+2,
+3,
+"reedbeast",
+0,
+"quand_revelee en_continu ajoute_main puissance_soi depend_du_placement"
+],
+[
+"Professor X Doomsday",
+"Début de tour : +1 aux personnages de ta main moins puissants que lui",
+3,
+5,
+"profxdoomsday",
+0,
+"debut_de_tour puissance_main_deck"
+],
+[
+"Red Onslaught",
+"Continu : a 3 capacités Continu au hasard",
+4,
+5,
+"redonslaught",
+0,
+"en_continu copie_texte"
+],
+[
+"Superior Iron Man",
+"Continu : ses gains de puissance sont doublés, et ses réductions de coût aussi",
+5,
+8,
+"superiorironman",
+0,
+"en_continu puissance_soi"
+],
+[
+"Vampire America Chavez",
+"Révélation : vole 1 de puissance au personnage du dessus du deck adverse pour chaque lieu que tu gagnes",
+3,
+4,
+"vampchavez",
+0,
+"quand_revelee puissance_soi"
+],
+[
+"Zombie Nova",
+"Révélation et quand elle est détruite : Horde +3",
+2,
+0,
+"zombienova",
+0,
+"quand_revelee quand_detruite aime_etre_detruit ajoute_plateau puissance_allies"
+],
+[
+"Zombie Venom",
+"Révélation : détruit ta première autre carte ici. Quand une autre de tes cartes est détruite : Horde +3",
+3,
+3,
+"zombievenom",
+0,
+"quand_revelee detruit_allies profite_des_destructions ajoute_plateau puissance_allies"
+],
+[
+"Invisible Woman & Namor Doomsday",
+"Continu : au premier rang, ton adversaire ne peut jouer que 2 cartes par tour ; au second rang, +2 par lieu où tu as la carte la plus chère",
+3,
+4,
+"iwnamor",
+0,
+"en_continu puissance_soi depend_du_placement"
+],
+[
+"Kluh",
+"Révélation : pour chaque coût différent parmi ses cartes en jeu, chaque joueur réduit de 1 le coût d'une carte au hasard de sa main",
+5,
+11,
+"kluh",
+0,
+"quand_revelee reduit_ses_couts"
+],
+[
+"Illusion!",
+"jeton",
+2,
+0,
+"illusion",
+1,
+"jeton sans_capacite"
+],
+[
+"Ebony Blade",
+"Continu : ne peut pas être détruite",
+4,
+0,
+"ebonyblade",
+1,
+"en_continu protege jeton"
+],
+[
+"Basic Arrow",
+"Révélation : +4 si tu joues une carte ici au prochain tour",
+1,
+1,
+"arrow",
+1,
+"quand_revelee puissance_soi depend_du_tour_suivant jeton"
+],
+[
+"Acid Arrow",
+"Révélation : change de camp",
+1,
+-2,
+"acidarrow",
+1,
+"quand_revelee change_de_camp encombre_adverse jeton"
+],
+[
+"Grapple Arrow",
+"Révélation : ta prochaine carte se déplace ici après avoir été jouée",
+1,
+3,
+"grapplearrow",
+1,
+"quand_revelee prochaine_carte deplace_allies jeton"
+],
+[
+"PymParticle Arrow",
+"Continu : +3 si ton côté de ce lieu est plein",
+1,
+1,
+"pymarrow",
+1,
+"en_continu puissance_soi depend_du_placement jeton"
+],
+[
+"Snowguard Hawk",
+"Révélation : les lieux n'ont plus d'effet jusqu'à la fin du prochain tour",
+1,
+2,
+"snowhawk",
+1,
+"quand_revelee jeton"
+],
+[
+"Snowguard Bear",
+"Révélation : déclenche l'effet de ce lieu",
+1,
+2,
+"snowbear",
+1,
+"quand_revelee jeton"
+],
+[
+"Widow's Kiss",
+"Se détruit quand ton côté de ce lieu est plein",
+0,
+-4,
+"widowskiss",
+1,
+"malus_pour_soi jeton encombre_adverse"
+],
+[
+"The Grand Design",
+"Révélation : +5 à une de tes cartes sur chaque autre lieu. Coûte 1 de moins par carte créée que tu as jouée",
+6,
+0,
+"granddesign",
+1,
+"quand_revelee puissance_allies cout_variable sort jeton"
 ]
 ],
 "LOCS": [

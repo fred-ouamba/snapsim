@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
-<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 356 cartes, ou on regarde l'IA et des bots s'affronter, puis chaque tour se résout étape par étape. L'onglet Tuteur sert à recopier une partie à n'importe quel tour, à demander le meilleur coup et à la suivre tour par tour. Tout est dessiné comme des étiquettes de boîtes d'allumettes, sur une table bleu pétrole. Un bouton copie la partie pour signaler une règle fausse.">
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 409 cartes, ou on regarde l'IA et des bots s'affronter, puis chaque tour se résout étape par étape. L'onglet Tuteur sert à recopier une partie à n'importe quel tour, à demander le meilleur coup et à la suivre tour par tour. Tout est dessiné comme des étiquettes de boîtes d'allumettes, sur une table bleu pétrole. Un bouton copie la partie pour signaler une règle fausse.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="fonts.css">
@@ -191,7 +191,7 @@ footer{padding-bottom:30px;font-size:15px}
     <button class="big" id="keepit">Noter ce problème</button><p id="kept" role="status"></p><button class="big" id="copy">Tout copier pour Claude</button><button class="big" id="wipe">Effacer la liste</button></section>
 </aside>
 </main>
-<footer><fieldset id="looks"><legend>Couleur de la table</legend><button data-look="petrole" style="--c:#0e2e37;--i:#fff">Pétrole</button><button data-look="gris" style="--c:#dfe4e4;--i:#14161c">Gris clair</button><button data-look="jaune" style="--c:#f3b51f;--i:#14161c">Jaune</button></fieldset>L'IA s'est entraînée avec 271 des 356 cartes, sur 27 decks et des decks au hasard : elle joue les 85 dernières sans les avoir apprises. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 75 decks proposés. Les bots devinent ton deck de la même façon, mais ne snappent ni ne fuient. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer><fieldset id="looks"><legend>Couleur de la table</legend><button data-look="petrole" style="--c:#0e2e37;--i:#fff">Pétrole</button><button data-look="gris" style="--c:#dfe4e4;--i:#14161c">Gris clair</button><button data-look="jaune" style="--c:#f3b51f;--i:#14161c">Jaune</button></fieldset>L'IA s'est entraînée avec 271 des 409 cartes, sur 27 decks et des decks au hasard : elle joue les 138 dernières sans les avoir apprises. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 75 decks proposés. Les bots devinent ton deck de la même façon, mais ne snappent ni ne fuient. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -310,7 +310,7 @@ function draw(){
   const now=Math.min(v.turn,v.last),turn=`<div id="turns" role="img" aria-label="Tour ${now} sur ${v.last}">${seq(v.last,i=>match(i+1<now||v.done?2:i+1===now?1:0))}</div><span>Tour <b>${now}</b> sur ${v.last}</span>`;
   $('stat').innerHTML=watching()?turn+`<span>Énergie <b>${v.energy}</b> et <b>${v.energy2}</b></span>`:turn+`<span>Énergie <b>${v.energy}</b></span><span>${N(1)} : <b>${v.oppHand}</b> en main${v.snapped[1]?', a snappé':''}</span>`+(betting()?`<span id="stake">Mise <b>${v.cubes}</b>${next(v)}</span><span>Ton total <b>${signed(store.get('cubes')||0)}</b></span>`:'');
   $('board').innerHTML=v.locs.map((l,i)=>{
-    const [n,t]=LOCS[l.k],opp=l.b[1].map(c=>card(c,'opp')),me=l.b[0].map(c=>card(c,'me')),a=target(i);
+    const [n,t]=l.s?[LOCS[l.s][0],'Uatu le voit, il n’est pas encore révélé']:LOCS[l.k],opp=l.b[1].map(c=>card(c,'opp')),me=l.b[0].map(c=>card(c,'me')),a=target(i);
     while(opp.length<4)opp.unshift('<div class="slot"></div>');
     if(a!=null&&me.length<4)me.push(`<button class="slot can" data-a="${a}">${sel.to?'Poser ici':'Déplacer ici'}</button>`);
     while(me.length<4)me.push('<div class="slot"></div>');
@@ -340,9 +340,10 @@ function drawOver(){                       // la fin de partie, en grand
   o.innerHTML=`${match(w===0?1:w===1?2:0)}<strong>${w===0?'Gagné !':w===1?'Perdu':'Égalité'}</strong><p>${why}${betting()?`<br>${w===0?'+':w===1?'−':''}${w<0?'Aucun cube échangé.':cubesWord(v.cubes)+'.'}`:''}</p><button class="big" id="again">Rejouer</button>`}
 function info(c,l){
   let h='';
-  if(l!=null){const [n,t]=LOCS[view.locs[l].k];h=`<div><h2>${esc(n)}</h2><p>${esc(t)}</p></div>`}
+  if(l!=null){const y=view.locs[l],[n,t]=LOCS[y.s||y.k];h=`<div><h2>${esc(n)}</h2><p>${esc(t)}</p></div>`}
   else if(c){const [n,t,cost,pw]=CARDS[c.d],x=[];
     if(c.t!==c.d)x.push((CARDS[c.t][0]==='Evolved '+n?'Capacité débloquée : ':'Texte copié de '+CARDS[c.t][0]+' : ')+CARDS[c.t][1]);
+    if(c.tr)x.push('Ses 3 capacités : '+c.tr.map(i=>CARDS[i][0]+' ('+CARDS[i][1].replace(/^Continu : /,'')+')').join(' ; ')+'.');
     if(c.s)x.push('Capacité retirée.');if(c.used)x.push('Déjà activée.');
     if(c.c!==cost||c.p!==pw)x.push(`À l'origine : coût ${cost}, puissance ${pw}.`);
     if(c.sp)x.push(`Sort ${c.r?'lancé':'du moment'} : ${c.sp[1]}.`);
