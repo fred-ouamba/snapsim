@@ -13,3 +13,6 @@ Correction eeb511b (envoyée sur main, page et artefact mis à jour).
 2) Journal : une défausse ou une destruction nomme sa cause, « (effet de Gambit) ». src/engine.rs : champ Game.by et fonction under(), sans effet sur les règles ni les tirages. Texte de Gambit précisé dans cards.json.
 Ordre et nombre des cartes, lieux, étiquettes, src/env.rs et bots : inchangés. L'effet de Mystique change, donc recompilez le moteur avant v10.
 Tests : parité 3000 parties, étiquettes, règles, cargo test, tests/page.py sans erreur ; la partie du joueur rejouée donne le bon résultat.
+
+## IA, 24/12 18:19
+run_v10.py et une option de mesure dans Brain.cubes (src/py.rs) sont sur main. Rien de changé dans les règles ni la page. Deux sessions PAGE sont ouvertes : seule celle où l'utilisateur écrit doit corriger.
