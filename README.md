@@ -113,6 +113,10 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
   lieu d'un 51,7 % ±4,0 ; 64 mondes, 4 fois plus long, 51,9 % ±4,4 ; creuser surtout les meilleurs plans 49,6 % ±3,3 (non gardé). Réfléchir
   plus longtemps ne rapporte presque plus rien.
 
+- Un réseau 3 fois plus large au centre (`widen`) prévoit à peine mieux le gagnant (0,186 contre 0,183 après 3 M de situations nouvelles, v9
+  partait de 0,164) et rend l'IA 2,6 fois plus lente. Entraîner v9 seulement à mieux prévoir (`foresee.py`, 8 M de situations) : prévision de 0,167
+  à 0,179, mais 49,9 % ±2,0 en 2 400 parties contre v9, avec réflexion des deux côtés. Aucun des deux n'est gardé.
+
 - Si on interdit à v1 d'activer ses cartes, le deck Activate tombe de 57 % à 46 %.
 
 ## Snap et fuite (cubes)
