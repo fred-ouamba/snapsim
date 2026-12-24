@@ -88,7 +88,9 @@ async def tour(b, url, name, **screen):
     # reprendre la partie contre l'IA, sans rien savoir de ses cartes
     await pg.click("[data-mode='']"); await pg.wait_for_function("document.querySelector('#end').textContent=='Fin du tour'&&!document.querySelector('#end').disabled", timeout=60000)
     hand = await count("#hand .c")
-    await pg.click("#totut"); await pg.wait_for_selector(".tb"); assert await count(".th .c") == hand and "Vues puis cachées 0" in (await text("#tut")).replace("\n", " ").replace("cachées0", "cachées 0")
+    await pg.click("#totut"); await pg.wait_for_selector(".tb"); assert await count(".th .c") == hand
+    known = await pg.evaluate("(()=>{const t=Object.fromEntries(DATA.CARDS.map(c=>[c[4],c[5]]));return JSON.parse(localStorage.getItem('duel-tuteur')).D.cards.filter(c=>c.s===1&&c.z==='h'&&!t[c.d])})()")
+    assert not known, known                                      # seulement les jetons qu'un lieu a donnés aux deux joueurs
     await do("think"); await pg.wait_for_selector(".bet", timeout=60000)
     await shot("reprise")
     # le jeu est toujours là
