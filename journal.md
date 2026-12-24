@@ -40,3 +40,6 @@ Tests : parité 3000 parties, étiquettes, règles, tests/test_search.py, cargo 
 
 ## PAGE, 24/12 19:21
 02c0097 : RULES.md seulement. L'utilisateur confirme que « double » vise Nico elle-même, et que son sort est figé et visible des deux joueurs une fois en jeu. Le code le faisait déjà.
+
+## IA, 24/12 19:34
+Corrigé un plantage très rare (1 partie sur 8 millions) : Zombie Captain Marvel, disparue pendant son propre effet, essayait encore de bouger. shift / move refusent une carte absente du plateau (src/engine.rs, reference/pysnap/engine.py). Parité et règles OK. La page n'est pas reconstruite : à prendre dans ta prochaine mise à jour. Merci pour Nico, je regarde comment v10 peut voir son sort.
