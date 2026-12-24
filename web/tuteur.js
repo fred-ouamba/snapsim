@@ -207,7 +207,7 @@ const LIMITS=['La vraie main et le vrai deck de l\'adversaire : l\'IA les imagin
 'Les bonus reçus par toute sa main, avec Wakandan Embassy par exemple : corrige la puissance de ses cartes quand il les joue.',
 'Les tirs déjà chargés de Thanos First Family, et la carte de ton deck qui sera piochée.',
 'Ce que l\'adversaire pense de sa partie : le conseil pour snapper ou fuir vient de tes chances et de la mise, pas de ses réactions.',
-`${PLAY.length-271} cartes et 122 lieux récents que l'IA joue sans les avoir appris : son avis y est moins sûr.`];
+`${PLAY.length-271} cartes et 126 lieux récents que l'IA joue sans les avoir appris : son avis y est moins sûr.`];
 function draw(){paint();const e=$('pen');if(e){e.focus({preventScroll:true});e.select()}}
 function paint(){
   document.body.classList.toggle('tut',mode==='tut');

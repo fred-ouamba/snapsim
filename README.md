@@ -232,6 +232,6 @@ Effet pas encore prouvé : appliquées après coup à v2, elles ne font pas mieu
 - Les deux moteurs partagent la même lecture des règles : la comparaison détecte les bugs, pas une règle mal comprise.
 - Lieux : 192 en jeu, textes et raretés de snap.fan au 24 déc. 2026. Chacun est tiré selon sa rareté (`RARITY`, `ODDS` dans
   `reference/pysnap/locations.py`) ; les fréquences par rareté sont une estimation de joueurs sur 3 millions de lieux, pas un chiffre officiel.
-  Les lieux mis en avant pendant 24 ou 48 h ne sont pas simulés. v8 n'a appris que les 69 premiers.
+  Les lieux mis en avant pendant 24 ou 48 h ne sont pas simulés. v8 n'a pas appris les 126 derniers.
 - Dans l'entraînement et les mesures, les bots connaissent la liste du deck adverse (pas sa main) : c'est un avantage pour eux.
   Sur la page, ils la devinent, comme l'IA. Les observations du modèle ne la donnent jamais.
