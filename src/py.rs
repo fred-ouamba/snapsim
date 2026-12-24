@@ -683,7 +683,8 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(play_many, m)?)?;
     m.add("CARD_KEYS", DEFS.iter().map(|d| d.key).collect::<Vec<_>>())?;
     m.add("LOC_KEYS", LOCS.iter().map(|x| x.0).collect::<Vec<_>>())?;
-    m.add("DRAFT_LOCS", LOCS.iter().filter(|x| x.1).map(|x| x.0).collect::<Vec<_>>())?;
+    m.add("DRAFT_LOCS", LOCS.iter().filter(|x| x.1 > 0).map(|x| x.0).collect::<Vec<_>>())?;
+    m.add("LOC_ODDS", LOCS.iter().map(|x| x.1 as usize).collect::<Vec<_>>())?;
     m.add("N_ACTIONS", N_ACTIONS)?;
     m.add("N_CARDS_OBS", N_CARDS)?;
     m.add("N_FEATS", N_FEATS)?;

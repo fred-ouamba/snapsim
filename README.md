@@ -230,6 +230,8 @@ Effet pas encore prouvé : appliquées après coup à v2, elles ne font pas mieu
 - Stats : 271 cartes jouables et 20 jetons ont été recoupés le 23 décembre 2026, les 176 dernières cartes relevées le 24 (voir `stats_source`). Les autres jetons
   viennent de sources plus anciennes ou de mémoire. Tout se corrige dans le JSON, sans toucher au code.
 - Les deux moteurs partagent la même lecture des règles : la comparaison détecte les bugs, pas une règle mal comprise.
-- Les textes des lieux datent de 2023. Les lieux sont tirés à probabilité égale.
+- Lieux : 192 en jeu, textes et raretés de snap.fan au 24 déc. 2026. Chacun est tiré selon sa rareté (`RARITY`, `ODDS` dans
+  `reference/pysnap/locations.py`) ; les fréquences par rareté sont une estimation de joueurs sur 3 millions de lieux, pas un chiffre officiel.
+  Les lieux mis en avant pendant 24 ou 48 h ne sont pas simulés. v8 n'a appris que les 69 premiers.
 - Dans l'entraînement et les mesures, les bots connaissent la liste du deck adverse (pas sa main) : c'est un avantage pour eux.
   Sur la page, ils la devinent, comme l'IA. Les observations du modèle ne la donnent jamais.

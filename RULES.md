@@ -249,6 +249,26 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 ## Garde-fou
 300 Révélations maximum par tour et puissance plafonnée à 1 milliard, pour qu'une combo en boucle ne bloque pas l'entraînement.
 
+## Lieux ajoutés le 24 déc. 2026 (textes de snap.fan)
+Tirage : 1,15 % pour un lieu commun, 0,72 % peu commun, 0,43 % rare, 0,09 % ultra rare. *(rareté : snap.fan ; fréquences estimées sur 3 millions
+de lieux, marvelsnapzone.com)* Scarlet Witch et les autres remplacements tirent aussi selon la rareté. *(sourcé, développeurs)*
+
+Ce qui suit est *(choix)*, à vérifier en jeu :
+- « Ta prochaine carte jouée ici » (Black Vortex, Vormir, Castle Zemo, Aunt May's, Crimson Citadel, Krakoa, Otto's Lab) : une fois par joueur, après la
+  Révélation. Black Vortex et Tarnax IV ne déclenchent pas la Révélation de la nouvelle carte.
+- « Le premier à remplir » (Raft, White Hot Room, Sacred Timeline, The Abbey) : vérifié après chaque carte révélée ; à égalité, le joueur prioritaire.
+- « Après ce tour », « ce tour » : le tour où le lieu est arrivé (Sakaar, Astral Plane, Hotel Inferno, Pet Mansion, Parker Industries, Fractured Frontier).
+- Fractured Frontier : la carte la plus à droite après la pioche, fixée pour le tour.
+- Deep Space : la carte perd sa capacité pour de bon, même si elle repart. Hospice double seulement les changements permanents.
+- Dark Dimension : les cartes jouées restent cachées jusqu'à la fin. Lemuria : elles se révèlent au tour suivant, avant les autres.
+- Ego pose des cartes au hasard tant qu'il en reste une jouable. Il ne déplace ni n'active rien. Snapper et fuir restent possibles.
+- Cancun ne compte ni comme lieu gagné, ni dans la puissance totale.
+- Miniaturized Lab bloque l'ajout et la pose, pas le déplacement. Avengers Compound et Pet Mansion : plus rien ne se joue une fois le lieu plein.
+- Sandcastle passe avant Limbo. Mirror Dimension et World Forge déclenchent l'effet d'arrivée du nouveau lieu.
+- Klyntar et Our Lady of Saints : le Symbiote a la somme des puissances, sans les textes.
+- Essex's Lab partage en parts égales, le reste aux premières places. Stark Industries aussi, le reste au hasard.
+- Quantum Tunnel : la carte qui arrive ne fait pas sa Révélation. Starlight Citadel fait tourner les 3 lieux d'un ou deux crans.
+
 ## Sources
 - https://marvelsnap.com/new-season-fractured-frontier/ (officiel, Quickdraw)
 - https://snap.fan/news/card-preview-galactus-first-steps/

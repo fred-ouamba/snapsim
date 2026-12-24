@@ -320,7 +320,7 @@ function draw(){
   if(v.top!=null)$('hand').insertAdjacentHTML('beforeend',`<p class="whose">Prochaine carte de ${watching()?'son':'ton'} deck : <b>${esc(CARDS[v.top][0])}</b></p>`);
   $('hand2').innerHTML=v.hand2?whose(1)+v.hand2.map(c=>card(c,'hand2')).join(''):'';
   drawLost();drawOver();
-  $('end').disabled=$('undo').disabled=$('flee').disabled=busy||v.done;$('snap').disabled=busy||v.done||v.snapped[0];
+  $('end').disabled=$('undo').disabled=$('flee').disabled=busy||v.done;$('snap').disabled=busy||v.done||v.snapped[0];if(v.stay)$('flee').disabled=true;$('flee').title=v.stay?'Mount Vesuvius : on ne peut plus fuir':'';
   $('snap').textContent=v.snapped[0]?'Tu as snappé':'Snap';if(busy)calm();
   if(busy&&!v.done&&hist.length>1){$('end').disabled=false;$('end').textContent='Passer l\'animation'}else $('end').textContent=watching()?'Tour suivant':'Fin du tour';
   if(watching()){$('auto').textContent=auto?'Pause':'Reprendre';$('auto').disabled=$('fast').disabled=v.done;if(rush)$('end').disabled=true}
@@ -406,7 +406,7 @@ async function endTurn(){
   const id=run;busy=true;sel=null;skip=false;mark();draw();info();say(N(1)+' réfléchit…');
   if(who[1]!=='ia'){const t=await cmd(`bot ${who[1]} 1`);if(id===run)await finish('end '+t.plan.join(','),[],id);return}
   const th=await cmd('think 32 48 1');if(id!==run)return;
-  if(th.plans[0].q<FLEE_AT){mind=[['',th.plans]];drawMind();await bet('flee 1');busy=false;count();draw();info();turnText();return}
+  if(th.plans[0].q<FLEE_AT&&!view.stay){mind=[['',th.plans]];drawMind();await bet('flee 1');busy=false;count();draw();info();turnText();return}
   await finish('end '+th.plans[0].plan.join(','),[['',th.plans]],id)}
 async function finish(c,m,id){            // résout le tour et le montre étape par étape ; s'arrête si une autre partie commence
   const n=view.turn,r=await cmd(c);if(id!==run)return;hist.push(c);keep();

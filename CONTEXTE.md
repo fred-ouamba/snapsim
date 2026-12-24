@@ -34,6 +34,7 @@ Tout est écrit deux fois : le moteur Rust (`src/cards.rs`, `src/engine.rs`, `sr
    jamais au milieu : l'IA repère les cartes par leur rang.
 3. Recompiler et réinstaller (ci-dessus), puis `PARITY_GAMES=3000 python3 -m pytest -q tests/test_parity.py tests/test_tags.py tests/test_rules.py`.
    La parité joue des milliers de parties au hasard dans les deux moteurs et montre où elles divergent.
+   Un lieu nouveau va aussi à la fin, dans `reference/pysnap/locations.py` (avec sa rareté dans `RARITY`) et `src/locations.rs` (avec son poids).
 4. Écrire la règle dans `RULES.md`, avec *(sourcé)*, *(confirmé par un joueur)* ou *(choix)*.
 5. Si l'IA ou les bots pourraient voir une carte cachée : `cargo test --release` (fuites d'information).
 

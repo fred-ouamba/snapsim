@@ -139,7 +139,7 @@ async function ink(next){
 const num=(id,v,lo,hi,label)=>`<span class="num" role="group" aria-label="${label}"><button data-do="${id}:-1" aria-label="Moins" ${v<=lo?'disabled':''}>−</button><b>${v}</b><button data-do="${id}:1" aria-label="Plus" ${v>=hi?'disabled':''}>+</button></span>`;
 const chip=(s,z,t)=>`<button class="chip" data-do="pile:${s}:${z}">${t}<b>${inZone(s,z).length}</b></button>`;
 const steps=s=>S.moves.map((m,j)=>[m,j]).filter(([m])=>m.s===s);
-const said=m=>{const n=m.i!=null?nm(D.cards[m.i]):CARDS[byKey[m.d]][0];return m.k==='act'?`${n} activée`:m.k==='move'?`${n} déplacée vers ${place(m.l)}`:`${n} sur ${place(m.l)}`};
+const said=m=>{const n=m.i!=null?nm(D.cards[m.i]):m.d?CARDS[byKey[m.d]][0]:'Une carte cachée';return m.k==='act'?`${n} activée`:m.k==='move'?`${n} déplacée vers ${place(m.l)}`:`${n} sur ${place(m.l)}`};
 
 function board(){
   const play=S.phase==='play';
@@ -147,7 +147,7 @@ function board(){
     const [n,t]=LOCS[locKey[D.locs[l]]],shut=D.locs[l]==='?',lead=D._.lead[l];
     const side=s=>{
       const v=inZone(s,l).map(([c,i])=>{const m=S.moves.filter(m=>m.i===i);return face(play&&m.length?{...c,_tag:m.map(m=>m.k==='act'?'activée':'part vers '+place(m.l)).join(', ')}:c,i,!play)});
-      if(play)for(const [m] of steps(s))if(m.k==='play'&&m.l===l){const c=m.i!=null?D.cards[m.i]:{d:m.d,_c:CARDS[byKey[m.d]][2],_p:CARDS[byKey[m.d]][3]};v.push(face({...c,_wait:1,_tag:'jouée ce tour'},m.i??-1))}
+      if(play)for(const [m] of steps(s))if(m.k==='play'&&m.l===l){const c=m.i!=null?D.cards[m.i]:!m.d?{hid:1}:{d:m.d,_c:CARDS[byKey[m.d]][2],_p:CARDS[byKey[m.d]][3]};v.push(face({...c,_wait:1,_tag:'jouée ce tour'},m.i??-1))}
       const room=Math.max(0,4-v.length),out=[];
       if(room&&s===0&&play&&lift!=null)out.push(`<button class="slot can" data-do="lay:${l}">Poser ici</button>`);
       else if(room&&s===0&&advice){const w=advice.plans[show].moves.map((m,j)=>[m,j]).filter(([m])=>m.k!=='act'&&m.l===l);out.push(...w.slice(0,room).map(([m,j])=>`<div class="slot goal">${j+1}. ${esc(nm(D.cards[m.i]))}</div>`))}
@@ -204,9 +204,10 @@ const LIMITS=['La vraie main et le vrai deck de l\'adversaire : l\'IA les imagin
 'Les effets sur les cartes qu\'il cache : Iceman, Scorpion, Leech ou Spider-Ham sur sa main, Zabu ou Mister Negative chez lui. Quand il joue la carte, corrige sa puissance.',
 'L\'ordre d\'arrivée des cartes : je prends l\'ordre dans lequel tu les ajoutes. Il compte pour les effets de fin de tour.',
 'Une carte de ton deck volée sans être montrée, par Cable par exemple : elle reste comptée dans ton deck.',
+'Les bonus reçus par toute sa main, avec Wakandan Embassy par exemple : corrige la puissance de ses cartes quand il les joue.',
 'Les tirs déjà chargés de Thanos First Family, et la carte de ton deck qui sera piochée.',
 'Ce que l\'adversaire pense de sa partie : le conseil pour snapper ou fuir vient de tes chances et de la mise, pas de ses réactions.',
-'138 cartes récentes que l\'IA joue sans les avoir apprises : son avis y est moins sûr.'];
+`${PLAY.length-271} cartes et 122 lieux récents que l'IA joue sans les avoir appris : son avis y est moins sûr.`];
 function draw(){paint();const e=$('pen');if(e){e.focus({preventScroll:true});e.select()}}
 function paint(){
   document.body.classList.toggle('tut',mode==='tut');
@@ -253,7 +254,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
 let P=null;
 const TOKENS=CARDS.map((c,i)=>i).filter(i=>i&&CARDS[i][5]&&!CARDS[i][0].startsWith('Evolved ')).sort((a,b)=>CARDS[a][0].localeCompare(CARDS[b][0],'fr'));
 function picker(o){                            // {title, sub(), groups:()=>[[titre, cartes]], pick(clé), all}
-  P=o;open(o.title,'<span id="psub"></span>',`<label for="pfind">Chercher par nom ou par effet<input id="pfind" type="search" autocomplete="off" placeholder="Wong, pioche…"></label><div id="plist" style="display:grid;gap:10px"></div>`);
+  P=o;open(o.title,'<span id="psub"></span>',`${o.extra||''}<label for="pfind">Chercher par nom ou par effet<input id="pfind" type="search" autocomplete="off" placeholder="Wong, pioche…"></label><div id="plist" style="display:grid;gap:10px"></div>`);
   $('pfind').oninput=list;$('pfind').onkeydown=e=>{if(e.key==='Enter')$('plist').querySelector('[data-c]')?.click()};
   list();if(matchMedia('(pointer:fine)').matches)$('pfind').focus()}
 function list(){
@@ -272,9 +273,18 @@ function adder(s,z){
     sub:()=>`${n()?`Déjà ${n()} : ${inZone(s,z).map(([c])=>nm(c)).join(', ')}. `:''}Touche chaque carte à ajouter.`,
     groups:()=>s?[[D.cards.some(c=>c.s===1&&c.d)?'Probables, d\'après ce qu\'il a montré':'Souvent jouées',likely()]]:[...(z==='h'?[]:[['Dans ma main',inZone(0,'h').map(([c])=>cardOf(c))]]),['Dans mon deck',mineLeft()]],
     async pick(k){let msg='';if(await change(d=>{msg=add(d,s,at?+z:z,k)})){if(n()>=max)close();else{$('pfind').value='';list()}toast(msg||`${CARDS[byKey[k]][0]} ajoutée.`)}}})}
+/* ce qu'un lieu a déjà fait : effet par joueur, ou une fois pour toute la partie */
+const EACH=['aunt_mays','black_vortex','castle_zemo','crimson_citadel','krakoa','ottos_lab','vormir'],ONCE=['raft','white_hot_room','sacred_timeline','abbey'];
+const lu=()=>(D.g.lu||'0.0.0.0.0.0').split('.').map(Number);
+function done(l){
+  const k=D.locs[l],v=lu(),b=(s,t,on)=>`<button data-do="used:${l}:${s}" aria-pressed="${!!on}">${t}</button>`;
+  return EACH.includes(k)?b(0,'J\'ai déjà joué ici : effet utilisé',v[2*l])+b(1,'Il a déjà joué ici : effet utilisé',v[2*l+1])
+    :ONCE.includes(k)?b(0,'Quelqu\'un l\'a déjà obtenu',v[2*l])
+    :k==='brooklyn_bridge'?b(0,'J\'y ai joué au tour précédent',v[2*l]&&v[2*l]===D.g.turn-1)+b(1,'Il y a joué au tour précédent',v[2*l+1]&&v[2*l+1]===D.g.turn-1):''}
 function locs(l,f){
   const all=()=>LOCS.map((x,i)=>i).filter(i=>i).sort((a,b)=>LOCS[a][0].localeCompare(LOCS[b][0],'fr'));
-  open(`Lieu ${l+1}`,'',`<label for="lfind">Chercher un lieu<input id="lfind" type="search" autocomplete="off" placeholder="Wakanda, détruit…"></label><div class="lgrid" id="llist"></div>`);
+  const st=D.locs[l]!=='?'&&S.phase!=='play'?done(l):'';
+  open(st?esc(place(l)):`Lieu ${l+1}`,'',`${st?`<div class="opts">${st}</div><h3>Changer ce lieu</h3>`:''}<label for="lfind">Chercher un lieu<input id="lfind" type="search" autocomplete="off" placeholder="Wakanda, détruit…"></label><div class="lgrid" id="llist"></div>`);
   const go=()=>{const q=flat($('lfind').value.trim());$('llist').innerHTML=(q?'':'<button data-loc="?"><b>Pas encore révélé</b></button>')+all().filter(i=>flat(LOCS[i][0]+' '+LOCS[i][1]).includes(q)).sort((a,b)=>q?flat(LOCS[b][0]).includes(q)-flat(LOCS[a][0]).includes(q):0).map(i=>`<button data-loc="${LOCS[i][2]}"><b>${esc(LOCS[i][0])}</b>${esc(LOCS[i][1])}</button>`).join('')||'<p>Aucun lieu ne porte ce nom.</p>'};
   $('lfind').oninput=go;$('lfind').onkeydown=e=>{if(e.key==='Enter')$('llist').querySelector('button')?.click()};
   $('llist').onclick=e=>{const b=e.target.closest('[data-loc]');if(b){close();f(b.dataset.loc)}};go();if(matchMedia('(pointer:fine)').matches)$('lfind').focus()}
@@ -318,6 +328,8 @@ function sheet(i){
   if(c.z==='h'&&mine&&/ondée ce tour|Quickdraw|pioch/.test(tx)||c.d==='thanosff')plus.push(b('quick','Piochée ce tour-ci',c.quick===turn));
   if(mine&&has('victoriahand'))o.push(b('gift','Créée dans ma main (Victoria Hand)',c.gift));
   if(!CARDS[k][5])plus.push(b('cr','Copie, ou créée par un effet',c.cr));
+  if(mine&&!c.cr&&D.locs.includes('sacred_timeline'))o.push(b('op','Dans ma main de départ',c.op));
+  if(c.z==='x'&&D.locs.includes('sanctum_infinitum'))o.push(b('held','Défaussée par Sanctum Infinitum',c.held));
   if(on&&!c.cr)plus.push(b('os',mine?'Vient du deck adverse':'Vient de mon deck',c.os!=null));
   const val=(id,l,v)=>`<div class="line"><span>${l}</span><span class="num"><button data-do="step:${id}:-1" aria-label="Moins">−</button><input id="v_${id}" inputmode="numeric" value="${v}" aria-label="${l}"><button data-do="step:${id}:1" aria-label="Plus">+</button></span></div>`;
   const D0=mine?[['h','Ma main'],[0,place(0)],[1,place(1)],[2,place(2)],['x','Défaussées'],['g','Détruites'],['b','Bannies'],['k','Mon deck']]:[[0,place(0)],[1,place(1)],[2,place(2)],['x','Défaussées'],['g','Détruites'],['b','Bannies'],['h','Sa main ou son deck']];
@@ -382,7 +394,7 @@ async function think(){
 function startPlay(){
   back.push(JSON.stringify({D:bare(D),S}));lift=null;
   S={...S,phase:'play',moves:advice?advice.plans[show].moves.map(m=>({...m})):[],next:'?',drawn:0,todo:[],from:null};advice=null;save();draw()}
-const lines=()=>[...S.moves.map(m=>`m s=${m.s} k=${m.k} l=${m.l||0}${m.i!=null?` i=${m.i}`:` d=${m.d}`}`),`next ${S.next}`,`seed ${S.seed}`];
+const lines=()=>[...S.moves.map(m=>`m s=${m.s} k=${m.k} l=${m.l||0}${m.i!=null?` i=${m.i}`:m.d?` d=${m.d}`:''}`),`next ${S.next}`,`seed ${S.seed}`];
 async function solve(){
   if(busy)return;busy=true;const old=JSON.stringify({D:bare(D),S});
   try{
@@ -397,7 +409,7 @@ async function solve(){
 const move=m=>{back.push(JSON.stringify({D:bare(D),S}));S={...S,moves:[...S.moves,m]};lift=null;close();save();draw()};
 const full=(s,l)=>inZone(s,l).filter(([,i])=>!S.moves.some(m=>m.i===i&&m.k==='move')).length+S.moves.filter(m=>m.s===s&&m.l===l&&m.k!=='act').length>=4;
 function foe(l){                               // une carte qu'il a jouée ce tour
-  picker({title:'Quelle carte a-t-il jouée ?',sub:()=>l!=null?`Sur ${place(l)}.`:'',groups:()=>[['Vues, puis de nouveau cachées',inZone(1,'h').map(([c])=>cardOf(c))],['Probables, d\'après ce qu\'il a montré',likely()]],
+  picker({l,extra:'<button class="chip" data-do="hidden">Elle est restée face cachée</button>',title:'Quelle carte a-t-il jouée ?',sub:()=>l!=null?`Sur ${place(l)}.`:'',groups:()=>[['Vues, puis de nouveau cachées',inZone(1,'h').map(([c])=>cardOf(c))],['Probables, d\'après ce qu\'il a montré',likely()]],
     pick(k){
       if(l!=null)return move({s:1,k:'play',d:k,l});
       open(`Où a-t-il joué ${esc(CARDS[byKey[k]][0])} ?`,'',`<div class="dests">${[0,1,2].map(x=>`<button data-do="there:${k}:${x}" ${full(1,x)?'disabled':''}>${esc(cap(place(x)))}</button>`).join('')}</div>`)}})}
@@ -426,8 +438,11 @@ const DO={
   prio:v=>change(d=>{d.g.prio=+v}),
   snapped:(s,v)=>change(d=>{const a=snaps();a[s]=+v;const now=a.filter(x=>x===1).length;a.forEach((x,i)=>{if(x)d.g['snap'+i]=1;else delete d.g['snap'+i]});
     d.g.cubes=2**a.filter(x=>x===2).length;d.g.pending=now;if(now===1&&a[0]&&a[1])d.g.now=a.indexOf(1);else delete d.g.now}),
+  used(l,s){close();return change(d=>{const v=lu(),i=2*l+ +s,on=d.locs[l]==='brooklyn_bridge'?d.g.turn-1:1;v[i]=v[i]===on?0:on;d.g.lu=v.join('.')})},
+  hidden(){const l=P.l;if(l!=null)return move({s:1,k:'play',l});open('Où l\'a-t-il posée ?','',`<div class="dests">${[0,1,2].map(x=>`<button data-do="blind:${x}" ${full(1,x)?'disabled':''}>${esc(cap(place(x)))}</button>`).join('')}</div>`)},
+  blind:l=>move({s:1,k:'play',l:+l}),
   pen(i,id){pen={i:+i,id};draw()},mine,
-  loc:l=>S.phase==='play'?null:locs(+l,k=>change(d=>{d.locs[l]=k})),
+  loc:l=>S.phase==='play'?null:locs(+l,k=>change(d=>{d.locs[l]=k;const v=lu();v[2*l]=v[2*l+1]=0;if(v.some(x=>x))d.g.lu=v.join('.');else delete d.g.lu;delete d.g.mk;if(k==='lemuria')delete d.g.doze})),
   next:()=>locs(D.g.turn,k=>{S.next=k;save();draw()}),
   pile:(s,z)=>pile(+s,z),
   more:(s,z)=>S.phase==='play'?(+s?foe(+z):toast('Touche d\'abord une carte de ta main.')):adder(+s,z),

@@ -93,8 +93,8 @@ fn p0(x: &Card) -> bool {
 pub fn view(g: &mut Game) -> String {
     let legal = g.legal(0, false);
     let mut s = format!(
-        "{{\"turn\":{},\"last\":{},\"energy\":{},\"next\":{},\"prio\":{},\"oppHand\":{},\"oppDeck\":{},\"deck\":{},\"dest\":{},\"done\":{},\"winner\":{},\"cubes\":{},\"pending\":{},\"snapped\":[{},{}],\"fled\":{}",
-        g.turn, g.last_turn(), g.energy[0], g.next_energy[0], g.priority, g.hand[1].len(), g.deck[1].len(), g.deck[0].len(),
+        "{{\"stay\":{},\"turn\":{},\"last\":{},\"energy\":{},\"next\":{},\"prio\":{},\"oppHand\":{},\"oppDeck\":{},\"deck\":{},\"dest\":{},\"done\":{},\"winner\":{},\"cubes\":{},\"pending\":{},\"snapped\":[{},{}],\"fled\":{}",
+        !g.may_flee(), g.turn, g.last_turn(), g.energy[0], g.next_energy[0], g.priority, g.hand[1].len(), g.deck[1].len(), g.deck[0].len(),
         g.destroyed_count, g.done, g.winner.map_or(-1, |w| w as i64),
         g.cubes, g.pending, g.snapped[0], g.snapped[1], g.retreated.map_or(-1, |w| w as i64),
     );
@@ -178,7 +178,7 @@ pub fn view(g: &mut Game) -> String {
         }
     }
     for l in 0..3 {
-        let m = g.margin(l, 0).signum();
+        let m = if g.at(l, crate::locations::CANCUN) { 0 } else { g.margin(l, 0).signum() }; // ne compte pas pour gagner
         let _ = write!(s, "{}{{\"k\":{},\"s\":{},\"pw\":[{},{}],\"lead\":{m},\"b\":[", if l > 0 { "," } else { "" },
             if g.open[l] { g.locs[l] } else { 0 }, if !g.open[l] && g.sees_locs(0) { g.locs[l] } else { 0 }, g.loc_power(l, 0), g.loc_power(l, 1));
         for p in 0..2 {

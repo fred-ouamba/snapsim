@@ -234,7 +234,7 @@ def test_fuzz_all_cards_and_clone():
             assert all(c.owner == p and c.loc == l for l in range(3) for p in (0, 1) for c in g.board[l][p])
             seen_cards |= {c.d.key for c in g.allies(0) + g.allies(1)}
             seen_locs |= {x.key for x, o in zip(g.locs, g.open) if o}
-    assert {k for k, c in CARDS.items() if "skill" not in c.rules and k not in ("khonshufull", "khonshuwaxing", "behemoth", "celestial", "infection") and k[:3] != "evo"} <= seen_cards and set(DRAFT) <= seen_locs
+    assert {k for k, c in CARDS.items() if "skill" not in c.rules and k not in ("khonshufull", "khonshuwaxing", "behemoth", "celestial", "infection") and k[:3] != "evo"} <= seen_cards and set(DRAFT) - {"seventh_cosmos"} <= seen_locs      # il se remplace lui-même
 
 def test_greedy_beats_random():
     wins = sum(play_game(DECKS["ongoing"], DECKS["ongoing"], GreedyAgent(s), RandomAgent(s), s).winner == 0

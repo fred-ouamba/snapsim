@@ -113,7 +113,7 @@ pub fn rules(t: u16) -> u64 {
         k::JEANGREY => FIRST_HERE,
         k::MOBIUS => FIXED_COSTS,
         k::SPIDERMANBND => MOVE_TWICE,
-        k::CAPSSHIELD | k::EBONYBLADE => INDESTRUCTIBLE,
+        k::CAPSSHIELD | k::EBONYBLADE | k::VIBRANIUM => INDESTRUCTIBLE,
         k::HIGHEVO => UNLOCKER,
         k::SPACESTONE => THANOS_FREE,
         k::SOULSTONE => GUARD_THANOS,
@@ -160,7 +160,7 @@ pub const SPELLS: [(&str, &str); 7] = [
 impl Game {
     // ---------- petits outils ----------
     /// Carte au plus petit (ou plus grand) critère, égalité au hasard.
-    fn pick(&mut self, xs: &[Id], key: fn(&mut Game, Id) -> i64, top: bool) -> Option<Id> {
+    pub fn pick(&mut self, xs: &[Id], key: fn(&mut Game, Id) -> i64, top: bool) -> Option<Id> {
         let v: Vec<i64> = xs.iter().map(|&c| if top { -key(self, c) } else { key(self, c) }).collect();
         let best = *v.iter().min()?;
         let pool: Vec<Id> = xs.iter().zip(&v).filter(|x| *x.1 == best).map(|x| *x.0).collect();
@@ -1174,6 +1174,15 @@ impl Game {
                 }
             }
             k::PENIPARKER => self.create_in_hand(k::SPDR, p),
+            k::DJINN => self.next_energy[p] += 2,
+            k::PIZZASLICE | k::CHIMICHANGA => {
+                if let Some(t) = self.any(&self.others_here(c)) {
+                    self.remove(c);
+                    self.absorb(t, c);
+                    self.buff(t, x.perm);
+                    self.merged(t, c)
+                }
+            }
             k::SPDR => {
                 if let Some(t) = self.any(&self.others_here(c)) {
                     self.remove(c);
@@ -1468,6 +1477,7 @@ impl Game {
                     self.locs.swap(a, b);
                     self.open.swap(a, b);
                     self.loc_mark.swap(a, b);
+                    self.loc_used.swap(a, b);
                     self.dirty = true;
                     self.say("Les deux autres lieux échangent leur place".into())
                 }

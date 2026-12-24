@@ -68,7 +68,7 @@ RULES = {
     **{k: {"skill"} for k in ("omniversal", "onceandfuture", "polymorph", "flightharness", "remotemines", "vibroshock",
                               "fastball", "adamantium", "wingbeat", "flamesfaltine", "knightsvow", "incursion", "vampspear", "thehunger", "virus", "deafening", "granddesign", "sandstorm", "ritual1", "ritual2", "ritual3", "temporal", "winds", "bolts", "images")},
     "invisiblewoman": {"hide_here"}, "warmachine": {"play_anywhere"}, "iwnamor": {"limit_two"}, "superiorironman": {"double_up"},
-    "nocturne": {"move_once"}, "spiderman2099": {"move_once"}, "ebonyblade": {"indestructible"}, "uatu": {"see_locs"}, "dolphin": {"move_once"}, "dormammu": {"ritual"}, "agamotto": {"arcana"}, "weaponx": {"counts_destroyed"},
+    "nocturne": {"move_once"}, "spiderman2099": {"move_once"}, "ebonyblade": {"indestructible"}, "vibranium": {"indestructible"}, "uatu": {"see_locs"}, "dolphin": {"move_once"}, "dormammu": {"ritual"}, "agamotto": {"arcana"}, "weaponx": {"counts_destroyed"},
     "jubileess": {"empowers_draws"}, "submariner": {"empowered_adds"},
     "thanos": {"stones"}, "spacestone": {"thanos_free"}, "soulstone": {"guard_thanos"}, "copycat": {"copy_on_draw"}, "angel": {"replaces"}, "redonslaught": {"three_ongoings"},
     "joaquin": {"repeat_ones_here"}, "gorgon": {"tax_created"}, "madameweb": {"web"}, "electro": {"one_card"}, "jeangrey": {"first_here"}, "mobius": {"fixed_costs"},
@@ -1877,6 +1877,19 @@ def _(g, c, x, p, l):
 def _(g, c):
     g.create_in_hand("spdr", c.owner)
 
+@hook("on_reveal", "djinn")
+def _(g, c):
+    g.next_energy[c.owner] += 2
+
+@hook("on_reveal", "pizzaslice", "chimichanga")
+def _(g, c):
+    pool = g.others_here(c)
+    if pool:
+        x = g.rng.choice(pool)
+        g.remove(c)
+        g.buff(x, c.perm)
+        g.merged(x, c)
+
 @hook("on_reveal", "spdr")
 def _(g, c):
     pool = g.others_here(c)
@@ -2364,7 +2377,7 @@ def _(g, c, acc):
 def _(g, c):
     a, b = [l for l in range(3) if l != c.loc]
     if not g.gone(a) and not g.gone(b):     # seuls les lieux bougent, pas les cartes
-        for z in (g.locs, g.open, g.loc_mark):
+        for z in (g.locs, g.open, g.loc_mark, g.loc_used):
             z[a], z[b] = z[b], z[a]
         g.dirty = True
 

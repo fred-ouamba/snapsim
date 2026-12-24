@@ -7,7 +7,7 @@ import snapsim
 from pysnap.agents import GreedyAgent
 from pysnap.carddefs import POOL
 from pysnap.env import SnapEnv
-from pysnap.locations import DRAFT
+from pysnap.locations import DRAFT, LOCATIONS, RARITY, WEIGHT
 from pysnap.rng import Rng
 
 N = int(os.environ.get("PARITY_GAMES", 1000))        # par mode ; monte-le pour un contrôle poussé
@@ -63,7 +63,7 @@ def play(d0, d1, seed, rng, energy=None, locs=None, obs=False):
 
 def test_same_tables():
     assert snapsim.CARD_KEYS[1:] == list(pysnap.CARDS) and snapsim.LOC_KEYS[1:] == list(pysnap.LOCATIONS)
-    assert snapsim.DRAFT_LOCS == DRAFT
+    assert snapsim.DRAFT_LOCS == DRAFT and snapsim._core.LOC_ODDS[1:] == [WEIGHT.get(k, 0) for k in LOCATIONS]
 
 def test_all_cards():
     rng = Rng(1)
@@ -72,7 +72,7 @@ def test_all_cards():
         play(rng.sample(POOL, 12), rng.sample(POOL, 12), s, rng, obs=s % 4 == 0)
     if N >= 2000:                                                                # en 1000 parties, une carte rare peut ne pas sortir
         skills = {k for k in POOL if "sort" in snapsim.CARDS[k]["tags"]}         # ils ne restent jamais sur le plateau
-        assert not (set(POOL) - skills | {"lieu " + x for x in DRAFT}) - SEEN
+        assert not (set(POOL) - skills | {"lieu " + x for x in RARITY["commun"].split()}) - SEEN
 
 def test_big_combos():
     """Énergie illimitée : beaucoup d'effets se croisent dans le même tour."""
@@ -115,7 +115,7 @@ def test_super_skrulls():
 
 def test_every_location():
     rng = Rng(4)
-    for i, l in enumerate(DRAFT * max(1, N // 80)):
+    for i, l in enumerate(DRAFT * max(1, N // 150)):
         play(rng.sample(POOL, 12), rng.sample(POOL, 12), i, rng, locs=rng.sample([l] + rng.sample([x for x in DRAFT if x != l], 2), 3))
 
 def test_greedy_agent():

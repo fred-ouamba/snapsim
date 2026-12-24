@@ -35,7 +35,7 @@ def test_search_changes_nothing_and_finds_legal_plans():
         assert d["q"][d["best"][i]] == d["q"][d["root"] == i].max()
 
 def test_thinking_beats_greedy_bot():
-    n = 300
+    n = 900                                             # à 300, la marge (±5,5 points) suffisait à faire échouer le test par malchance
     env, s = VecEnv(n, list(STARTER.values()), seed=9, opponent="greedy"), Searcher(NET, plans=12, worlds=8)
     o, res, got = env.observe(), np.zeros(n), np.zeros(n, bool)
     seat = o["player"].copy()

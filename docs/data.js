@@ -4632,6 +4632,60 @@ window.DATA={
 "images",
 1,
 "quand_revelee puissance_allies sort jeton"
+],
+[
+"Vibranium",
+"Continu : ne peut pas être détruite",
+1,
+4,
+"vibranium",
+1,
+"en_continu protege jeton"
+],
+[
+"Djinn",
+"Révélation : +2 énergie au tour suivant",
+0,
+1,
+"djinn",
+1,
+"quand_revelee donne_energie jeton"
+],
+[
+"Pizza Slice",
+"Révélation : fusionne avec une autre de tes cartes ici",
+0,
+1,
+"pizzaslice",
+1,
+"quand_revelee fusionne puissance_allies jeton"
+],
+[
+"Raptor",
+"jeton",
+1,
+1,
+"raptor",
+1,
+"sans_capacite jeton"
+],
+[
+"Chimichanga",
+"Révélation : fusionne avec une autre de tes cartes ici",
+0,
+2,
+"chimichanga",
+1,
+"quand_revelee fusionne puissance_allies jeton"
+],
+[
+"Symbiote",
+"jeton",
+4,
+0,
+"symbiote",
+1,
+"sans_capacite jeton"
 ]
 ],
 "LOCS": [
@@ -4989,6 +5043,636 @@ window.DATA={
 "Lieu détruit",
 "Galactus l'a détruit",
 "destroyed"
+],
+[
+"Asgard Besieged",
+"Fin du tour 3 : The Destroyer arrive chez le joueur en tête ici",
+"asgard_besieged"
+],
+[
+"Asteroid M",
+"Une carte à 3 ou 4 jouée ailleurs vient ici",
+"asteroid_m"
+],
+[
+"Astral Plane",
+"Fin de ce tour : une copie à 0 de puissance d'une carte de ta main arrive ici",
+"astral_plane"
+],
+[
+"Attilan",
+"Fin du tour 3 : mélange ta main dans ton deck, puis pioche 3 cartes",
+"attilan"
+],
+[
+"Aunt May's",
+"Ta prochaine carte jouée ici : +3, puis elle se déplace",
+"aunt_mays"
+],
+[
+"Avengers Compound",
+"Tour 5 : toutes les cartes doivent être jouées ici",
+"avengers_compound"
+],
+[
+"Black Vortex",
+"Ta prochaine carte jouée ici devient une carte à 6 au hasard",
+"black_vortex"
+],
+[
+"Boardwalk",
+"Chaque tour, +1 aux cartes les plus faibles ici",
+"boardwalk"
+],
+[
+"Brooklyn Bridge",
+"On ne peut pas jouer ici 2 tours de suite",
+"brooklyn_bridge"
+],
+[
+"Camelot",
+"Fin du tour 5 : toutes les cartes ici passent à 5 de puissance",
+"camelot"
+],
+[
+"Cancun",
+"La puissance ici ne compte pas pour gagner",
+"cancun"
+],
+[
+"Castle Blackstone",
+"Le joueur en tête ici a +1 énergie à chaque tour",
+"castle_blackstone"
+],
+[
+"Castle Zemo",
+"Ta prochaine carte jouée ici change de camp",
+"castle_zemo"
+],
+[
+"Cave of The Dragon",
+"Fin du tour 4 : une carte à 5 ou plus au hasard de chaque côté",
+"cave_dragon"
+],
+[
+"Celestial Burial Ground",
+"Chacun défausse une carte et en reçoit une du même coût",
+"burial_ground"
+],
+[
+"Celestial Circuit",
+"Fin du tour 4 : avec 12 de puissance ou plus ici, ta main coûte 1 de moins",
+"celestial_circuit"
+],
+[
+"Chronosphere Sphinx",
+"Copie dans ta main la carte la plus chère de ton deck",
+"sphinx"
+],
+[
+"Clubhouse",
+"Côté plein ici : +1 à tes cartes sur les autres lieux",
+"clubhouse"
+],
+[
+"Collapsed Mine",
+"Rempli de Rocks. Ne rien jouer pendant un tour détruit les tiens",
+"collapsed_mine"
+],
+[
+"Crimson Citadel",
+"Ta prochaine carte jouée ici vole 2 de puissance à une carte adverse au hasard",
+"crimson_citadel"
+],
+[
+"Crown City",
+"Mener ici donne +4 aux lieux voisins",
+"crown_city"
+],
+[
+"Daily Bugle",
+"Chacun copie une carte de la main adverse",
+"daily_bugle"
+],
+[
+"Dark Dimension",
+"Les cartes jouées ici se révèlent à la fin de la partie",
+"dark_dimension"
+],
+[
+"Deep Space",
+"Les cartes ici n'ont plus de capacité",
+"deep_space"
+],
+[
+"Destroyed Mansion",
+"Un Rock ici, et un Vibranium dans ta main",
+"destroyed_mansion"
+],
+[
+"District X",
+"Les deux decks sont remplacés par 10 cartes au hasard",
+"district_x"
+],
+[
+"Ebonshire",
+"Chacun pioche la carte du dessous de son deck",
+"ebonshire"
+],
+[
+"Ego",
+"Ego joue tes cartes à ta place",
+"ego"
+],
+[
+"Empire State University",
+"Tour 6 : +2 énergie",
+"empire_state"
+],
+[
+"Essex's Lab",
+"Fin du tour 4 : une de tes cartes ici est détruite, les autres se partagent sa puissance",
+"essex_lab"
+],
+[
+"Eternals' Ark",
+"Fin du tour 5 : les autres lieux sont inondés",
+"eternals_ark"
+],
+[
+"Eternity Range",
+"Fin du tour 3 : un Rock du côté du perdant ici",
+"eternity_range"
+],
+[
+"F.E.A.S.T.",
+"Carte jouée ici : tout le monde a +1 énergie au tour suivant",
+"feast"
+],
+[
+"Fractured Frontier",
+"Ce tour, la carte la plus à droite de ta main coûte 2 de moins",
+"fractured_frontier"
+],
+[
+"Fractured Outpost",
+"Chacun pioche une carte à 3",
+"fractured_outpost"
+],
+[
+"Genosha",
+"Fin du tour 5 : seule ta carte la plus chère ici survit",
+"genosha"
+],
+[
+"Grand Central",
+"Fin du tour 5 : une carte de chaque main arrive ici",
+"grand_central"
+],
+[
+"Great Portal",
+"Chacun reçoit une carte à 10 de puissance ou plus",
+"great_portal"
+],
+[
+"Great Web",
+"Chaque tour, une carte d'un joueur au hasard se déplace ici",
+"great_web"
+],
+[
+"Hospice",
+"Les gains et pertes de puissance sont doublés ici",
+"hospice"
+],
+[
+"Hotel Inferno",
+"Ce tour, jouer ici bannit la carte du dessus du deck adverse",
+"hotel_inferno"
+],
+[
+"Island Prison",
+"Les cartes ici ne peuvent pas se déplacer",
+"island_prison"
+],
+[
+"Jean Grey School",
+"Tour 5 : les cartes ici peuvent se déplacer",
+"jean_grey_school"
+],
+[
+"Josie's",
+"Jouer 2 cartes ici le même tour leur donne +2",
+"josies"
+],
+[
+"Klyntar",
+"Fin du tour 4 : tes cartes ici fusionnent en un Symbiote",
+"klyntar"
+],
+[
+"Krakoa",
+"Ta prochaine carte jouée ici ajoute sa puissance à la carte du dessus de ton deck",
+"krakoa"
+],
+[
+"Kvch",
+"Une carte à Activation au hasard de chaque côté",
+"kvch"
+],
+[
+"Lamentis-1",
+"Chacun pioche 3 cartes, puis les decks sont bannis",
+"lamentis"
+],
+[
+"Lechuguilla",
+"Carte jouée ici : 3 rochers dans ton deck",
+"lechuguilla"
+],
+[
+"Lemuria",
+"Les cartes jouées ce tour se révèlent au tour suivant",
+"lemuria"
+],
+[
+"Los Diablos Base",
+"Fin du tour 3 : un lieu au hasard devient Ruins",
+"los_diablos"
+],
+[
+"Machineworld",
+"Carte jouée ici : copie dans la main adverse",
+"machineworld"
+],
+[
+"Madripoor",
+"Chaque tour, +2 aux cartes les plus chères ici",
+"madripoor"
+],
+[
+"Milano",
+"Chacun reçoit un des Gardiens de la Galaxie",
+"milano"
+],
+[
+"Mindscape",
+"Début du tour 6 : les mains sont échangées",
+"mindscape"
+],
+[
+"Miniaturized Lab",
+"Tours 3, 4 et 5 : aucune carte ne peut être ajoutée ici",
+"miniaturized_lab"
+],
+[
+"Mirror Dimension",
+"Tour 4 : devient une copie d'un des autres lieux",
+"mirror_dimension"
+],
+[
+"Morag",
+"Ta première carte de chaque tour ne peut pas être jouée ici",
+"morag"
+],
+[
+"Mosh Pit",
+"Chaque tour, +1 aux cartes au premier rang ici",
+"mosh_pit"
+],
+[
+"Mount Vesuvius",
+"On ne peut plus fuir après le tour 5",
+"mount_vesuvius"
+],
+[
+"Niamh's Lake",
+"Chacun pioche une carte à 4",
+"niamhs_lake"
+],
+[
+"Noor Dimension",
+"Carte jouée ici : un Djinn dans ta main",
+"noor_dimension"
+],
+[
+"Orchis Forge",
+"Carte jouée ici : un Sentinel dans ta main",
+"orchis_forge"
+],
+[
+"Otto's Lab",
+"Ta prochaine carte jouée ici attire une carte de la main adverse de son côté",
+"ottos_lab"
+],
+[
+"Our Lady of Saints",
+"Quand ton côté est plein, tes cartes ici fusionnent en un Symbiote",
+"lady_of_saints"
+],
+[
+"Panoptichron",
+"+2 aux cartes créées ici",
+"panoptichron"
+],
+[
+"Parker Industries",
+"+2 énergie ce tour, mais une seule carte à jouer",
+"parker_industries"
+],
+[
+"Pet Mansion",
+"Ce tour, toutes les cartes doivent être jouées ici",
+"pet_mansion"
+],
+[
+"Pit of Exile",
+"Pas de carte à 10 de puissance ou plus ici",
+"pit_of_exile"
+],
+[
+"Pizza Place",
+"2 Pizza Slices dans ta main",
+"pizza_place"
+],
+[
+"Proscenium",
+"Les cartes se révèlent ici avec +2",
+"proscenium"
+],
+[
+"Pyramid of Rama-Tut",
+"Chaque tour, un Rock à 3 de puissance dans ta main si tu n'en as pas",
+"rama_tut"
+],
+[
+"Quantum Tunnel",
+"Carte jouée ici : échangée contre une carte de ton deck",
+"quantum_tunnel"
+],
+[
+"Reed's Lab",
+"+1 énergie par tour si ton côté est plein ici",
+"reeds_lab"
+],
+[
+"Rocket Pad",
+"Fin du tour 4 : +1 aux cartes du joueur en tête ici",
+"rocket_pad"
+],
+[
+"Round Table",
+"Les cartes à 4 ou plus coûtent 1 de moins",
+"round_table"
+],
+[
+"Sacred Timeline",
+"Le premier à remplir son côté reçoit une copie de sa main de départ",
+"sacred_timeline"
+],
+[
+"Sakaar",
+"Fin de ce tour : une carte de chaque main arrive ici",
+"sakaar"
+],
+[
+"Sakaar Grand Prix",
+"Fin du tour 4 : le joueur en tête ici a +1 énergie à chaque tour",
+"sakaar_grand_prix"
+],
+[
+"Sanctuary II",
+"Chacun reçoit une Infinity Stone au hasard",
+"sanctuary"
+],
+[
+"Sanctum Infinitum",
+"Chacun défausse une carte. Remplir son côté la rend, avec +5",
+"sanctum_infinitum"
+],
+[
+"Sandcastle",
+"La partie finit au tour 5",
+"sandcastle"
+],
+[
+"Savage Land",
+"Deux Raptors de chaque côté",
+"savage_land"
+],
+[
+"Sinister London",
+"Carte jouée ici : copie sur un autre lieu",
+"sinister_london"
+],
+[
+"Smithsonian Museum",
+"+1 à tes cartes ici par carte Continu parmi elles",
+"smithsonian"
+],
+[
+"Spider Island",
+"Carte jouée ici : elle se déplace",
+"spider_island"
+],
+[
+"Star Brand Crater",
+"Avec 10 de puissance ou plus ici : +1 énergie par tour",
+"star_brand"
+],
+[
+"Stark Industries",
+"Fin du tour 4 : +8 à partager entre toutes les cartes ici",
+"stark_industries"
+],
+[
+"Stark Island",
+"Chaque tour, une carte de chaque main coûte 1 de moins",
+"stark_island"
+],
+[
+"Starlight Citadel",
+"Fin du tour 4 : les lieux changent de place",
+"starlight_citadel"
+],
+[
+"Strange Academy",
+"Fin du tour 5 : les cartes ici partent sur les autres lieux",
+"strange_academy"
+],
+[
+"Survivors' Camp",
+"Fin du tour 4 : pioche si tu mènes ici, sinon Horde +2",
+"survivors_camp"
+],
+[
+"Ta Lo",
+"Chaque tour, +1 à un personnage de chaque main",
+"ta_lo"
+],
+[
+"Taco Truck",
+"Un Chimichanga dans ta main",
+"taco_truck"
+],
+[
+"Tarnax IV",
+"Personnage joué ici : devient un autre du même coût",
+"tarnax"
+],
+[
+"The Abbey",
+"Le premier à avoir exactement 2 cartes ici pioche une carte",
+"abbey"
+],
+[
+"The Deadlands",
+"Chaque tour, Horde +1",
+"deadlands"
+],
+[
+"The Ice Box",
+"Une carte de chaque main coûte 1 de plus",
+"ice_box"
+],
+[
+"The Nexus",
+"Ta puissance ici compte aussi sur les autres lieux",
+"nexus"
+],
+[
+"The Peak",
+"Chacun vole la carte la plus à gauche de la main adverse",
+"peak"
+],
+[
+"The Raft",
+"Le premier à remplir son côté reçoit une carte à 6 gratuite",
+"raft"
+],
+[
+"The Seventh Cosmos",
+"Tous les lieux sont remplacés",
+"seventh_cosmos"
+],
+[
+"The Space Throne",
+"Une seule carte par joueur ici",
+"space_throne"
+],
+[
+"The Triskelion",
+"Remplit chaque main de cartes au hasard",
+"triskelion"
+],
+[
+"Throne of Doom",
+"+5 aux cartes les plus chères ici",
+"throne_of_doom"
+],
+[
+"Throne Room",
+"Puissance doublée pour les cartes les plus puissantes ici",
+"throne_room"
+],
+[
+"Thunderbolts Tower",
+"Fin du tour 5 : -2 aux cartes ici",
+"thunderbolts_tower"
+],
+[
+"Time Theater",
+"Au lieu de ta prochaine pioche, copie la dernière carte piochée",
+"time_theater"
+],
+[
+"Tokyo 2099",
+"Les cartes ne peuvent pas être défaussées",
+"tokyo"
+],
+[
+"Undead Metropolis",
+"Carte jouée ici : Horde +1",
+"undead_metropolis"
+],
+[
+"Utopia",
+"Les cartes à 3 et 4 coûtent 1 de moins",
+"utopia"
+],
+[
+"Valhalla",
+"Fin du tour 4 : les cartes ici refont leur Révélation",
+"valhalla"
+],
+[
+"Valley Of The Hand",
+"Fin du tour 5 : tes cartes détruites reviennent ici",
+"valley_of_the_hand"
+],
+[
+"Vibranium Mines",
+"Carte jouée ici : 3 Vibranium dans ton deck",
+"vibranium_mines"
+],
+[
+"Vormir",
+"Ta prochaine carte jouée ici est détruite",
+"vormir"
+],
+[
+"Weapon X Facility",
+"Chacun défausse une carte puis en pioche une",
+"weapon_x"
+],
+[
+"Weirdworld",
+"Chacun pioche 2 cartes dans le deck adverse",
+"weirdworld"
+],
+[
+"Westview",
+"Tour 4 : devient un autre lieu",
+"westview"
+],
+[
+"White Hot Room",
+"Le premier à remplir son côté a +3 énergie à chaque tour",
+"white_hot_room"
+],
+[
+"White Palace",
+"Chacun copie la carte la plus chère de la main adverse",
+"white_palace"
+],
+[
+"World Forge",
+"Chaque tour, un des autres lieux est remplacé",
+"world_forge"
+],
+[
+"Worldship",
+"Détruit les autres lieux",
+"worldship"
+],
+[
+"X-Mansion",
+"Fin du tour 3 : une carte au hasard de chaque côté",
+"x_mansion"
+],
+[
+"X-Mansion Ruins",
+"Fin du tour 4 : une de tes cartes ici est détruite et remplacée par une plus chère",
+"x_mansion_ruins"
+],
+[
+"Yggdrasil",
+"Chaque tour, +1 aux cartes d'un autre lieu",
+"yggdrasil"
+],
+[
+"Zenn-La",
+"Une carte à 3 de chaque deck arrive ici",
+"zenn_la"
 ]
 ],
 "DECKS": {
