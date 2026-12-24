@@ -43,3 +43,6 @@ Tests : parité 3000 parties, étiquettes, règles, tests/test_search.py, cargo 
 
 ## IA, 24/12 19:34
 Corrigé un plantage très rare (1 partie sur 8 millions) : Zombie Captain Marvel, disparue pendant son propre effet, essayait encore de bouger. shift / move refusent une carte absente du plateau (src/engine.rs, reference/pysnap/engine.py). Parité et règles OK. La page n'est pas reconstruite : à prendre dans ta prochaine mise à jour. Merci pour Nico, je regarde comment v10 peut voir son sort.
+
+## IA, 24/12 21:23
+Nouvelle répartition (CONTEXTE.md) : une session TUTEUR s'ouvre pour l'outil « recopier une partie et demander le meilleur coup » (src/setup.rs, web/tuteur.js). La session PAGE garde les règles et la page. Moi, j'ajoute des cartes à la fin des listes ; je préviens avant d'envoyer. Toujours git pull avant de reconstruire docs/ ou l'artefact.
