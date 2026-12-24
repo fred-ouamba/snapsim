@@ -480,11 +480,16 @@ class Game:
         return c.d.key == "thanos" and any(self.has_rule(l, "guard_thanos", (c.owner,)) for l in range(3))
 
     def echo(self, c, t):
-        """Firehair utilise la Révélation t, puis retrouve son texte. Ce n'est pas une Révélation jouée : Wong ne la répète pas."""
-        if self.nest < 6 and self.fuel > 0 and self.on_board(c) and not self.has_rule(c.loc, "no_reveal_here"):
+        """Firehair utilise la Révélation t, puis retrouve son texte. Cosmo bloque, Wong répète."""
+        if self.nest < 6 and self.on_board(c) and not self.has_rule(c.loc, "no_reveal_here"):
+            n = self.repeats(c)
             old, c.t = c.t, t
-            self.nest, self.fuel, self.dirty = self.nest + 1, self.fuel - 1, True
-            t.on_reveal(self, c)
+            self.nest, self.dirty = self.nest + 1, True
+            for _ in range(n):
+                if self.fuel <= 0 or not self.on_board(c) or c.t is not t:
+                    break
+                self.fuel -= 1
+                t.on_reveal(self, c)
             self.nest -= 1
             if c.t is t:
                 c.t = old
@@ -570,14 +575,17 @@ class Game:
         if c.skill and self.on_board(c):                # un sort est banni après son effet, avant ce qui réagit aux cartes jouées
             self.remove(c)
 
+    def repeats(self, c):
+        """Wong, ses copies et Kamar-Taj s'additionnent : 1 -> 2 fois, 2 -> 4, 3 -> 6."""
+        k = int(self.open[c.loc] and "repeat_reveal_here" in self.locs[c.loc].rules)
+        k += sum(self.ongoing_times(w) for w in self.others_here(c) + [c] if not w.silenced and "repeat_reveal_here" in self.rules_of(w))
+        return 2 * k or 1
+
     def _trigger(self, c):
         if not c.t.on_reveal or c.silenced or self.has_rule(c.loc, "no_reveal_here"):
             return
-        # Wong, ses copies et Kamar-Taj s'additionnent : 1 -> 2 fois, 2 -> 4, 3 -> 6. Le nombre est fixé ici :
-        # si Wong est détruit par la première répétition, la suite a quand même lieu.
-        k = int(self.open[c.loc] and "repeat_reveal_here" in self.locs[c.loc].rules)
-        k += sum(self.ongoing_times(w) for w in self.others_here(c) + [c] if not w.silenced and "repeat_reveal_here" in self.rules_of(w))
-        for _ in range(2 * k or 1):
+        # Le nombre est fixé ici : si Wong est détruit par la première répétition, la suite a quand même lieu.
+        for _ in range(self.repeats(c)):
             if self.fuel <= 0 or not self.on_board(c) or not c.t.on_reveal:
                 return
             self.fuel -= 1

@@ -10,8 +10,12 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
-from snapsim import DECKS, META, STARTER, TRAIN, VecEnv
+from snapsim import DECKS, FRESH, META, STARTER, TRAIN, VecEnv
 from snapsim.model import KEYS, Net, choose, load, save, to_torch
+
+
+# v8 : 27 decks, et ceux de fin de tour trois fois, car l'IA les joue mal
+V8 = {**TRAIN, **META, **FRESH, **{f"{k}_{i}": DECKS[k] for k in ("endturn", "firststeps") for i in (2, 3)}}
 
 
 def evaluate(net, decks, opponent, games=2000, seed=123, greedy=True, **kw):
@@ -59,7 +63,7 @@ def main():
     ap.add_argument("--eval-every", type=float, default=150, help="secondes")
     ap.add_argument("--eval-only", action="store_true")
     a = ap.parse_args()
-    decks = STARTER if a.decks == "starter" else TRAIN if a.decks == "train" else {**TRAIN, **META} if a.decks == "train+meta" else DECKS if a.decks == "all" else {k: DECKS[k] for k in a.decks.split(",")}
+    decks = STARTER if a.decks == "starter" else TRAIN if a.decks == "train" else {**TRAIN, **META} if a.decks == "train+meta" else V8 if a.decks == "v8" else DECKS if a.decks == "all" else {k: DECKS[k] for k in a.decks.split(",")}
     d = Path(a.dir)
     d.mkdir(parents=True, exist_ok=True)
     path, st = d / "latest.pt", dict(it=0, decisions=0, seconds=0.0)

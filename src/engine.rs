@@ -822,18 +822,24 @@ impl Game {
         let x = self.c(c);
         x.d == k::THANOS && (0..3).any(|l| self.side_rule(l, rule::GUARD_THANOS, x.p()))
     }
-    /// Firehair utilise la Révélation t, puis retrouve son texte. Ce n'est pas une Révélation jouée : Wong ne la répète pas.
+    /// Firehair utilise la Révélation t, puis retrouve son texte. Cosmo bloque, Wong répète.
     fn echo(&mut self, c: Id, t: u16) {
-        if self.nest < 6 && self.fuel > 0 && self.on_board(c) && !self.has_rule(self.c(c).l(), rule::NO_REVEAL) {
+        if self.nest < 6 && self.on_board(c) && !self.has_rule(self.c(c).l(), rule::NO_REVEAL) {
+            let n = self.repeats(self.c(c));
             let old = self.c(c).t;
             self.m(c).t = t;
             self.dirty = true;
             self.nest += 1;
-            self.fuel -= 1;
             if self.trace.is_some() {
                 self.say(format!("{} utilise la Révélation de {}", self.name(c), DEFS[t as usize].name))
             }
-            self.on_reveal(c);
+            for _ in 0..n {
+                if self.fuel <= 0 || !self.on_board(c) || self.c(c).t != t {
+                    break;
+                }
+                self.fuel -= 1;
+                self.on_reveal(c)
+            }
             self.nest -= 1;
             if self.c(c).t == t {
                 self.m(c).t = old
@@ -966,19 +972,23 @@ impl Game {
             self.lost[x.p()].push((x.d, true))
         }
     }
-    fn trigger(&mut self, c: Id) {
-        let x = *self.c(c);
-        if !DEFS[x.t as usize].on_reveal || x.silenced || self.has_rule(x.l(), rule::NO_REVEAL) {
-            return;
-        }
-        // Wong, ses copies et Kamar-Taj s'additionnent (1 -> 2 fois, 2 -> 4, 3 -> 6). Le nombre est fixé ici.
+    /// Wong, ses copies et Kamar-Taj s'additionnent : 1 -> 2 fois, 2 -> 4, 3 -> 6.
+    fn repeats(&self, x: &Card) -> i64 {
         let mut n = (self.open[x.l()] && loc::rules(self.locs[x.l()]) & rule::REPEAT_REVEAL != 0) as i64;
         for &w in self.board[x.l()][x.p()].iter() {
             if self.c(w).revealed && self.has(w, rule::REPEAT_REVEAL) {
                 n += self.ongoing_times(w)
             }
         }
-        for _ in 0..(2 * n).max(1) {
+        (2 * n).max(1)
+    }
+    fn trigger(&mut self, c: Id) {
+        let x = *self.c(c);
+        if !DEFS[x.t as usize].on_reveal || x.silenced || self.has_rule(x.l(), rule::NO_REVEAL) {
+            return;
+        }
+        // le nombre est fixé ici
+        for _ in 0..self.repeats(&x) {
             if self.fuel <= 0 || !self.on_board(c) || !DEFS[self.c(c).t as usize].on_reveal {
                 return;
             }

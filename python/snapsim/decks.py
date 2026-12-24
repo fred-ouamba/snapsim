@@ -53,6 +53,7 @@ CLASSIC = {k: DECKS[k] for k in ("deadpool", "serasurfer", "negative", "shuri", 
 TRAIN = {**STARTER, **CLASSIC}
 HELD_OUT = {k: DECKS[k] for k in ("reveal", "zoo", "discard", "move", "surfer", "control")}
 META = {k: DECKS[k] for k in ("doomsday", "nimrod", "galacti", "khonshu", "shaw", "darkhawk", "batroc", "stomper", "merlin")}
+# Ajoutés à l'entraînement en v8 : fins de tour surtout, et les nouvelles mécaniques
+FRESH = {k: DECKS[k] for k in ("endturn", "firststeps", "highevo", "thanos", "tribunal", "clea", "scorpion", "dazzler", "firehair")}
 # Decks récents jamais montrés à l'entraînement
-HELD_OUT = {**HELD_OUT, **{k: DECKS[k] for k in ("widow", "bullseye", "scorpion", "highevo", "dazzler", "doom4", "tribunal", "elsa", "firststeps",
-                                                    "endturn", "kingpin", "thanos", "clea", "firehair", "copycat")}}
+HELD_OUT = {**HELD_OUT, **{k: DECKS[k] for k in ("widow", "bullseye", "doom4", "elsa", "kingpin", "copycat")}}

@@ -1159,3 +1159,7 @@ def test_isca_bob_fantasticar(g):
     g.pending = 1; g.resolve(); assert b.loc != 1
     f = put(g, "fantasticar", 0, 2); w = put(g, "wasp", 0, 2); n = i.perm; g.board[0][1] = []; g.pending = 0; g.dirty = True
     g.staged[0] = [(f, 3)]; g.resolve(); assert i.perm == n + 2 and b.perm == CARDS["hydrabob"].power + 2 and w.perm == 1 and f.perm == 5
+
+def test_wong_repeats_firehair(g):
+    put(g, "firehair"), put(g, "wong"); w = put(g, "scorpion", 0, 1); x, = hand(g, 1, "hulk"); p = x.perm
+    g.destroy([w]); assert x.perm == p - 2

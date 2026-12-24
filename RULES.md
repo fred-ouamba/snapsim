@@ -125,7 +125,7 @@ Textes : jetpunk.com, untapped.gg, snap.fan, marvelsnapzone.com, 24 déc. 2026. 
 - **Clea** ajoute un sort par gain, pas par point gagné. Les bonus Continu ne comptent pas.
 - **Askani'son** compte les débuts de tour gagnés, avec un maximum de 6. La carte créée ne joue pas sa Révélation.
 - **Copycat** prend le texte actif de la carte du dessous (Wasp évoluée, par exemple). Son propriétaire voit le texte, l'autre joueur non.
-- **Firehair** : Cosmo bloque, Wong ne répète pas. Si la Révélation détruit d'autres cartes, elle ne s'enchaîne pas.
+- **Firehair** : Cosmo bloque, Wong répète. Si la Révélation détruit d'autres cartes, elle ne s'enchaîne pas.
 - **Kahhori** tire une carte au hasard pour chaque carte en main, donc la même peut gagner plusieurs fois.
 - **Havok** : l'énergie ne descend pas sous 0. **Isca** double sa puissance permanente. **Hydra Bob** ne bouge que le tour d'un snap.
 - **Yelena** se compte elle-même le tour où elle est jouée. **Fantasticar** renforce aussi Galactus First Steps en jeu.
