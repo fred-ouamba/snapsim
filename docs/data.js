@@ -3717,7 +3717,7 @@ window.DATA={
 ],
 [
 "Morph",
-"Révélation : devient la copie d'une carte de la main adverse",
+"Révélation : devient la copie d'une carte de la main adverse, et fait sa Révélation",
 3,
 0,
 "morph",
@@ -4122,7 +4122,7 @@ window.DATA={
 ],
 [
 "Invisible Woman & Namor Doomsday",
-"Continu : au premier rang, ton adversaire ne peut jouer que 2 cartes par tour ; au second rang, +2 par lieu où tu as la carte la plus chère",
+"Continu : au premier rang, ton adversaire ne peut jouer que 2 cartes par tour ; au second rang, +2 par lieu où tu as la carte la plus chère (égalité comprise)",
 3,
 4,
 "iwnamor",
@@ -4195,17 +4195,17 @@ window.DATA={
 [
 "Snowguard Hawk",
 "Révélation : les lieux n'ont plus d'effet jusqu'à la fin du prochain tour",
-1,
-2,
+3,
+3,
 "snowhawk",
 1,
 "quand_revelee jeton"
 ],
 [
 "Snowguard Bear",
-"Révélation : déclenche l'effet de ce lieu",
-1,
-2,
+"Révélation : déclenche de nouveau l'effet d'arrivée de ce lieu",
+3,
+4,
 "snowbear",
 1,
 "quand_revelee jeton"
@@ -5636,6 +5636,216 @@ window.DATA={
 "highevo",
 "abomination",
 "hulk"
+],
+"loki": [
+"agent13",
+"coulson",
+"devildino",
+"loki",
+"mariahill",
+"mirage",
+"moongirl",
+"quinjet",
+"spiderham",
+"collector",
+"valentina",
+"victoriahand"
+],
+"lokithanos": [
+"cassandranova",
+"enchantress",
+"ironpatriot",
+"loki",
+"mobius",
+"mockingbird",
+"phastos",
+"samwilson",
+"shangchi",
+"strangesupreme",
+"thanos",
+"wiccan"
+],
+"victoria": [
+"mariahill",
+"quinjet",
+"hydrabob",
+"katebishop",
+"ironpatriot",
+"sentinel",
+"victoriahand",
+"mystique",
+"coulson",
+"shangchi",
+"wiccan",
+"devildino"
+],
+"nickfury": [
+"agent13",
+"coulson",
+"devildino",
+"gorr",
+"ironpatriot",
+"merlinavalon",
+"nickfury",
+"professorx",
+"quinjet",
+"redguardian",
+"surge",
+"victoriahand"
+],
+"miracle": [
+"hood",
+"grandmaster",
+"ironpatriot",
+"mirage",
+"victoriahand",
+"redguardian",
+"killmonger",
+"mobius",
+"frigga",
+"shadowking",
+"supergiant",
+"misery"
+],
+"surtur": [
+"ares",
+"armor",
+"attuma",
+"crossbones",
+"cullobsidian",
+"ironpatriot",
+"knightsvow",
+"psylocke",
+"skaar",
+"spiderham",
+"surtur",
+"zabu"
+],
+"surturwar": [
+"nebula",
+"zabu",
+"ebonymaw",
+"armor",
+"surtur",
+"shangchi",
+"warmachine",
+"crossbones",
+"cullobsidian",
+"typhoidmary",
+"skaar",
+"infinaut"
+],
+"warmachine": [
+"domino",
+"doctordoom",
+"ebonymaw",
+"electro",
+"giganto",
+"infinaut",
+"jubilee",
+"lockjaw",
+"magneto",
+"professorx",
+"warmachine",
+"wave"
+],
+"hercules": [
+"arana",
+"drstrange",
+"ghostspider",
+"hercules",
+"humantorch",
+"tribunal",
+"madameweb",
+"magik",
+"multipleman",
+"peniparker",
+"sparky",
+"symbiotespiderman"
+],
+"hercmove": [
+"cloak",
+"dagger",
+"drstrange",
+"ghostspider",
+"heimdall",
+"hercules",
+"humantorch",
+"hydrastomper",
+"ironfist",
+"kraven",
+"silk",
+"vulture"
+],
+"ajax": [
+"abomination",
+"ajax",
+"cassandranova",
+"cyclops",
+"highevo",
+"hulk",
+"laufey",
+"mistyknight",
+"polarishop",
+"rogue",
+"thing",
+"wasp"
+],
+"invisible": [
+"cable",
+"captainmarvel",
+"gambit",
+"grandmaster",
+"invisiblewoman",
+"killmonger",
+"lukecage",
+"mobius",
+"rogue",
+"sera",
+"shadowking",
+"shangchi"
+],
+"invishela": [
+"crystal",
+"death",
+"giganto",
+"hela",
+"hulk",
+"infinaut",
+"invisiblewoman",
+"ironman",
+"jubilee",
+"magik",
+"modok",
+"odin"
+],
+"redonslaught": [
+"antipolarmagneto",
+"arthurpendragon",
+"captainbritain",
+"captainmarvel",
+"dragonlord",
+"grandmaster",
+"ikari",
+"ironlad",
+"manthing",
+"psylocke",
+"redonslaught",
+"surge"
+],
+"superioriron": [
+"americachavez",
+"antipolarmagneto",
+"captainmarvel",
+"ensabahnur",
+"janefosterff",
+"phastos",
+"psylockeff",
+"redonslaught",
+"superiorironman",
+"surge",
+"thanosff",
+"zabu"
 ]
 },
 "FAMILIES": {
@@ -5647,7 +5857,12 @@ window.DATA={
 "hulkling",
 "doom4",
 "shuri",
-"monstrorogue"
+"monstrorogue",
+"surtur",
+"surturwar",
+"warmachine",
+"redonslaught",
+"superioriron"
 ],
 "Petites cartes": [
 "zoo",
@@ -5667,7 +5882,8 @@ window.DATA={
 "dazzler",
 "tribunal",
 "doom2099",
-"cerebro"
+"cerebro",
+"ajax"
 ],
 "Révélation": [
 "reveal",
@@ -5700,7 +5916,9 @@ window.DATA={
 "stomper",
 "kingpin",
 "madameweb",
-"sparky"
+"sparky",
+"hercules",
+"hercmove"
 ],
 "Gêne et vol": [
 "control",
@@ -5717,7 +5935,8 @@ window.DATA={
 "malekith",
 "vampdust",
 "hawkbeast",
-"evojane"
+"evojane",
+"invisible"
 ],
 "Fins de tour": [
 "firststeps",
@@ -5732,7 +5951,13 @@ window.DATA={
 "merlin",
 "activate",
 "zombies",
-"virus"
+"virus",
+"loki",
+"lokithanos",
+"victoria",
+"nickfury",
+"miracle",
+"invishela"
 ]
 },
 "TRAINED": [
