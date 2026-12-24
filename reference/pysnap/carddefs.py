@@ -813,7 +813,7 @@ def _(g, c):
 @hook("on_reveal", "mystique")
 def _(g, c):
     x = g.last_played[c.owner]
-    if x is not None and x.is_ongoing:
+    if x is not None and x.is_ongoing and g.around(x):
         c.t = x.t
         g.dirty = True
 

@@ -1350,7 +1350,7 @@ window.DATA={
 ],
 [
 "Gambit",
-"Révélation : défausse une carte pour détruire une carte adverse au hasard",
+"Révélation : défausse une carte de ta main au hasard ; si tu l'as fait, détruit une carte adverse au hasard",
 3,
 3,
 "gambit",

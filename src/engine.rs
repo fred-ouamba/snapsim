@@ -113,6 +113,14 @@ impl Card {
     }
 }
 
+/// Qui agit en ce moment.
+#[derive(Clone, Copy)]
+pub enum By {
+    Nobody,
+    Card(Id),
+    Loc(usize),
+}
+
 /// Une étape du journal : une phrase (@3@ = nom du lieu 3) et, aux moments clés, le plateau vu par le joueur 0.
 #[derive(Clone)]
 pub struct Step {
@@ -194,6 +202,8 @@ pub struct Game {
     pub snapped: [bool; 2],
     /// Journal lisible, seulement pour la page de jeu.
     pub trace: Option<Vec<Step>>,
+    /// Pour le journal : la carte ou le lieu dont l'effet est en cours.
+    by: By,
     /// Pour la page seulement : ligne de `WHO`.
     pub cast: u8,
     /// Pour la page seulement (rempli quand `trace` existe) : cartes détruites (false) ou bannies (true), par propriétaire.
@@ -234,7 +244,7 @@ impl Game {
             resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], full_turns: [0; 2], thieves: [0; 2], veil: -9, asleep: vec![], own_lost: [0; 2], viruses: [0; 2], last_moved: [None; 2], tax: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), loose: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
-            cubes: 1, pending: 0, snapped: [false; 2], trace: None, cast: 0, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
+            cubes: 1, pending: 0, snapped: [false; 2], trace: None, by: By::Nobody, cast: 0, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
             dirty: true, side: [[0; 2]; 3], mult: [[1; 2]; 3], auras: Default::default(), aura_n: [[0; 24]; 2], aura_t: Default::default(),
         };
         for p in 0..2 {
@@ -415,7 +425,7 @@ impl Game {
         self.dirty = true;
         if DEFS[t as usize].on_reveal && self.nest < 6 {
             self.nest += 1;
-            self.on_reveal(c);
+            self.under(By::Card(c), |g| g.on_reveal(c));
             self.nest -= 1
         }
     }
@@ -577,6 +587,10 @@ impl Game {
     pub fn on_board(&self, c: Id) -> bool {
         let x = self.c(c);
         x.loc >= 0 && self.board[x.l()][x.p()].contains(&c)
+    }
+    /// Encore dans la partie : en jeu, en main ou dans un deck (ni détruite, ni bannie, ni absorbée).
+    pub fn around(&self, c: Id) -> bool {
+        self.on_board(c) || (0..2).any(|p| self.hand[p].contains(&c) || self.deck[p].contains(&c))
     }
     pub fn revealed(&self, l: usize, p: usize) -> List<SLOTS> {
         self.board[l][p].iter().copied().filter(|&c| self.c(c).revealed).collect()
@@ -1000,7 +1014,7 @@ impl Game {
         }
         for (i, &c) in hit.iter().enumerate() {
             if self.trace.is_some() {
-                self.say(format!("{} est détruit", self.name(c)))
+                self.say(format!("{} est détruit{}", self.name(c), self.cause(c)))
             }
             self.remove(c);
             self.own_lost[self.c(c).p()] += 1;
@@ -1009,7 +1023,7 @@ impl Game {
         }
         for &c in hit.iter() {
             if self.c(c).revealed && !self.c(c).silenced {
-                self.on_destroy(c)
+                self.under(By::Card(c), |g| g.on_destroy(c))
             }
             let x = *self.c(c);
             if DEFS[x.t as usize].on_reveal && x.revealed && !x.silenced {
@@ -1050,7 +1064,7 @@ impl Game {
                     break;
                 }
                 self.fuel -= 1;
-                self.on_reveal(c)
+                self.under(By::Card(c), |g| g.on_reveal(c))
             }
             self.nest -= 1;
             if self.c(c).t == t {
@@ -1078,13 +1092,13 @@ impl Game {
             self.discard_count[p] += 1;
             self.m(c).seen = true;
             if self.trace.is_some() {
-                self.say(format!("{} : {} est défaussé", WHO[self.cast as usize][p], self.name(c)))
+                self.say(format!("{} : {} est défaussé{}", WHO[self.cast as usize][p], self.name(c), self.cause(c)))
             }
         }
         self.dirty = true;
         for &c in cards {
             if !self.c(c).silenced {
-                self.on_discard(c)
+                self.under(By::Card(c), |g| g.on_discard(c))
             }
             for &o in self.allies(p).iter() {
                 if o != c && self.c(o).t == k::MIEK && !self.c(o).silenced {
@@ -1114,7 +1128,7 @@ impl Game {
         self.last_moved[x.p()] = Some((c, x.loc as u8));
         if x.revealed {
             if !x.silenced {
-                self.on_move(c, x.l())
+                self.under(By::Card(c), |g| g.on_move(c, x.l()))
             }
             for p in 0..2 {
                 for &o in self.revealed(l, p).iter() {
@@ -1128,12 +1142,12 @@ impl Game {
             }
             for &o in self.in_play().iter() {
                 if o != c && !self.c(o).silenced && self.on_board(o) && self.on_board(c) {
-                    self.on_any_move(o, c)
+                    self.under(By::Card(o), |g| g.on_any_move(o, c))
                 }
             }
         }
         if self.c(c).loc == l as i8 && self.open[l] && self.on_board(c) {
-            self.loc_arrival(l, c)
+            self.under(By::Loc(l), |g| g.loc_arrival(l, c))
         }
         true
     }
@@ -1165,7 +1179,7 @@ impl Game {
         if self.trace.is_some() {
             self.say(format!("Lieu révélé : @{key}@"))
         }
-        self.loc_open(l)
+        self.under(By::Loc(l), |g| g.loc_open(l))
     }
     pub fn random_location(&mut self, l: usize) {
         let pool: Vec<u8> = DRAFT.iter().copied().filter(|x| !self.locs.contains(x)).collect();
@@ -1216,7 +1230,7 @@ impl Game {
                 return;
             }
             self.fuel -= 1;
-            self.on_reveal(c)
+            self.under(By::Card(c), |g| g.on_reveal(c))
         }
     }
 
@@ -1250,7 +1264,7 @@ impl Game {
         };
         for l in 0..3 {
             if self.open[l] {
-                self.loc_start_turn(l)
+                self.under(By::Loc(l), |g| g.loc_start_turn(l))
             }
         }
         let l = (self.turn - 1) as usize;
@@ -1266,7 +1280,7 @@ impl Game {
         }
         for &c in self.in_play().iter() {
             if !self.c(c).silenced {
-                self.on_start_turn(c)
+                self.under(By::Card(c), |g| g.on_start_turn(c))
             }
         }
         self.dirty = true;
@@ -1497,11 +1511,11 @@ impl Game {
         if !self.c(c).displaced {
             for &o in self.in_play().iter() {
                 if o != c && !self.c(o).silenced && self.on_board(o) {
-                    self.after_play(o, c, p, place)
+                    self.under(By::Card(o), |g| g.after_play(o, c, p, place))
                 }
             }
             if self.open[place] && self.on_board(c) && self.c(c).l() == place {
-                self.loc_after_play(place, c)
+                self.under(By::Loc(place), |g| g.loc_after_play(place, c))
             }
         }
         if self.c(c).surged {
@@ -1562,7 +1576,7 @@ impl Game {
                             if self.trace.is_some() {
                                 self.say(format!("{} active {}", WHO[self.cast as usize][p], self.name(c)))
                             }
-                            self.on_activate(c)
+                            self.under(By::Card(c), |g| g.on_activate(c))
                         }
                     }
                 }
@@ -1580,13 +1594,13 @@ impl Game {
         self.dirty = true;
         for l in 0..3 {
             if self.open[l] {
-                self.loc_end_turn(l)
+                self.under(By::Loc(l), |g| g.loc_end_turn(l))
             }
         }
         for &c in self.in_play().iter() {
             for _ in 0..1 + self.again[self.c(c).p()] {
                 if !self.c(c).silenced && self.on_board(c) {
-                    self.end_turn(c)
+                    self.under(By::Card(c), |g| g.end_turn(c))
                 }
             }
         }
@@ -1594,7 +1608,7 @@ impl Game {
             for &c in self.hand[p].clone().iter() {
                 if matches!(self.c(c).t, k::GALACTUSFS | k::REDHULK | k::EVOHULK) && !self.c(c).silenced {
                     for _ in 0..1 + self.again[p] {
-                        self.end_turn(c) // grandit aussi en main
+                        self.under(By::Card(c), |g| g.end_turn(c)) // grandit aussi en main
                     }
                 }
             }
@@ -1602,7 +1616,7 @@ impl Game {
         // les Objectifs se vérifient après les fins de tour, une fois par carte
         for &c in self.in_play().iter() {
             let x = *self.c(c);
-            if DEFS[x.t as usize].objective && !x.silenced && !x.used && self.on_board(c) && self.objective(c) {
+            if DEFS[x.t as usize].objective && !x.silenced && !x.used && self.on_board(c) && self.under(By::Card(c), |g| g.objective(c)) {
                 self.m(c).used = true
             }
         }
@@ -1628,6 +1642,21 @@ impl Game {
 
     pub fn name(&self, c: Id) -> &'static str {
         DEFS[self.c(c).d as usize].name
+    }
+    /// Fait agir une carte ou un lieu, en retenant qui agit pour que le journal nomme la cause.
+    pub fn under<T>(&mut self, by: By, f: impl FnOnce(&mut Self) -> T) -> T {
+        let old = std::mem::replace(&mut self.by, by);
+        let x = f(self);
+        self.by = old;
+        x
+    }
+    /// « (effet de Gambit) », sauf si la carte touchée agit elle-même ou si la cause est encore cachée.
+    fn cause(&self, c: Id) -> String {
+        match self.by {
+            By::Card(b) if b != c && (self.c(b).revealed || self.c(b).seen) => format!(" (effet de {})", self.name(b)),
+            By::Loc(l) => format!(" (effet du lieu @{}@)", self.locs[l]),
+            _ => String::new(),
+        }
     }
     pub fn say(&mut self, text: String) {
         if let Some(t) = &mut self.trace {
@@ -1670,7 +1699,7 @@ impl Game {
             let mine: List<24> = all.iter().copied().filter(|&c| self.c(c).p() == p).collect();
             for &c in mine.iter() {
                 if !self.c(c).silenced && self.on_board(c) {
-                    self.game_end(c)
+                    self.under(By::Card(c), |g| g.game_end(c))
                 }
             }
         }
@@ -1884,4 +1913,25 @@ impl Game {
 
 pub fn loc_index(key: &str) -> Option<u8> {
     LOCS.iter().position(|x| x.0 == key).map(|i| i as u8)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Le journal nomme la carte qui défausse ou détruit.
+    #[test]
+    fn log_names_the_cause() {
+        let i = |k: &str| DEFS.iter().position(|d| d.key == k).unwrap() as u16;
+        let deck: Vec<u16> = "antman armor lizard colossus mrfantastic captain cosmo warpath ironman klaw onslaught spectrum".split(' ').map(i).collect();
+        let mut g = Game::new([&deck, &deck], 1, Some([1; 3])).unwrap();
+        g.trace = Some(vec![]);
+        g.spawn(i("gambit"), 0, 0, None);
+        g.spawn(i("wasp"), 1, 0, None);
+        let c = g.board[0][0][0];
+        g.under(By::Card(c), |g| g.on_reveal(c));
+        let t: Vec<&str> = g.trace.as_ref().unwrap().iter().map(|s| s.text.as_str()).collect();
+        assert!(t.iter().any(|x| x.starts_with("Toi : ") && x.ends_with("est défaussé (effet de Gambit)")), "{t:?}");
+        assert!(t.contains(&"Wasp est détruit (effet de Gambit)"), "{t:?}");
+    }
 }

@@ -360,6 +360,14 @@ def test_mystique_absorbing_rogue_taskmaster(g):
     play(g, ("blackpanther", 0, 1), ("absorbingman", 0, 1), ("taskmaster", 0, 1))
     assert [c.perm for c in g.board[1][0]] == [8, 8, 8]
 
+def test_mystique_needs_the_card_to_be_around(g):
+    x = play(g, ("ironman", 0, 0)); g.destroy([x])
+    assert play(g, ("mystique", 0, 0)).t.key == "mystique"            # détruite
+    x = play(g, ("ironman", 0, 1)); g.remove(x)
+    assert play(g, ("mystique", 0, 1)).t.key == "mystique"            # bannie
+    x = play(g, ("ironman", 0, 2)); g.bounce(x)
+    assert play(g, ("mystique", 0, 2)).t.key == "ironman"             # revenue en main : toujours là
+
 def test_storm_and_locks(g):
     hand(g, 0, "wasp", "thing", "jeff")
     g.energy = [9, 9]

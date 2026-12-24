@@ -1,6 +1,6 @@
 //! Effets des cartes. Pour en ajouter une : une ligne à la fin de cards.json, puis un bras `k::MA_CARTE => ...`
 //! dans la ou les fonctions concernées. Le début du texte (Révélation, Continu, Activation) dit au moteur quoi appeler.
-use crate::engine::{Card, Game, Id, CAP};
+use crate::engine::{By, Card, Game, Id, CAP};
 use crate::locations as loc;
 use crate::util::List;
 use std::sync::LazyLock;
@@ -1056,7 +1056,7 @@ impl Game {
             }
             // copie de texte
             k::MYSTIQUE => {
-                if let Some(t) = self.last_played[p].filter(|&t| self.c(t).is_ongoing()) {
+                if let Some(t) = self.last_played[p].filter(|&t| self.c(t).is_ongoing() && self.around(t)) {
                     self.take_text(c, self.c(t).t);
                     self.dirty = true
                 }
@@ -1444,7 +1444,7 @@ impl Game {
                 for &a in self.others_here(c).iter() {
                     let y = *self.c(a);
                     if DEFS[y.t as usize].activate && !y.silenced && y.t != k::JOCASTA && self.on_board(a) {
-                        self.on_activate(a)
+                        self.under(By::Card(a), |g| g.on_activate(a))
                     }
                 }
             }
