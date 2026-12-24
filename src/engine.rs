@@ -85,6 +85,9 @@ pub struct Card {
     /// Nico Minoru : sort du moment (1 à 7, 0 = pas encore tiré), et sorts déjà passés, un bit chacun.
     pub spell: u8,
     pub past: u8,
+    /// Créée dans une main (Victoria Hand). Red Onslaught : ses 3 textes, tirés quand il arrive en jeu.
+    pub gift: bool,
+    pub trio: [u16; 3],
 }
 
 impl Card {
@@ -93,7 +96,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0,
+            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3],
         }
     }
     #[inline]
@@ -109,7 +112,7 @@ impl Card {
     }
     #[inline]
     pub fn has(&self, r: u64) -> bool {
-        !self.silenced && rules(self.t) & r != 0
+        !self.silenced && (rules(self.t) & r != 0 || (self.t == k::REDONSLAUGHT && self.trio.iter().any(|&t| rules(t) & r != 0)))
     }
     /// Sort : pas de puissance, banni juste après son effet.
     pub fn skill(&self) -> bool {
@@ -170,6 +173,8 @@ pub struct Game {
     pub next_fx: [Vec<(u16, i64)>; 2],
     pub sandman: i32,
     pub wave: i32,
+    /// Snowguard Hawk : dernier tour où les lieux n'ont pas d'effet.
+    pub mute: i32,
     pub cloak: (i32, i32),
     /// Incursion Event : (tour, lieu) d'où les cartes peuvent partir.
     pub loose: (i32, i32),
@@ -189,6 +194,8 @@ pub struct Game {
     /// cartes qui ont volé de la puissance (Deacon Frost).
     pub evil: [u8; 2],
     pub made_cost: [i64; 2],
+    /// Cartes créées jouées (The Grand Design).
+    pub made_n: [i64; 2],
     pub full_turns: [i64; 2],
     pub thieves: [i32; 2],
     /// Supergiant : tour où les cartes jouées restent cachées ; (carte, jouée ?) face cachée jusqu'à la fin.
@@ -256,7 +263,7 @@ impl Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
             open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
-            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], full_turns: [0; 2], thieves: [0; 2], veil: -9, asleep: vec![], own_lost: [0; 2], viruses: [0; 2], last_moved: [None; 2], tax: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], made_n: [0; 2], mute: -9, full_turns: [0; 2], thieves: [0; 2], veil: -9, asleep: vec![], own_lost: [0; 2], viruses: [0; 2], last_moved: [None; 2], tax: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), loose: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, by: By::Nobody, cast: 0, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
@@ -316,7 +323,7 @@ impl Game {
     }
     /// Copie avec sa puissance et son coût actuels.
     pub fn copy_card(&mut self, c: Id, owner: usize) -> Id {
-        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, evil: 0, ..*self.c(c) };
+        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, evil: 0, gift: false, ..*self.c(c) };
         self.cards.push(x);
         (self.cards.len() - 1) as Id
     }
@@ -445,6 +452,7 @@ impl Game {
     }
     pub fn take_text(&mut self, c: Id, t: u16) {
         self.m(c).t = t;
+        self.draw_trio(c);
         if self.trace.is_some() {
             self.say(format!("{} copie le texte de {}", self.name(c), DEFS[t as usize].name))
         }
@@ -462,6 +470,18 @@ impl Game {
         }
     }
 
+    /// Red Onslaught tire ses 3 textes quand il arrive en jeu.
+    fn draw_trio(&mut self, c: Id) {
+        if self.c(c).t == k::REDONSLAUGHT && self.c(c).trio[0] == 0 {
+            let mut v = crate::cards::ONGOINGS.clone();
+            self.rng.sample(&mut v, 3);
+            self.m(c).trio = [v[0], v[1], v[2]];
+            self.dirty = true;
+            if self.trace.is_some() {
+                self.say(format!("{} a les textes de {}, {} et {}", self.name(c), DEFS[v[0] as usize].name, DEFS[v[1] as usize].name, DEFS[v[2] as usize].name))
+            }
+        }
+    }
     fn undiscard(&mut self, c: Id) {
         let p = self.c(c).p();
         if let Some(i) = self.discarded[p].iter().position(|&x| x == c) {
@@ -477,6 +497,7 @@ impl Game {
             return;
         }
         let x = self.m(c);
+        x.gift |= x.created && x.seq == 0;
         (x.loc, x.revealed, x.moved, x.displaced, x.used, x.roam) = (-1, false, false, false, false, 0);
         self.hand[p].push(c);
         self.next_spell(c, true);
@@ -585,6 +606,7 @@ impl Game {
         if self.trace.is_some() {
             self.say(format!("{} arrive sur @{}@ {}", self.name(c), self.locs[l], WHO_SIDE[self.cast as usize][p]))
         }
+        self.draw_trio(c);
         true
     }
     pub fn place_random(&mut self, c: Id) -> bool {
@@ -654,7 +676,11 @@ impl Game {
     pub fn loc_is(&self, l: usize, key: u8) -> bool {
         self.open[l] && self.locs[l] == key
     }
-    fn front(&self, c: Id) -> bool {
+    /// Lieu révélé, et pas mis en sommeil par Snowguard Hawk.
+    pub fn live(&self, l: usize) -> bool {
+        self.open[l] && self.mute < self.turn
+    }
+    pub fn front(&self, c: Id) -> bool {
         let x = self.c(c);
         x.loc >= 0 && self.board[x.l()][x.p()].iter().take(2).any(|&y| y == c)
     }
@@ -662,7 +688,7 @@ impl Game {
         (0..3).any(|l| self.side_rule(l, rule::SHIELD_FRONT, p))
     }
     fn loc_mult(&self, l: usize) -> i64 {
-        if self.open[l] { loc::ongoing_mult(self.locs[l]) } else { 1 }
+        if self.live(l) { loc::ongoing_mult(self.locs[l]) } else { 1 }
     }
     /// Comme `Card::has`, mais Super-Skrull a aussi les règles continues d'en face, sauf les protections personnelles de Colossus.
     fn has(&self, c: Id, r: u64) -> bool {
@@ -683,7 +709,7 @@ impl Game {
         })
     }
     pub fn has_rule(&self, l: usize, r: u64) -> bool {
-        (self.open[l] && loc::rules(self.locs[l]) & r != 0) || self.side_rule(l, r, 0) || self.side_rule(l, r, 1)
+        (self.live(l) && loc::rules(self.locs[l]) & r != 0) || self.side_rule(l, r, 0) || self.side_rule(l, r, 1)
     }
     /// Citadelle, puis les autres Onslaught d'ici : 1 -> 2 fois, 2 -> 6 (2 + 4, le premier double la copie mais pas
     /// l'inverse), 3 -> 18.
@@ -701,7 +727,7 @@ impl Game {
             v += self.cost_fn(c, &x);
         }
         for l in 0..3 {
-            if self.open[l] {
+            if self.live(l) {
                 v += self.loc_cost_mod(self.locs[l], &x)
             }
         }
@@ -718,6 +744,9 @@ impl Game {
             for _ in 0..self.aura_n[p][i] {
                 v = self.cost_aura(t, &x, v)
             }
+        }
+        if v < x.base && x.has(rule::DOUBLE_UP) {
+            v = (2 * v - x.base).max(0) // Superior Iron Man
         }
         if x.mordo && self.turn < 6 {
             v = 6
@@ -757,11 +786,11 @@ impl Game {
                 }
             }
         }
-        let mut late: [(Id, u16, i64); 40] = [(0, 0, 0); 40];
+        let mut late: [(Id, u16, i64); 160] = [(0, 0, 0); 160];
         let mut n_late = 0;
         let mut worst = [0i64; 2];
         for l in 0..3 {
-            if self.open[l] {
+            if self.live(l) {
                 self.loc_ongoing(l)
             }
             for p in 0..2 {
@@ -772,7 +801,7 @@ impl Game {
                         continue;
                     }
                     let n = self.ongoing_times(c);
-                    let mut texts = List::<12>::default();
+                    let mut texts = List::<36>::default();
                     if x.t == k::MOONSTONE {
                         for &a in b.iter() {
                             let y = self.c(a);
@@ -783,10 +812,14 @@ impl Game {
                     } else if x.t == k::SUPERSKRULL {
                         for &a in self.allies(1 - p).iter() {
                             let y = self.c(a);
-                            if y.is_ongoing() && y.t != k::SUPERSKRULL && y.t != k::MOONSTONE {
+                            if y.is_ongoing() && y.t == k::REDONSLAUGHT {
+                                y.trio.iter().for_each(|&t| texts.push(t))
+                            } else if y.is_ongoing() && y.t != k::SUPERSKRULL && y.t != k::MOONSTONE {
                                 texts.push(y.t)
                             }
                         }
+                    } else if x.t == k::REDONSLAUGHT {
+                        x.trio.iter().for_each(|&t| texts.push(t))
                     } else {
                         texts.push(x.t)
                     }
@@ -802,12 +835,12 @@ impl Game {
                         if t == k::GORGON {
                             self.tax[1 - p] += n
                         }
-                        if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT | k::OMEGARED) {
+                        if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT | k::OMEGARED | k::AJAX) {
                             // par joueur et par texte : le même effet s'additionne
                             if t == k::SCORPIONBND {
                                 worst[p] = worst[p].max(n)
                             }
-                            match late[..n_late].iter_mut().find(|y| y.1 == t && self.cards[y.0 as usize].owner == x.owner && (t != k::OMEGARED || y.0 == c)) {
+                            match late[..n_late].iter_mut().find(|y| y.1 == t && self.cards[y.0 as usize].owner == x.owner && (!matches!(t, k::OMEGARED | k::AJAX) || y.0 == c)) {
                                 Some(y) => y.2 += n,
                                 None => {
                                     late[n_late] = (c, t, n);
@@ -842,7 +875,7 @@ impl Game {
             }
         }
         for l in 0..3 {
-            if self.open[l] {
+            if self.live(l) {
                 self.loc_ongoing_late(l)
             }
         }
@@ -853,6 +886,7 @@ impl Game {
         if v < 0 && (self.c(c).has(rule::NO_REDUCE) || (self.shield[self.c(c).p()] && self.front(c))) {
             return;
         }
+        let v = if v > 0 && self.c(c).has(rule::DOUBLE_UP) { 2 * v } else { v };
         self.m(c).add += v;
         self.m(c).neg += (-v).max(0)
     }
@@ -916,7 +950,10 @@ impl Game {
             let x = self.c(c);
             more = 2 * x.has(rule::EMPOWERED) as i64;
             if x.revealed && self.on_board(c) {
-                more += self.allies(x.p()).iter().filter(|&&a| self.c(a).t == k::VENUS && !self.c(a).silenced).count() as i64
+                more += self.allies(x.p()).iter().filter(|&&a| self.c(a).t == k::VENUS && !self.c(a).silenced).count() as i64;
+                if x.has(rule::DOUBLE_UP) {
+                    more += v + more // Superior Iron Man
+                }
             }
         }
         let x = self.m(c);
@@ -1014,7 +1051,7 @@ impl Game {
         if s.silenced || s.p() != p || !(up || self.hand[p].contains(&six) || self.deck[p].contains(&six)) {
             return;
         }
-        let band: Vec<Id> = self.allies(p).iter().copied().filter(|&c| self.c(c).evil == 2).collect();
+        let band: Vec<Id> = self.allies(p).iter().copied().filter(|&c| c != six && self.c(c).evil == 2).collect(); // Morph peut être devenu Sinister Six
         if self.board[l][p].iter().filter(|&x| !band.contains(x) && *x != six).count() >= SLOTS || self.gone(l) || self.has_rule(l, rule::LOCK) || self.no_add() {
             return;
         }
@@ -1055,9 +1092,11 @@ impl Game {
     pub fn destroy(&mut self, targets: &[Id]) -> List<24> {
         let mut hit = List::<24>::default();
         let mut pw = [0i64; 24];
+        let mut was = [(0, 0); 24]; // lieu et camp
         for &c in targets {
             if self.on_board(c) && !self.c(c).has(rule::INDESTRUCTIBLE) && !self.guarded(c) && !self.has_rule(self.c(c).l(), rule::PROTECT | rule::LOCK) {
                 pw[hit.len()] = self.power(c);
+                was[hit.len()] = (self.c(c).l(), self.c(c).p());
                 hit.push(c)
             }
         }
@@ -1087,6 +1126,20 @@ impl Game {
             let p = self.c(c).p();
             if !self.on_board(c) && !self.hand[p].contains(&c) {
                 self.grave[p].push(c)
+            }
+        }
+        for (i, &c) in hit.iter().enumerate() {
+            let (l, p) = was[i];
+            for &a in self.allies(p).iter() {
+                if a != c && self.c(a).t == k::ZOMBIEVENOM && !self.c(a).silenced {
+                    self.horde(p, 3);
+                }
+            }
+            let angel = self.hand[p].iter().chain(self.deck[p].iter()).copied().find(|&a| self.c(a).t == k::ANGEL && !self.c(a).silenced);
+            if let Some(a) = angel.filter(|_| self.can_add(l, p)) {
+                // Angel la remplace, sans être jouée
+                if self.hand[p].contains(&a) { self.hand[p].remove_val(a) } else { self.deck[p].retain(|&x| x != a) }
+                self.place(a, l);
             }
         }
         hit
@@ -1155,6 +1208,12 @@ impl Game {
                     self.m(o).mark = self.turn as i8;
                     self.buff(o, 1)
                 }
+                if self.c(o).t == k::BLACKKNIGHT && !self.c(o).silenced && !self.c(o).used {
+                    self.m(o).used = true;
+                    let (y, v) = (self.created(k::EBONYBLADE, p), self.c(c).perm);
+                    self.m(y).set_power(v, true);
+                    self.to_hand(y)
+                }
             }
         }
     }
@@ -1196,7 +1255,7 @@ impl Game {
                 }
             }
         }
-        if self.c(c).loc == l as i8 && self.open[l] && self.on_board(c) {
+        if self.c(c).loc == l as i8 && self.live(l) && self.on_board(c) {
             self.under(By::Loc(l), |g| g.loc_arrival(l, c))
         }
         true
@@ -1229,7 +1288,9 @@ impl Game {
         if self.trace.is_some() {
             self.say(format!("Lieu révélé : @{key}@"))
         }
-        self.under(By::Loc(l), |g| g.loc_open(l))
+        if self.live(l) {
+            self.under(By::Loc(l), |g| g.loc_open(l))
+        }
     }
     pub fn random_location(&mut self, l: usize) {
         let pool: Vec<u8> = DRAFT.iter().copied().filter(|x| !self.locs.contains(x)).collect();
@@ -1253,7 +1314,7 @@ impl Game {
     }
     /// Wong, ses copies et Kamar-Taj s'additionnent : 1 -> 2 fois, 2 -> 4, 3 -> 6.
     fn repeats(&self, x: &Card) -> i64 {
-        let mut n = (self.open[x.l()] && loc::rules(self.locs[x.l()]) & rule::REPEAT_REVEAL != 0) as i64;
+        let mut n = (self.live(x.l()) && loc::rules(self.locs[x.l()]) & rule::REPEAT_REVEAL != 0) as i64;
         for &w in self.board[x.l()][x.p()].iter() {
             if self.c(w).revealed && self.has(w, rule::REPEAT_REVEAL) {
                 n += self.ongoing_times(w)
@@ -1313,11 +1374,14 @@ impl Game {
             None => self.rng.below(2),
         };
         for l in 0..3 {
-            if self.open[l] {
+            if self.live(l) {
                 self.under(By::Loc(l), |g| g.loc_start_turn(l))
             }
         }
-        let l = (self.turn - 1) as usize;
+        let mut l = (self.turn - 1) as usize;
+        if l < 3 && self.open[l] && self.open.iter().filter(|&&x| x).count() <= l {
+            l = self.open.iter().position(|&x| !x).unwrap() // Quake a échangé un lieu révélé et un lieu caché
+        }
         if l < 3 && !self.open[l] {
             self.set_location(l, self.locs[l])
         }
@@ -1359,20 +1423,52 @@ impl Game {
                 || x.roam == -1 || x.roam as i32 == self.turn || self.loose == (self.turn, x.loc as i32)
                 || (matches!(x.t, k::MIEK | k::THANOSFF) && !x.silenced && x.mark as i32 == self.turn - 1)
                 || (x.d == k::CAPSSHIELD && self.allies(x.p()).iter().any(|&a| self.c(a).t == k::SAMWILSON && !self.c(a).silenced))
-                || (self.loc_is(l, loc::NEW_YORK) && self.turn == 6)
+                || (self.live(l) && self.locs[l] == loc::NEW_YORK && self.turn == 6)
                 || self.cloak == (self.turn, l as i32))
+    }
+
+    /// War Machine : aucun interdit de lieu.
+    fn anywhere(&self, p: usize) -> bool {
+        (0..3).any(|l| self.side_rule(l, rule::PLAY_ANYWHERE, p))
+    }
+    /// Invisible Woman & Namor Doomsday au premier rang : l'adversaire ne joue que 2 cartes par tour.
+    fn limited(&self, p: usize) -> bool {
+        (0..3).any(|l| self.loc_mult(l) > 0 && self.board[l][1 - p].iter().take(2).any(|&c| self.c(c).revealed && self.has(c, rule::LIMIT_TWO)))
+    }
+    /// Widow's Kiss se détruit dès que son côté est plein.
+    fn sweep(&mut self) {
+        for l in 0..3 {
+            for p in 0..2 {
+                if self.board[l][p].len() >= SLOTS && self.board[l][p].iter().any(|&c| self.c(c).t == k::WIDOWSKISS) {
+                    let r = self.revealed_all(l, p);
+                    if r.len() >= SLOTS {
+                        let v: Vec<Id> = r.into_iter().filter(|&c| self.c(c).t == k::WIDOWSKISS && !self.c(c).silenced).collect();
+                        self.destroy(&v);
+                    }
+                }
+            }
+        }
+    }
+    fn revealed_all(&self, l: usize, p: usize) -> Vec<Id> {
+        self.board[l][p].iter().copied().filter(|&c| self.c(c).revealed).collect()
     }
 
     pub fn can_play(&mut self, p: usize, c: Id, l: usize) -> bool {
         let x = *self.c(c);
-        if self.free(l, p) <= 0 || (!x.silenced && !self.card_can_play(&x, l)) {
+        if self.free(l, p) <= 0 {
+            return false;
+        }
+        if self.anywhere(p) {
+            return true;
+        }
+        if !x.silenced && !self.card_can_play(&x, l) {
             return false;
         }
         if x.has(rule::FREE_ENTRY) || (x.d == k::THANOS && (0..3).any(|s| self.side_rule(s, rule::THANOS_FREE, p))) {
             return true;
         }
         let cost = self.cost(c);
-        if self.open[l] && !self.loc_can_play(self.locs[l], cost) {
+        if self.live(l) && !self.loc_can_play(self.locs[l], cost) {
             return false;
         }
         !(self.has_rule(l, rule::LOCK) || self.side_rule(l, rule::NO_OWN_PLAY, p) || (cost >= 4 && self.has_rule(l, rule::NO_BIG)))
@@ -1384,8 +1480,9 @@ impl Game {
             return out;
         }
         let first = self.played_cards(p).is_empty();
-        let single = !first && (0..3).any(|l| self.side_rule(l, rule::ONE_CARD, p)); // Electro
-        let here = [0, 1, 2].map(|l| first && self.has_rule(l, rule::FIRST_HERE)); // Jean Grey
+        let single = (!first && (0..3).any(|l| self.side_rule(l, rule::ONE_CARD, p))) // Electro
+            || (self.played_cards(p).len() >= 2 && self.limited(p));
+        let here = [0, 1, 2].map(|l| first && self.has_rule(l, rule::FIRST_HERE) && !self.anywhere(p)); // Jean Grey
         for i in 0..if single { 0 } else { self.hand[p].len() } {
             let c = self.hand[p][i];
             if self.cost(c) <= self.energy[p] {
@@ -1493,6 +1590,7 @@ impl Game {
                     let y = self.m(c);
                     (y.revealed, y.seq, y.seen) = (true, seq, true);
                     self.dirty = true;
+                    self.draw_trio(c);
                     if self.trace.is_some() {
                         self.say(format!("{} se révèle sur @{}@", self.name(c), self.locs[self.c(c).l()]))
                     }
@@ -1542,6 +1640,7 @@ impl Game {
         if self.trace.is_some() {
             self.say(format!("{} {} sur @{}@", WHO_PLAYS[self.cast as usize][p], self.name(c), self.locs[place]))
         }
+        self.draw_trio(c);
         for &o in self.allies(p).iter() {
             if o != c && !self.c(o).silenced {
                 self.before_reveal(o, c)
@@ -1569,7 +1668,7 @@ impl Game {
                     self.under(By::Card(o), |g| g.after_play(o, c, p, place))
                 }
             }
-            if self.open[place] && self.on_board(c) && self.c(c).l() == place {
+            if self.live(place) && self.on_board(c) && self.c(c).l() == place {
                 self.under(By::Loc(place), |g| g.loc_after_play(place, c))
             }
         }
@@ -1585,7 +1684,8 @@ impl Game {
         }
         self.last_played[p] = Some(c);
         if self.c(c).created {
-            self.made_cost[p] += self.c(c).cost()
+            self.made_cost[p] += self.c(c).cost();
+            self.made_n[p] += 1
         }
         if self.c(c).evil == 1 {
             self.m(c).evil = 2;
@@ -1609,7 +1709,8 @@ impl Game {
                 if plan == Plan::Play {
                     if self.on_board(c) {
                         // sauf si son lieu vient d'être détruit
-                        if self.veil == self.turn { self.hide(p, c) } else { self.reveal(p, c) }
+                        if self.veil == self.turn || self.side_rule(self.c(c).l(), rule::HIDE_HERE, p) { self.hide(p, c) } else { self.reveal(p, c) }
+                        self.sweep();
                         self.snap_view()
                     }
                     continue;
@@ -1635,6 +1736,7 @@ impl Game {
                         }
                     }
                 }
+                self.sweep();
                 self.snap_view();
             }
         }
@@ -1648,8 +1750,8 @@ impl Game {
         }
         self.dirty = true;
         for l in 0..3 {
-            if self.open[l] {
-                self.under(By::Loc(l), |g| g.loc_end_turn(l))
+            if self.live(l) {
+                self.under(By::Loc(l), |g| g.loc_end_turn(l, g.turn))
             }
         }
         for &c in self.in_play().iter() {
@@ -1661,9 +1763,11 @@ impl Game {
         }
         for p in [self.priority, 1 - self.priority] {
             for &c in self.hand[p].clone().iter() {
-                if matches!(self.c(c).t, k::GALACTUSFS | k::REDHULK | k::EVOHULK) && !self.c(c).silenced {
+                if matches!(self.c(c).t, k::GALACTUSFS | k::REDHULK | k::EVOHULK | k::BLACKCAT | k::MAKKARI) && !self.c(c).silenced {
                     for _ in 0..1 + self.again[p] {
-                        self.under(By::Card(c), |g| g.end_turn(c)) // grandit aussi en main
+                        if self.hand[p].contains(&c) {
+                            self.under(By::Card(c), |g| g.end_turn(c)) // grandit aussi en main
+                        }
                     }
                 }
             }
@@ -1684,6 +1788,7 @@ impl Game {
                 }
             }
         }
+        self.sweep();
         for p in 0..2 {
             self.played_last_turn[p] = self.played_cards(p).len() as i32;
             self.staged[p].clear()
@@ -1735,6 +1840,7 @@ impl Game {
             return self.start_turn();
         }
         self.resolving = true;
+        (self.mute, self.dirty) = (-9, true); // les lieux reprennent leur effet pour le résultat final
         self.wake();
         for p in [self.priority, 1 - self.priority] {
             for c in self.deck[p].clone() {
@@ -1836,9 +1942,10 @@ impl Game {
             }
         }
         let seen: Vec<u8> = (0..3).filter(|&l| g.open[l]).map(|l| g.locs[l]).collect();
+        let sees = g.sees_locs(p); // Uatu les montre
         let rest = g.sample_locs(DRAFT.iter().copied().filter(|x| !seen.contains(x)).collect());
         for l in 0..3 {
-            if !g.open[l] {
+            if !g.open[l] && !sees {
                 g.locs[l] = rest[l]
             }
         }
@@ -1856,6 +1963,9 @@ impl Game {
                 self.say(format!("Thanos charge un tir ({} sur 6)", self.shots[p].len()))
             }
         }
+    }
+    pub fn sees_locs(&self, p: usize) -> bool {
+        own_cards(p).any(|c| rules(self.c(c).d) & rule::SEE_LOCS != 0)
     }
     pub fn sees_top(&self, p: usize) -> bool {
         self.allies(p).iter().any(|&c| self.c(c).has(rule::SEE_TOP))

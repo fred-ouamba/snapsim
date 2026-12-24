@@ -118,6 +118,9 @@ pub fn view(g: &mut Game) -> String {
             let (tag, all) = crate::cards::SPELLS[x.spell as usize - 1];
             let _ = write!(extra, ",\"sp\":[\"{tag}\",\"{all}\"]");
         }
+        if x.t == crate::cards::k::REDONSLAUGHT && x.trio[0] > 0 {
+            let _ = write!(extra, ",\"tr\":[{},{},{}]", x.trio[0], x.trio[1], x.trio[2]);
+        }
         if x.t == crate::cards::k::ASKANISON {
             let _ = write!(extra, ",\"next\":{}", (1 + x.n).min(6));
         }
@@ -176,8 +179,8 @@ pub fn view(g: &mut Game) -> String {
     }
     for l in 0..3 {
         let m = g.margin(l, 0).signum();
-        let _ = write!(s, "{}{{\"k\":{},\"pw\":[{},{}],\"lead\":{m},\"b\":[", if l > 0 { "," } else { "" },
-            if g.open[l] { g.locs[l] } else { 0 }, g.loc_power(l, 0), g.loc_power(l, 1));
+        let _ = write!(s, "{}{{\"k\":{},\"s\":{},\"pw\":[{},{}],\"lead\":{m},\"b\":[", if l > 0 { "," } else { "" },
+            if g.open[l] { g.locs[l] } else { 0 }, if !g.open[l] && g.sees_locs(0) { g.locs[l] } else { 0 }, g.loc_power(l, 0), g.loc_power(l, 1));
         for p in 0..2 {
             let _ = write!(s, "{}{}", list(std::mem::take(&mut rows[l][p])), if p == 0 { "," } else { "]}" });
         }

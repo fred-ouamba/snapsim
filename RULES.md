@@ -189,6 +189,27 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 - **Mystique** et **Absorbing Man** ne copient ta dernière carte jouée que si elle est encore en jeu : rien si elle a été détruite, bannie (un sort l'est
   toujours) ou si elle est revenue en main ou dans le deck. *(confirmé par un joueur, déc. 2026)* Même chose si elle a été absorbée par une fusion. *(choix)*
 
+- **Angel** : remplace la carte après les effets de sa destruction (Bucky d'abord, elle ensuite s'il reste de la place). Posée, pas jouée. *(choix)*
+- **Leader** : les cartes adverses jouées ce tour, même pas encore révélées. Chaque copie garde la puissance du moment et fait sa Révélation. *(choix)*
+- **Morph** : prend la carte, sa puissance et son coût, sans faire sa Révélation (sauf si Wong répète Morph). *(choix)*
+- **Quake** : seuls les lieux changent de place. Un lieu pas encore révélé se révèle quand même au tour prévu. *(choix)*
+- **Bruce Banner** devient un Hulk neuf : il perd les bonus reçus. *(choix)*
+- **Cull Obsidian** : une carte à 1 posée le même tour, avant lui, suffit. *(choix)*
+- **War Machine** lève les interdits de lieu et de carte (Professor X, Sanctum Sanctorum, Giganto...), pas le nombre de cartes par tour (Electro). *(choix)*
+- **Invisible Woman** : la carte se révèle à la fin de la partie, comme avec Supergiant. *(choix)*
+- **Snowguard Hawk** coupe les lieux ce tour et le suivant ; un lieu révélé pendant ce temps perd son effet d'arrivée. **Snowguard Bear** relance un effet de révélation ou de
+  fin de tour du lieu, quel que soit le tour. *(choix)*
+- **Loki** : les 12 cartes de départ adverses, sans les Infinity Stones. *(choix)*
+- **Black Knight** lit la puissance après la défausse, comme Dracula. *(choix)*
+- **Victoria Hand** : cartes créées arrivées par la main, pas celles posées directement en jeu. *(choix)*
+- **Ajax** et **Valentina** : une perte permanente ou continue compte, même si la carte a aussi des bonus. *(choix)*
+- **Red Onslaught** tire ses 3 textes en arrivant en jeu, parmi tous les Continu jouables. *(choix)*
+- **Superior Iron Man** : double les gains permanents et continus ; les réductions de coût sont doublées une fois, au total. *(choix)*
+- **The Grand Design** compte les cartes créées jouées depuis le début de la partie. *(choix)*
+- **Widow's Kiss** se détruit dès que 4 cartes révélées sont de son côté. *(choix)*
+- **Nocturne** remplace le lieu où elle arrive. **Hercules** ne compte que les cartes révélées. *(choix)*
+- **Zombie Venom** : « la première » = la plus ancienne place de ce lieu. *(choix)*
+
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*

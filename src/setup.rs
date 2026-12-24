@@ -16,8 +16,8 @@ use std::fmt::Write;
 
 type Fields = Vec<(String, String)>;
 /// Champs d'une carte qui passent tels quels de la description au moteur.
-const F: [&str; 27] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
-    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "seq"];
+const F: [&str; 29] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
+    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "seq"];
 /// Zones, dans l'ordre d'écriture.
 const ZONES: [char; 8] = ['h', '0', '1', '2', 'x', 'g', 'b', 'k'];
 /// Un héraut de Galactus First Steps qui n'est plus en jeu.
@@ -28,7 +28,7 @@ const RUNS: u64 = 32;
 fn read(x: &Card) -> [i64; F.len()] {
     [x.perm, x.base, x.cost_mod, x.root, x.times, x.cut, x.silenced as i64, x.created as i64, x.moved as i64, x.used as i64, x.displaced as i64,
         x.mordo as i64, x.chosen as i64, x.n as i64, x.mark as i64, x.quick as i64, x.surged as i64, x.roam as i64, x.cheap as i64, x.less as i64,
-        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.seq as i64]
+        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.seq as i64]
 }
 fn write(x: &mut Card, key: &str, v: i64) {
     let small = v.clamp(-100, 100) as i8;
@@ -61,6 +61,8 @@ fn write(x: &mut Card, key: &str, v: i64) {
         "spot" => x.spot = v.clamp(0, 2) as u8,
         "sp" => x.spell = v.clamp(0, 7) as u8,
         "past" => x.past = v.clamp(0, 254) as u8,
+        "gift" => x.gift = b,
+        "trio" => x.trio = [1, 1000, 1_000_000].map(|k| (v.max(0) / k % 1000).min(DEFS.len() as i64 - 1) as u16),
         "seq" => x.seq = v.clamp(0, 1 << 20) as u32,
         _ => {}
     }
@@ -418,6 +420,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
         g.unspent[p] = small("unsp").max(0);
         g.moved_count[p] = small("moved").max(0);
         g.made_cost[p] = small("made").max(0);
+        g.made_n[p] = small("maden").max(0);
         g.full_turns[p] = small("full").max(0);
         g.thieves[p] = small("thief").max(0) as i32;
         g.viruses[p] = small("virus").max(0);
@@ -442,7 +445,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
     g.destroyed_count = g.own_lost[0] + g.own_lost[1];
     g.destroyed_power = val("dpowx").unwrap_or(0) + g.grave.iter().flatten().map(|&c| g.c(c).perm).sum::<i64>();
     let at = |k: &str| val(k).unwrap_or(-9).clamp(-9, 9) as i32;
-    (g.sandman, g.wave, g.veil, g.moved_turn) = (at("sandman"), at("wave"), at("veil"), at("mt"));
+    (g.sandman, g.wave, g.veil, g.mute, g.moved_turn) = (at("sandman"), at("wave"), at("veil"), at("mute"), at("mt"));
     let spot = |k: &str| val(&format!("{k}l")).map_or((0, 0), |l| (at(&format!("{k}t")), l.clamp(0, 2) as i32));
     (g.cloak, g.loose) = (spot("cloak"), spot("loose"));
     g.cubes = val("cubes").unwrap_or(1).clamp(1, 8);
@@ -767,7 +770,7 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
     put("cubes", g.cubes, 1);
     put("pending", g.pending, 0);
     let t = g.turn as i64;
-    for (k, v) in [("sandman", g.sandman), ("wave", g.wave), ("veil", g.veil)] {
+    for (k, v) in [("sandman", g.sandman), ("wave", g.wave), ("veil", g.veil), ("mute", g.mute)] {
         if v as i64 >= t {
             put(k, v as i64, -9)
         }
@@ -788,7 +791,7 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
         debug_assert!(drop(&g.grave[p]) <= g.grave[p].len() as i64);
         pow -= g.grave[p].iter().map(|&c| g.c(c).perm).sum::<i64>();
         for (k, v) in [("max", g.max_energy[p]), ("next", g.next_energy[p]), ("last", g.played_last_turn[p] as i64), ("unsp", g.unspent[p]), ("moved", g.moved_count[p]),
-            ("made", g.made_cost[p]), ("full", g.full_turns[p]), ("thief", g.thieves[p] as i64), ("virus", g.viruses[p]), ("snap", g.snapped[p] as i64)] {
+            ("made", g.made_cost[p]), ("maden", g.made_n[p]), ("full", g.full_turns[p]), ("thief", g.thieves[p] as i64), ("virus", g.viruses[p]), ("snap", g.snapped[p] as i64)] {
             put(&format!("{k}{p}"), v, 0)
         }
         put(&format!("stones{p}"), g.stones[p] as i64, if g.cards.iter().any(|x| is_stone(x.d)) { -1 } else { 0 });
@@ -1158,7 +1161,7 @@ mod tests {
         let mut v = vec![format!("tour {} énergie {} adversaire {} {} lieux {:?} {:?}", g.turn, g.energy[0], g.hand[1].len(), g.deck[1].len(), g.open, [0, 1, 2].map(|l| if g.open[l] { g.locs[l] } else { 0 }))];
         v.push(format!("{:?}", [0, 1, 2].map(|l| (g.loc_power(l, 0), g.loc_power(l, 1), g.margin(l, 0)))));
         v.push(format!("priorité {} compteurs {:?} {:?} {:?} {} {}", g.priority, g.own_lost, g.discard_count, g.moved_count, g.destroyed_count, g.destroyed_power));
-        v.push(format!("{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?}", g.max_energy, g.made_cost, g.full_turns, g.thieves, g.viruses, g.played_last_turn, g.unspent, g.stones));
+        v.push(format!("{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?}", g.max_energy, g.made_cost, (g.full_turns, g.made_n), g.thieves, g.viruses, g.played_last_turn, g.unspent, g.stones));
         v.push(format!("{:?}", g.next_fx.iter().map(|f| f.iter().map(|&(t, x)| (t, if t == k::NICOMINORU { x % 8 } else { x })).collect::<Vec<_>>()).collect::<Vec<_>>()));
         v.push(format!("{:?}", g.legal(0, false).iter().enumerate().filter(|x| *x.1).map(|x| x.0).collect::<Vec<_>>()));
         let mut one = |g: &mut Game, c: Id, tag: &str| {
