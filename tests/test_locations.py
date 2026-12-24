@@ -64,6 +64,9 @@ def test_hidden_cards(g):
 
 def test_deep_space_and_hospice(g):
     a = put(g, "antman"); g.set_location(0, "deep_space"); assert a.silenced and play(g, ("medusa", 0, 0)).silenced
+    m = put(g, "vulture"); g.move(m, 1); assert not m.silenced and m.perm == P("vulture") + 4; g.move(m, 0); assert m.silenced and m.perm == P("vulture") + 4     # coupée seulement là-bas
+    d = put(g, "deadpool"); g.destroy([d]); assert d in g.grave[0] and not g.hand[0]; g.board[1][0].clear()
+    e = put(g, "antman", 0, 2); e.silenced = True; g.board[0] = [[a], []]; g.set_location(0, "ruins"); assert not a.silenced and e.silenced                      # le lieu change : elle revient
     at(g, "hospice", 1); c = put(g, "wasp", 0, 1); g.buff(c, 3); assert c.perm == P("wasp") + 6; g.buff(c, -1); assert c.perm == P("wasp") + 4
 
 def test_continuous(g):
@@ -139,3 +142,11 @@ def test_tokens(g):
 
 def test_fractured_frontier(g):
     a, b = hand(g, 0, "thing", "hulk"); g.deck[0] = []; at(g, "fractured_frontier", 0, g.turn + 1); g.start_turn(); assert (g.cost(a), g.cost(b)) == (4, CARDS["hulk"].cost - 2); g.turn += 1; assert g.cost(b) == CARDS["hulk"].cost
+
+def test_new_card_reveals(g):
+    """Black Vortex et Quantum Tunnel : la carte qui arrive fait sa Révélation (confirmé par un joueur)."""
+    n = 0
+    for _ in range(300):
+        g.hand, g.board[0], g.next_fx = [[], []], [[], []], [[], []]; at(g, "black_vortex"); f = g.fuel; c = play(g, ("wasp", 0, 0)); n += c.t.on_reveal is not None and g.fuel < 300
+    assert n > 30
+    g.board[0], g.deck[0] = [[], []], [g.new_card("medusa", 0)]; at(g, "ruins"); at(g, "quantum_tunnel", 1); play(g, ("wasp", 0, 1)); assert g.board[1][0][-1].perm == P("medusa") + 3

@@ -338,10 +338,6 @@ def _swap_copies(key):
                 g.to_hand(g.copy_card(v[p], p))
     return f
 
-def _deep(g, l):
-    for c in _here(g, l):
-        g.numb(l, c)
-
 def _mansion(g, l, p):
     g.spawn("rock", p, l)
     g.create_in_hand("vibranium", p)
@@ -457,6 +453,10 @@ def _mosh(g, l):
     for c in [c for p in (0, 1) for c in g.board[l][p][:2] if c.revealed]:
         g.buff(c, 1)
 
+def _vortex(g, l, c):
+    g.transform(c, g.rng.choice(_people(lambda d: d.cost == 6)))
+    g.trigger_reveal(c)
+
 def _otto(g, l, c):
     o = 1 - c.owner
     if g.hand[o] and g.can_add(l, o):
@@ -481,6 +481,7 @@ def _tunnel(g, l, c):
         c.loc, c.revealed = -1, False
         d.insert(g.rng.randint(0, len(d)), c)
         g.place(x, l)
+        g.trigger_reveal(x)
 
 def _reed(g, l):
     for p in (0, 1):
@@ -746,7 +747,7 @@ _LIST = [
     L("aunt_mays", "Aunt May's", "Ta prochaine carte jouée ici : +3, puis elle se déplace", after_play=_first(lambda g, l, c: (g.buff(c, 3), g.move_random(c)))),
     L("avengers_compound", "Avengers Compound", "Tour 5 : toutes les cartes doivent être jouées ici"),
     L("black_vortex", "Black Vortex", "Ta prochaine carte jouée ici devient une carte à 6 au hasard",
-      after_play=_first(lambda g, l, c: g.transform(c, g.rng.choice(_people(lambda d: d.cost == 6))))),
+      after_play=_first(_vortex)),
     L("boardwalk", "Boardwalk", "Chaque tour, +1 aux cartes les plus faibles ici", end_turn=_boardwalk),
     L("brooklyn_bridge", "Brooklyn Bridge", "On ne peut pas jouer ici 2 tours de suite", can_play=lambda g, l, c: not g.loc_used[l][c.owner] or g.loc_used[l][c.owner] != g.turn - 1),
     L("camelot", "Camelot", "Fin du tour 5 : toutes les cartes ici passent à 5 de puissance", end_turn=_at(5, _power5)),
@@ -763,7 +764,7 @@ _LIST = [
     L("crown_city", "Crown City", "Mener ici donne +4 aux lieux voisins", ongoing_late=_crown),
     L("daily_bugle", "Daily Bugle", "Chacun copie une carte de la main adverse", on_open=_swap_copies(lambda g, h: g.rng.choice(h) if h else None)),
     L("dark_dimension", "Dark Dimension", "Les cartes jouées ici se révèlent à la fin de la partie"),
-    L("deep_space", "Deep Space", "Les cartes ici n'ont plus de capacité", on_open=_deep),
+    L("deep_space", "Deep Space", "Les capacités des cartes sont coupées tant qu'elles sont ici"),
     L("destroyed_mansion", "Destroyed Mansion", "Un Rock ici, et un Vibranium dans ta main", on_open=_both(_mansion)),
     L("district_x", "District X", "Les deux decks sont remplacés par 10 cartes au hasard", on_open=_district),
     L("ebonshire", "Ebonshire", "Chacun pioche la carte du dessous de son deck", on_open=_both(lambda g, l, p: g.deck[p] and g.draw_at(p, 0))),

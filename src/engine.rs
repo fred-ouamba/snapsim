@@ -88,6 +88,8 @@ pub struct Card {
     /// Créée dans une main (Victoria Hand). Red Onslaught : ses 3 textes, tirés quand il arrive en jeu.
     pub gift: bool,
     pub trio: [u16; 3],
+    /// Capacité coupée par Deep Space, tant qu'elle y reste.
+    pub numbed: bool,
     /// Tour où elle ne peut pas être jouée (Toxie Doxie).
     pub ban: i8,
 }
@@ -98,7 +100,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], ban: 0,
+            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], numbed: false, ban: 0,
         }
     }
     #[inline]
@@ -358,10 +360,31 @@ impl Game {
     pub fn cap(&self, l: usize) -> usize {
         if self.at(l, loc::SPACE_THRONE) { 1 } else { SLOTS }
     }
-    /// Deep Space : la carte perd sa capacité.
+    /// Deep Space : la capacité est coupée tant que la carte est là.
     pub fn numb(&mut self, l: usize, c: Id) {
-        if self.at(l, loc::DEEP_SPACE) {
-            (self.m(c).silenced, self.dirty) = (true, true)
+        if self.at(l, loc::DEEP_SPACE) && !self.c(c).silenced {
+            (self.m(c).silenced, self.m(c).numbed, self.dirty) = (true, true, true)
+        }
+    }
+    fn wake_text(&mut self, c: Id) {
+        if self.c(c).numbed {
+            (self.m(c).silenced, self.m(c).numbed, self.dirty) = (false, false, true)
+        }
+    }
+    /// Après un changement de lieu ou de texte.
+    pub fn numb_all(&mut self) {
+        for l in 0..3 {
+            let here = self.at(l, loc::DEEP_SPACE);
+            for p in 0..2 {
+                for i in 0..self.board[l][p].len() {
+                    let c = self.board[l][p][i];
+                    if here && self.c(c).revealed {
+                        self.numb(l, c)
+                    } else if !here {
+                        self.wake_text(c)
+                    }
+                }
+            }
         }
     }
 
@@ -387,7 +410,9 @@ impl Game {
     pub fn copy_card(&mut self, c: Id, owner: usize) -> Id {
         let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, evil: 0, gift: false, ..*self.c(c) };
         self.cards.push(x);
-        (self.cards.len() - 1) as Id
+        let y = (self.cards.len() - 1) as Id;
+        self.wake_text(y);
+        y
     }
 
     /// Zombie Galacti choisit 6 autres cartes de son deck au début de la partie.
@@ -722,6 +747,7 @@ impl Game {
     pub fn remove(&mut self, c: Id) {
         let (l, p) = (self.c(c).l(), self.c(c).p());
         self.board[l][p].remove_val(c);
+        self.wake_text(c);
         (self.m(c).add, self.m(c).neg) = (0, 0);
         self.dirty = true;
     }
@@ -1187,9 +1213,12 @@ impl Game {
         }
         let (cost, power) = (DEFS[d as usize].cost, DEFS[d as usize].power);
         let x = self.m(c);
-        (x.d, x.t, x.base, x.cost_mod, x.silenced) = (d, d, cost, 0, false);
+        (x.d, x.t, x.base, x.cost_mod, x.silenced, x.numbed) = (d, d, cost, 0, false, false);
         x.set_power(power, true);
-        self.dirty = true
+        self.dirty = true;
+        if self.c(c).revealed && self.on_board(c) {
+            self.numb(self.c(c).l(), c)
+        }
     }
 
     /// Destruction simultanée, puis déclencheurs dans l'ordre. Renvoie les cartes détruites.
@@ -1204,9 +1233,13 @@ impl Game {
                 hit.push(c)
             }
         }
+        let mut dull = List::<24>::default();
         for (i, &c) in hit.iter().enumerate() {
             if self.trace.is_some() {
                 self.say(format!("{} est détruit{}", self.name(c), self.cause(c)))
+            }
+            if self.c(c).silenced {
+                dull.push(c) // sans capacité au moment d'être détruite (Deep Space)
             }
             self.remove(c);
             self.own_lost[self.c(c).p()] += 1;
@@ -1214,11 +1247,11 @@ impl Game {
             self.destroyed_power = (self.destroyed_power + pw[i]).clamp(-CAP, CAP);
         }
         for &c in hit.iter() {
-            if self.c(c).revealed && !self.c(c).silenced {
+            if self.c(c).revealed && !self.c(c).silenced && !dull.contains(&c) {
                 self.under(By::Card(c), |g| g.on_destroy(c))
             }
             let x = *self.c(c);
-            if DEFS[x.t as usize].on_reveal && x.revealed && !x.silenced {
+            if DEFS[x.t as usize].on_reveal && x.revealed && !x.silenced && !dull.contains(&c) {
                 for &o in self.allies(x.p()).iter() {
                     if o != c && self.c(o).t == k::FIREHAIR && !self.c(o).silenced {
                         self.echo(o, x)
@@ -1385,6 +1418,9 @@ impl Game {
             self.remove(c);
             self.m(c).owner = o as u8;
             self.board[l][o].push(c);
+            if self.c(c).revealed {
+                self.numb(l, c)
+            }
             if self.trace.is_some() {
                 self.say(format!("{} change de camp", self.name(c)))
             }
@@ -1398,6 +1434,7 @@ impl Game {
         if self.trace.is_some() {
             self.say(format!("Lieu révélé : @{key}@"))
         }
+        self.numb_all();
         if self.live(l) {
             self.under(By::Loc(l), |g| g.loc_open(l))
         }
@@ -1485,6 +1522,7 @@ impl Game {
             Some(p) => p,
             None => self.rng.below(2),
         };
+        self.numb_all();
         for l in 0..3 {
             if self.live(l) {
                 self.under(By::Loc(l), |g| g.loc_start_turn(l))
@@ -1564,6 +1602,7 @@ impl Game {
                 }
             }
         }
+        self.numb_all();
         self.fill()
     }
     pub fn revealed_all(&self, l: usize, p: usize) -> Vec<Id> {
@@ -2018,7 +2057,8 @@ impl Game {
             return self.start_turn();
         }
         self.resolving = true;
-        (self.mute, self.dirty) = (-9, true); // les lieux reprennent leur effet pour le résultat final
+        (self.mute, self.dirty) = (-9, true);
+        self.numb_all(); // les lieux reprennent leur effet pour le résultat final
         self.wake(true);
         for p in [self.priority, 1 - self.priority] {
             for c in self.deck[p].clone() {

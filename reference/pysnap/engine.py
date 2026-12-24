@@ -18,11 +18,12 @@ class Card:
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
                  "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen", "cut",
                  "roam", "cheap", "less", "evil", "stole", "due", "spot", "root", "times",
-                 "spell", "past", "gift", "trio", "ban")
+                 "spell", "past", "gift", "trio", "ban", "numbed")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
         self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
+        self.numbed = False                                         # capacité coupée par Deep Space, tant qu'elle y reste
         self.ban = 0                                                # tour où elle ne peut pas être jouée (Toxie Doxie)
         self.gift, self.trio = False, ()                            # créée dans une main (Victoria Hand) ; textes de Red Onslaught
         self.spell = self.past = 0                                  # Nico Minoru : sort du moment (1 à 7, 0 = pas encore tiré), sorts déjà passés
@@ -167,6 +168,8 @@ class Game:
         """Copie avec sa puissance et son coût actuels."""
         self._uid += 1
         x = c.copy()
+        if x.numbed:
+            x.silenced = x.numbed = False
         x.uid, x.owner, x.created = self._uid, owner, True
         x.loc, x.revealed, x.displaced, x.quick, x.surged, x.evil, x.gift = -1, False, False, -9, False, 0, False
         return x
@@ -202,9 +205,23 @@ class Game:
         return 1 if self.at(l, "space_throne") else SLOTS
 
     def numb(self, l, c):
-        """Deep Space : la carte perd sa capacité."""
-        if self.at(l, "deep_space"):
-            c.silenced, self.dirty = True, True
+        """Deep Space : la capacité est coupée tant que la carte est là."""
+        if self.at(l, "deep_space") and not c.silenced:
+            c.silenced = c.numbed = self.dirty = True
+
+    def wake_text(self, c):
+        if c.numbed:
+            c.silenced, c.numbed, self.dirty = False, False, True
+
+    def numb_all(self):
+        """Après un changement de lieu ou de texte."""
+        for l in range(3):
+            for p in (0, 1):
+                for c in self.revealed(l, p):
+                    if self.at(l, "deep_space"):
+                        self.numb(l, c)
+                    else:
+                        self.wake_text(c)
 
     def choose(self, p):
         """Zombie Galacti choisit 6 autres cartes de son deck au début de la partie."""
@@ -408,6 +425,7 @@ class Game:
 
     def remove(self, c):
         self.board[c.loc][c.owner].remove(c)
+        self.wake_text(c)
         self.dirty = True
 
     # ================= requêtes =================
@@ -688,26 +706,30 @@ class Game:
     def transform(self, c, key):
         c.d = c.t = CARDS[key]
         self.set_power(c, c.d.power, True)
-        c.base, c.cost_mod, c.silenced = c.d.cost, 0, False
+        c.base, c.cost_mod, c.silenced, c.numbed = c.d.cost, 0, False, False
+        if c.revealed and self.on_board(c):
+            self.numb(c.loc, c)
         self.dirty = True
 
     def destroy(self, targets):
         """Destruction simultanée, puis déclencheurs dans l'ordre. Renvoie les cartes détruites."""
-        hit, was = [], []
+        hit, was, dull = [], [], set()                  # dull : sans capacité au moment d'être détruites
         for c in targets:
             if (self.on_board(c) and not c.has("indestructible") and not self.guarded(c)
                     and not self.has_rule(c.loc, "protect_here") and not self.has_rule(c.loc, "lock_here")):
                 hit.append((c, self.power(c)))
         for c, pw in hit:
             was.append((c, c.loc, c.owner))
+            if c.silenced:
+                dull.add(c.uid)
             self.remove(c)
             self.own_lost[c.owner] += 1
             self.destroyed_count += 1
             self.destroyed_power = max(-CAP, min(CAP, self.destroyed_power + pw))
         for c, _ in hit:
-            if c.t.on_destroy and c.revealed and not c.silenced:
+            if c.t.on_destroy and c.revealed and not c.silenced and c.uid not in dull:
                 c.t.on_destroy(self, c)
-            if c.t.on_reveal and c.revealed and not c.silenced:
+            if c.t.on_reveal and c.revealed and not c.silenced and c.uid not in dull:
                 for o in self.allies(c.owner):
                     if o is not c and o.t.key == "firehair" and not o.silenced:
                         self.echo(o, c)
@@ -802,6 +824,8 @@ class Game:
         self.remove(c)
         c.owner = o
         self.board[c.loc][o].append(c)
+        if c.revealed:
+            self.numb(c.loc, c)
         return True
 
     def destroy_locations(self, ls):
@@ -818,6 +842,7 @@ class Game:
     def set_location(self, l, key):
         self.locs[l], self.open[l], self.loc_mark[l], self.loc_used[l] = LOCATIONS[key], True, self.turn, [0, 0]
         self.dirty = True
+        self.numb_all()
         if self.locs[l].on_open and self.live(l):
             self.locs[l].on_open(self, l)
 
@@ -867,6 +892,7 @@ class Game:
         # La priorité est fixée avant la révélation du lieu et la pioche, et ne bouge plus du tour.
         ld = self.leader()
         self.priority = self.rng.randrange(2) if ld is None else ld
+        self.numb_all()
         for l in range(3):
             if self.live(l) and self.locs[l].start_turn:
                 self.locs[l].start_turn(self, l)
@@ -934,6 +960,7 @@ class Game:
                     k = [c for c in r if c.t.key == "widowskiss" and not c.silenced]
                     if k:
                         self.destroy(k)
+        self.numb_all()
         self.fill()
 
     def fill(self):
@@ -1244,7 +1271,8 @@ class Game:
             self.start_turn()
             return
         self.resolving = True
-        self.flags["mute"], self.dirty = -9, True       # les lieux reprennent leur effet pour le résultat final
+        self.flags["mute"], self.dirty = -9, True
+        self.numb_all()                                 # les lieux reprennent leur effet pour le résultat final
         self.wake()
         for p in (self.priority, 1 - self.priority):
             for c in [x for x in self.deck[p] if x.t.key == "mbaku" and not x.silenced]:

@@ -16,8 +16,8 @@ use std::fmt::Write;
 
 type Fields = Vec<(String, String)>;
 /// Champs d'une carte qui passent tels quels de la description au moteur.
-const F: [&str; 30] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
-    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "ban", "seq"];
+const F: [&str; 31] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
+    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "ban", "nb", "seq"];
 /// Zones, dans l'ordre d'écriture.
 const ZONES: [char; 8] = ['h', '0', '1', '2', 'x', 'g', 'b', 'k'];
 /// Un héraut de Galactus First Steps qui n'est plus en jeu.
@@ -30,7 +30,7 @@ const RUNS: u64 = 32;
 fn read(x: &Card) -> [i64; F.len()] {
     [x.perm, x.base, x.cost_mod, x.root, x.times, x.cut, x.silenced as i64, x.created as i64, x.moved as i64, x.used as i64, x.displaced as i64,
         x.mordo as i64, x.chosen as i64, x.n as i64, x.mark as i64, x.quick as i64, x.surged as i64, x.roam as i64, x.cheap as i64, x.less as i64,
-        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.ban as i64, x.seq as i64]
+        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.ban as i64, x.numbed as i64, x.seq as i64]
 }
 fn write(x: &mut Card, key: &str, v: i64) {
     let small = v.clamp(-100, 100) as i8;
@@ -64,6 +64,7 @@ fn write(x: &mut Card, key: &str, v: i64) {
         "sp" => x.spell = v.clamp(0, 7) as u8,
         "past" => x.past = v.clamp(0, 254) as u8,
         "gift" => x.gift = b,
+        "nb" => x.numbed = b,
         "trio" => x.trio = [1, 1000, 1_000_000].map(|k| (v.max(0) / k % 1000).min(DEFS.len() as i64 - 1) as u16),
         "ban" => x.ban = small,
         "seq" => x.seq = v.clamp(0, 1 << 20) as u32,
@@ -543,6 +544,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
         }
     }
 
+    g.numb_all(); // Deep Space
     // ---- lieux qui agissent ce tour, ou une seule fois
     for l in 0..3 {
         let new = g.open[l] && g.loc_mark[l] == g.turn;
@@ -662,7 +664,7 @@ fn show(b: &mut Built, doubt: &[usize]) -> String {
             if let Some((n, of)) = g.progress(c).filter(|_| x.loc >= 0) {
                 v.push(format!("\"_ob\":[{},{of}]", n.min(of)))
             }
-            for (k, on) in [("_ev", x.evil > 0 && x.p() == 0), ("_ch", x.chosen)] {
+            for (k, on) in [("_ev", x.evil > 0 && x.p() == 0), ("_ch", x.chosen), ("_nb", x.numbed)] {
                 if on {
                     v.push(format!("\"{k}\":1"))
                 }
@@ -798,6 +800,8 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
             let skip = match F[i] {
                 "seq" => true,
                 "n" => x.t == k::GALACTUSFS,
+                "nb" => true, // recalculé d'après les lieux
+                "sil" => x.numbed,
                 "evil" => s == 1, // l'autre joueur ne le voit pas, ni quand elle a été piochée
                 "quick" => s == 1 || x.quick < g.turn,
                 "sp" | "past" => z == 'k' || (s == 1 && z == 'h'),

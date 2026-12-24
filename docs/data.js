@@ -5161,7 +5161,7 @@ window.DATA={
 ],
 [
 "Deep Space",
-"Les cartes ici n'ont plus de capacité",
+"Les capacités des cartes sont coupées tant qu'elles sont ici",
 "deep_space"
 ],
 [

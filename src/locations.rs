@@ -257,11 +257,6 @@ impl Game {
                     }
                 }
             }
-            DEEP_SPACE => {
-                for &c in self.here(l).iter() {
-                    self.numb(l, c)
-                }
-            }
             LAMENTIS => {
                 for p in 0..2 {
                     for _ in 0..3 {
@@ -662,7 +657,8 @@ impl Game {
             }
             BLACK_VORTEX => {
                 let d = self.rng.choice(&people_pool(|d| DEFS[d as usize].cost == 6));
-                self.transform(c, d)
+                self.transform(c, d);
+                self.trigger_reveal(c)
             }
             CASTLE_ZEMO => {
                 self.switch_side(c);
@@ -711,6 +707,7 @@ impl Game {
                     let i = self.rng.below(self.deck[p].len() + 1);
                     self.deck[p].insert(i, c);
                     self.place(t, l);
+                    self.trigger_reveal(t)
                 }
             }
             SINISTER_LONDON => {

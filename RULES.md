@@ -255,11 +255,13 @@ de lieux, marvelsnapzone.com)* Scarlet Witch et les autres remplacements tirent 
 
 Ce qui suit est *(choix)*, à vérifier en jeu :
 - « Ta prochaine carte jouée ici » (Black Vortex, Vormir, Castle Zemo, Aunt May's, Crimson Citadel, Krakoa, Otto's Lab) : une fois par joueur, après la
-  Révélation. Black Vortex et Tarnax IV ne déclenchent pas la Révélation de la nouvelle carte.
+  Révélation. La nouvelle carte de Black Vortex fait sa
+  Révélation *(confirmé par un joueur)* ; celle de Tarnax IV non.
 - « Le premier à remplir » (Raft, White Hot Room, Sacred Timeline, The Abbey) : vérifié après chaque carte révélée ; à égalité, le joueur prioritaire.
 - « Après ce tour », « ce tour » : le tour où le lieu est arrivé (Sakaar, Astral Plane, Hotel Inferno, Pet Mansion, Parker Industries, Fractured Frontier).
-- Fractured Frontier : la carte la plus à droite après la pioche, fixée pour le tour.
-- Deep Space : la carte perd sa capacité pour de bon, même si elle repart. Hospice double seulement les changements permanents.
+- Fractured Frontier : la carte la plus à droite après la pioche, fixée pour le tour. *(confirmé par un joueur)*
+- Deep Space : la capacité n'est coupée que tant que la carte est là. *(confirmé par un joueur)* Une carte détruite là n'a pas d'effet de destruction.
+- Hospice double seulement les changements permanents.
 - Dark Dimension : les cartes jouées restent cachées jusqu'à la fin. Lemuria : elles se révèlent au tour suivant, avant les autres.
 - Ego pose des cartes au hasard tant qu'il en reste une jouable. Il ne déplace ni n'active rien. Snapper et fuir restent possibles.
 - Cancun ne compte ni comme lieu gagné, ni dans la puissance totale.
@@ -267,7 +269,8 @@ Ce qui suit est *(choix)*, à vérifier en jeu :
 - Sandcastle passe avant Limbo. Mirror Dimension et World Forge déclenchent l'effet d'arrivée du nouveau lieu.
 - Klyntar et Our Lady of Saints : le Symbiote a la somme des puissances, sans les textes.
 - Essex's Lab partage en parts égales, le reste aux premières places. Stark Industries aussi, le reste au hasard.
-- Quantum Tunnel : la carte qui arrive ne fait pas sa Révélation. Starlight Citadel fait tourner les 3 lieux d'un ou deux crans.
+- Quantum Tunnel : la carte qui arrive fait sa Révélation. *(confirmé par un joueur)*
+- Starlight Citadel fait tourner les 3 lieux d'un ou deux crans.
 
 ## Sources
 - https://marvelsnap.com/new-season-fractured-frontier/ (officiel, Quickdraw)

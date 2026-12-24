@@ -120,7 +120,7 @@ function likely(){
 /* ---- dessin ---- */
 function face(c,i,live){
   if(c.hid)return `<button class="c back" data-do="card:${i}" aria-label="Carte cachée de l'adversaire"></button>`;
-  const k=cardOf(c),[n,t,cost,pw]=CARDS[k],cls=['c'];if(n.length>18)cls.push('long');if(c.sil)cls.push('hush');if(c.db)cls.push('db');if(c._wait||c.zz)cls.push('wait');
+  const k=cardOf(c),[n,t,cost,pw]=CARDS[k],cls=['c'];if(n.length>18)cls.push('long');if(c.sil||c._nb)cls.push('hush');if(c.db)cls.push('db');if(c._wait||c.zz)cls.push('wait');
   if(lift===i)cls.push('sel');
   const step=advice?.plans[show]?.moves.map((m,j)=>[m,j]).filter(([m])=>m.i===i)||[];
   if(step.length)cls.push('aim');
