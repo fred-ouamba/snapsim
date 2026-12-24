@@ -2607,6 +2607,195 @@ window.DATA={
 "evohulk",
 1,
 "fin_de_tour puissance_soi jeton"
+],
+[
+"Thanos",
+"Début de partie : mélange les 6 Infinity Stones dans ton deck",
+6,
+12,
+"thanos",
+0,
+"ajoute_main aime_les_cartes_a_1 grosse_carte_nue"
+],
+[
+"Blob",
+"Révélation : absorbe des cartes de ton deck jusqu'à gagner 13 ou plus",
+6,
+0,
+"blob",
+0,
+"quand_revelee puissance_soi fusionne retire_du_deck"
+],
+[
+"Clea",
+"Quand elle gagne de la puissance pour de bon, en main ou en jeu : ajoute Flames of the Faltine à ta main",
+1,
+3,
+"clea",
+0,
+"quand_renforcee ajoute_main affaiblit_adverse"
+],
+[
+"Askani'son",
+"Activation : crée une carte à 1 sur un autre lieu. Son coût monte de 1 chaque fois que tu gagnes ici au début d'un tour",
+2,
+3,
+"askanison",
+0,
+"quand_activee ajoute_plateau debut_de_tour"
+],
+[
+"Copycat",
+"Quand tu la pioches : copie le texte de la dernière carte du deck adverse",
+3,
+5,
+"copycat",
+0,
+"copie_texte depend_du_deck_adverse"
+],
+[
+"Firehair",
+"Quand une de tes cartes est détruite : utilise sa Révélation",
+2,
+4,
+"firehair",
+0,
+"profite_des_destructions repete_effets aime_les_revelations"
+],
+[
+"Kahhori",
+"Révélation : chaque carte de ta main donne +1 à une autre de tes cartes en jeu",
+4,
+7,
+"kahhori",
+0,
+"quand_revelee puissance_allies depend_de_sa_main"
+],
+[
+"Kingpin",
+"Quand une carte adverse se déplace ici : -2 à cette carte",
+1,
+3,
+"kingpin",
+0,
+"quand_autre_deplacee affaiblit_adverse"
+],
+[
+"Havok",
+"Fin de tour : tu perds 1 énergie max et il gagne +3",
+2,
+1,
+"havok",
+0,
+"fin_de_tour puissance_soi malus_pour_soi"
+],
+[
+"Thena",
+"Fin de tour : +3 si tu as joué exactement 2 cartes",
+2,
+0,
+"thena",
+0,
+"fin_de_tour puissance_soi aime_jouer_beaucoup"
+],
+[
+"Isca the Unbeaten",
+"Fin de tour : si tu perds ce lieu, double sa puissance",
+4,
+2,
+"isca",
+0,
+"fin_de_tour puissance_soi"
+],
+[
+"Yelena Belova Doomsday",
+"Fin de tour : si tu as joué exactement 2 cartes, +1 à ces cartes",
+2,
+3,
+"yelena",
+0,
+"fin_de_tour puissance_allies aime_jouer_beaucoup"
+],
+[
+"Hydra Bob",
+"Fin de tour : se déplace si un joueur a snappé ce tour",
+1,
+4,
+"hydrabob",
+0,
+"fin_de_tour se_deplace"
+],
+[
+"Fantasticar",
+"Activation : +2 à tes cartes Fin de tour",
+4,
+5,
+"fantasticar",
+0,
+"quand_activee puissance_allies"
+],
+[
+"Space Stone",
+"Révélation : pioche Thanos. Continu : rien ne t'empêche de jouer Thanos",
+1,
+3,
+"spacestone",
+1,
+"quand_revelee en_continu pioche jeton"
+],
+[
+"Mind Stone",
+"Révélation : pioche 2 Stones de ton deck",
+1,
+1,
+"mindstone",
+1,
+"quand_revelee pioche jeton"
+],
+[
+"Reality Stone",
+"Révélation : remplace ce lieu par un autre",
+1,
+2,
+"realitystone",
+1,
+"quand_revelee change_de_lieu jeton"
+],
+[
+"Power Stone",
+"Continu : si tu as joué les 6 Stones, Thanos a +10",
+1,
+3,
+"powerstone",
+1,
+"en_continu puissance_allies jeton"
+],
+[
+"Time Stone",
+"Révélation : pioche une carte, Thanos coûte 1 de moins",
+1,
+1,
+"timestone",
+1,
+"quand_revelee pioche reduit_ses_couts jeton"
+],
+[
+"Soul Stone",
+"Révélation : pioche une carte. Continu : Thanos ne peut être ni défaussé ni détruit",
+1,
+2,
+"soulstone",
+1,
+"quand_revelee en_continu pioche protege jeton"
+],
+[
+"Flames of the Faltine",
+"Révélation : -3 à une carte adverse ici",
+1,
+0,
+"flamesfaltine",
+1,
+"quand_revelee affaiblit_adverse sort jeton"
 ]
 ],
 "LOCS": [
@@ -3357,6 +3546,90 @@ window.DATA={
 "sandman",
 "doctordoom",
 "galactusfs"
+],
+"endturn": [
+"adamwarlock",
+"fantasticar",
+"havok",
+"hydrabob",
+"iwfs",
+"isca",
+"jocasta",
+"prodigy",
+"sunspot",
+"thena",
+"venus",
+"yelena"
+],
+"kingpin": [
+"aero",
+"batroc",
+"juggernaut",
+"kingpin",
+"kraven",
+"magneto",
+"miles",
+"polaris",
+"samwilson",
+"scream",
+"spiderman",
+"stegron"
+],
+"thanos": [
+"armor",
+"bishop",
+"bluemarvel",
+"dazzler",
+"devildino",
+"gamora",
+"nakia",
+"okoye",
+"thanos",
+"wolfsbane",
+"quinjet",
+"lancelot"
+],
+"clea": [
+"angela",
+"bishop",
+"clea",
+"cosmo",
+"elsa",
+"jeff",
+"marvelboy",
+"nebula",
+"nightcrawler",
+"shangchi",
+"venus",
+"askanison"
+],
+"firehair": [
+"baronzemo",
+"cable",
+"carnage",
+"death",
+"firehair",
+"killmonger",
+"deathstrike",
+"shangchi",
+"yondu",
+"venom",
+"deathlok",
+"x23"
+],
+"copycat": [
+"copycat",
+"cosmo",
+"crystal",
+"iceman",
+"jeff",
+"juggernaut",
+"mastermold",
+"ronan",
+"scarletwitch",
+"shadowking",
+"kahhori",
+"blob"
 ]
 },
 "TRAINED": [

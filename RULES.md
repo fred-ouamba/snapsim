@@ -116,6 +116,20 @@ Textes : jetpunk.com, snap.fan, untapped.gg, marvelsnapzone.com, 23 déc. 2026. 
 - **Elsa** : la carte qui remplit est celle posée à la 4e place. **Howard** : l'IA qui l'a en jeu connaît aussi la carte du dessus.
 - **Spider-Ham** retire la capacité, comme le ferait une Enchantress, sur une carte au hasard qui n'est pas un sort.
 
+## Thanos, Blob, Clea, fins de tour
+Textes : jetpunk.com, untapped.gg, snap.fan, marvelsnapzone.com, 24 déc. 2026. Choix quand le texte ne tranche pas :
+- **Thanos** : le deck a 18 cartes. Les Stones comptent comme créées (Quinjet les réduit). Power Stone demande d'avoir joué les 6 dans la partie et d'être
+  encore en jeu ; Onslaught double son bonus. Space Stone passe outre les lieux fermés, pas un lieu plein.
+- **Blob** prend les cartes du dessus du deck, à leur puissance actuelle, et s'arrête à 13 ou plus. C'est un seul gain (Venus : +1). Les cartes absorbées
+  ne sont ni détruites ni défaussées, et les deux joueurs les voient.
+- **Clea** ajoute un sort par gain, pas par point gagné. Les bonus Continu ne comptent pas.
+- **Askani'son** compte les débuts de tour gagnés, avec un maximum de 6. La carte créée ne joue pas sa Révélation.
+- **Copycat** prend le texte actif de la carte du dessous (Wasp évoluée, par exemple). Son propriétaire voit le texte, l'autre joueur non.
+- **Firehair** : Cosmo bloque, Wong ne répète pas. Si la Révélation détruit d'autres cartes, elle ne s'enchaîne pas.
+- **Kahhori** tire une carte au hasard pour chaque carte en main, donc la même peut gagner plusieurs fois.
+- **Havok** : l'énergie ne descend pas sous 0. **Isca** double sa puissance permanente. **Hydra Bob** ne bouge que le tour d'un snap.
+- **Yelena** se compte elle-même le tour où elle est jouée. **Fantasticar** renforce aussi Galactus First Steps en jeu.
+
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*

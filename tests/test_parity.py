@@ -99,7 +99,8 @@ def test_recent_cards():
             "nimrod fastball adamantium wingbeat echo mffs zombiegalacti corvusglaive khonshu phastos mastermold darkhawk ronan nebula samwilson stegron spidermanbnd superior fncarnage nicholasscratch merlin sebastianshaw scorn proximamidnight scream terrax blackwidow prowler batroc hydrastomper sage gwenpool galacta galactus spiderman redguardian baronzemo redhulk moonstone werewolf sasquatch ozymandias vision jeff nightcrawler korg quinjet ravonna cerebro mrfantastic antman moongirl titania onslaught zero sera hela modok "
             "bullseye miek prodigy jocasta ladybullseye hellcowff lunasnow scorpionbnd scorpion hazmat blade swarm "
             "highevo wasp mistyknight shocker cyclops thing abomination hulk dazzler legion lancelot tribunal superskrull howard elsa stardust "
-            "thanosff marvelboy venus spiderham gambitshang htfs iwfs ssfs thingfs sunspot").split()
+            "thanosff marvelboy venus spiderham gambitshang htfs iwfs ssfs thingfs sunspot "
+            "thanos blob clea askanison copycat firehair kahhori kingpin havok thena isca yelena hydrabob fantasticar").split()
     pool = list(dict.fromkeys(pool))
     rng = Rng(6)
     for s in range(N * 2):

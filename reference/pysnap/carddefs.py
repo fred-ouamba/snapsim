@@ -24,7 +24,8 @@ class CardDef:
     def __init__(self, idx, key, name, cost, power, text, token, **_):
         self.idx, self.key, self.name = idx, key, name
         self.cost, self.power, self.text, self.token = cost, power, text, token
-        self.is_ongoing = text.startswith("Continu")
+        self.is_ongoing = text.startswith("Continu") or ". Continu :" in text
+        self.is_end_turn = text.startswith("Fin de tour") or key == "galactusfs"
         self.has_ability = text not in ("", "jeton")
         self.rules = frozenset()
         for h in HOOKS:
@@ -64,7 +65,9 @@ RULES = {
     "psylockeff": {"quickdraw"}, "janefosterff": {"quickdraw"}, "redwolfff": {"quickdraw"},
     "moonstone": {"borrow_ongoing"}, "sebastianshaw": {"empowered"}, "widowsbite": {"no_draw"},
     **{k: {"skill"} for k in ("omniversal", "onceandfuture", "polymorph", "flightharness", "remotemines", "vibroshock",
-                              "fastball", "adamantium", "wingbeat")},
+                              "fastball", "adamantium", "wingbeat", "flamesfaltine")},
+    "thanos": {"stones"}, "spacestone": {"thanos_free"}, "soulstone": {"guard_thanos"}, "copycat": {"copy_on_draw"},
+    "firehair": {"echo_destroyed"}, "clea": {"flames"},
     "highevo": {"unlocker"}, "thanosff": {"loader"}, "tribunal": {"split_power"}, "stardust": {"no_add"}, "howard": {"see_top"}, "venus": {"extra_power"},
     "spidermanbnd": {"move_twice"}, "capsshield": {"indestructible"}, "zombiegalacti": {"chooser"}, "lukecage": {"shield_front"},           # les 2 premières places de chaque lieu
 }
@@ -1605,6 +1608,118 @@ def _(g, c):
     pool = [x for x in g.others_here(c) if x.t.on_reveal and not x.silenced]
     if pool and g.margin(c.loc, c.owner) > 0:
         g.run_text(c, g.rng.choice(pool).t)
+
+
+# ---------- v11 : Thanos et les Infinity Stones, fins de tour, Blob, Clea...
+STONES = ("spacestone", "mindstone", "realitystone", "powerstone", "timestone", "soulstone")
+
+@hook("on_reveal", "spacestone")
+def _(g, c):
+    d = g.deck[c.owner]
+    i = next((i for i in reversed(range(len(d))) if d[i].d.key == "thanos"), None)
+    if i is not None:
+        g.draw_at(c.owner, i)
+
+@hook("on_reveal", "mindstone")
+def _(g, c):
+    for _ in range(2):
+        d = g.deck[c.owner]
+        i = next((i for i in reversed(range(len(d))) if d[i].d.key in STONES), None)
+        if i is not None:
+            g.draw_at(c.owner, i)
+
+@hook("on_reveal", "realitystone")
+def _(g, c):
+    g.random_location(c.loc)
+
+@hook("on_reveal", "timestone")
+def _(g, c):
+    g.draw(c.owner)
+    for x in g.roster[c.owner]:
+        if x.d.key == "thanos":
+            x.cost_mod -= 1
+            g.dirty = True
+
+@hook("on_reveal", "soulstone")
+def _(g, c):
+    g.draw(c.owner)
+
+@hook("ongoing", "powerstone")
+def _(g, c, acc):
+    if g.stones[c.owner] == 63:
+        for x in g.allies(c.owner):
+            if x.d.key == "thanos":
+                acc.card(x, 10)
+
+@hook("on_reveal", "flamesfaltine")
+def _(g, c):
+    _afflict(g, g.revealed(c.loc, 1 - c.owner), 1, -3)
+
+@hook("on_reveal", "blob")
+def _(g, c):
+    d, v = g.deck[c.owner], 0
+    while d and v < 13:                                 # depuis le dessus du deck
+        v += d.pop().perm
+    g.buff(c, v)
+
+@hook("start_turn", "askanison")
+def _(g, c):
+    if g.margin(c.loc, c.owner) > 0:
+        c.n += 1
+
+@hook("on_activate", "askanison")
+def _(g, c):
+    ls = [l for l in range(3) if l != c.loc and g.can_add(l, c.owner)]
+    if ls:
+        l = g.rng.choice(ls)
+        cost = min(6, 1 + c.n)
+        g.spawn(g.rng.choice([k for k in POOL if CARDS[k].cost == cost and "skill" not in CARDS[k].rules]), c.owner, l)
+
+@hook("on_reveal", "kahhori")
+def _(g, c):
+    pool = [x for x in g.allies(c.owner) if x is not c]
+    if pool:
+        for _ in range(len(g.hand[c.owner])):
+            g.buff(g.rng.choice(pool), 1)
+
+@hook("on_arrival", "kingpin")
+def _(g, c, other):
+    if other.owner != c.owner:
+        g.buff(other, -2)
+
+@hook("end_turn", "havok")
+def _(g, c):
+    g.max_energy[c.owner] -= 1
+    g.buff(c, 3)
+
+@hook("end_turn", "thena")
+def _(g, c):
+    if len(g.played_cards(c.owner)) == 2:
+        g.buff(c, 3)
+
+@hook("end_turn", "yelena")
+def _(g, c):
+    cards = g.played_cards(c.owner)
+    if len(cards) == 2:
+        for x in cards:
+            if g.on_board(x) and x.revealed:
+                g.buff(x, 1)
+
+@hook("end_turn", "isca")
+def _(g, c):
+    if g.margin(c.loc, c.owner) < 0:
+        g.buff(c, c.perm)
+
+@hook("end_turn", "hydrabob")
+def _(g, c):
+    if g.pending:
+        g.move_random(c)
+
+@hook("on_activate", "fantasticar")
+def _(g, c):
+    for x in g.allies(c.owner):
+        if x is not c and x.t.is_end_turn and not x.silenced:
+            g.buff(x, 2)
 
 
 POOL = [k for k, d in CARDS.items() if not d.token]

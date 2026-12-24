@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
-<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 257 cartes, ou on regarde l'IA et des bots s'affronter, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Tout est dessiné comme des étiquettes de boîtes d'allumettes, en quelques encres sur une table bleu pétrole, et le motif de chaque carte vient de son effet. Un bouton copie la partie pour signaler une règle fausse.">
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 271 cartes, ou on regarde l'IA et des bots s'affronter, on pose ses cartes sur trois lieux pendant six tours, puis le tour se résout étape par étape. Tout est dessiné comme des étiquettes de boîtes d'allumettes, en quelques encres sur une table bleu pétrole, et le motif de chaque carte vient de son effet. Un bouton copie la partie pour signaler une règle fausse.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="fonts.css">
@@ -85,6 +85,7 @@ main{display:grid;gap:18px;padding-bottom:28px}.play{display:grid;gap:12px;align
 #say{min-height:34px;font:800 clamp(23px,2.6vw,30px)/1.05 var(--thin)}
 #info{background:var(--sheet);border-radius:12px;padding:12px 14px;min-height:92px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 #info div{flex:1 1 200px}#info h2{font-size:27px}#info p{margin:3px 0 0}#info>svg{flex:none;width:96px;height:72px;border-radius:8px;background:var(--k)}
+.ate{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.ate li{display:grid;grid-template-columns:44px auto auto;gap:7px;align-items:center;background:var(--field);border-radius:8px;padding-right:10px;overflow:hidden}.ate svg{width:44px;height:36px;background:var(--k)}.ate b{font:900 20px/1 var(--thin)}
 #go{display:flex;flex-wrap:wrap;gap:10px}#go .go{flex:1 1 180px;min-height:56px;font:900 26px/1 var(--thin)}
 /* Snap : le grattoir de la boîte */
 .big.snap{min-width:104px;font:900 26px/1 var(--thin);color:#fff;background:radial-gradient(circle,#8d4a3f 30%,transparent 34%) 0 0/6px 6px,radial-gradient(circle,#8d4a3f 30%,transparent 34%) 3px 3px/6px 6px #4a2028;text-shadow:0 0 4px #4a2028,0 0 4px #4a2028,0 0 7px #4a2028}
@@ -168,7 +169,7 @@ footer{padding-bottom:30px;font-size:15px}
     <button class="big" id="keepit">Noter ce problème</button><p id="kept" role="status"></p><button class="big" id="copy">Tout copier pour Claude</button><button class="big" id="wipe">Effacer la liste</button></section>
 </aside>
 </main>
-<footer><fieldset id="looks"><legend>Couleur de la table</legend><button data-look="petrole" style="--c:#0e2e37;--i:#fff">Pétrole</button><button data-look="gris" style="--c:#dfe4e4;--i:#14161c">Gris clair</button><button data-look="jaune" style="--c:#f3b51f;--i:#14161c">Jaune</button></fieldset>L'IA s'est entraînée avec 231 des 257 cartes, sur 18 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 33 decks proposés. Les bots, eux, ne snappent ni ne fuient. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer><fieldset id="looks"><legend>Couleur de la table</legend><button data-look="petrole" style="--c:#0e2e37;--i:#fff">Pétrole</button><button data-look="gris" style="--c:#dfe4e4;--i:#14161c">Gris clair</button><button data-look="jaune" style="--c:#f3b51f;--i:#14161c">Jaune</button></fieldset>L'IA s'est entraînée avec 231 des 271 cartes, sur 18 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 39 decks proposés. Les bots, eux, ne snappent ni ne fuient. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -176,7 +177,7 @@ footer{padding-bottom:30px;font-size:15px}
 {
 const $=i=>document.getElementById(i), {CARDS,LOCS,DECKS,TRAINED}=window.DATA;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela',doomsday:'Doomsday (décembre 2026)',nimrod:'Nimrod Galactus',galacti:'Zombie Galacti',khonshu:'Défausse Khonshu',shaw:'Surfer Sebastian Shaw',darkhawk:'Darkhawk et rochers',widow:'Darkhawk Black Widow',batroc:'Move Batroc',stomper:'Move Hydra Stomper',merlin:'Merlin et sorts',bullseye:'Bullseye',scorpion:'Scorpion BND',highevo:'High Evolutionary',dazzler:'Patriot Dazzler',doom4:'Doom à 4',tribunal:'Living Tribunal',elsa:'Elsa et petites cartes',firststeps:'First Steps'};
+const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela',doomsday:'Doomsday (décembre 2026)',nimrod:'Nimrod Galactus',galacti:'Zombie Galacti',khonshu:'Défausse Khonshu',shaw:'Surfer Sebastian Shaw',darkhawk:'Darkhawk et rochers',widow:'Darkhawk Black Widow',batroc:'Move Batroc',stomper:'Move Hydra Stomper',merlin:'Merlin et sorts',bullseye:'Bullseye',scorpion:'Scorpion BND',highevo:'High Evolutionary',dazzler:'Patriot Dazzler',doom4:'Doom à 4',tribunal:'Living Tribunal',elsa:'Elsa et petites cartes',firststeps:'First Steps',endturn:'Fins de tour',kingpin:'Move Kingpin',thanos:'Thanos',clea:'Clea et petites cartes',firehair:'Destroy Firehair',copycat:'Copycat, Kahhori et Blob'};
 /* ---- les étiquettes : chaque dessin vient de ce que fait la carte ----
    fond = quand elle agit ; motif = son effet ; variantes, nombre d'éléments et deuxième encre = la carte elle-même */
 const INK={k:'#14161c',w:'#f6f3ea',r:'#e0391f',y:'#f3b51f',g:'#13795a',b:'#2457b8',p:'#9fd0ee',s:'#b9c0bd'};
@@ -275,8 +276,8 @@ function card(c,where){
   if(where==='hand'&&!watching()&&!c.to.length)cls.push('off');
   if(c.s)cls.push('hush');
   if(!held&&seen&&seen[c.u]!==(c.r?c.p:'x'))cls.push('hit');
-  const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'';
-  return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--k:${KIND(CARDS[c.t][1])}" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}">${burst(c.d)}<span class="q">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'&&!watching()?`<span class="tag">${tag}</span>`:''}<span class="n">${esc(name)}</span></button>`}
+  const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'',ate=c.ab?`${c.ab.length} absorbée${c.ab.length>1?'s':''}`:'';
+  return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--k:${KIND(CARDS[c.t][1])}" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}">${burst(c.d)}<span class="q">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'&&!watching()?`<span class="tag">${tag}</span>`:ate?`<span class="tag">${ate}</span>`:''}<span class="n">${esc(name)}</span></button>`}
 const all=()=>[...view.hand,...view.hand2||[],...view.locs.flatMap(l=>l.b.flat())];
 const GONE=LOCS.findIndex(l=>l[0]==='Lieu détruit');
 const target=l=>{if(!sel||busy||watching())return null;const a=(sel.to||sel.mv||[]).find(a=>a%3===l);return a??null};
@@ -322,7 +323,9 @@ function info(c,l){
     if(c.t!==c.d)x.push((CARDS[c.t][0]==='Evolved '+n?'Capacité débloquée : ':'Texte copié de '+CARDS[c.t][0]+' : ')+CARDS[c.t][1]);
     if(c.s)x.push('Capacité retirée.');if(c.used)x.push('Déjà activée.');
     if(c.c!==cost||c.p!==pw)x.push(`À l'origine : coût ${cost}, puissance ${pw}.`);
-    $('info').style.setProperty('--k',KIND(t));h=`${burst(c.d)}<div><h2>${esc(n)}</h2><p>Coût ${c.c}, puissance ${c.p}</p><p>${CARDS[c.t][0]==='Evolved '+n?'':esc(t&&t!=='jeton'?t:'Sans capacité')}</p>${x.map(s=>`<p>${esc(s)}</p>`).join('')}</div>${c.act&&!busy&&!watching()?`<button class="big go" data-a="${c.act}">Activer</button>`:''}`}
+    if(c.next)x.push(`Prochaine carte créée : à ${c.next}.`);
+    const ate=c.ab?`<p>A absorbé :</p><ul class="ate">${c.ab.map(([d,p])=>`<li style="--k:${KIND(CARDS[d][1])}">${burst(d)}<b>${p}</b><span>${esc(CARDS[d][0])}</span></li>`).join('')}</ul>`:'';
+    $('info').style.setProperty('--k',KIND(t));h=`${burst(c.d)}<div><h2>${esc(n)}</h2><p>Coût ${c.c}, puissance ${c.p}</p><p>${CARDS[c.t][0]==='Evolved '+n?'':esc(t&&t!=='jeton'?t:'Sans capacité')}</p>${x.map(s=>`<p>${esc(s)}</p>`).join('')}${ate}</div>${c.act&&!busy&&!watching()?`<button class="big go" data-a="${c.act}">Activer</button>`:''}`}
   else if(watching())h='<div><p>Touche une carte ou un lieu pour lire son effet. Chaque joueur choisit son tour sans voir le jeu de l\'autre.</p></div>';
   else h='<div><p>Touche une carte de ta main, puis « Poser ici ». Touche une carte ou un lieu pour lire son effet.</p></div>';
   $('info').innerHTML=h}

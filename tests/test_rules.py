@@ -1089,3 +1089,73 @@ def test_two_scorpions_add_up(g):
     m = put(g, "mystique", 0, 1); m.t = CARDS["scorpionbnd"]; g.dirty = True; assert g.power(e) == w - 6
     o = put(g, "onslaught", 0, 1); assert g.power(e) == w - 12
     g.move(m, 2); assert g.power(e) == w - 10                               # un seul des deux est doublé : 4 + 1
+
+from pysnap.carddefs import STONES
+
+def thanos_game():
+    return Game(deck_with("thanos"), deck_with("wasp"), 3, ["ruins"] * 3)
+
+def test_thanos_stones():
+    g = thanos_game(); mine = g.hand[0] + g.deck[0]; keys = [c.d.key for c in mine]
+    assert len(mine) == 18 and all(s in keys for s in STONES) and len(g.hand[1] + g.deck[1]) == 12
+    t = next(c for c in mine if c.d.key == "thanos"); g.hand[0], g.deck[0] = [], [t] + [c for c in mine if c is not t and c.d.key in STONES]
+    play(g, ("spacestone", 0, 0)); assert g.hand[0] == [t]
+    play(g, ("mindstone", 0, 0)); assert len(g.hand[0]) == 3 and len(g.deck[0]) == 4
+    play(g, ("timestone", 0, 1)); assert t.cost == 5 and len(g.hand[0]) == 4
+    old = g.locs[1].key; play(g, ("realitystone", 0, 1)); assert g.locs[1].key != old
+    play(g, ("soulstone", 0, 0)); play(g, ("powerstone", 0, 0)); assert g.stones[0] == 63
+    g.discard(0, [t]); assert t in g.hand[0]
+    g.set_location(2, "ruins"); g.hand[0].remove(t); g.place(t, 2); assert g.power(t) == 22
+    assert not g.destroy([t]) and g.on_board(t)
+    for c in g.board[0][0]: c.silenced = True
+    g.dirty = True; assert g.power(t) == 12 and g.destroy([t])
+
+def test_space_stone_opens_every_location():
+    g = thanos_game(); t = g.new_card("thanos", 0); put(g, "professorx", 1, 1); assert not g.can_play(0, t, 1)
+    put(g, "spacestone"); assert g.can_play(0, t, 1) and not g.can_play(0, g.new_card("hulk", 0), 1)
+
+def test_blob(g):
+    g.deck[0] = [g.new_card(k, 0) for k in ("hulk", "wasp", "antman", "hulk")]        # le dessus est à la fin
+    b = play(g, ("blob", 0, 0)); assert b.perm == CARDS["hulk"].power + CARDS["antman"].power >= 13
+    assert len(g.deck[0]) == 2
+
+def test_clea(g):
+    c = put(g, "clea"); g.buff(c, 1); assert [x.d.key for x in g.hand[0]] == ["flamesfaltine"]
+    g.buff(c, -1); assert len(g.hand[0]) == 1
+    e = put(g, "hulk", 1, 1); f = play(g, ("flamesfaltine", 0, 1)); assert e.perm == CARDS["hulk"].power - 3 and not g.on_board(f)
+    x, = hand(g, 0, "clea")[-1:]; g.gain(x, 3); assert [y.d.key for y in g.hand[0]].count("flamesfaltine") == 1
+
+def test_askanison(g):
+    a = put(g, "askanison"); g.start_turn(); g.start_turn(); assert a.n == 2
+    g.staged[0] = [(a, 3)]; g.resolve(); x, = g.board[1][0] + g.board[2][0]; assert x.d.cost == 3 and x.created
+
+def test_copycat(g):
+    c = g.new_card("copycat", 0); g.deck[0].append(c); bottom = g.deck[1][0]; g.draw(0); assert c.t is bottom.t and c.d.key == "copycat"
+    assert all(x.t is g.deck[1][0].t or x.d.key != "copycat" for x in g.determinize(1, 5).hand[0])
+
+def test_firehair(g):
+    f = put(g, "firehair"); w = put(g, "scorpion"); hand(g, 1, "hulk"); x = g.hand[1][0]; p = x.perm
+    g.destroy([w]); assert x.perm == p - 1 and f.t.key == "firehair"
+    put(g, "cosmo", 1, 0); w = put(g, "scorpion", 0, 1); g.destroy([w]); assert x.perm == p - 1
+
+def test_kahhori_kingpin(g):
+    w = put(g, "wasp"); hand(g, 0, "hulk", "thing"); play(g, ("kahhori", 0, 1)); assert w.perm == CARDS["wasp"].power + 2
+    put(g, "kingpin", 0, 2); e = put(g, "hulk", 1, 0); g.move(e, 2); assert e.perm == CARDS["hulk"].power - 2
+    m = put(g, "thing"); g.move(m, 2); assert m.perm == CARDS["thing"].power
+
+def test_havok(g):
+    h = put(g, "havok"); g.resolve(); assert h.perm == 4 and g.max_energy == [-1, 0]
+    t = g.turn; g.start_turn(); assert g.energy == [t, t + 1]
+
+def test_two_cards_a_turn(g):
+    t, y = put(g, "thena", 0, 2), put(g, "yelena", 0, 2); play(g, ("wasp", 0, 0)); assert t.perm == 0
+    play(g, ("antman", 0, 0), ("thing", 0, 1)); a, b = g.board[0][0][-1], g.board[1][0][-1]
+    assert t.perm == 3 and a.perm == CARDS["antman"].power + 1 and b.perm == CARDS["thing"].power + 1
+
+def test_isca_bob_fantasticar(g):
+    i = put(g, "isca"); g.resolve(); assert i.perm == 2
+    put(g, "hulk", 1, 0); g.resolve(); assert i.perm == 4
+    b = put(g, "hydrabob", 0, 1); g.resolve(); assert b.loc == 1
+    g.pending = 1; g.resolve(); assert b.loc != 1
+    f = put(g, "fantasticar", 0, 2); w = put(g, "wasp", 0, 2); n = i.perm; g.board[0][1] = []; g.pending = 0; g.dirty = True
+    g.staged[0] = [(f, 3)]; g.resolve(); assert i.perm == n + 2 and b.perm == CARDS["hydrabob"].power + 2 and w.perm == 1 and f.perm == 5

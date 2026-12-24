@@ -30,6 +30,12 @@ Listes suivies en classé, sauf mention contraire. Consultées le 23 décembre 2
 | doom4 | https://snap.fan/decks/meta/ (492 parties) |
 | elsa | https://snap.fan/decks/meta/ (358 parties) |
 | firststeps | https://marvelsnapzone.com/decks/human-torch-first-steps/ (sans statistiques) |
+| endturn | https://snap.untapped.gg/en/meta/cards/invisible-woman-first-steps (95 parties) |
+| kingpin | https://snap.untapped.gg/en/meta/cards/kingpin (107 parties) |
+| thanos | adapté de https://snap.untapped.gg/en/meta/cards/thanos (62 parties) : Omega Red et Rescue remplacés par Quinjet et Lancelot |
+| clea | adapté de https://snap.untapped.gg/en/meta/cards/clea (32 parties) : Kitty Pryde remplacée par Askani'son |
+| firehair | adapté de https://snap.untapped.gg/en/meta/cards/firehair (49 parties) : Gladiator, The Hood et Misery remplacés |
+| copycat | adapté de https://snap.untapped.gg/en/meta/cards/copycat (81 parties) : Crossbones et Maximus remplacés par Kahhori et Blob |
 | stomper | https://marvelsnapzone.com/cards/batroc-the-leaper/ (435 parties) |
 | batroc | https://marvelsnapzone.com/variants/batroc-the-leaper-04/ (liste d'un joueur, sans statistiques) |
 | merlin | adapté d'une liste de https://marvelsnapzone.com/decks/prowler/ : 5 cartes remplacées |

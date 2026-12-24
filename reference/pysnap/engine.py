@@ -85,12 +85,18 @@ class Game:
         self.deck = [[self.new_card(k, p) for k in d] for p, d in enumerate((deck0, deck1))]
         self.roster = [z[:] for z in self.deck]                     # les 12 cartes de départ, dans l'ordre de la liste
         self.shots, self.again, self.loader = [[], []], [0, 0], [False, False]     # Thanos Fractured Frontier, Invisible Woman First Steps
+        self.stones = [0, 0]                                        # Infinity Stones jouées, un bit par pierre
         self.grave = [[], []]                                       # cartes détruites et pas revenues
         self.max_energy = [0, 0]                                    # énergie en plus à chaque tour
         for d in self.deck:
             keys = [c.d.key for c in d]
             if len(keys) != 12 or len(set(keys)) != 12 or any(c.d.token for c in d):
                 raise ValueError("un deck = 12 cartes différentes, sans jeton")
+            if "thanos" in keys:
+                from .carddefs import STONES
+                for k in STONES:
+                    d.append(self.new_card(k, d[0].owner))
+                    d[-1].created = True
             self.rng.shuffle(d)
             d.sort(key=lambda c: "opening_hand" in c.d.rules)       # le dessus du deck est à la fin
         for p in (0, 1):
@@ -170,13 +176,21 @@ class Game:
         if self.turn < 2:
             while i > 0 and "draw_turn_2" in d[i].d.rules:
                 i -= 1
-        self.hand[p].append(d.pop(i))
-        self.drawn(self.hand[p][-1])
-        self.dirty = True
+        self.draw_at(p, i)
+
+    def draw_at(self, p, i):
+        """Pioche la carte n° i du deck."""
+        if self.can_draw(p):
+            self.hand[p].append(self.deck[p].pop(i))
+            self.drawn(self.hand[p][-1])
+            self.dirty = True
 
     def drawn(self, c):
         """Quickdraw : actif le tour où la carte est piochée, ou le suivant si les cartes sont en train de se révéler."""
         c.quick = self.turn + (self.resolving or self.turn == 0)
+        o = self.deck[1 - c.owner]
+        if c.t.key == "copycat" and o:
+            c.t = o[0].t                                # la dernière carte du deck adverse
 
     def surge(self, p):
         if self.deck[p]:
@@ -430,6 +444,8 @@ class Game:
             c.perm = max(-CAP, min(CAP, c.perm + v + more))
             c.cut += max(0, -v)                         # pertes cumulées, pour Scorpion Brand New Day
             self.dirty = True
+            if v > 0 and c.t.key == "clea" and not c.silenced and (self.on_board(c) or c in self.hand[c.owner]):
+                self.create_in_hand("flamesfaltine", c.owner)
 
     def transform(self, c, key):
         c.d = c.t = CARDS[key]
@@ -440,7 +456,7 @@ class Game:
         """Destruction simultanée, puis déclencheurs dans l'ordre. Renvoie les cartes détruites."""
         hit = []
         for c in targets:
-            if (self.on_board(c) and not c.has("indestructible")
+            if (self.on_board(c) and not c.has("indestructible") and not self.guarded(c)
                     and not self.has_rule(c.loc, "protect_here") and not self.has_rule(c.loc, "lock_here")):
                 hit.append((c, self.power(c)))
         for c, pw in hit:
@@ -450,14 +466,33 @@ class Game:
         for c, _ in hit:
             if c.t.on_destroy and c.revealed and not c.silenced:
                 c.t.on_destroy(self, c)
+            if c.t.on_reveal and c.revealed and not c.silenced:
+                for o in self.allies(c.owner):
+                    if o is not c and o.t.key == "firehair" and not o.silenced:
+                        self.echo(o, c.t)
         for c, _ in hit:
             if not self.on_board(c) and c not in self.hand[c.owner]:
                 self.grave[c.owner].append(c)
         return [c for c, _ in hit]
 
+    def guarded(self, c):
+        """Soul Stone : Thanos ne peut être ni défaussé ni détruit."""
+        return c.d.key == "thanos" and any(self.has_rule(l, "guard_thanos", (c.owner,)) for l in range(3))
+
+    def echo(self, c, t):
+        """Firehair utilise la Révélation t, puis retrouve son texte. Ce n'est pas une Révélation jouée : Wong ne la répète pas."""
+        if self.nest < 6 and self.fuel > 0 and self.on_board(c) and not self.has_rule(c.loc, "no_reveal_here"):
+            old, c.t = c.t, t
+            self.nest, self.fuel, self.dirty = self.nest + 1, self.fuel - 1, True
+            t.on_reveal(self, c)
+            self.nest -= 1
+            if c.t is t:
+                c.t = old
+            self.dirty = True
+
     def discard(self, p, cards):
         """Défausse simultanée, puis déclencheurs."""
-        cards = list(cards)
+        cards = [c for c in cards if not self.guarded(c)]
         for c in cards:
             self.hand[p].remove(c)
             self.discarded[p].append(c)
@@ -558,7 +593,7 @@ class Game:
         self.turn += 1
         if self.pending:
             self.cubes, self.pending = self.cubes * 2 ** self.pending, 0
-        self.energy = [self.turn + self.max_energy[p] + self.next_energy[p] for p in (0, 1)]
+        self.energy = [max(0, self.turn + self.max_energy[p] + self.next_energy[p]) for p in (0, 1)]
         self.next_energy = [0, 0]
         self.passed = [False, False]
         self.played_here = [[0, 0] for _ in range(3)]
@@ -598,7 +633,7 @@ class Game:
     def can_play(self, p, c, l):
         if self.free(l, p) <= 0 or (c.t.can_play and not c.silenced and not c.t.can_play(self, c, l)):
             return False
-        if c.has("free_entry"):
+        if c.has("free_entry") or (c.d.key == "thanos" and any(self.has_rule(k, "thanos_free", (p,)) for k in range(3))):
             return True
         loc = self.locs[l]
         if self.open[l] and loc.can_play and not loc.can_play(self, l, c):
@@ -675,6 +710,9 @@ class Game:
         for o in self.allies(p):
             if o is not c and o.t.before_reveal and not o.silenced:
                 o.t.before_reveal(self, o, c)
+        from .carddefs import STONES
+        if c.d.key in STONES:
+            self.stones[p] |= 1 << STONES.index(c.d.key)
         if self.loader[p] and c.quick == self.turn and not c.created:      # Quickdraw : Thanos charge un tir
             left = [s for s in range(6) if s not in self.shots[p]]                  # toujours un tir différent
             if left:
@@ -771,7 +809,7 @@ class Game:
         g.flags = dict(self.flags)
         g.shots = [x[:] for x in self.shots]
         for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn", "unspent",
-                  "discard_count", "moved_count", "max_energy", "again", "loader"):
+                  "discard_count", "moved_count", "max_energy", "again", "loader", "stones"):
             setattr(g, k, getattr(self, k)[:])
         g.rng = Rng(seed)
         if seed is None:
@@ -795,7 +833,7 @@ class Game:
         g.hand[o], g.deck[o], g.staged[o] = known + pool[:n], pool[n:], []
         if any("chooser" in c.d.rules for c in pool):               # p ne sait pas quelles cartes sont choisies
             g.choose(o)
-        g.energy[o], g.passed[o] = g.turn + g.max_energy[o], False
+        g.energy[o], g.passed[o] = max(0, g.turn + g.max_energy[o]), False
         top = g.deck[p][-1].cost if g.deck[p] and any(c.t.key == "monstro" for c in g.hand[p]) else None
         known_top = g.deck[p][-1] if g.deck[p] and any(c.has("see_top") for c in g.allies(p)) else None
         g.rng.shuffle(g.deck[p])
@@ -805,6 +843,9 @@ class Game:
         if top is not None:                             # le coût de Monstro révèle celui de la carte du dessus
             i = g.rng.choice([i for i, c in enumerate(g.deck[p]) if c.cost == top])
             g.deck[p][i], g.deck[p][-1] = g.deck[p][-1], g.deck[p][i]
+        for c in pool:                                  # p ne sait pas quel texte Copycat a pris
+            if c.d.key == "copycat" and c.t is not c.d and g.deck[p]:
+                c.t = g.deck[p][0].t
         seen = {g.locs[l].key for l in range(3) if g.open[l]}
         rest = g.rng.sample([k for k in DRAFT if k not in seen], 3)
         for l in range(3):

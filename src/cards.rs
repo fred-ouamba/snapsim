@@ -15,6 +15,8 @@ pub struct CardDef {
     pub on_reveal: bool,
     pub activate: bool,
     pub ability: bool,
+    /// Capacité de fin de tour (Fantasticar).
+    pub end_turn: bool,
 }
 include!(concat!(env!("OUT_DIR"), "/cards_gen.rs"));
 
@@ -49,6 +51,8 @@ pub mod rule {
     pub const SPLIT: u32 = 1 << 25; // puissance totale répartie entre les lieux
     pub const NO_ADD: u32 = 1 << 26; // on ne pose une carte qu'en la jouant ou en la déplaçant
     pub const SEE_TOP: u32 = 1 << 27;
+    pub const THANOS_FREE: u32 = 1 << 28;
+    pub const GUARD_THANOS: u32 = 1 << 29;
     pub const QUICKDRAW: u32 = 1 << 17;
     pub const SHIELD_FRONT: u32 = 1 << 16; // les 2 premières places de chaque lieu ne perdent pas de puissance
 }
@@ -73,10 +77,12 @@ pub fn rules(t: u16) -> u32 {
         k::LUKECAGE => SHIELD_FRONT,
         k::PSYLOCKEFF | k::JANEFOSTERFF | k::REDWOLFFF => QUICKDRAW,
         k::OMNIVERSAL | k::ONCEANDFUTURE | k::POLYMORPH | k::FLIGHTHARNESS | k::REMOTEMINES | k::VIBROSHOCK
-        | k::FASTBALL | k::ADAMANTIUM | k::WINGBEAT => SKILL,
+        | k::FASTBALL | k::ADAMANTIUM | k::WINGBEAT | k::FLAMESFALTINE => SKILL,
         k::SPIDERMANBND => MOVE_TWICE,
         k::CAPSSHIELD => INDESTRUCTIBLE,
         k::HIGHEVO => UNLOCKER,
+        k::SPACESTONE => THANOS_FREE,
+        k::SOULSTONE => GUARD_THANOS,
         k::THANOSFF => LOADER,
         k::TRIBUNAL => SPLIT,
         k::STARDUST => NO_ADD,
@@ -87,6 +93,9 @@ pub fn rules(t: u16) -> u32 {
         _ => 0,
     }
 }
+
+/// Dans l'ordre des bits de `Game::stones`.
+pub const STONES: [u16; 6] = [k::SPACESTONE, k::MINDSTONE, k::REALITYSTONE, k::POWERSTONE, k::TIMESTONE, k::SOULSTONE];
 
 /// Texte donné par High Evolutionary aux cartes sans capacité.
 pub fn evolved(d: u16) -> Option<u16> {
@@ -423,7 +432,8 @@ impl Game {
             k::HULKBUSTER => {
                 if let Some(t) = self.any(&self.others_here(c)) {
                     self.buff(t, x.perm);
-                    self.remove(c) // fusion : pas une destruction
+                    self.remove(c); // fusion : pas une destruction
+                    self.absorb(t, c)
                 }
             }
             // effets différés
@@ -904,7 +914,49 @@ impl Game {
                     }
                 }
             }
+            k::SPACESTONE => {
+                if let Some(i) = self.deck[p].iter().rposition(|&t| self.c(t).d == k::THANOS) {
+                    self.draw_at(p, i)
+                }
+            }
+            k::MINDSTONE => {
+                for _ in 0..2 {
+                    if let Some(i) = self.deck[p].iter().rposition(|&t| STONES.contains(&self.c(t).d)) {
+                        self.draw_at(p, i)
+                    }
+                }
+            }
+            k::REALITYSTONE => self.random_location(l),
+            k::TIMESTONE => {
+                self.draw(p);
+                for t in (p * 12) as Id..(p * 12 + 12) as Id {
+                    if self.c(t).d == k::THANOS {
+                        self.m(t).cost_mod -= 1;
+                        self.dirty = true
+                    }
+                }
+            }
+            k::SOULSTONE => self.draw(p),
+            k::BLOB => {
+                let mut v = 0;
+                while v < 13 {
+                    let Some(t) = self.deck[p].pop() else { break }; // depuis le dessus du deck
+                    v += self.c(t).perm;
+                    self.absorb(c, t)
+                }
+                self.buff(c, v)
+            }
+            k::KAHHORI => {
+                let v: List<12> = self.allies(p).iter().copied().filter(|&a| a != c).collect();
+                if !v.is_empty() {
+                    for _ in 0..self.hand[p].len() {
+                        let t = self.rng.choice(&v);
+                        self.buff(t, 1)
+                    }
+                }
+            }
             // sorts
+            k::FLAMESFALTINE => self.some(&self.foes_here(c), 1, -3),
             k::OMNIVERSAL => {
                 self.random_location(l);
                 for &a in self.allies(p).iter() {
@@ -1029,6 +1081,23 @@ impl Game {
                 }
             }
             k::IWFS => self.again[p] += 1,
+            k::ASKANISON => {
+                let ls: List<3> = (0..3).filter(|&l| l != x.l() && self.can_add(l, p)).map(|l| l as u16).collect();
+                if !ls.is_empty() {
+                    let l = self.rng.choice(&ls) as usize;
+                    let cost = (1 + x.n as i64).min(6);
+                    let pool: Vec<u16> = POOL.iter().copied().filter(|&d| DEFS[d as usize].cost == cost && rules(d) & rule::SKILL == 0).collect();
+                    let d = self.rng.choice(&pool);
+                    self.spawn(d, p, l, None)
+                }
+            }
+            k::FANTASTICAR => {
+                for &a in self.allies(p).iter() {
+                    if a != c && DEFS[self.c(a).t as usize].end_turn && !self.c(a).silenced {
+                        self.buff(a, 2)
+                    }
+                }
+            }
             k::BULLSEYE => {
                 let mut v: Vec<Id> = vec![];
                 for &t in self.hand[p].clone().iter() {
@@ -1069,6 +1138,7 @@ impl Game {
                 if let Some(t) = self.pick(&t, |g, c| g.c(c).base, false) {
                     let y = *self.c(t);
                     self.remove(t); // fusion : pas une destruction
+                    self.absorb(c, t);
                     self.buff(c, y.perm);
                     if !y.silenced {
                         self.m(c).t = y.t;
@@ -1314,6 +1384,12 @@ impl Game {
             let d = self.rng.choice(&[k::OMNIVERSAL, k::ONCEANDFUTURE, k::POLYMORPH]);
             self.create_in_hand(d, self.c(c).p())
         }
+        if self.c(c).t == k::ASKANISON {
+            let x = *self.c(c);
+            if self.margin(x.l(), x.p()) > 0 {
+                self.m(c).n += 1
+            }
+        }
         if self.c(c).t == k::ICECUBE {
             let (p, l) = (self.c(c).p(), self.c(c).l());
             self.energy[p] += 1;
@@ -1406,6 +1482,26 @@ impl Game {
                         self.spawn(k::DOOMBOT2099, x.p(), l as usize, None)
                     }
                 }
+            }
+            k::HAVOK => {
+                self.max_energy[x.p()] -= 1;
+                self.buff(c, 3)
+            }
+            k::THENA if self.played_cards(x.p()).len() == 2 => self.buff(c, 3),
+            k::YELENA if self.played_cards(x.p()).len() == 2 => {
+                for &a in self.played_cards(x.p()).iter() {
+                    if self.on_board(a) && self.c(a).revealed {
+                        self.buff(a, 1)
+                    }
+                }
+            }
+            k::ISCA => {
+                if self.margin(x.l(), x.p()) < 0 {
+                    self.buff(c, x.perm)
+                }
+            }
+            k::HYDRABOB if self.pending > 0 => {
+                self.move_random(c);
             }
             k::EVOCYCLOPS if self.energy[x.p()] > 0 => self.some(&self.foes_here(c), 2, -1),
             k::EVOMISTY if self.energy[x.p()] > 0 => {
@@ -1557,6 +1653,13 @@ impl Game {
             k::RONAN => {
                 let n = self.hand[1 - p].len() + if self.resolving { 0 } else { self.played_cards(1 - p).len() };
                 self.acc(c, 2 * n as i64)
+            }
+            k::POWERSTONE if self.stones[p] == 63 => {
+                for &a in self.allies(p).iter() {
+                    if self.c(a).d == k::THANOS {
+                        self.acc(a, 10)
+                    }
+                }
             }
             k::DAZZLER => self.acc(c, 2 * (0..3).filter(|&l| self.revealed(l, p).len() == 4).count() as i64),
             k::HYDRASTOMPER => self.acc(c, self.moved_count[p]),

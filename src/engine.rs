@@ -147,6 +147,10 @@ pub struct Game {
     /// Thanos Fractured Frontier : tirs chargés, et joueurs qui l'avaient dans leur deck.
     pub shots: [List<32>; 2],
     pub loader: [bool; 2],
+    /// Infinity Stones jouées, un bit par pierre.
+    pub stones: [u8; 2],
+    /// Pour la page : (absorbeur, carte absorbée, puissance).
+    pub absorbed: Vec<(Id, u16, i64)>,
     /// Invisible Woman First Steps : répétitions des fins de tour, ce tour-ci.
     pub again: [i32; 2],
     split: [bool; 2],
@@ -193,7 +197,7 @@ impl Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
             open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
-            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, cast: 0, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
@@ -204,6 +208,11 @@ impl Game {
         }
         for p in 0..2 {
             let mut d = std::mem::take(&mut g.deck[p]);
+            if d.iter().any(|&c| g.c(c).d == k::THANOS) {
+                for t in crate::cards::STONES {
+                    d.push(g.created(t, p))
+                }
+            }
             g.rng.shuffle(&mut d);
             d.sort_by_key(|&c| rules(g.cards[c as usize].d) & rule::OPENING_HAND != 0); // le dessus est à la fin
             g.deck[p] = d;
@@ -294,15 +303,25 @@ impl Game {
                 i -= 1
             }
         }
-        let c = self.deck[p].remove(i);
-        self.hand[p].push(c);
-        self.drawn(c);
-        self.dirty = true;
+        self.draw_at(p, i)
+    }
+    /// Pioche la carte n° i du deck.
+    pub fn draw_at(&mut self, p: usize, i: usize) {
+        if self.can_draw(p) {
+            let c = self.deck[p].remove(i);
+            self.hand[p].push(c);
+            self.drawn(c);
+            self.dirty = true;
+        }
     }
 
     /// Quickdraw : actif le tour où la carte est piochée, ou le suivant si les cartes sont en train de se révéler.
     pub fn drawn(&mut self, c: Id) {
-        self.m(c).quick = self.turn + (self.resolving || self.turn == 0) as i32
+        self.m(c).quick = self.turn + (self.resolving || self.turn == 0) as i32;
+        let x = *self.c(c);
+        if let (k::COPYCAT, Some(&o)) = (x.t, self.deck[1 - x.p()].first()) {
+            self.m(c).t = self.c(o).t // la dernière carte du deck adverse
+        }
     }
     pub fn surge(&mut self, p: usize) {
         if let Some(&t) = self.deck[p].last() {
@@ -739,7 +758,11 @@ impl Game {
         if !x.skill() {
             x.perm = (x.perm + v + more).clamp(-CAP, CAP);
             x.cut += (-v).max(0);
-            self.dirty = true
+            self.dirty = true;
+            let x = *self.c(c);
+            if v > 0 && x.t == k::CLEA && !x.silenced && (self.on_board(c) || self.hand[x.p()].contains(&c)) {
+                self.create_in_hand(k::FLAMESFALTINE, x.p())
+            }
         }
     }
     pub fn transform(&mut self, c: Id, d: u16) {
@@ -757,7 +780,7 @@ impl Game {
         let mut hit = List::<24>::default();
         let mut pw = [0i64; 24];
         for &c in targets {
-            if self.on_board(c) && !self.c(c).has(rule::INDESTRUCTIBLE) && !self.has_rule(self.c(c).l(), rule::PROTECT | rule::LOCK) {
+            if self.on_board(c) && !self.c(c).has(rule::INDESTRUCTIBLE) && !self.guarded(c) && !self.has_rule(self.c(c).l(), rule::PROTECT | rule::LOCK) {
                 pw[hit.len()] = self.power(c);
                 hit.push(c)
             }
@@ -776,6 +799,14 @@ impl Game {
             if self.c(c).revealed && !self.c(c).silenced {
                 self.on_destroy(c)
             }
+            let x = *self.c(c);
+            if DEFS[x.t as usize].on_reveal && x.revealed && !x.silenced {
+                for &o in self.allies(x.p()).iter() {
+                    if o != c && self.c(o).t == k::FIREHAIR && !self.c(o).silenced {
+                        self.echo(o, x.t)
+                    }
+                }
+            }
         }
         for &c in hit.iter() {
             let p = self.c(c).p();
@@ -786,8 +817,43 @@ impl Game {
         hit
     }
 
+    /// Soul Stone : Thanos ne peut être ni défaussé ni détruit.
+    fn guarded(&self, c: Id) -> bool {
+        let x = self.c(c);
+        x.d == k::THANOS && (0..3).any(|l| self.side_rule(l, rule::GUARD_THANOS, x.p()))
+    }
+    /// Firehair utilise la Révélation t, puis retrouve son texte. Ce n'est pas une Révélation jouée : Wong ne la répète pas.
+    fn echo(&mut self, c: Id, t: u16) {
+        if self.nest < 6 && self.fuel > 0 && self.on_board(c) && !self.has_rule(self.c(c).l(), rule::NO_REVEAL) {
+            let old = self.c(c).t;
+            self.m(c).t = t;
+            self.dirty = true;
+            self.nest += 1;
+            self.fuel -= 1;
+            if self.trace.is_some() {
+                self.say(format!("{} utilise la Révélation de {}", self.name(c), DEFS[t as usize].name))
+            }
+            self.on_reveal(c);
+            self.nest -= 1;
+            if self.c(c).t == t {
+                self.m(c).t = old
+            }
+            self.dirty = true
+        }
+    }
+    /// La carte `t` disparaît dans `c` : ce n'est pas une destruction, et tout le monde la voit.
+    pub fn absorb(&mut self, c: Id, t: Id) {
+        self.m(t).seen = true;
+        if self.trace.is_some() {
+            let x = *self.c(t);
+            self.say(format!("{} absorbe {}", self.name(c), self.name(t)));
+            self.absorbed.push((c, x.d, x.perm))
+        }
+    }
+
     /// Défausse simultanée, puis déclencheurs.
     pub fn discard(&mut self, p: usize, cards: &[Id]) {
+        let cards: &Vec<Id> = &cards.iter().copied().filter(|&c| !self.guarded(c)).collect();
         for &c in cards {
             self.hand[p].remove_val(c);
             self.discarded[p].push(c);
@@ -835,6 +901,9 @@ impl Game {
                 for &o in self.revealed(l, p).iter() {
                     if o != c && self.c(o).t == k::KRAVEN && !self.c(o).silenced {
                         self.buff(o, 2)
+                    }
+                    if o != c && self.c(o).t == k::KINGPIN && !self.c(o).silenced && self.c(o).owner != self.c(c).owner {
+                        self.buff(c, -2)
                     }
                 }
             }
@@ -934,7 +1003,7 @@ impl Game {
         self.cubes <<= self.pending;
         self.pending = 0;
         for p in 0..2 {
-            self.energy[p] = self.turn as i64 + self.max_energy[p] + self.next_energy[p]
+            self.energy[p] = (self.turn as i64 + self.max_energy[p] + self.next_energy[p]).max(0)
         }
         self.next_energy = [0; 2];
         self.passed = [false; 2];
@@ -986,7 +1055,7 @@ impl Game {
         if self.free(l, p) <= 0 || (!x.silenced && !self.card_can_play(&x)) {
             return false;
         }
-        if x.has(rule::FREE_ENTRY) {
+        if x.has(rule::FREE_ENTRY) || (x.d == k::THANOS && (0..3).any(|s| self.side_rule(s, rule::THANOS_FREE, p))) {
             return true;
         }
         let cost = self.cost(c);
@@ -1094,6 +1163,9 @@ impl Game {
             if o != c && !self.c(o).silenced {
                 self.before_reveal(o, c)
             }
+        }
+        if let Some(i) = crate::cards::STONES.iter().position(|&t| t == self.c(c).d) {
+            self.stones[p] |= 1 << i
         }
         if self.loader[p] && self.c(c).quick == self.turn && !self.c(c).created {
             self.load_shot(p); // Quickdraw : Thanos charge un tir
@@ -1271,7 +1343,7 @@ impl Game {
         if pool.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
             g.choose(o) // p ne sait pas quelles cartes sont choisies
         }
-        g.energy[o] = g.turn as i64 + g.max_energy[o];
+        g.energy[o] = (g.turn as i64 + g.max_energy[o]).max(0);
         g.passed[o] = false;
         let mut d = std::mem::take(&mut g.deck[p]);
         let top = d.last().map(|&c| g.c(c).cost()).filter(|_| g.hand[p].iter().any(|&c| g.c(c).t == k::MONSTRO));
@@ -1288,6 +1360,12 @@ impl Game {
             d.swap(i, n - 1)
         }
         g.deck[p] = d;
+        for &c in &pool {
+            // p ne sait pas quel texte Copycat a pris
+            if let (true, Some(&b)) = (g.c(c).d == k::COPYCAT && g.c(c).t != k::COPYCAT, g.deck[p].first()) {
+                g.m(c).t = g.c(b).t
+            }
+        }
         let seen: Vec<u8> = (0..3).filter(|&l| g.open[l]).map(|l| g.locs[l]).collect();
         let rest = g.sample_locs(DRAFT.iter().copied().filter(|x| !seen.contains(x)).collect());
         for l in 0..3 {
@@ -1335,7 +1413,12 @@ impl Game {
         let pick = w.iter().position(|v| { x -= v; x < 0.0 });
         let mut rest: Vec<u16> = pick.map_or_else(|| POOL.clone(), |i| known[i].clone());
         rest.retain(|d| !seen.contains(d));
+        rest.retain(|&d| d != k::THANOS);
         g.rng.shuffle(&mut rest);
+        // un deck de 18 cartes se voit : c'est celui de Thanos
+        if !seen.contains(&k::THANOS) && g.cards.iter().any(|x| x.owner as usize == o && x.created && crate::cards::STONES.contains(&x.d)) {
+            rest.push(k::THANOS)
+        }
         for &c in &slots {
             let d = rest.pop().unwrap_or_else(|| g.random_card(None));
             *g.m(c) = Card::new(d, o)

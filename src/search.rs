@@ -100,6 +100,14 @@ pub fn view(g: &mut Game) -> String {
     );
     let card = |g: &mut Game, c: Id, cost: i64, extra: String| {
         let (pw, x) = (g.power(c), *g.c(c));
+        let mut extra = extra;
+        if g.absorbed.iter().any(|a| a.0 == c) {
+            let v: Vec<String> = g.absorbed.iter().filter(|a| a.0 == c).map(|a| format!("[{},{}]", a.1, a.2)).collect();
+            let _ = write!(extra, ",\"ab\":[{}]", v.join(","));
+        }
+        if x.t == crate::cards::k::ASKANISON {
+            let _ = write!(extra, ",\"next\":{}", (1 + x.n).min(6));
+        }
         format!(
             "{{\"u\":{c},\"d\":{},\"t\":{},\"c\":{cost},\"p\":{pw},\"r\":{},\"s\":{},\"used\":{}{extra}}}",
             x.d, x.t, x.revealed, x.silenced, x.used

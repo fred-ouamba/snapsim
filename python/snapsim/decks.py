@@ -36,6 +36,13 @@ DECKS = {
     "tribunal": "howard ravonna mystique magik wave jubilee superskrull ironlad ironman sera onslaught tribunal".split(),
     "elsa": "adamwarlock americachavez elsa janefosterff marvelboy nicominoru nightcrawler spiderham spidermanbnd stardust thanosff venus".split(),
     "firststeps": "sunspot htfs venus iwfs mffs doctordoom2099 ironlad cosmicghostrider thingfs sandman doctordoom galactusfs".split(),
+    "endturn": "adamwarlock fantasticar havok hydrabob iwfs isca jocasta prodigy sunspot thena venus yelena".split(),
+    "kingpin": "aero batroc juggernaut kingpin kraven magneto miles polaris samwilson scream spiderman stegron".split(),
+    # Adaptés : une à trois cartes qui manquent encore sont remplacées (voir DECKS.md)
+    "thanos": "armor bishop bluemarvel dazzler devildino gamora nakia okoye thanos wolfsbane quinjet lancelot".split(),
+    "clea": "angela bishop clea cosmo elsa jeff marvelboy nebula nightcrawler shangchi venus askanison".split(),
+    "firehair": "baronzemo cable carnage death firehair killmonger deathstrike shangchi yondu venom deathlok x23".split(),
+    "copycat": "copycat cosmo crystal iceman jeff juggernaut mastermold ronan scarletwitch shadowking kahhori blob".split(),
 }
 
 # Pour un premier modèle : 4 archétypes différents, dont un bâti sur Activate.
@@ -47,4 +54,5 @@ TRAIN = {**STARTER, **CLASSIC}
 HELD_OUT = {k: DECKS[k] for k in ("reveal", "zoo", "discard", "move", "surfer", "control")}
 META = {k: DECKS[k] for k in ("doomsday", "nimrod", "galacti", "khonshu", "shaw", "darkhawk", "batroc", "stomper", "merlin")}
 # Decks récents jamais montrés à l'entraînement
-HELD_OUT = {**HELD_OUT, **{k: DECKS[k] for k in ("widow", "bullseye", "scorpion", "highevo", "dazzler", "doom4", "tribunal", "elsa", "firststeps")}}
+HELD_OUT = {**HELD_OUT, **{k: DECKS[k] for k in ("widow", "bullseye", "scorpion", "highevo", "dazzler", "doom4", "tribunal", "elsa", "firststeps",
+                                                    "endturn", "kingpin", "thanos", "clea", "firehair", "copycat")}}
