@@ -330,9 +330,15 @@ impl Game {
             self.gain(t, 1)
         }
     }
+    pub fn take_text(&mut self, c: Id, t: u16) {
+        self.m(c).t = t;
+        if self.trace.is_some() {
+            self.say(format!("{} copie le texte de {}", self.name(c), DEFS[t as usize].name))
+        }
+    }
     /// Prend le texte t et joue sa Révélation. Profondeur limitée : des copies peuvent se copier entre elles.
     pub fn run_text(&mut self, c: Id, t: u16) {
-        self.m(c).t = t;
+        self.take_text(c, t);
         self.dirty = true;
         if DEFS[t as usize].on_reveal && self.nest < 6 {
             self.nest += 1;
@@ -787,9 +793,7 @@ impl Game {
         }
         for (i, &c) in hit.iter().enumerate() {
             if self.trace.is_some() {
-                self.say(format!("{} est détruit", self.name(c)));
-                let x = *self.c(c);
-                self.lost[x.p()].push((x.d, false))
+                self.say(format!("{} est détruit", self.name(c)))
             }
             self.remove(c);
             self.destroyed_count += 1;
@@ -1157,7 +1161,12 @@ impl Game {
             self.remove(c);
             return self.to_hand(c);
         }
-        let fx = std::mem::take(&mut self.next_fx[p]);
+        let mut fx = std::mem::take(&mut self.next_fx[p]);
+        if self.c(c).skill() {
+            // Lockjaw attend le prochain personnage
+            self.next_fx[p] = fx.iter().copied().filter(|x| x.0 == k::LOCKJAW).collect();
+            fx.retain(|x| x.0 != k::LOCKJAW)
+        }
         for &(key, v) in &fx {
             self.next_before(key, c, v)
         }

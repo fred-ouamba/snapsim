@@ -531,7 +531,8 @@ impl Game {
             k::ICEMAN => {
                 let t: List<7> = self.hand[o].iter().copied().filter(|&t| self.c(t).cost() < 6).collect();
                 if let Some(t) = self.any(&t) {
-                    self.m(t).cost_mod += 1
+                    self.m(t).cost_mod += 1;
+                    self.say_hidden(t, "coûte 1 de plus")
                 }
             }
             k::LEECH => {
@@ -595,6 +596,7 @@ impl Game {
             }
             // cartes du moment
             k::DOCTORDOOMDOOMSDAY => {
+                let before = self.allies(p); // il ne peut pas copier une carte ajoutée par cette Révélation
                 let v: List<12> = self.allies(p).iter().copied().filter(|&a| {
                     let y = self.c(a);
                     a != c && !y.silenced && y.t != x.t && DEFS[y.t as usize].on_reveal
@@ -602,10 +604,10 @@ impl Game {
                 if let Some(a) = self.pick(&v, |g, c| g.c(c).base, true) {
                     self.run_text(c, self.c(a).t)
                 }
-                let v: List<12> = self.allies(self.c(c).p()).iter().copied().filter(|&a| a != c && self.c(a).is_ongoing()).collect();
+                let v: List<12> = self.allies(self.c(c).p()).iter().copied().filter(|&a| a != c && self.c(a).is_ongoing() && before.contains(&a)).collect();
                 if self.on_board(c) {
                     if let Some(a) = self.pick(&v, |g, c| g.c(c).base, true) {
-                        self.m(c).t = self.c(a).t;
+                        self.take_text(c, self.c(a).t);
                         self.dirty = true
                     }
                 }
@@ -1031,7 +1033,7 @@ impl Game {
             // copie de texte
             k::MYSTIQUE => {
                 if let Some(t) = self.last_played[p].filter(|&t| self.c(t).is_ongoing()) {
-                    self.m(c).t = self.c(t).t;
+                    self.take_text(c, self.c(t).t);
                     self.dirty = true
                 }
             }
@@ -1045,7 +1047,7 @@ impl Game {
             k::ROGUE => {
                 let t: List<4> = self.foes_here(c).iter().copied().filter(|&t| self.c(t).is_ongoing()).collect();
                 if let Some(t) = self.any(&t) {
-                    self.m(c).t = self.c(t).t;
+                    self.take_text(c, self.c(t).t);
                     self.m(t).silenced = true;
                     self.dirty = true
                 }
@@ -1077,7 +1079,8 @@ impl Game {
                 let pool: Vec<Id> = self.hand[1 - p].iter().copied().filter(|&a| !self.c(a).skill()).collect();
                 if let Some(t) = self.any(&pool) {
                     self.m(t).silenced = true;
-                    self.dirty = true
+                    self.dirty = true;
+                    self.say_hidden(t, "perd sa capacité")
                 }
             }
             k::IWFS => self.again[p] += 1,
@@ -1141,7 +1144,7 @@ impl Game {
                     self.absorb(c, t);
                     self.buff(c, y.perm);
                     if !y.silenced {
-                        self.m(c).t = y.t;
+                        self.take_text(c, y.t);
                         self.trigger_reveal(c)
                     }
                 }
@@ -1208,10 +1211,14 @@ impl Game {
                 _ => {}
             },
             k::LOCKJAW => {
-                // Professor X et Stardust : rien n'entre
-                if !self.deck[p].is_empty() && !self.has_rule(l, rule::LOCK) && !self.no_add() {
-                    let i = self.rng.below(self.deck[p].len());
-                    let t = self.deck[p].remove(i);
+                // un personnage contre un autre, jamais un sort ; Professor X et Stardust : rien n'entre
+                let pool: Vec<Id> = self.deck[p].iter().copied().filter(|&t| !self.c(t).skill()).collect();
+                if !pool.is_empty() && !self.has_rule(l, rule::LOCK) && !self.no_add() {
+                    let t = self.rng.choice(&pool);
+                    self.deck[p].retain(|&y| y != t);
+                    if self.trace.is_some() {
+                        self.say(format!("Lockjaw échange {} contre {}", self.name(c), self.name(t)))
+                    }
                     self.remove(c);
                     let y = self.m(c);
                     (y.loc, y.revealed) = (-1, false);
@@ -1334,6 +1341,17 @@ impl Game {
     fn printed_reveal(&self, c: Id) -> bool {
         let x = self.c(c);
         DEFS[x.d as usize].on_reveal || (evolved(x.d) == Some(x.t) && DEFS[x.t as usize].on_reveal)
+    }
+    /// Une carte en main a changé : son nom n'est dit que si le joueur 0 a le droit de la voir.
+    fn say_hidden(&mut self, t: Id, what: &str) {
+        if self.trace.is_some() {
+            let mine = self.c(t).p() == 0;
+            self.say(if mine || self.cast == crate::engine::WATCHED {
+                format!("{}, en main, {what}", self.name(t))
+            } else {
+                format!("Une carte cachée de la main adverse {what}")
+            })
+        }
     }
     /// `v` à `n` cartes différentes de la liste, au hasard.
     fn some(&mut self, xs: &[Id], n: usize, v: i64) {

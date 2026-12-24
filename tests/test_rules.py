@@ -1163,3 +1163,13 @@ def test_isca_bob_fantasticar(g):
 def test_wong_repeats_firehair(g):
     put(g, "firehair"), put(g, "wong"); w = put(g, "scorpion", 0, 1); x, = hand(g, 1, "hulk"); p = x.perm
     g.destroy([w]); assert x.perm == p - 2
+
+def test_lockjaw_swaps_characters_only(g):
+    a = put(g, "lockjaw"); g.deck[0] = [g.new_card(k, 0) for k in ("wingbeat", "hulk")]
+    g.staged[0] = [(a, 3)]; g.resolve(); hand(g, 0, "wasp"); play(g, ("wingbeat", 0, 0)); assert [x[0] for x in g.next_fx[0]] == ["lockjaw"]
+    play(g, ("medusa", 0, 1)); assert [c.d.key for c in g.board[1][0]] == ["hulk"] and not g.next_fx[0]
+    assert sorted(c.d.key for c in g.deck[0]) == ["medusa", "wingbeat"]
+
+def test_doomsday_ignores_what_it_just_added(g):
+    a = play(g, ("arthurpendragon", 0, 0)); g.board[0][0] = [a]; g.dirty = True
+    d = play(g, ("doctordoomdoomsday", 0, 1)); assert keys(g, 1) == ["doctordoomdoomsday", "excalibur"] and d.t.key == "arthurpendragon"

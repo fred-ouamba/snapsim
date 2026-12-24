@@ -491,8 +491,9 @@ def _arana(g, c, v):
 
 def _lockjaw(g, c, v):
     d, l = g.deck[c.owner], c.loc
-    if d and not g.has_rule(l, "lock_here") and not g.no_add():     # Professor X et Stardust : rien n'entre
-        x = g.rng.choice(d)
+    pool = [x for x in d if not x.skill]                            # un personnage contre un autre, jamais un sort
+    if pool and not g.has_rule(l, "lock_here") and not g.no_add():     # Professor X et Stardust : rien n'entre
+        x = g.rng.choice(pool)
         d.remove(x)
         g.remove(c)
         c.loc, c.revealed = -1, False
@@ -938,10 +939,11 @@ DOOMS = {"doctordoom", "doctordoom2099", "doctordoomdoomsday", "doombot", "doomb
 @hook("on_reveal", "doctordoomdoomsday")
 def _(g, c):
     me = c.t
-    others = [a for a in g.allies(c.owner) if a is not c and not a.silenced and a.t is not me]
+    before = g.allies(c.owner)                          # il ne peut pas copier une carte ajoutée par cette Révélation
+    others = [a for a in before if a is not c and not a.silenced and a.t is not me]
     for x in _pick(g, [a for a in others if a.t.on_reveal], lambda a: a.base, True):
         g.run_text(c, x.t)
-    others = [a for a in g.allies(c.owner) if a is not c and a.is_ongoing]
+    others = [a for a in g.allies(c.owner) if a is not c and a.is_ongoing and a in before]
     if g.on_board(c):
         for x in _pick(g, others, lambda a: a.base, True):
             c.t = x.t

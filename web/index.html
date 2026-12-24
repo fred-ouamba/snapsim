@@ -67,14 +67,14 @@ main{display:grid;gap:18px;padding-bottom:28px}.play{display:grid;gap:12px;align
 .c .n{display:grid;place-items:center;min-height:25px;padding:2px 0 3px;font:800 clamp(14px,1.5vw,18px)/.88 var(--thin);overflow-wrap:anywhere}
 .c .q,.c .p{position:absolute;top:0;min-width:25px;padding:4px 5px 3px;font:900 clamp(19px,1.9vw,24px)/.9 var(--thin);background:var(--paper)}
 .c .q{left:0;border-radius:0 0 8px}.c .p{right:0;border-radius:0 0 0 8px}
-.c .p.up{background:var(--leaf);color:#fff}.c .p.down{background:var(--red);color:#fff}
+.c .p.up,.c .q.up{background:var(--leaf);color:#fff}.c .p.down,.c .q.down{background:var(--red);color:#fff}
 .c.long .n{font-size:clamp(12px,1.25vw,15px)}
 .c.back::before{content:"";background:radial-gradient(circle,var(--red) 32%,transparent 35%) 0 0/16px 16px var(--ink);grid-row:1/-1}
 .c.wait{background:var(--sun)}.c.wait .q,.c.wait .p:not(.up,.down){background:var(--sun)}
 .c.sel{outline:4px solid var(--hot);outline-offset:0;z-index:1}
 #hand .c.sel{transform:translateY(-6px)}
 .c.off{opacity:.5}.c.hush svg{filter:grayscale(1) contrast(.7)}
-.c .tag{position:absolute;left:0;right:0;bottom:28px;background:var(--ink);color:var(--paper);font:700 14px/1 var(--thin);padding:3px 2px}
+.c .tag{position:absolute;left:0;right:0;bottom:28px;background:var(--ink);color:var(--paper);font:700 14px/1 var(--thin);padding:3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* une carte qui change repasse sous presse : la deuxième encre revient se caler */
 .c.hit .o{animation:press .5s cubic-bezier(.2,.9,.3,1)}@keyframes press{0%{transform:translate(-16px,9px)}60%{transform:translate(3px,-1px)}}
 
@@ -270,14 +270,14 @@ const locName=s=>s.replace(/@(\d+)@/g,(_,i)=>LOCS[i][0]);
 /* ---- dessin ---- */
 function card(c,where){
   if(c.h)return '<div class="c back" role="img" aria-label="Carte cachée"></div>';
-  const [name,text,,pw]=CARDS[c.d],cls=['c'],held=where[0]==='h';if(name.length>18)cls.push('long');
+  const [name,text,cost,pw]=CARDS[c.d],cls=['c'],held=where[0]==='h';if(name.length>18)cls.push('long');
   if(sel&&sel.u===c.u)cls.push('sel');
   if(!held&&!c.r)cls.push('wait');
   if(where==='hand'&&!watching()&&!c.to.length)cls.push('off');
   if(c.s)cls.push('hush');
-  if(!held&&seen&&seen[c.u]!==(c.r?c.p:'x'))cls.push('hit');
-  const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'',ate=c.ab?`${c.ab.length} absorbée${c.ab.length>1?'s':''}`:'';
-  return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--k:${KIND(CARDS[c.t][1])}" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}">${burst(c.d)}<span class="q">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'&&!watching()?`<span class="tag">${tag}</span>`:ate?`<span class="tag">${ate}</span>`:''}<span class="n">${esc(name)}</span></button>`}
+  if(seen&&(held?c.u in seen&&seen[c.u]!==c.c+'/'+c.p:seen[c.u]!==(c.r?c.p:'x')))cls.push('hit');
+  const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'',ate=c.ab?`${c.ab.length} absorbée${c.ab.length>1?'s':''}`:c.t!==c.d&&(c.r||held)?(CARDS[c.t][0]==='Evolved '+name?'évoluée':'= '+CARDS[c.t][0]):'';
+  return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--k:${KIND(CARDS[c.t][1])}" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}">${burst(c.d)}<span class="q ${c.c>cost?'down':c.c<cost?'up':''}">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'&&!watching()?`<span class="tag">${tag}</span>`:ate?`<span class="tag">${ate}</span>`:''}<span class="n">${esc(name)}</span></button>`}
 const all=()=>[...view.hand,...view.hand2||[],...view.locs.flatMap(l=>l.b.flat())];
 const GONE=LOCS.findIndex(l=>l[0]==='Lieu détruit');
 const target=l=>{if(!sel||busy||watching())return null;const a=(sel.to||sel.mv||[]).find(a=>a%3===l);return a??null};
@@ -342,7 +342,7 @@ const pct=q=>Math.round((q+1)*50)+' %';
 function drawMind(){if(mind?.length)$('mind').innerHTML=mind.map(([t,l])=>(t?`<h3>${t}</h3>`:'')+'<ol>'+l.map(p=>`<li><b>${pct(p.q)}</b><span>${esc(locName(p.x))}</span></li>`).join('')+'</ol>').join('')}
 
 /* ---- jeu ---- */
-const mark=()=>{seen={};for(const c of view.locs.flatMap(l=>l.b.flat()))if(!c.h)seen[c.u]=c.r?c.p:'x'};
+const mark=()=>{seen={};for(const c of view.locs.flatMap(l=>l.b.flat()))if(!c.h)seen[c.u]=c.r?c.p:'x';for(const c of[...view.hand,...view.hand2||[]])seen[c.u]=c.c+'/'+c.p};
 const keep=()=>{store.set('game',hist)};
 function turnText(){
   if(view.done&&!betting()){const w=view.winner;say(watching()?w<0?'Égalité parfaite.':`Joueur ${w+1} gagne.`:w===0?'Gagné ! Tu tiens le plus de lieux.':w===1?'Perdu. Le bot l\'emporte.':'Égalité parfaite.');$('setup').classList.add('on');$('menu').setAttribute('aria-expanded',true);return}

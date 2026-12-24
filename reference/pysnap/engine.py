@@ -709,6 +709,9 @@ class Game:
             self.to_hand(c)
             return
         fx, self.next_fx[p] = self.next_fx[p], []
+        if c.skill:                                     # Lockjaw attend le prochain personnage
+            self.next_fx[p] = [x for x in fx if x[0] == "lockjaw"]
+            fx = [x for x in fx if x[0] != "lockjaw"]
         for key, v in fx:
             if NEXT_FX[key][0] == "avant":
                 NEXT_FX[key][1](self, c, v)

@@ -171,7 +171,9 @@ pub fn view(g: &mut Game) -> String {
     }
     let piles: Vec<String> = (0..2).map(|p| list(g.discarded[p].iter().map(|&c| g.c(c).d.to_string()).collect())).collect();
     // cartes détruites ou bannies, par propriétaire : [carte, bannie]
-    let lost: Vec<String> = (0..2).map(|p| list(g.lost[p].iter().map(|&(d, b)| format!("[{d},{}]", b as u8)).collect())).collect();
+    let lost: Vec<String> = (0..2).map(|p| list(
+        // détruites et pas revenues, puis bannies
+        g.grave[p].iter().map(|&c| format!("[{},0]", g.c(c).d)).chain(g.lost[p].iter().map(|&(d, b)| format!("[{d},{}]", b as u8))).collect())).collect();
     let _ = write!(s, "],\"disc\":{},\"lost\":{}}}", list(piles), list(lost));
     s
 }
