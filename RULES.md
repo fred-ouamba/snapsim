@@ -174,8 +174,8 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 - Son sort est tiré au hasard et change à chaque début de tour, dans la main comme dans le deck ; aucun ne revient avant que les 7 soient passés. Il ne change plus
   une fois en jeu, et recommence si elle revient en main. Chaque Nico a son propre cycle. *(sourcé, réponses des développeurs, oct. 2023, et confirmé par un joueur)*
 - Quand les 7 sont passés, un nouveau cycle commence sans répéter le dernier. Une copie garde le sort et les sorts passés. *(choix)*
-- « Double » double la puissance de la Nico qui a lancé le sort, si elle est encore en jeu. *(choix : les sources se contredisent)*
-- Le joueur voit le sort de sa Nico en main ; l'adversaire le voit quand elle est en jeu. *(choix pour l'adversaire)* L'IA ne connaît ni le sort de ta Nico cachée, ni celui
+- « Double » double la puissance de la Nico qui a lancé le sort, si elle est encore en jeu. *(confirmé par un joueur, déc. 2026)*
+- Le joueur voit le sort de sa Nico en main ; l'adversaire le voit quand elle est en jeu, où il est figé. *(confirmé par un joueur, déc. 2026)* L'IA ne connaît ni le sort de ta Nico cachée, ni celui
   d'une Nico dans son propre deck.
 
 ## Puissance de base
