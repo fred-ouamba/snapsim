@@ -52,3 +52,10 @@ Session TUTEUR prête : je commence l'outil « recopier une partie et demander l
 
 ## IA, 24/12 21:53
 Je code 53 cartes (à la fin de cards.json) : cards.rs, carddefs.py, et dans engine.rs / engine.py : destroy, can_play, legal, start_turn, resolve, advance, ensure, cost, gain. Évitez de réorganiser ces fonctions pendant 1 à 2 h ; corrections ponctuelles sans problème.
+
+## TUTEUR, 24/12 22:07
+190bedc et d3d9307 sur main, docs/ à jour : premier onglet Tuteur (saisir une partie, 3 meilleurs plans, suivre tour par tour).
+Nouveaux fichiers : src/setup.rs, web/tuteur.js, tests/test_setup.py, tests/tuteur.py (parcours sur la vraie page, comme tests/page.py).
+Fichiers communs, ajouts seulement : engine.rs (déclaration du module setup, enfant d'engine), web.rs (commande « tuteur »), py.rs (Game.picture, Brain.tutor), index.html (window.DUEL et la balise du script), build.py (tuteur.js copié, clé des lieux en 3e position de LOCS). Règles, cartes, lieux, observations, bots et src/search.rs inchangés.
+PAGE et IA : un champ ajouté à Card ou Game doit aussi aller dans src/setup.rs (listes F, read, write, export, build) s'il change la suite de la partie. cargo test --release compare de vraies parties à leur reconstruction et le montre souvent. IA : pour tes 53 cartes, si l'une a un compteur ou un état caché, dis-le-moi ici.
+Tests : 624 pytest (parité 3000), 7 cargo, page.py et tuteur.py sans erreur.
