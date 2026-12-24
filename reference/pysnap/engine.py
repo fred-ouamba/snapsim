@@ -16,13 +16,17 @@ MAX_REVEALS = 300       # garde-fou contre les boucles de Révélations dans un 
 class Card:
     """d = carte d'origine, t = texte actif (diffère après Mystique, Rogue, Absorbing Man)."""
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
-                 "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen", "cut")
+                 "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen", "cut",
+                 "roam", "cheap", "less", "evil", "stole")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
         self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
         self.loc, self.seq, self.mark, self.n = -1, 0, -9, 0
         self.quick, self.surged, self.chosen, self.cut = -9, False, False, 0         # quick : tour où son Quickdraw est actif
+        # roam : tour où elle peut se déplacer (-1 = toujours) ; cheap, less : tour où elle est gratuite, où elle coûte 1 de moins
+        self.roam = self.cheap = self.less = self.evil = 0          # evil : 1 = piochée pour Sinister Six, 2 = jouée aussi
+        self.stole = False                                          # a déjà volé de la puissance
         self.revealed = self.silenced = self.created = self.moved = self.displaced = self.mordo = self.used = False
 
     @property
@@ -87,6 +91,8 @@ class Game:
         self.shots, self.again, self.loader = [[], []], [0, 0], [False, False]     # Thanos Fractured Frontier, Invisible Woman First Steps
         self.stones = [0, 0]                                        # Infinity Stones jouées, un bit par pierre
         self.grave = [[], []]                                       # cartes détruites et pas revenues
+        self.evil = [0, 0]                                          # personnages encore à marquer pour Sinister Six
+        self.made_cost, self.full_turns, self.thieves = [0, 0], [0, 0], [0, 0]      # Gambit, Speed, Deacon Frost
         self.max_energy = [0, 0]                                    # énergie en plus à chaque tour
         for d in self.deck:
             keys = [c.d.key for c in d]
@@ -137,7 +143,7 @@ class Game:
         self._uid += 1
         x = c.copy()
         x.uid, x.owner, x.created = self._uid, owner, True
-        x.loc, x.revealed, x.displaced, x.quick, x.surged = -1, False, False, -9, False
+        x.loc, x.revealed, x.displaced, x.quick, x.surged, x.evil = -1, False, False, -9, False, 0
         return x
 
     def fresh_copy(self, c, owner):
@@ -164,6 +170,16 @@ class Game:
             for c in r:
                 if c.d.key in EVOLVED:
                     c.t = CARDS[EVOLVED[c.d.key]]
+        for c in r:
+            if c.d.key == "hulkling":
+                self.crown(c)
+            if c.d.key == "sinistersix":
+                self.evil[p] = 6
+
+    def crown(self, c):
+        """Emperor Hulkling prend le texte d'une carte à 6 au hasard."""
+        from .carddefs import SIXES
+        c.t = CARDS[self.rng.choice(SIXES)]
 
     def can_draw(self, p):
         return len(self.hand[p]) < MAX_HAND and not any(c.has("no_draw") for c in self.hand[p])
@@ -188,6 +204,9 @@ class Game:
     def drawn(self, c):
         """Quickdraw : actif le tour où la carte est piochée, ou le suivant si les cartes sont en train de se révéler."""
         c.quick = self.turn + (self.resolving or self.turn == 0)
+        if self.evil[c.owner] and not c.created and not c.skill and c.d.key != "sinistersix":
+            c.evil = 1
+            self.evil[c.owner] -= 1
         o = self.deck[1 - c.owner]
         if c.t.key == "copycat" and o:
             c.t = o[0].t                                # la dernière carte du deck adverse
@@ -214,12 +233,22 @@ class Game:
             self.discarded[c.owner].remove(c)
         if len(h) >= MAX_HAND:
             return False
-        c.loc, c.revealed, c.moved, c.displaced, c.used = -1, False, False, False, False
+        c.loc, c.revealed, c.moved, c.displaced, c.used, c.roam = -1, False, False, False, False, 0
         h.append(c)
         self.dirty = True
         for a in self.allies(c.owner):
             if a.t.on_hand_add and not a.silenced:
                 a.t.on_hand_add(self, a)
+        return True
+
+    def bounce(self, c):
+        """Reprend en main une carte en jeu. Elle reste là si la main est pleine."""
+        if len(self.hand[c.owner]) >= MAX_HAND:
+            return False
+        self.remove(c)
+        self.to_hand(c)
+        if c.t.key == "kittypryde" and not c.silenced:
+            self.gain(c, 1)
         return True
 
     def create_in_hand(self, key, p):
@@ -243,7 +272,11 @@ class Game:
         return [k for k, c in enumerate(self.board[l][p]) if c in go] if go else []
 
     def can_add(self, l, p):
-        return (len(self.board[l][p]) < SLOTS and not self.gone(l) and not self.has_rule(l, "lock_here")
+        return len(self.board[l][p]) < SLOTS and self.can_swap(l, p)
+
+    def can_swap(self, l, p):
+        """Une carte de p sur ce lieu peut laisser sa place à une autre."""
+        return (len(self.board[l][p]) <= SLOTS and not self.gone(l) and not self.has_rule(l, "lock_here")
                 and not self.no_add())
 
     def no_add(self):
@@ -345,7 +378,7 @@ class Game:
         for l in range(3):
             if self.open[l] and self.locs[l].cost_mod:
                 v += self.locs[l].cost_mod(self, c)
-        v = max(0, v)
+        v = max(0, v - (c.less == self.turn))
         if self.flags.get("sandman") == self.turn and v < 6:
             v += 1
         for src, t, n in self._acc().auras[c.owner]:
@@ -355,6 +388,11 @@ class Game:
             v = 6
         if self.flags.get("wave", -9) >= self.turn:
             v = min(v, 4)
+        if c.cheap == self.turn:
+            v = 0
+        for p in (0, 1):                                # Mobius M. Mobius a le dernier mot
+            if any(self.has_rule(l, "fixed_costs", (p,)) for l in range(3)):
+                v = min(v, c.base) if p == c.owner else max(v, c.base)
         return v
 
     def _acc(self):
@@ -381,7 +419,7 @@ class Game:
                                     for _ in range(n):
                                         t.ongoing(self, c, acc)
                                 if t.ongoing_late:
-                                    k = (p, t.key)
+                                    k = (p, t.key, c.uid if t.key == "omegared" else 0)     # Omega Red dépend de son lieu
                                     late[k] = (c, t, late.get(k, (c, t, 0))[2] + n)
                                     if t.key == "scorpionbnd":
                                         worst[p] = max(worst[p], n)
@@ -446,6 +484,64 @@ class Game:
             self.dirty = True
             if v > 0 and c.t.key == "clea" and not c.silenced and (self.on_board(c) or c in self.hand[c.owner]):
                 self.create_in_hand("flamesfaltine", c.owner)
+
+    def steal(self, c, targets, v):
+        """c vole v à chaque cible : il gagne ce qu'elles ont vraiment perdu."""
+        got = 0
+        for x in targets:
+            old = x.perm
+            self.buff(x, -v)
+            got += old - x.perm
+        if got > 0:
+            self.thief(c)
+            self.buff(c, got)
+
+    def thief(self, c):
+        if not c.stole:
+            c.stole = True
+            self.thieves[c.owner] += 1
+
+    def merged(self, c, x):
+        """x vient de fusionner dans c, qui a déjà gagné sa puissance."""
+        for y in (c, x):
+            if y.t.key == "peniparker" and not y.silenced:
+                self.next_energy[y.owner] += 1
+        if c.t.key == "strangesupreme" and not c.silenced:
+            self.buff(c, 2)
+        if c.t.key == "manspider" and not c.silenced:
+            self.buff(c, c.perm)
+
+    def swap_deck(self, c):
+        """Échange une carte en jeu contre un personnage au hasard du deck, qui fait sa Révélation (Lockjaw, Apocalypse)."""
+        d, l = self.deck[c.owner], c.loc
+        pool = [x for x in d if not x.skill]
+        if pool and self.can_swap(l, c.owner):          # Professor X et Stardust : rien n'entre
+            x = self.rng.choice(pool)
+            d.remove(x)
+            self.remove(c)
+            c.loc, c.revealed = -1, False
+            d.insert(self.rng.randint(0, len(d)), c)
+            self.place(x, l)
+            self.trigger_reveal(x)
+
+    def muster(self, p, l):
+        """Sinister Six : les 6 personnages EVIL sont joués, elle les absorbe et arrive sur le lieu du dernier."""
+        six = next((x for x in self.roster[p] if x.d.key == "sinistersix"), None)
+        if six is None or six.silenced or six.owner != p or not (six in self.hand[p] or six in self.deck[p] or self.on_board(six)):
+            return
+        band = [x for x in self.allies(p) if x.evil == 2]
+        if sum(x not in band and x is not six for x in self.board[l][p]) >= SLOTS or self.gone(l) or self.has_rule(l, "lock_here") or self.no_add():
+            return
+        for z in (self.hand[p], self.deck[p]):
+            if six in z:
+                z.remove(six)
+        for x in band + [six] * self.on_board(six):
+            self.remove(x)
+        six.loc = -1
+        self.place(six, l)
+        self.buff(six, sum(x.perm for x in band))
+        for x in band:
+            self.merged(six, x)
 
     def transform(self, c, key):
         c.d = c.t = CARDS[key]
@@ -582,7 +678,7 @@ class Game:
         return 2 * k or 1
 
     def _trigger(self, c):
-        if not c.t.on_reveal or c.silenced or self.has_rule(c.loc, "no_reveal_here"):
+        if not c.t.on_reveal or c.silenced or not self.on_board(c) or self.has_rule(c.loc, "no_reveal_here"):
             return
         # Le nombre est fixé ici : si Wong est détruit par la première répétition, la suite a quand même lieu.
         for _ in range(self.repeats(c)):
@@ -626,9 +722,20 @@ class Game:
         self.dirty = True
 
     def _move_targets(self, c):
+        """Où la carte peut aller d'elle-même, ou avec l'aide d'une Madame Web du lieu (une carte par tour chacune)."""
+        own = self._own_targets(c)
+        if c.revealed and not c.has("immovable") and len(own) < 2:
+            row = self.board[c.loc][c.owner]
+            webs = sum(x is not c and x.revealed and not x.silenced and "web" in self.rules_of(x) for x in row)
+            if webs > sum(1 for x, to in self.staged[c.owner] if to in (0, 1, 2) and x in row and to not in self._own_targets(x)):
+                return [l for l in range(3) if l != c.loc]
+        return own
+
+    def _own_targets(self, c):
         if c.has("immovable") or not c.revealed:
             return []
-        if (c.has("move_always") or (c.has("move_once") and not c.moved) or (c.has("move_twice") and c.n < 2)
+        if (c.has("move_always") or (c.has("move_once") and not c.moved) or (c.has("move_twice") and c.n < 2) or c.roam in (-1, self.turn)
+                or self.flags.get("loose") == (self.turn, c.loc)
                 or (c.t.key in ("miek", "thanosff") and not c.silenced and c.mark == self.turn - 1)
                 or (c.d.key == "capsshield" and any(a.t.key == "samwilson" and not a.silenced for a in self.allies(c.owner)))):
             t = {0, 1, 2}
@@ -653,9 +760,13 @@ class Game:
         if self.done or self.passed[p]:
             return []
         out = []
+        first = not self.played_cards(p)
+        single = not first and any(self.has_rule(l, "one_card", (p,)) for l in range(3))           # Electro
+        here = [l for l in range(3) if first and self.has_rule(l, "first_here")]                    # Jean Grey
         for i, c in enumerate(self.hand[p]):
-            if self.cost(c) <= self.energy[p]:
-                out += [i * 3 + l for l in range(3) if self.can_play(p, c, l)]
+            if not single and self.cost(c) <= self.energy[p]:
+                ls = [l for l in range(3) if self.can_play(p, c, l)]
+                out += [i * 3 + l for l in [l for l in ls if l in here] or ls]
         out.append(END_TURN)
         if snap:
             if not self.snapped[p]:
@@ -745,6 +856,12 @@ class Game:
             if o.t.key == "galactusfs" and not o.silenced and o is not c and not o.n:
                 o.n = c.uid                             # son héraut
         self.last_played[p] = c
+        if c.created:
+            self.made_cost[p] += c.cost
+        if c.evil == 1:
+            c.evil = 2
+            if sum(x.evil == 2 for x in self.roster[p]) == 6:
+                self.muster(p, c.loc if self.on_board(c) and c.owner == p else where)
 
     def resolve(self):
         self.resolving = self.dirty = True
@@ -768,6 +885,8 @@ class Game:
         for c in self.in_play():                        # un sort posé sans être révélé (ressuscité, par exemple)
             if c.skill:
                 self.remove(c)
+        for p in (0, 1):
+            self.full_turns[p] += self.energy[p] == 0
         for l in range(3):                              # fin de tour : lieux d'abord...
             if self.open[l] and self.locs[l].end_turn:
                 self.locs[l].end_turn(self, l)
@@ -780,6 +899,9 @@ class Game:
                 if c.t.key in ("galactusfs", "redhulk", "evohulk") and not c.silenced:
                     for _ in range(1 + self.again[p]):
                         c.t.end_turn(self, c)
+        for c in self.in_play():                        # les Objectifs se vérifient après les fins de tour, une fois par carte
+            if c.t.objective and not c.silenced and not c.used and self.on_board(c) and c.t.objective(self, c):
+                c.used = True
         self.played_last_turn = [len(self.played_cards(p)) for p in (0, 1)]
         self.unspent, self.again = self.energy[:], [0, 0]
         self.staged = [[], []]
@@ -790,6 +912,14 @@ class Game:
             self.start_turn()
             return
         self.resolving = True
+        for p in (self.priority, 1 - self.priority):
+            for c in [x for x in self.deck[p] if x.t.key == "mbaku" and not x.silenced]:
+                ls = [l for l in range(3) if self.can_add(l, p)]
+                if ls:
+                    low = min(self.loc_power(l, p) for l in ls)
+                    l = self.rng.choice([l for l in ls if self.loc_power(l, p) == low])
+                    self.deck[p].remove(c)
+                    self.place(c, l)
         for c in sorted(self.in_play(), key=lambda c: c.owner != self.priority):
             if c.t.game_end and not c.silenced and self.on_board(c):
                 c.t.game_end(self, c)
@@ -820,7 +950,7 @@ class Game:
         g.flags = dict(self.flags)
         g.shots = [x[:] for x in self.shots]
         for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn", "unspent",
-                  "discard_count", "moved_count", "max_energy", "again", "loader", "stones"):
+                  "discard_count", "moved_count", "max_energy", "again", "loader", "stones", "evil", "made_cost", "full_turns", "thieves"):
             setattr(g, k, getattr(self, k)[:])
         g.rng = Rng(seed)
         if seed is None:
@@ -842,6 +972,7 @@ class Game:
         n = len(g.hand[o]) + len(played) - len(known)
         g.rng.shuffle(pool)
         g.hand[o], g.deck[o], g.staged[o] = known + pool[:n], pool[n:], []
+        self.hide_evil(g, o, pool)
         if any("chooser" in c.d.rules for c in pool):               # p ne sait pas quelles cartes sont choisies
             g.choose(o)
         g.energy[o], g.passed[o] = max(0, g.turn + g.max_energy[o]), False
@@ -857,6 +988,8 @@ class Game:
         for c in pool:                                  # p ne sait pas quel texte Copycat a pris
             if c.d.key == "copycat" and c.t is not c.d and g.deck[p]:
                 c.t = g.deck[p][0].t
+            if c.d.key == "hulkling":
+                g.crown(c)
         seen = {g.locs[l].key for l in range(3) if g.open[l]}
         rest = g.rng.sample([k for k in DRAFT if k not in seen], 3)
         for l in range(3):
@@ -864,6 +997,15 @@ class Game:
                 g.locs[l] = LOCATIONS[rest[l]]
         g.dirty = True
         return g
+
+    @staticmethod
+    def hide_evil(g, o, pool):
+        """p sait combien de cartes EVIL restent dans la main adverse, pas lesquelles."""
+        n = sum(c.evil == 1 for c in pool)
+        for c in pool:
+            c.evil = 0
+        for c in [c for c in g.hand[o] if c in pool and not c.created and not c.skill and c.d.key != "sinistersix"][:n]:
+            c.evil = 1
 
     def state(self):
         """État complet en entiers, pour comparer avec le moteur Rust."""

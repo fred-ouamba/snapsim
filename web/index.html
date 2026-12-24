@@ -142,7 +142,7 @@ footer{padding-bottom:30px;font-size:15px}
   </div>
   <div class="row">
     <label for="dfind">Chercher une carte ou un effet<input id="dfind" type="search" placeholder="Carnage, détruit, pioche…"></label>
-    <label for="dkind">Type<select id="dkind"><option value="">Tous</option><option value="Révélation">Révélation</option><option value="Continu">Continu</option><option value="Activation">Activation</option><option value="autre">Autre effet</option><option value="sans">Sans capacité</option></select></label>
+    <label for="dkind">Type<select id="dkind"><option value="">Tous</option><option value="Révélation">Révélation</option><option value="Continu">Continu</option><option value="Activation">Activation</option><option value="Objectif">Objectif</option><option value="Fin de tour">Fin de tour</option><option value="autre">Autre effet</option><option value="sans">Sans capacité</option></select></label>
   </div>
   <div id="costs" role="group" aria-label="Filtrer par coût"></div>
   <div id="pool" tabindex="0" aria-label="Cartes disponibles"></div>
@@ -169,7 +169,7 @@ footer{padding-bottom:30px;font-size:15px}
     <button class="big" id="keepit">Noter ce problème</button><p id="kept" role="status"></p><button class="big" id="copy">Tout copier pour Claude</button><button class="big" id="wipe">Effacer la liste</button></section>
 </aside>
 </main>
-<footer><fieldset id="looks"><legend>Couleur de la table</legend><button data-look="petrole" style="--c:#0e2e37;--i:#fff">Pétrole</button><button data-look="gris" style="--c:#dfe4e4;--i:#14161c">Gris clair</button><button data-look="jaune" style="--c:#f3b51f;--i:#14161c">Jaune</button></fieldset>L'IA s'est entraînée avec les 271 cartes, sur 27 decks et des decks au hasard. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 39 decks proposés. Les bots devinent ton deck de la même façon, mais ne snappent ni ne fuient. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer><fieldset id="looks"><legend>Couleur de la table</legend><button data-look="petrole" style="--c:#0e2e37;--i:#fff">Pétrole</button><button data-look="gris" style="--c:#dfe4e4;--i:#14161c">Gris clair</button><button data-look="jaune" style="--c:#f3b51f;--i:#14161c">Jaune</button></fieldset>L'IA s'est entraînée avec 271 des 330 cartes, sur 27 decks et des decks au hasard : elle joue les 59 dernières sans les avoir apprises. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 57 decks proposés. Les bots devinent ton deck de la même façon, mais ne snappent ni ne fuient. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -177,7 +177,7 @@ footer{padding-bottom:30px;font-size:15px}
 {
 const $=i=>document.getElementById(i), {CARDS,LOCS,DECKS,TRAINED}=window.DATA;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela',doomsday:'Doomsday (décembre 2026)',nimrod:'Nimrod Galactus',galacti:'Zombie Galacti',khonshu:'Défausse Khonshu',shaw:'Surfer Sebastian Shaw',darkhawk:'Darkhawk et rochers',widow:'Darkhawk Black Widow',batroc:'Move Batroc',stomper:'Move Hydra Stomper',merlin:'Merlin et sorts',bullseye:'Bullseye',scorpion:'Scorpion BND',highevo:'High Evolutionary',dazzler:'Patriot Dazzler',doom4:'Doom à 4',tribunal:'Living Tribunal',elsa:'Elsa et petites cartes',firststeps:'First Steps',endturn:'Fins de tour',kingpin:'Move Kingpin',thanos:'Thanos',clea:'Clea et petites cartes',firehair:'Destroy Firehair',copycat:'Copycat, Kahhori et Blob'};
+const LABEL={destroy:'Destroy',ongoing:'Ongoing',reveal:'On Reveal',zoo:'Zoo',discard:'Discard',move:'Move',patriot:'Patriot',surfer:'Surfer',control:'Contrôle',activate:'Activate',deadpool:'Deadpool Destroy',serasurfer:'Sera Surfer',negative:'Mister Negative',shuri:'Shuri',hela:'Hela',doomsday:'Doomsday (décembre 2026)',nimrod:'Nimrod Galactus',galacti:'Zombie Galacti',khonshu:'Défausse Khonshu',shaw:'Surfer Sebastian Shaw',darkhawk:'Darkhawk et rochers',widow:'Darkhawk Black Widow',batroc:'Move Batroc',stomper:'Move Hydra Stomper',merlin:'Merlin et sorts',bullseye:'Bullseye',scorpion:'Scorpion BND',highevo:'High Evolutionary',dazzler:'Patriot Dazzler',doom4:'Doom à 4',tribunal:'Living Tribunal',elsa:'Elsa et petites cartes',firststeps:'First Steps',endturn:'Fins de tour',kingpin:'Move Kingpin',thanos:'Thanos',clea:'Clea et petites cartes',firehair:'Destroy Firehair',copycat:'Copycat',speed:'Speed et Karen Page',horsemen:'Magneto et Caliban',eldermoon:'Elder Dragon et Thanos',skaar:'Skaar et Chamber',agony:'Agony et fusions',vampires:'Vampires',affliction:'Scorpion et Ikari',galactivow:'Zombie Galacti Shuri',sinistersix:'Sinister Six',hulkling:'Emperor Hulkling',madameweb:'Madame Web et Batroc',mockingbird:'Mockingbird et Thanos',electro:'Galactus Electro',cerebro:'Cerebro 3',doom2099:'Doom 2099',kazoo:'Petites cartes Ka-Zar',modok:'Khonshu et M.O.D.O.K.',gambitshang:'Darkhawk Gambit et Shang-Chi'};
 /* ---- les étiquettes : chaque dessin vient de ce que fait la carte ----
    fond = quand elle agit ; motif = son effet ; variantes, nombre d'éléments et deuxième encre = la carte elle-même */
 const INK={k:'#14161c',w:'#f6f3ea',r:'#e0391f',y:'#f3b51f',g:'#13795a',b:'#2457b8',p:'#9fd0ee',s:'#b9c0bd'};
@@ -276,7 +276,7 @@ function card(c,where){
   if(where==='hand'&&!watching()&&!c.to.length)cls.push('off');
   if(c.s)cls.push('hush');
   if(seen&&(held?c.u in seen&&seen[c.u]!==c.c+'/'+c.p:seen[c.u]!==(c.r?c.p:'x')))cls.push('hit');
-  const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'',ate=c.ab?`${c.ab.length} absorbée${c.ab.length>1?'s':''}`:c.t!==c.d&&(c.r||held)?(CARDS[c.t][0]==='Evolved '+name?'évoluée':'= '+CARDS[c.t][0]):'';
+  const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'',ate=c.ab?`${c.ab.length} absorbée${c.ab.length>1?'s':''}`:c.t!==c.d&&(c.r||held)?(CARDS[c.t][0]==='Evolved '+name?'évoluée':'= '+CARDS[c.t][0]):c.ob?`objectif ${c.ob[0]}/${c.ob[1]}`:c.ev?'EVIL':'';
   return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--k:${KIND(CARDS[c.t][1])}" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}">${burst(c.d)}<span class="q ${c.c>cost?'down':c.c<cost?'up':''}">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'&&!watching()?`<span class="tag">${tag}</span>`:ate?`<span class="tag">${ate}</span>`:''}<span class="n">${esc(name)}</span></button>`}
 const all=()=>[...view.hand,...view.hand2||[],...view.locs.flatMap(l=>l.b.flat())];
 const GONE=LOCS.findIndex(l=>l[0]==='Lieu détruit');
@@ -436,7 +436,7 @@ function drawPool(){
   const f=flat($('dfind').value.trim()),k=$('dkind').value;
   const l=PLAY.filter(i=>{const [n,t,c]=CARDS[i];
     return(cost===null||(cost===6?c>=6:c===cost))&&(!f||flat(n+' '+t).includes(f))&&
-      (!k||(k==='sans'?!t:k==='autre'?t&&!/^(Révélation|Continu|Activation)/.test(t):t.startsWith(k)))});
+      (!k||(k==='sans'?!t:k==='autre'?t&&!/^(Révélation|Continu|Activation|Objectif|Fin de tour)/.test(t):t.startsWith(k)))});
   $('pool').innerHTML=l.map(i=>tile(i)).join('')||'<p>Aucune carte ne correspond.</p>';
   $('costs').innerHTML=[null,0,1,2,3,4,5,6].map(c=>`<button data-cost="${c}" aria-pressed="${cost===c}">${c===null?'Tous':c===6?'6+':c}</button>`).join('');
   drawPick()}

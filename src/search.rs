@@ -86,6 +86,9 @@ pub fn think(net: &Net, g: &Game, p: usize, b: Budget, known: Option<&[Vec<u16>]
     Thought { plans: out }
 }
 
+fn p0(x: &Card) -> bool {
+    x.owner == 0
+}
 /// Plateau vu par le joueur 0, en JSON. Les cartes adverses cachées n'y sont que des dos.
 pub fn view(g: &mut Game) -> String {
     let legal = g.legal(0, false);
@@ -101,6 +104,12 @@ pub fn view(g: &mut Game) -> String {
         if g.absorbed.iter().any(|a| a.0 == c) {
             let v: Vec<String> = g.absorbed.iter().filter(|a| a.0 == c).map(|a| format!("[{},{}]", a.1, a.2)).collect();
             let _ = write!(extra, ",\"ab\":[{}]", v.join(","));
+        }
+        if x.evil > 0 && (p0(&x) || g.cast == WATCHED) {
+            extra.push_str(",\"ev\":1");
+        }
+        if let Some((n, of)) = g.progress(c) {
+            let _ = write!(extra, ",\"ob\":[{},{of}]", n.min(of));
         }
         if x.t == crate::cards::k::ASKANISON {
             let _ = write!(extra, ",\"next\":{}", (1 + x.n).min(6));

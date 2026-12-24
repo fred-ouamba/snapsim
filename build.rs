@@ -12,14 +12,14 @@ fn main() {
         writeln!(keys, "    pub const {}: u16 = {};", key.to_uppercase(), i + 1).unwrap();
         writeln!(
             defs,
-            "    CardDef {{ key: {key:?}, name: {:?}, cost: {}, power: {}, token: {token}, ongoing: {}, on_reveal: {}, activate: {}, ability: {}, end_turn: {} }},",
+            "    CardDef {{ key: {key:?}, name: {:?}, cost: {}, power: {}, token: {token}, ongoing: {}, on_reveal: {}, activate: {}, ability: {}, end_turn: {}, objective: {} }},",
             c["name"].as_str().unwrap(), c["cost"], c["power"],
             text.starts_with("Continu") || text.contains(". Continu :"), text.starts_with("Révélation"), text.starts_with("Activation"),
-            !text.is_empty() && text != "jeton", text.starts_with("Fin de tour") || key == "galactusfs",
+            !text.is_empty() && text != "jeton", text.starts_with("Fin de tour") || key == "galactusfs", text.starts_with("Objectif"),
         ).unwrap();
     }
     let out = format!(
-        "#[allow(dead_code)]\npub mod k {{\n{keys}}}\npub static DEFS: &[CardDef] = &[\n    CardDef {{ key: \"\", name: \"\", cost: 0, power: 0, token: true, ongoing: false, on_reveal: false, activate: false, ability: false, end_turn: false }},\n{defs}];\n"
+        "#[allow(dead_code)]\npub mod k {{\n{keys}}}\npub static DEFS: &[CardDef] = &[\n    CardDef {{ key: \"\", name: \"\", cost: 0, power: 0, token: true, ongoing: false, on_reveal: false, activate: false, ability: false, end_turn: false, objective: false }},\n{defs}];\n"
     );
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("cards_gen.rs"), out).unwrap();
 }

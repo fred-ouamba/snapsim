@@ -64,6 +64,14 @@ pub struct Card {
     pub quick: i32,
     /// Renforcée par Surge : l'effet recommence quand elle est jouée.
     pub surged: bool,
+    /// Tour où elle peut se déplacer (-1 = toujours), où elle est gratuite, où elle coûte 1 de moins.
+    pub roam: i8,
+    pub cheap: i8,
+    pub less: i8,
+    /// Sinister Six : 1 = EVIL, 2 = jouée aussi.
+    pub evil: u8,
+    /// A déjà volé de la puissance.
+    pub stole: bool,
 }
 
 impl Card {
@@ -72,7 +80,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false,
+            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false,
         }
     }
     #[inline]
@@ -87,7 +95,7 @@ impl Card {
         (self.base + self.cost_mod).max(0)
     }
     #[inline]
-    pub fn has(&self, r: u32) -> bool {
+    pub fn has(&self, r: u64) -> bool {
         !self.silenced && rules(self.t) & r != 0
     }
     /// Sort : pas de puissance, banni juste après son effet.
@@ -137,6 +145,8 @@ pub struct Game {
     pub sandman: i32,
     pub wave: i32,
     pub cloak: (i32, i32),
+    /// Incursion Event : (tour, lieu) d'où les cartes peuvent partir.
+    pub loose: (i32, i32),
     pub moved_turn: i32,
     pub discard_count: [i64; 2],
     pub moved_count: [i64; 2],
@@ -149,6 +159,14 @@ pub struct Game {
     pub loader: [bool; 2],
     /// Infinity Stones jouées, un bit par pierre.
     pub stones: [u8; 2],
+    /// Personnages encore à marquer pour Sinister Six ; coût des cartes créées jouées (Gambit), tours sans énergie perdue (Speed),
+    /// cartes qui ont volé de la puissance (Deacon Frost).
+    pub evil: [u8; 2],
+    pub made_cost: [i64; 2],
+    pub full_turns: [i64; 2],
+    pub thieves: [i32; 2],
+    /// Mobius : joueurs qui l'ont en jeu.
+    fixed: [bool; 2],
     /// Pour la page : (absorbeur, carte absorbée, puissance).
     pub absorbed: Vec<(Id, u16, i64)>,
     /// Invisible Woman First Steps : répétitions des fins de tour, ce tour-ci.
@@ -181,6 +199,10 @@ pub struct Game {
     aura_t: [List<24>; 2],
 }
 
+fn own_cards(p: usize) -> std::ops::Range<Id> {
+    (p * 12) as Id..(p * 12 + 12) as Id
+}
+
 impl Game {
     /// deck0/deck1 : 12 index de cartes différents, sans jeton.
     pub fn new(decks: [&[u16]; 2], seed: u64, locs: Option<[u8; 3]>) -> Result<Game, String> {
@@ -197,8 +219,8 @@ impl Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
             open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
-            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
-            next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), moved_turn: -9,
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], full_turns: [0; 2], thieves: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
+            next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), loose: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, cast: 0, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
             dirty: true, side: [[0; 2]; 3], mult: [[1; 2]; 3], auras: Default::default(), aura_n: [[0; 24]; 2], aura_t: Default::default(),
@@ -257,7 +279,7 @@ impl Game {
     }
     /// Copie avec sa puissance et son coût actuels.
     pub fn copy_card(&mut self, c: Id, owner: usize) -> Id {
-        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, ..*self.c(c) };
+        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, evil: 0, ..*self.c(c) };
         self.cards.push(x);
         (self.cards.len() - 1) as Id
     }
@@ -283,11 +305,39 @@ impl Game {
         let all = own.clone().fold(0, |r, c| r | rules(self.c(c).d));
         self.loader[p] = all & rule::LOADER != 0;
         if all & rule::UNLOCKER != 0 {
-            for c in own {
+            for c in own.clone() {
                 if let (Some(t), true) = (crate::cards::evolved(self.c(c).d), self.c(c).t == self.c(c).d) {
                     self.m(c).t = t
                 }
             }
+        }
+        self.evil[p] = 0;
+        for c in own {
+            if self.c(c).d == k::HULKLING && self.c(c).t == k::HULKLING {
+                self.crown(c)
+            }
+            if self.c(c).d == k::SINISTERSIX {
+                self.evil[p] = 6
+            }
+        }
+    }
+    /// Emperor Hulkling prend le texte d'une carte à 6 au hasard.
+    fn crown(&mut self, c: Id) {
+        self.m(c).t = self.rng.choice(&crate::cards::SIXES)
+    }
+    /// L'autre joueur sait combien de cartes EVIL restent dans la main de `o`, pas lesquelles.
+    fn hide_evil(&mut self, o: usize, pool: &[Id]) {
+        let n = pool.iter().filter(|&&c| self.c(c).evil == 1).count();
+        for &c in pool {
+            self.m(c).evil = 0
+        }
+        self.mark_evil(o, pool, n)
+    }
+    fn mark_evil(&mut self, o: usize, pool: &[Id], n: usize) {
+        let v: Vec<Id> = self.hand[o].iter().copied()
+            .filter(|&c| pool.contains(&c) && !self.c(c).created && !self.c(c).skill() && self.c(c).d != k::SINISTERSIX).take(n).collect();
+        for c in v {
+            self.m(c).evil = 1
         }
     }
     pub fn can_draw(&self, p: usize) -> bool {
@@ -321,6 +371,10 @@ impl Game {
         let x = *self.c(c);
         if let (k::COPYCAT, Some(&o)) = (x.t, self.deck[1 - x.p()].first()) {
             self.m(c).t = self.c(o).t // la dernière carte du deck adverse
+        }
+        if self.evil[x.p()] > 0 && !x.created && !x.skill() && x.d != k::SINISTERSIX {
+            self.m(c).evil = 1;
+            self.evil[x.p()] -= 1
         }
     }
     pub fn surge(&mut self, p: usize) {
@@ -362,7 +416,7 @@ impl Game {
             return;
         }
         let x = self.m(c);
-        (x.loc, x.revealed, x.moved, x.displaced, x.used) = (-1, false, false, false, false);
+        (x.loc, x.revealed, x.moved, x.displaced, x.used, x.roam) = (-1, false, false, false, false, 0);
         self.hand[p].push(c);
         self.dirty = true;
         for &a in self.allies(p).iter() {
@@ -370,6 +424,22 @@ impl Game {
                 self.buff(a, 1)
             }
         }
+    }
+    /// Reprend en main une carte en jeu. Elle reste là si la main est pleine.
+    pub fn bounce(&mut self, c: Id) -> bool {
+        let p = self.c(c).p();
+        if self.hand[p].len() >= MAX_HAND {
+            return false;
+        }
+        self.remove(c);
+        self.to_hand(c);
+        if self.trace.is_some() {
+            self.say(format!("{} revient dans la main", self.name(c)))
+        }
+        if self.c(c).t == k::KITTYPRYDE && !self.c(c).silenced {
+            self.gain(c, 1)
+        }
+        true
     }
     pub fn create_in_hand(&mut self, d: u16, p: usize) {
         let c = self.created(d, p);
@@ -427,8 +497,11 @@ impl Game {
         }
     }
     pub fn can_add(&self, l: usize, p: usize) -> bool {
-        self.board[l][p].len() < SLOTS && !self.gone(l) && !self.has_rule(l, rule::LOCK)
-            && !self.no_add()
+        self.board[l][p].len() < SLOTS && self.can_swap(l, p)
+    }
+    /// Une carte de p sur ce lieu peut laisser sa place à une autre.
+    pub fn can_swap(&self, l: usize, p: usize) -> bool {
+        self.board[l][p].len() <= SLOTS && !self.gone(l) && !self.has_rule(l, rule::LOCK) && !self.no_add()
     }
     /// Stardust : on ne pose une carte qu'en la jouant ou en la déplaçant.
     pub fn no_add(&self) -> bool {
@@ -525,7 +598,7 @@ impl Game {
         if self.open[l] { loc::ongoing_mult(self.locs[l]) } else { 1 }
     }
     /// Comme `Card::has`, mais Super-Skrull a aussi les règles continues d'en face, sauf les protections personnelles de Colossus.
-    fn has(&self, c: Id, r: u32) -> bool {
+    fn has(&self, c: Id, r: u64) -> bool {
         let x = self.c(c);
         if x.t != k::SUPERSKRULL {
             return x.has(r);
@@ -536,13 +609,13 @@ impl Game {
             y.is_ongoing() && y.t != k::SUPERSKRULL && y.t != k::MOONSTONE && y.has(r)
         })
     }
-    pub fn side_rule(&self, l: usize, r: u32, p: usize) -> bool {
+    pub fn side_rule(&self, l: usize, r: u64, p: usize) -> bool {
         self.board[l][p].iter().any(|&c| {
             let x = self.c(c);
             self.has(c, r) && x.revealed && (!DEFS[x.t as usize].ongoing || self.loc_mult(l) > 0)
         })
     }
-    pub fn has_rule(&self, l: usize, r: u32) -> bool {
+    pub fn has_rule(&self, l: usize, r: u64) -> bool {
         (self.open[l] && loc::rules(self.locs[l]) & r != 0) || self.side_rule(l, r, 0) || self.side_rule(l, r, 1)
     }
     /// Citadelle, puis les autres Onslaught d'ici : 1 -> 2 fois, 2 -> 6 (2 + 4, le premier double la copie mais pas
@@ -565,7 +638,7 @@ impl Game {
                 v += self.loc_cost_mod(self.locs[l], &x)
             }
         }
-        v = v.max(0);
+        v = (v - (x.less as i32 == self.turn) as i64).max(0);
         if self.sandman == self.turn && v < 6 {
             v += 1
         }
@@ -579,7 +652,18 @@ impl Game {
         if x.mordo && self.turn < 6 {
             v = 6
         }
-        if self.wave >= self.turn { v.min(4) } else { v }
+        if self.wave >= self.turn {
+            v = v.min(4)
+        }
+        if x.cheap as i32 == self.turn {
+            v = 0
+        }
+        for q in 0..2 {
+            if self.fixed[q] {
+                v = if p == q { v.min(x.base) } else { v.max(x.base) } // Mobius M. Mobius a le dernier mot
+            }
+        }
+        v
     }
 
     /// Recalcule les effets continus si quelque chose a changé.
@@ -593,6 +677,7 @@ impl Game {
         self.auras = Default::default();
         self.aura_t = Default::default();
         self.shield = [self.shielded(0), self.shielded(1)];
+        self.fixed = [0, 1].map(|p| (0..3).any(|l| self.side_rule(l, rule::FIXED_COSTS, p)));
         self.split = [0, 1].map(|p| (0..3).any(|l| self.side_rule(l, rule::SPLIT, p)));
         for l in 0..3 {
             for p in 0..2 {
@@ -601,7 +686,7 @@ impl Game {
                 }
             }
         }
-        let mut late: [(Id, u16, i64); 8] = [(0, 0, 0); 8];
+        let mut late: [(Id, u16, i64); 40] = [(0, 0, 0); 40];
         let mut n_late = 0;
         let mut worst = [0i64; 2];
         for l in 0..3 {
@@ -643,12 +728,12 @@ impl Game {
                                 self.ongoing(c, t)
                             }
                         }
-                        if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT) {
+                        if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT | k::OMEGARED) {
                             // par joueur et par texte : le même effet s'additionne
                             if t == k::SCORPIONBND {
                                 worst[p] = worst[p].max(n)
                             }
-                            match late[..n_late].iter_mut().find(|y| y.1 == t && self.cards[y.0 as usize].owner == x.owner) {
+                            match late[..n_late].iter_mut().find(|y| y.1 == t && self.cards[y.0 as usize].owner == x.owner && (t != k::OMEGARED || y.0 == c)) {
                                 Some(y) => y.2 += n,
                                 None => {
                                     late[n_late] = (c, t, n);
@@ -769,6 +854,97 @@ impl Game {
             if v > 0 && x.t == k::CLEA && !x.silenced && (self.on_board(c) || self.hand[x.p()].contains(&c)) {
                 self.create_in_hand(k::FLAMESFALTINE, x.p())
             }
+        }
+    }
+    /// `c` vole `v` à chaque cible : il gagne ce qu'elles ont vraiment perdu.
+    pub fn steal(&mut self, c: Id, targets: &[Id], v: i64) {
+        let mut got = 0;
+        for &t in targets {
+            let old = self.c(t).perm;
+            self.buff(t, -v);
+            got += old - self.c(t).perm
+        }
+        if got > 0 {
+            if self.trace.is_some() {
+                self.say(format!("{} vole {got}", self.name(c)))
+            }
+            self.thief(c);
+            self.buff(c, got)
+        }
+    }
+    pub fn thief(&mut self, c: Id) {
+        if !self.c(c).stole {
+            self.m(c).stole = true;
+            self.thieves[self.c(c).p()] += 1
+        }
+    }
+    /// `x` vient de fusionner dans `c`, qui a déjà gagné sa puissance.
+    pub fn merged(&mut self, c: Id, x: Id) {
+        for y in [c, x] {
+            if self.c(y).t == k::PENIPARKER && !self.c(y).silenced {
+                self.next_energy[self.c(y).p()] += 1
+            }
+        }
+        let y = *self.c(c);
+        if y.t == k::STRANGESUPREME && !y.silenced {
+            self.buff(c, 2)
+        }
+        if y.t == k::MANSPIDER && !y.silenced {
+            self.buff(c, y.perm)
+        }
+    }
+    /// Échange une carte en jeu contre un personnage au hasard du deck, qui fait sa Révélation (Lockjaw, Apocalypse).
+    pub fn swap_deck(&mut self, c: Id, by: &str) {
+        let (p, l) = (self.c(c).p(), self.c(c).l());
+        let pool: Vec<Id> = self.deck[p].iter().copied().filter(|&t| !self.c(t).skill()).collect();
+        // Professor X et Stardust : rien n'entre
+        if !pool.is_empty() && self.can_swap(l, p) {
+            let t = self.rng.choice(&pool);
+            self.deck[p].retain(|&y| y != t);
+            if self.trace.is_some() {
+                self.say(format!("{by} échange {} contre {}", self.name(c), self.name(t)))
+            }
+            self.remove(c);
+            let y = self.m(c);
+            (y.loc, y.revealed) = (-1, false);
+            let i = self.rng.below(self.deck[p].len() + 1);
+            self.deck[p].insert(i, c);
+            self.place(t, l);
+            self.trigger_reveal(t)
+        }
+    }
+    /// Sinister Six : les 6 personnages EVIL sont joués, elle les absorbe et arrive sur le lieu du dernier.
+    fn muster(&mut self, p: usize, l: usize) {
+        let Some(six) = ((p * 12) as Id..(p * 12 + 12) as Id).find(|&c| self.c(c).d == k::SINISTERSIX) else { return };
+        let s = *self.c(six);
+        let up = self.on_board(six);
+        if s.silenced || s.p() != p || !(up || self.hand[p].contains(&six) || self.deck[p].contains(&six)) {
+            return;
+        }
+        let band: Vec<Id> = self.allies(p).iter().copied().filter(|&c| self.c(c).evil == 2).collect();
+        if self.board[l][p].iter().filter(|&x| !band.contains(x) && *x != six).count() >= SLOTS || self.gone(l) || self.has_rule(l, rule::LOCK) || self.no_add() {
+            return;
+        }
+        if let Some(i) = self.hand[p].iter().position(|&x| x == six) {
+            self.hand[p].remove(i);
+        }
+        self.deck[p].retain(|&x| x != six);
+        for &c in &band {
+            self.remove(c)
+        }
+        if up {
+            self.remove(six)
+        }
+        self.m(six).loc = -1;
+        self.place(six, l);
+        let mut v = 0;
+        for &c in &band {
+            v += self.c(c).perm;
+            self.absorb(six, c)
+        }
+        self.buff(six, v);
+        for &c in &band {
+            self.merged(six, c)
         }
     }
     pub fn transform(&mut self, c: Id, d: u16) {
@@ -936,9 +1112,10 @@ impl Game {
         let ls: List<3> = (0..3).filter(|&l| l != x.l() && !self.gone(l) && self.board[l][x.p()].len() < SLOTS).map(|l| l as u16).collect();
         self.any(&ls).is_some_and(|l| self.move_to(c, l as usize))
     }
-    pub fn switch_side(&mut self, c: Id) {
+    pub fn switch_side(&mut self, c: Id) -> bool {
         let (l, o) = (self.c(c).l(), 1 - self.c(c).p());
-        if self.board[l][o].len() < SLOTS {
+        let free = self.board[l][o].len() < SLOTS;
+        if free {
             self.remove(c);
             self.m(c).owner = o as u8;
             self.board[l][o].push(c);
@@ -946,6 +1123,7 @@ impl Game {
                 self.say(format!("{} change de camp", self.name(c)))
             }
         }
+        free
     }
 
     pub fn set_location(&mut self, l: usize, key: u8) {
@@ -988,7 +1166,7 @@ impl Game {
     }
     fn trigger(&mut self, c: Id) {
         let x = *self.c(c);
-        if !DEFS[x.t as usize].on_reveal || x.silenced || self.has_rule(x.l(), rule::NO_REVEAL) {
+        if !DEFS[x.t as usize].on_reveal || x.silenced || !self.on_board(c) || self.has_rule(x.l(), rule::NO_REVEAL) {
             return;
         }
         // le nombre est fixé ici
@@ -1053,11 +1231,22 @@ impl Game {
         self.dirty = true;
     }
 
+    /// Avec l'aide d'une Madame Web du lieu (une carte par tour chacune).
+    fn web_move(&self, c: Id) -> bool {
+        let x = *self.c(c);
+        let (p, row) = (x.p(), &self.board[x.l()][x.p()]);
+        let webs = row.iter().filter(|&&y| y != c && self.c(y).revealed && self.has(y, rule::WEB)).count();
+        webs > 0 && webs > self.staged[p].iter().filter(|y| match y.1 {
+            Plan::Move(l) => row.contains(&y.0) && !self.can_move_to(self.c(y.0), l as usize),
+            _ => false,
+        }).count()
+    }
     fn can_move_to(&self, x: &Card, l: usize) -> bool {
         l != x.l()
             && (x.has(rule::MOVE_ALWAYS)
                 || (x.has(rule::MOVE_ONCE) && !x.moved)
                 || (x.has(rule::MOVE_TWICE) && x.n < 2)
+                || x.roam == -1 || x.roam as i32 == self.turn || self.loose == (self.turn, x.loc as i32)
                 || (matches!(x.t, k::MIEK | k::THANOSFF) && !x.silenced && x.mark as i32 == self.turn - 1)
                 || (x.d == k::CAPSSHIELD && self.allies(x.p()).iter().any(|&a| self.c(a).t == k::SAMWILSON && !self.c(a).silenced))
                 || (self.loc_is(l, loc::NEW_YORK) && self.turn == 6)
@@ -1066,7 +1255,7 @@ impl Game {
 
     pub fn can_play(&mut self, p: usize, c: Id, l: usize) -> bool {
         let x = *self.c(c);
-        if self.free(l, p) <= 0 || (!x.silenced && !self.card_can_play(&x)) {
+        if self.free(l, p) <= 0 || (!x.silenced && !self.card_can_play(&x, l)) {
             return false;
         }
         if x.has(rule::FREE_ENTRY) || (x.d == k::THANOS && (0..3).any(|s| self.side_rule(s, rule::THANOS_FREE, p))) {
@@ -1084,11 +1273,16 @@ impl Game {
         if self.done || self.passed[p] {
             return out;
         }
-        for i in 0..self.hand[p].len() {
+        let first = self.played_cards(p).is_empty();
+        let single = !first && (0..3).any(|l| self.side_rule(l, rule::ONE_CARD, p)); // Electro
+        let here = [0, 1, 2].map(|l| first && self.has_rule(l, rule::FIRST_HERE)); // Jean Grey
+        for i in 0..if single { 0 } else { self.hand[p].len() } {
             let c = self.hand[p][i];
             if self.cost(c) <= self.energy[p] {
+                let ok = [0, 1, 2].map(|l| self.can_play(p, c, l));
+                let only = (0..3).any(|l| ok[l] && here[l]);
                 for l in 0..3 {
-                    out[i * 3 + l] = self.can_play(p, c, l)
+                    out[i * 3 + l] = ok[l] && (here[l] || !only)
                 }
             }
         }
@@ -1103,8 +1297,9 @@ impl Game {
                     continue;
                 }
                 if !x.has(rule::IMMOVABLE) && !self.staged[p].iter().any(|y| y.0 == c && matches!(y.1, Plan::Move(_))) {
+                    let web = self.web_move(c);
                     for l in 0..3 {
-                        out[MOVE0 + (s * 4 + i) * 3 + l] = free[l] > 0 && self.can_move_to(x, l)
+                        out[MOVE0 + (s * 4 + i) * 3 + l] = free[l] > 0 && (self.can_move_to(x, l) || (web && l != s))
                     }
                 }
                 out[ACTIVATE0 + s * 4 + i] = DEFS[x.t as usize].activate && !x.silenced && !x.used
@@ -1216,6 +1411,15 @@ impl Game {
             }
         }
         self.last_played[p] = Some(c);
+        if self.c(c).created {
+            self.made_cost[p] += self.c(c).cost()
+        }
+        if self.c(c).evil == 1 {
+            self.m(c).evil = 2;
+            if (0..12).filter(|i| self.cards[p * 12 + i].evil == 2).count() == 6 {
+                self.muster(p, if self.on_board(c) && self.c(c).p() == p { self.c(c).l() } else { place })
+            }
+        }
     }
 
     pub fn resolve(&mut self) {
@@ -1265,6 +1469,10 @@ impl Game {
                 self.dispel(c) // posé sans être révélé (ressuscité, par exemple)
             }
         }
+        for p in 0..2 {
+            self.full_turns[p] += (self.energy[p] == 0) as i64
+        }
+        self.dirty = true;
         for l in 0..3 {
             if self.open[l] {
                 self.loc_end_turn(l)
@@ -1284,6 +1492,13 @@ impl Game {
                         self.end_turn(c) // grandit aussi en main
                     }
                 }
+            }
+        }
+        // les Objectifs se vérifient après les fins de tour, une fois par carte
+        for &c in self.in_play().iter() {
+            let x = *self.c(c);
+            if DEFS[x.t as usize].objective && !x.silenced && !x.used && self.on_board(c) && self.objective(c) {
+                self.m(c).used = true
             }
         }
         for p in 0..2 {
@@ -1322,6 +1537,19 @@ impl Game {
             return self.start_turn();
         }
         self.resolving = true;
+        for p in [self.priority, 1 - self.priority] {
+            for c in self.deck[p].clone() {
+                if self.c(c).t == k::MBAKU && !self.c(c).silenced {
+                    let ls: Vec<usize> = (0..3).filter(|&l| self.can_add(l, p)).collect();
+                    if let Some(low) = ls.iter().map(|&l| self.loc_power(l, p)).min() {
+                        let ls: Vec<usize> = ls.into_iter().filter(|&l| self.loc_power(l, p) == low).collect();
+                        let l = self.rng.choice(&ls);
+                        self.deck[p].retain(|&y| y != c);
+                        self.place(c, l);
+                    }
+                }
+            }
+        }
         let all = self.in_play();
         for p in [self.priority, 1 - self.priority] {
             let mine: List<24> = all.iter().copied().filter(|&c| self.c(c).p() == p).collect();
@@ -1359,6 +1587,7 @@ impl Game {
         g.hand[o] = known.iter().chain(pool[..n].iter()).copied().collect();
         g.deck[o] = pool[n..].to_vec();
         g.staged[o].clear();
+        g.hide_evil(o, &pool);
         if pool.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
             g.choose(o) // p ne sait pas quelles cartes sont choisies
         }
@@ -1383,6 +1612,9 @@ impl Game {
             // p ne sait pas quel texte Copycat a pris
             if let (true, Some(&b)) = (g.c(c).d == k::COPYCAT && g.c(c).t != k::COPYCAT, g.deck[p].first()) {
                 g.m(c).t = g.c(b).t
+            }
+            if g.c(c).d == k::HULKLING {
+                g.crown(c)
             }
         }
         let seen: Vec<u8> = (0..3).filter(|&l| g.open[l]).map(|l| g.locs[l]).collect();
@@ -1425,7 +1657,7 @@ impl Game {
         const UNKNOWN: f64 = 0.05; // chance de départ que le deck ne ressemble à rien de connu
         let mut g = self.determinize(p, seed);
         let o = 1 - p;
-        let own = (o * 12) as Id..(o * 12 + 12) as Id; // les 24 premières cartes sont les deux decks
+        let own = own_cards(o); // les 24 premières cartes sont les deux decks
         let seen: Vec<u16> = own.clone().filter(|&c| g.c(c).seen).map(|c| g.c(c).d).collect();
         let slots: Vec<Id> = own.filter(|&c| !g.c(c).seen && (g.hand[o].contains(&c) || g.deck[o].contains(&c))).collect();
         let n = POOL.len() as f64;
@@ -1452,7 +1684,16 @@ impl Game {
         if slots.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
             g.choose(o)
         }
+        // Sinister Six : même calcul, mais avec le deck deviné
+        let played = own_cards(o).filter(|&c| g.c(c).evil == 2).count();
         g.unlock(o);
+        if g.evil[o] > 0 {
+            g.evil[o] = 0;
+            for &c in &slots {
+                g.m(c).evil = 0
+            }
+            g.mark_evil(o, &slots, 6usize.saturating_sub(played))
+        }
         g.shots[o] = Default::default(); // p ne sait pas combien de tirs sont chargés : un tous les 2 tours, au hasard
         if g.loader[o] {
             for _ in 0..g.turn / 2 {

@@ -32,12 +32,37 @@ Listes suivies en classé, sauf mention contraire. Consultées le 23 décembre 2
 | firststeps | https://marvelsnapzone.com/decks/human-torch-first-steps/ (sans statistiques) |
 | endturn | https://snap.untapped.gg/en/meta/cards/invisible-woman-first-steps (95 parties) |
 | kingpin | https://snap.untapped.gg/en/meta/cards/kingpin (107 parties) |
-| thanos | adapté de https://snap.untapped.gg/en/meta/cards/thanos (62 parties) : Omega Red et Rescue remplacés par Quinjet et Lancelot |
-| clea | adapté de https://snap.untapped.gg/en/meta/cards/clea (32 parties) : Kitty Pryde remplacée par Askani'son |
-| firehair | adapté de https://snap.untapped.gg/en/meta/cards/firehair (49 parties) : Gladiator, The Hood et Misery remplacés |
-| copycat | adapté de https://snap.untapped.gg/en/meta/cards/copycat (81 parties) : Crossbones et Maximus remplacés par Kahhori et Blob |
+| thanos | https://snap.untapped.gg/en/meta/cards/thanos (62 parties) |
+| clea | https://snap.untapped.gg/en/meta/cards/clea (32 parties) |
+| firehair | https://snap.untapped.gg/en/meta/cards/firehair (49 parties) |
+| copycat | https://snap.untapped.gg/en/meta/cards/copycat (81 parties) |
 | stomper | https://marvelsnapzone.com/cards/batroc-the-leaper/ (435 parties) |
 | batroc | https://marvelsnapzone.com/variants/batroc-the-leaper-04/ (liste d'un joueur, sans statistiques) |
 | merlin | adapté d'une liste de https://marvelsnapzone.com/decks/prowler/ : 5 cartes remplacées |
+
+# Decks de la semaine du 20 décembre 2026
+
+Ajoutés le 24 décembre 2026 avec 59 cartes. Chiffres du site, tous joueurs confondus.
+
+| Deck | Source |
+|---|---|
+| speed | https://snapcomplete.com/play/decks/conquest (16 145 parties, 65 %) |
+| horsemen | https://snapcomplete.com/play/decks (758 parties, 62,3 %) |
+| eldermoon | https://www.snapvault.app/meta (505 parties, 64,4 %) |
+| skaar | https://www.snapvault.app/meta (743 parties, 60,7 %) |
+| agony | https://snapcomplete.com/play/decks (74 parties, 58,8 %) |
+| vampires | https://snapcomplete.com/play/decks (52 parties, 58,7 %) |
+| affliction | https://www.snapvault.app/meta (112 parties, 73,2 %) |
+| galactivow | https://www.snapvault.app/meta (172 parties, 63,4 %) |
+| sinistersix | https://www.snapvault.app/meta (392 parties, 59,7 %) |
+| hulkling | https://www.snapvault.app/meta (625 parties, 57,4 %) |
+| madameweb | https://www.snapvault.app/meta (87 parties, 66,7 %) |
+| mockingbird | https://www.snapvault.app/meta (67 parties, 67,2 %) |
+| electro | https://snap.untapped.gg/en/meta/decks (140 parties, 64,1 %, avec Daredevil, remplacé ici par Carnage) |
+| cerebro | https://snap.untapped.gg/en/meta/decks (98 parties, 63,3 %) |
+| doom2099 | https://snap.untapped.gg/en/meta/decks (110 parties, 70,3 %) |
+| kazoo | https://snap.untapped.gg/en/meta/decks (100 parties, 78,2 %) |
+| modok | https://www.snapvault.app/meta (218 parties, 63,3 %) |
+| gambitshang | https://snapcomplete.com/play/decks (121 parties, 58,4 %) |
 
 Les autres decks de `decks.py` ont été composés pour ce projet.

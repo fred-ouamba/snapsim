@@ -17,48 +17,60 @@ pub struct CardDef {
     pub ability: bool,
     /// Capacité de fin de tour (Fantasticar).
     pub end_turn: bool,
+    pub objective: bool,
 }
 include!(concat!(env!("OUT_DIR"), "/cards_gen.rs"));
 
 /// Cartes jouables, pour les effets « une carte au hasard ».
 pub static POOL: LazyLock<Vec<u16>> = LazyLock::new(|| (1..DEFS.len() as u16).filter(|&i| !DEFS[i as usize].token).collect());
 
+/// Textes possibles d'Emperor Hulkling.
+pub static SIXES: LazyLock<Vec<u16>> =
+    LazyLock::new(|| POOL.iter().copied().filter(|&i| DEFS[i as usize].cost == 6 && i != k::HULKLING && i != k::SINISTERSIX).collect());
+/// Sorts possibles de Scarlet Witch Queen of Chaos.
+const SKILLS: [u16; 12] = [k::OMNIVERSAL, k::ONCEANDFUTURE, k::POLYMORPH, k::FLIGHTHARNESS, k::REMOTEMINES, k::VIBROSHOCK, k::FASTBALL,
+    k::ADAMANTIUM, k::WINGBEAT, k::FLAMESFALTINE, k::KNIGHTSVOW, k::INCURSION];
+
 /// Règles passives, lues par le moteur au bon moment (cartes et lieux).
 pub mod rule {
-    pub const PROTECT: u32 = 1; // personne n'est détruit ici
-    pub const NO_REVEAL: u32 = 1 << 1;
-    pub const REPEAT_REVEAL: u32 = 1 << 2;
-    pub const EXTRA_ONGOING: u32 = 1 << 3;
-    pub const INDESTRUCTIBLE: u32 = 1 << 4;
-    pub const NO_REDUCE: u32 = 1 << 5;
-    pub const IMMOVABLE: u32 = 1 << 6;
-    pub const LOCK: u32 = 1 << 7; // ni ajout ni destruction ; le déplacement reste possible
-    pub const NO_BIG: u32 = 1 << 8;
-    pub const NO_OWN_PLAY: u32 = 1 << 9;
-    pub const MOVE_ONCE: u32 = 1 << 10;
-    pub const MOVE_ALWAYS: u32 = 1 << 11;
-    pub const FREE_ENTRY: u32 = 1 << 12;
-    pub const OPENING_HAND: u32 = 1 << 13;
-    pub const DRAW_TURN_2: u32 = 1 << 14;
-    pub const INVERTED: u32 = 1 << 15;
-    pub const SKILL: u32 = 1 << 18;
-    pub const NO_DRAW: u32 = 1 << 19;
-    pub const EMPOWERED: u32 = 1 << 20;
-    pub const MOVE_TWICE: u32 = 1 << 21;
-    pub const CHOOSER: u32 = 1 << 22;
-    pub const UNLOCKER: u32 = 1 << 23;
-    pub const LOADER: u32 = 1 << 24;
-    pub const SPLIT: u32 = 1 << 25; // puissance totale répartie entre les lieux
-    pub const NO_ADD: u32 = 1 << 26; // on ne pose une carte qu'en la jouant ou en la déplaçant
-    pub const SEE_TOP: u32 = 1 << 27;
-    pub const THANOS_FREE: u32 = 1 << 28;
-    pub const GUARD_THANOS: u32 = 1 << 29;
-    pub const QUICKDRAW: u32 = 1 << 17;
-    pub const SHIELD_FRONT: u32 = 1 << 16; // les 2 premières places de chaque lieu ne perdent pas de puissance
+    pub const PROTECT: u64 = 1; // personne n'est détruit ici
+    pub const NO_REVEAL: u64 = 1 << 1;
+    pub const REPEAT_REVEAL: u64 = 1 << 2;
+    pub const EXTRA_ONGOING: u64 = 1 << 3;
+    pub const INDESTRUCTIBLE: u64 = 1 << 4;
+    pub const NO_REDUCE: u64 = 1 << 5;
+    pub const IMMOVABLE: u64 = 1 << 6;
+    pub const LOCK: u64 = 1 << 7; // ni ajout ni destruction ; le déplacement reste possible
+    pub const NO_BIG: u64 = 1 << 8;
+    pub const NO_OWN_PLAY: u64 = 1 << 9;
+    pub const MOVE_ONCE: u64 = 1 << 10;
+    pub const MOVE_ALWAYS: u64 = 1 << 11;
+    pub const FREE_ENTRY: u64 = 1 << 12;
+    pub const OPENING_HAND: u64 = 1 << 13;
+    pub const DRAW_TURN_2: u64 = 1 << 14;
+    pub const INVERTED: u64 = 1 << 15;
+    pub const SKILL: u64 = 1 << 18;
+    pub const NO_DRAW: u64 = 1 << 19;
+    pub const EMPOWERED: u64 = 1 << 20;
+    pub const MOVE_TWICE: u64 = 1 << 21;
+    pub const CHOOSER: u64 = 1 << 22;
+    pub const UNLOCKER: u64 = 1 << 23;
+    pub const LOADER: u64 = 1 << 24;
+    pub const SPLIT: u64 = 1 << 25; // puissance totale répartie entre les lieux
+    pub const NO_ADD: u64 = 1 << 26; // on ne pose une carte qu'en la jouant ou en la déplaçant
+    pub const SEE_TOP: u64 = 1 << 27;
+    pub const THANOS_FREE: u64 = 1 << 28;
+    pub const GUARD_THANOS: u64 = 1 << 29;
+    pub const WEB: u64 = 1 << 30; // une autre carte d'ici peut se déplacer
+    pub const ONE_CARD: u64 = 1 << 31;
+    pub const FIRST_HERE: u64 = 1 << 32;
+    pub const FIXED_COSTS: u64 = 1 << 33;
+    pub const QUICKDRAW: u64 = 1 << 17;
+    pub const SHIELD_FRONT: u64 = 1 << 16; // les 2 premières places de chaque lieu ne perdent pas de puissance
 }
 
 #[inline]
-pub fn rules(t: u16) -> u32 {
+pub fn rules(t: u16) -> u64 {
     use rule::*;
     match t {
         k::ARMOR => PROTECT,
@@ -77,7 +89,11 @@ pub fn rules(t: u16) -> u32 {
         k::LUKECAGE => SHIELD_FRONT,
         k::PSYLOCKEFF | k::JANEFOSTERFF | k::REDWOLFFF => QUICKDRAW,
         k::OMNIVERSAL | k::ONCEANDFUTURE | k::POLYMORPH | k::FLIGHTHARNESS | k::REMOTEMINES | k::VIBROSHOCK
-        | k::FASTBALL | k::ADAMANTIUM | k::WINGBEAT | k::FLAMESFALTINE => SKILL,
+        | k::FASTBALL | k::ADAMANTIUM | k::WINGBEAT | k::FLAMESFALTINE | k::KNIGHTSVOW | k::INCURSION | k::VAMPSPEAR => SKILL,
+        k::MADAMEWEB => WEB,
+        k::ELECTRO => ONE_CARD,
+        k::JEANGREY => FIRST_HERE,
+        k::MOBIUS => FIXED_COSTS,
         k::SPIDERMANBND => MOVE_TWICE,
         k::CAPSSHIELD => INDESTRUCTIBLE,
         k::HIGHEVO => UNLOCKER,
@@ -422,22 +438,25 @@ impl Game {
                     }
                 }
             }
-            k::GREENGOBLIN | k::HOBGOBLIN => self.switch_side(c),
+            k::GREENGOBLIN | k::HOBGOBLIN => {
+                self.switch_side(c);
+            }
             k::VIPER => {
                 let t = self.others_here(c);
                 if let Some(t) = self.pick(&t, Game::power, false) {
-                    self.switch_side(t)
+                    self.switch_side(t);
                 }
             }
             k::HULKBUSTER => {
                 if let Some(t) = self.any(&self.others_here(c)) {
                     self.buff(t, x.perm);
                     self.remove(c); // fusion : pas une destruction
-                    self.absorb(t, c)
+                    self.absorb(t, c);
+                    self.merged(t, c)
                 }
             }
             // effets différés
-            k::HAWKEYE | k::JESSICAJONES => {
+            k::HAWKEYE | k::JESSICAJONES | k::RESCUE => {
                 let turn = self.turn as i8;
                 let y = self.m(c);
                 y.n = if y.mark == turn { y.n + 1 } else { 1 };
@@ -575,6 +594,9 @@ impl Game {
                         y.cut += 1;
                         n += 1
                     }
+                }
+                if n > 0 {
+                    self.thief(c)
                 }
                 self.buff(c, n)
             }
@@ -1052,6 +1074,215 @@ impl Game {
                     self.dirty = true
                 }
             }
+            // objectifs, vol de puissance, fusions, cartes créées
+            k::CELESTIAL => {
+                let v: List<12> = (0..3).flat_map(|s| self.board[s][p].iter().copied().take(2)).filter(|&t| t != c && self.c(t).revealed && !self.c(t).skill()).collect();
+                if let Some(t) = self.pick(&v, |g, c| g.power(c), false) {
+                    self.swap_deck(t, "Apocalypse")
+                }
+            }
+            k::BEHEMOTH => {
+                if let Some(t) = self.any(&self.front_foes(l, o)) {
+                    let v = self.power(t).max(0);
+                    self.steal(c, &[t], v)
+                }
+            }
+            k::SILVERSABLE => {
+                if let Some(&t) = self.people(&self.deck[o]).last() {
+                    self.steal(c, &[t], 2)
+                }
+            }
+            k::LAUFEY => {
+                let v: Vec<Id> = self.here(l).iter().copied().filter(|&t| t != c).collect();
+                self.steal(c, &v, 1)
+            }
+            k::DRAGONMOON => {
+                let mut v = vec![];
+                for q in 0..2 {
+                    for t in self.people(&self.hand[q]) {
+                        if self.cost(t) % 2 == 0 {
+                            v.push(t)
+                        }
+                    }
+                }
+                self.steal(c, &v, 1)
+            }
+            k::VAMPENCHANTRESS => {
+                let f = self.foes_here(c);
+                if !f.is_empty() {
+                    let mut costs: Vec<i64> = self.allies(p).iter().filter(|&&a| a != c).map(|&a| self.c(a).base).collect();
+                    costs.sort_unstable();
+                    costs.dedup();
+                    let v: Vec<Id> = costs.iter().map(|_| self.rng.choice(&f)).collect();
+                    self.steal(c, &v, 1)
+                }
+            }
+            k::VAMPSPEAR => {
+                let pool = self.people(&self.hand[o]);
+                let a = self.allies(p).iter().copied().find(|&a| self.c(a).d == k::VAMPKILLMONGER);
+                if let (Some(a), false) = (a, pool.is_empty()) {
+                    let t = self.rng.choice(&pool);
+                    self.steal(a, &[t], 2)
+                }
+            }
+            k::MANSPIDER => {
+                if let Some(t) = self.last_in_play(p).filter(|&t| t != c && self.c(t).p() == p) {
+                    self.swallow(c, t)
+                }
+            }
+            k::PENIPARKER => self.create_in_hand(k::SPDR, p),
+            k::SPDR => {
+                if let Some(t) = self.any(&self.others_here(c)) {
+                    self.remove(c);
+                    self.absorb(t, c);
+                    self.buff(t, x.perm);
+                    if self.c(t).roam >= 0 {
+                        self.m(t).roam = self.turn as i8 + 1
+                    }
+                    self.merged(t, c)
+                }
+            }
+            k::PHOENIXFORCE => {
+                let pile = self.people(&self.grave[p]);
+                if !pile.is_empty() && self.can_swap(l, p) {
+                    let t = self.rng.choice(&pile);
+                    self.remove(c); // libère sa place, et Wong ne la répète pas
+                    self.grave[p].retain(|&y| y != t);
+                    self.place(t, l);
+                    self.m(t).roam = -1;
+                    self.absorb(t, c);
+                    self.buff(t, x.perm);
+                    self.merged(t, c)
+                }
+            }
+            k::THOR => self.shuffle_in(k::MJOLNIR, p, 1),
+            k::BETARAY => self.shuffle_in(k::STORMBREAKER, p, 1),
+            k::MJOLNIR | k::STORMBREAKER => {
+                for &a in self.allies(p).iter() {
+                    if x.t == k::MJOLNIR && self.c(a).d == k::THOR {
+                        self.buff(a, 7)
+                    }
+                    if x.t == k::STORMBREAKER && self.c(a).d == k::BETARAY {
+                        self.buff(a, self.c(a).perm)
+                    }
+                }
+            }
+            k::KARENPAGE => {
+                for cost in 1..4 {
+                    let v: List<12> = self.allies(p).iter().copied().filter(|&a| a != c && self.c(a).base == cost).collect();
+                    if let Some(t) = self.any(&v) {
+                        self.buff(t, 2)
+                    }
+                }
+            }
+            k::ROGUESCION => {
+                let h = self.people(&self.hand[o]);
+                if let Some(t) = self.pick(&h, Game::cost, true) {
+                    if !self.c(t).silenced {
+                        self.m(t).silenced = true;
+                        self.run_text(c, self.c(t).t)
+                    }
+                }
+            }
+            k::KNIGHTSVOW => {
+                let h = self.people(&self.hand[p]);
+                let costs: Vec<i64> = h.iter().map(|&t| self.cost(t)).collect();
+                let part = |big: bool| h.iter().zip(&costs).filter(|y| (*y.1 >= 4) == big).map(|y| *y.0).collect::<Vec<Id>>();
+                if let Some(t) = self.any(&part(true)) {
+                    self.m(t).cost_mod -= 1;
+                    self.dirty = true
+                }
+                if let Some(t) = self.any(&part(false)) {
+                    self.gain(t, 3)
+                }
+            }
+            k::INCURSION => {
+                self.random_location(l);
+                self.loose = (self.turn + 1, l as i32)
+            }
+            k::ELECTRO => self.max_energy[p] += 1,
+            k::DESTROYER => {
+                let v: Vec<Id> = self.allies(p).iter().copied().filter(|&a| self.c(a).loc != x.loc).collect();
+                self.destroy(&v);
+            }
+            k::SELENE => {
+                for q in [p, o] {
+                    let h = self.people(&self.hand[q]);
+                    if let Some(t) = self.pick(&h, |g, c| g.c(c).perm, false) {
+                        self.buff(t, -3)
+                    }
+                }
+            }
+            k::VALKYRIE => {
+                for &a in self.here(l).iter() {
+                    let y = self.m(a);
+                    if y.perm < 3 || !y.has(rule::NO_REDUCE) {
+                        (y.perm, y.cut) = (3, 0)
+                    }
+                }
+                self.dirty = true
+            }
+            k::BEAST => {
+                for &a in self.others_here(c).iter() {
+                    if self.bounce(a) {
+                        self.m(a).less = self.turn as i8 + 1
+                    }
+                }
+            }
+            k::FALCON => {
+                for &a in self.allies(p).iter() {
+                    if a != c && self.c(a).base == 1 {
+                        self.bounce(a);
+                    }
+                }
+            }
+            k::HITMONKEY => {
+                let n = self.played_cards(p).iter().filter(|&&t| t != c).count();
+                self.buff(c, 2 * n as i64)
+            }
+            k::HOOD => self.create_in_hand(k::DEMON, p),
+            k::ANNIHILUS => {
+                let mut v = vec![];
+                for &a in self.allies(p).iter() {
+                    if a != c && self.power(a) < 0 && !self.switch_side(a) {
+                        v.push(a)
+                    }
+                }
+                self.destroy(&v);
+            }
+            k::SENTRY => self.spawn(k::VOID, p, 2, None),
+            k::GLADIATOR => {
+                let pool = self.people(&self.deck[o]);
+                if !pool.is_empty() && self.can_add(l, o) {
+                    let t = self.rng.choice(&pool);
+                    self.deck[o].retain(|&y| y != t);
+                    self.place(t, l);
+                    if self.power(t) < self.power(c) {
+                        self.destroy(&[t]);
+                    }
+                }
+            }
+            k::MISERY => {
+                let v = self.others_here(c);
+                for &a in v.iter() {
+                    if self.c(a).t != k::MISERY && self.on_board(a) {
+                        self.trigger_reveal(a)
+                    }
+                }
+                let v: Vec<Id> = v.iter().copied().filter(|&a| self.on_board(a) && self.c(a).p() == p).collect();
+                self.destroy(&v);
+            }
+            k::MAXIMUS => {
+                self.draw(o);
+                self.draw(o)
+            }
+            k::ALIOTH => {
+                for t in self.people(&self.board[l][o]) {
+                    if !self.c(t).revealed {
+                        self.m(t).silenced = true
+                    }
+                }
+            }
             _ => debug_assert!(false, "Révélation non codée : {}", DEFS[x.t as usize].key),
         }
     }
@@ -1143,14 +1374,123 @@ impl Game {
                     self.remove(t); // fusion : pas une destruction
                     self.absorb(c, t);
                     self.buff(c, y.perm);
+                    self.merged(c, t);
                     if !y.silenced {
                         self.take_text(c, y.t);
                         self.trigger_reveal(c)
                     }
                 }
             }
+            k::KINGEITRI => {
+                if let Some(i) = self.deck[p].iter().rposition(|&t| self.c(t).created) {
+                    self.draw_at(p, i)
+                }
+            }
+            k::CHAMBER => {
+                let n = self.others_here(c).iter().chain(self.hand[p].iter()).filter(|&&t| self.c(t).base >= 5).count();
+                self.buff(c, 2 * n as i64)
+            }
+            k::OMEGASENTINEL => {
+                if let Some(t) = self.pick(&self.allies(1 - p), |g, c| g.power(c), true) {
+                    self.buff(t, -7)
+                }
+            }
             _ => debug_assert!(false, "Activation non codée"),
         }
+    }
+
+    // ---------- Objectif ----------
+    /// Pour la page : où en est l'Objectif d'une carte en jeu, ou en main.
+    pub fn progress(&mut self, c: Id) -> Option<(i64, i64)> {
+        let x = *self.c(c);
+        if !DEFS[x.t as usize].objective || x.silenced || x.used {
+            return None;
+        }
+        self.ensure();
+        let p = x.p();
+        let al = self.allies(p);
+        Some(match x.t {
+            k::CALIBAN => (al.iter().filter(|&&a| a != c && self.c(a).base >= 4).count() as i64, 3),
+            k::ENSABAHNUR => ((0..3).map(|s| self.revealed(s, p).len().min(2) as i64).sum(), 6),
+            k::GAMBITHOD => (self.made_cost[p], 6),
+            k::POLARISHOP => (self.in_play().iter().map(|&a| self.c(a).cut + self.c(a).neg).sum(), 5),
+            k::DEACONFROST => (self.thieves[p] as i64, 3),
+            _ => (al.iter().filter(|&&a| self.c(a).vanilla()).count() as i64, 3),
+        })
+    }
+    /// Vrai si l'objectif est accompli : il ne sera plus vérifié.
+    pub fn objective(&mut self, c: Id) -> bool {
+        let x = *self.c(c);
+        let (p, o, l) = (x.p(), 1 - x.p(), x.l());
+        let foes = self.allies(o);
+        match x.t {
+            k::CALIBAN => {
+                // la cible d'abord : même ordre des tirages que la référence
+                let Some(t) = self.pick(&foes, |g, c| g.c(c).base, true) else { return false };
+                if self.allies(p).iter().filter(|&&a| a != c && self.c(a).base >= 4).count() < 3 {
+                    return false;
+                }
+                self.buff(t, -6)
+            }
+            k::ENSABAHNUR => {
+                if (0..3).any(|s| self.gone(s) || self.revealed(s, p).len() < 2) {
+                    return false;
+                }
+                self.transform(c, k::CELESTIAL);
+                self.trigger_reveal(c)
+            }
+            k::GAMBITHOD => {
+                if foes.is_empty() || self.made_cost[p] < 6 {
+                    return false;
+                }
+                let mut f = foes;
+                self.rng.shuffle(&mut f);
+                let (mut left, mut hit) = (3, vec![]);
+                for &t in f.iter() {
+                    if self.c(t).base <= left {
+                        left -= self.c(t).base;
+                        hit.push(t)
+                    }
+                }
+                self.destroy(&hit);
+            }
+            k::POLARISHOP => {
+                self.ensure();
+                let v: i64 = self.in_play().iter().map(|&a| self.c(a).cut + self.c(a).neg).sum();
+                if v < 5 || self.hand[p].is_empty() || !self.can_add(l, p) {
+                    return false;
+                }
+                self.from_hand(p, l, |_| true)
+            }
+            k::DEACONFROST => {
+                if self.thieves[p] < 3 {
+                    return false;
+                }
+                self.transform(c, k::BEHEMOTH);
+                self.trigger_reveal(c)
+            }
+            _ => {
+                // Selene Horseman of Famine
+                let f = self.foes_here(c);
+                if f.is_empty() || self.allies(p).iter().filter(|&&a| self.c(a).vanilla()).count() < 3 {
+                    return false;
+                }
+                let t = self.rng.choice(&f);
+                self.steal(c, &[t], 5)
+            }
+        }
+        true
+    }
+    /// Les personnages de la liste (pas les sorts).
+    fn people(&self, xs: &[Id]) -> Vec<Id> {
+        xs.iter().copied().filter(|&t| !self.c(t).skill()).collect()
+    }
+    /// `c` absorbe `t`, en jeu : une fusion, pas une destruction.
+    fn swallow(&mut self, c: Id, t: Id) {
+        self.remove(t);
+        self.absorb(c, t);
+        self.buff(c, self.c(t).perm);
+        self.merged(c, t)
     }
 
     // ---------- « ta prochaine carte » ----------
@@ -1210,24 +1550,7 @@ impl Game {
                 }
                 _ => {}
             },
-            k::LOCKJAW => {
-                // un personnage contre un autre, jamais un sort ; Professor X et Stardust : rien n'entre
-                let pool: Vec<Id> = self.deck[p].iter().copied().filter(|&t| !self.c(t).skill()).collect();
-                if !pool.is_empty() && !self.has_rule(l, rule::LOCK) && !self.no_add() {
-                    let t = self.rng.choice(&pool);
-                    self.deck[p].retain(|&y| y != t);
-                    if self.trace.is_some() {
-                        self.say(format!("Lockjaw échange {} contre {}", self.name(c), self.name(t)))
-                    }
-                    self.remove(c);
-                    let y = self.m(c);
-                    (y.loc, y.revealed) = (-1, false);
-                    let i = self.rng.below(self.deck[p].len() + 1);
-                    self.deck[p].insert(i, c);
-                    self.place(t, l);
-                    self.trigger_reveal(t)
-                }
-            }
+            k::LOCKJAW => self.swap_deck(c, "Lockjaw"), // un personnage contre un autre, jamais un sort
             _ => {}
         }
     }
@@ -1380,10 +1703,7 @@ impl Game {
         match x.t {
             k::SCREAM if y.owner != x.owner => {
                 self.m(c).mark = self.turn as i8;
-                self.buff(moved, -2);
-                if self.c(moved).perm < y.perm {
-                    self.buff(c, 2)
-                }
+                self.steal(c, &[moved], 2)
             }
             k::BATROC if y.loc != x.loc => {
                 self.m(c).mark = self.turn as i8;
@@ -1407,6 +1727,15 @@ impl Game {
             if self.margin(x.l(), x.p()) > 0 {
                 self.m(c).n += 1
             }
+        }
+        if self.c(c).t == k::KITTYPRYDE {
+            self.bounce(c);
+        }
+        if self.c(c).t == k::SCARLETQUEEN {
+            let d = self.rng.choice(&SKILLS);
+            let x = self.created(d, self.c(c).p());
+            self.m(x).cheap = self.turn as i8;
+            self.to_hand(x)
         }
         if self.c(c).t == k::ICECUBE {
             let (p, l) = (self.c(c).p(), self.c(c).l());
@@ -1461,12 +1790,25 @@ impl Game {
             k::ELSA if mine && self.board[l][by].len() > 3 && self.board[l][by][3] == played => self.buff(played, 2),
             k::ANGELA if mine && here => self.buff(c, 1),
             k::HOPESUMMERS if mine && here => self.next_energy[by] += 1,
-            k::TITANIA if here => self.switch_side(c),
+            k::TITANIA if here => {
+                self.switch_side(c);
+            }
             k::SILK if here => {
                 self.move_random(c);
             }
-            k::HAWKEYE if mine && here && x.mark as i32 == self.turn - 1 && x.n > 0 => {
-                self.buff(c, 4 * x.n as i64);
+            k::AGONY if mine && here && self.on_board(played) && self.c(played).loc == x.loc => {
+                self.remove(c);
+                self.buff(played, x.perm);
+                self.absorb(played, c);
+                self.merged(played, c)
+            }
+            k::NEGASONIC if !mine && here && !x.used && self.on_board(played) && self.c(played).loc == x.loc => {
+                if !self.destroy(&[played]).is_empty() {
+                    self.m(c).used = true
+                }
+            }
+            k::HAWKEYE | k::RESCUE if mine && here && x.mark as i32 == self.turn - 1 && x.n > 0 => {
+                self.buff(c, if x.t == k::RESCUE { 5 } else { 4 } * x.n as i64);
                 self.m(c).n = 0
             }
             _ => {}
@@ -1493,6 +1835,30 @@ impl Game {
                 }
             }
             k::SUNSPOT => self.buff(c, self.energy[x.p()]),
+            k::VAMPKILLMONGER if self.energy[x.p()] == 0 => self.create_in_hand(k::VAMPSPEAR, x.p()),
+            k::ZOMBIEBLADE => {
+                let p = x.p();
+                if self.played_cards(p).iter().any(|&a| self.printed_reveal(a)) {
+                    let find = |g: &Game| g.allies(p).iter().copied().find(|&a| g.c(a).d == k::ZOMBIEHORDE);
+                    if find(self).is_none() {
+                        let ls: List<3> = (0..3).filter(|&l| self.can_add(l, p)).map(|l| l as u16).collect();
+                        if let Some(l) = self.any(&ls) {
+                            self.spawn(k::ZOMBIEHORDE, p, l as usize, None)
+                        }
+                    }
+                    let pool = self.people(&self.hand[1 - p]);
+                    if let (Some(h), false) = (find(self), pool.is_empty()) {
+                        let t = self.rng.choice(&pool);
+                        self.steal(h, &[t], 1)
+                    }
+                }
+            }
+            k::STRANGESUPREME => {
+                let v: Vec<Id> = self.allies(x.p()).iter().copied().filter(|&a| a != c && self.c(a).created && !self.c(a).skill()).collect();
+                if let Some(t) = self.any(&v) {
+                    self.swallow(c, t)
+                }
+            }
             k::DOCTORDOOM2099 => {
                 if self.played_cards(x.p()).len() == 1 {
                     let ls: List<3> = (0..3).filter(|&l| self.can_add(l, x.p())).map(|l| l as u16).collect();
@@ -1613,8 +1979,8 @@ impl Game {
                     self.buff(c, self.c(t).perm) // lue après la défausse : le +4 d'Apocalypse compte
                 }
             }
-            k::CAPTAINMARVEL => {
-                let me = Some(x.p());
+            k::CAPTAINMARVEL | k::MARTYR => {
+                let me = Some(if x.t == k::MARTYR { 1 - x.p() } else { x.p() });
                 if self.leader() == me {
                     return;
                 }
@@ -1640,6 +2006,9 @@ impl Game {
             k::SHEHULK => -self.unspent[x.p()],
             k::MONSTRO => self.deck[x.p()].last().map_or(0, |&t| -self.c(t).cost()),
             k::SIRPERCY => -(self.hand[x.p()].iter().filter(|&&t| t != c && self.c(t).base >= 4).count() as i64),
+            k::MOCKINGBIRD => -(self.allies(x.p()).iter().filter(|&&a| self.c(a).created).count() as i64),
+            k::ELDERDRAGON => -(self.allies(x.p()).iter().map(|&a| self.c(a)).filter(|a| a.perm + a.add > DEFS[a.d as usize].power).count() as i64),
+            k::SKAAR => -2 * self.allies(x.p()).iter().map(|&a| self.c(a)).filter(|a| a.perm + a.add >= 10).count() as i64,
             k::MILES if self.moved_turn == self.turn - 1 => 1 - x.base,
             _ => 0,
         }
@@ -1652,8 +2021,14 @@ impl Game {
         };
         v - (v > 1 && ok) as i64
     }
-    pub fn card_can_play(&self, x: &Card) -> bool {
+    pub fn card_can_play(&mut self, x: &Card, l: usize) -> bool {
         match x.t {
+            k::IKARI => {
+                self.ensure();
+                self.revealed(l, 1 - x.p()).iter().any(|&a| self.c(a).cut > 0 || self.c(a).neg > 0)
+            }
+            k::CROSSBONES => self.margin(l, x.p()) > 0,
+            k::SENTRY => l != 2,
             k::INFINAUT => self.played_last_turn[x.p()] == 0,
             k::EBONYMAW => self.turn <= 3,
             _ => true,
@@ -1676,6 +2051,20 @@ impl Game {
                 for &a in self.allies(p).iter() {
                     if self.c(a).d == k::THANOS {
                         self.acc(a, 10)
+                    }
+                }
+            }
+            k::SPEED => self.acc(c, self.full_turns[p]),
+            k::MSMARVEL => {
+                for s in 0..3 {
+                    if s + 1 == l || l + 1 == s {
+                        let mut v: Vec<i64> = self.revealed(s, p).iter().map(|&a| self.c(a).base).collect();
+                        let n = v.len();
+                        v.sort_unstable();
+                        v.dedup();
+                        if n >= 2 && v.len() == n {
+                            self.side[s][p] += 6
+                        }
                     }
                 }
             }
@@ -1803,6 +2192,15 @@ impl Game {
         }
     }
     pub fn ongoing_late(&mut self, c: Id, t: u16) {
+        if t == k::OMEGARED {
+            let (l, p) = (self.c(c).l(), self.c(c).p());
+            if self.raw_total(l, p) > self.raw_total(l, 1 - p) {
+                for s in Self::elsewhere(l) {
+                    self.side[s][p] += 3
+                }
+            }
+            return;
+        }
         if t == k::LANCELOT {
             for &a in self.allies(self.c(c).p()).iter() {
                 let x = self.c(a);

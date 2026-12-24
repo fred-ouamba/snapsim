@@ -131,6 +131,28 @@ Textes : jetpunk.com, untapped.gg, snap.fan, marvelsnapzone.com, 24 déc. 2026. 
 - **Havok** : l'énergie ne descend pas sous 0. **Isca** double sa puissance permanente. **Hydra Bob** ne bouge que le tour d'un snap.
 - **Yelena** se compte elle-même le tour où elle est jouée. **Fantasticar** renforce aussi Galactus First Steps en jeu.
 
+## Objectifs, vol, fusions : le lot du 24 décembre 2026
+Textes : snap.fan, snapcomplete.com, itsguestgaming.com, marvelsnapzone.com. Choix quand le texte ne tranche pas :
+- **Objectif** : vérifié après les effets de fin de tour, seulement en jeu, une fois par carte ; la progression compte partout. *(sourcé, snap.fan)*
+  S'il manque une cible (Caliban, Selene, Gambit), l'Objectif attend le tour suivant. *(choix)*
+- **En Sabah Nur**, **Deacon Frost** : la nouvelle carte fait sa Révélation en se transformant. *(choix)* La carte tirée par Apocalypse aussi, comme avec
+  Lockjaw. *(choix)*
+- **Gambit Horseman of Death** : compte le coût des cartes créées jouées, partout dans la partie. **Polaris Horseman** : total des pertes en jeu, des deux côtés.
+- **Vol** : le voleur gagne ce que la cible a vraiment perdu (rien sur Colossus). Scream et Cassandra Nova volent aussi, pour Deacon Frost.
+- **Zombie Horde** : posée à 0 sur un lieu au hasard au premier effet, une seule par joueur. *(sourcé, snap.fan)*
+- **Fusion** (Agony, SP//dr, Hulkbuster, Symbiote, Man-Spider, Phoenix, Strange Supreme, Sinister Six) : ni destruction, ni défausse. Peni Parker donne son
+  énergie qu'elle absorbe ou soit absorbée. *(choix)* Strange Supreme prend une carte créée n'importe où de ton côté. *(choix)*
+- **Phoenix Force** : la carte ressuscitée peut se déplacer à chaque tour. *(choix)* Wong ne la répète pas.
+- **Sinister Six** : ne compte pas elle-même, ni les sorts. Elle absorbe les EVIL encore en jeu, même si d'autres sont détruites. *(choix)*
+- **Mobius** a le dernier mot sur les coûts, y compris Death, She-Hulk ou Wave. **Electro** limite les cartes jouées, pas les déplacements.
+- **Rogue Scion of Division** joue la Révélation qu'elle vole. *(choix)* **Emperor Hulkling** : texte tiré avant la partie, que l'adversaire ne connaît pas.
+- **Scarlet Witch Queen of Chaos** : un des 12 sorts du simulateur, au hasard. *(simplification)*
+- **Madame Web** aide une carte par tour, au choix, en plus de celles qui bougent seules. **Beast**, **Falcon** : une carte garde sa puissance ; elle reste en jeu si
+  la main est pleine. *(choix)*
+- **Negasonic** garde son coup si la carte ne peut pas être détruite. **Alioth** retire la capacité des cartes pas encore révélées : il faut donc la priorité.
+- **Omega Red** regarde les puissances après les autres Continu. **Jean Grey** : chaque joueur, sauf si aucune carte ne peut aller là.
+- **Daredevil** n'est pas codé : il montre le jeu adverse avant de jouer, ce que le tour simultané ne permet pas.
+
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*

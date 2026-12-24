@@ -37,7 +37,7 @@ locs! {
 }
 pub static DRAFT: LazyLock<Vec<u8>> = LazyLock::new(|| (1..LOCS.len() as u8).filter(|&i| LOCS[i as usize].1).collect());
 
-pub fn rules(l: u8) -> u32 {
+pub fn rules(l: u8) -> u64 {
     match l {
         KAMAR_TAJ => rule::REPEAT_REVEAL,
         KNOWHERE => rule::NO_REVEAL,

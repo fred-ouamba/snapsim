@@ -38,11 +38,29 @@ DECKS = {
     "firststeps": "sunspot htfs venus iwfs mffs doctordoom2099 ironlad cosmicghostrider thingfs sandman doctordoom galactusfs".split(),
     "endturn": "adamwarlock fantasticar havok hydrabob iwfs isca jocasta prodigy sunspot thena venus yelena".split(),
     "kingpin": "aero batroc juggernaut kingpin kraven magneto miles polaris samwilson scream spiderman stegron".split(),
-    # Adaptés : une à trois cartes qui manquent encore sont remplacées (voir DECKS.md)
-    "thanos": "armor bishop bluemarvel dazzler devildino gamora nakia okoye thanos wolfsbane quinjet lancelot".split(),
-    "clea": "angela bishop clea cosmo elsa jeff marvelboy nebula nightcrawler shangchi venus askanison".split(),
-    "firehair": "baronzemo cable carnage death firehair killmonger deathstrike shangchi yondu venom deathlok x23".split(),
-    "copycat": "copycat cosmo crystal iceman jeff juggernaut mastermold ronan scarletwitch shadowking kahhori blob".split(),
+    "thanos": "armor bishop bluemarvel dazzler devildino gamora nakia okoye thanos wolfsbane omegared rescue".split(),
+    "clea": "angela bishop clea cosmo elsa jeff marvelboy nebula nightcrawler shangchi venus kittypryde".split(),
+    "firehair": "baronzemo cable carnage death firehair killmonger deathstrike shangchi yondu gladiator hood misery".split(),
+    "copycat": "copycat cosmo crystal iceman jeff juggernaut mastermold ronan scarletwitch shadowking crossbones maximus".split(),
+    # Decks classés de la semaine du 20 décembre 2026 (sources dans DECKS.md)
+    "speed": "quicksilver domino janefosterff speed caliban jubilee ensabahnur karenpage captainmarvel roguescion thanosff antipolarmagneto".split(),
+    "horsemen": "captainbritain caliban jubilee arthurpendragon ensabahnur captainmarvel ironlad dragonlord gorr antipolarmagneto doctordoomdoomsday sirpercy".split(),
+    "eldermoon": "spiderham americachavez nicominoru spidermanbnd nightcrawler adamwarlock yelena marvelboy venus janefosterff thanosff elderdragon".split(),
+    "skaar": "chamber captainbritain jubilee arthurpendragon ironman dragonlord doctordoomdoomsday sirpercy galactusfs skaar finfangfoom monstro".split(),
+    "agony": "agony fastball peniparker magik lunasnow adamantium absorbingman symbiotespiderman manspider blackpanther zola taskmaster".split(),
+    "vampires": "silversable vampkillmonger lukecage zombieblade cassandranova dragonmoon hopesummers laufey leech deaconfrost legion vampenchantress".split(),
+    "affliction": "polarishop scorpion hellcowff caliban omegasentinel laufey captainmarvel ironlad ikari dragonlord antipolarmagneto scorpionbnd".split(),
+    "galactivow": "wingbeat echo spidermanbnd adamwarlock knightsvow surge magik superior mffs wong shuri zombiegalacti".split(),
+    "sinistersix": "nightcrawler hydrabob martyr adamwarlock fastball lizard crystal lunasnow wave adamantium galactus sinistersix".split(),
+    "hulkling": "captainbritain psylockeff jubilee arthurpendragon ironman dragonlord cosmicghostrider doctordoomdoomsday sirpercy hulkling finfangfoom monstro".split(),
+    "madameweb": "batroc spidermanbnd vulture incursion madameweb samwilson kraven silk cosmo hydrastomper fncarnage doctordoomdoomsday".split(),
+    "mockingbird": "kingeitri merlin strangesupreme mobius cosmo scarletqueen shadowking stardust gambithod thanosff mockingbird thanos".split(),
+    "electro": "selene carnage wolverine greengoblin electro wave negasonic hobgoblin knull galactus destroyer death".split(),
+    "cerebro": "bast mbaku nightcrawler lukecage armor mrsinister scarletwitch sentinel cerebro mystique cosmo valkyrie".split(),
+    "doom2099": "zabu psylocke magik cosmo jubilee superskrull doctordoom2099 ironlad bluemarvel doctordoom doctordoomdoomsday onslaught".split(),
+    "kazoo": "antman hawkeye elektra squirrelgirl nightcrawler angela mrsinister mrfantastic cosmo kazar bluemarvel onslaught".split(),
+    "modok": "miek scorn swarm morbius collector colleenwing bullseye gambit prodigy wong modok khonshu".split(),
+    "gambitshang": "spiderham iceman korg grandmaster mastermold cassandranova gambitshang rockslide ironlad darkhawk ronan doctordoomdoomsday".split(),
 }
 
 # Pour un premier modèle : 4 archétypes différents, dont un bâti sur Activate.
@@ -57,3 +75,6 @@ META = {k: DECKS[k] for k in ("doomsday", "nimrod", "galacti", "khonshu", "shaw"
 FRESH = {k: DECKS[k] for k in ("endturn", "firststeps", "highevo", "thanos", "tribunal", "clea", "scorpion", "dazzler", "firehair")}
 # Decks récents jamais montrés à l'entraînement
 HELD_OUT = {**HELD_OUT, **{k: DECKS[k] for k in ("widow", "bullseye", "doom4", "elsa", "kingpin", "copycat")}}
+# Le lot du 24 décembre 2026, jamais montré à v8
+LOT = {k: DECKS[k] for k in "speed horsemen eldermoon skaar agony vampires affliction galactivow sinistersix hulkling madameweb mockingbird electro cerebro doom2099 kazoo modok gambitshang".split()}
+HELD_OUT = {**HELD_OUT, **LOT}

@@ -2796,6 +2796,609 @@ window.DATA={
 "flamesfaltine",
 1,
 "quand_revelee affaiblit_adverse sort jeton"
+],
+[
+"Caliban Horseman of Pestilence",
+"Objectif : 3 autres alliés de coût 4 ou plus. Alors -6 à la carte adverse la plus chère",
+3,
+4,
+"caliban",
+0,
+"fin_de_tour affaiblit_adverse aime_les_cartes_cheres"
+],
+[
+"En Sabah Nur",
+"Objectif : 2 cartes ou plus de ton côté sur chaque lieu. Alors devient Apocalypse, Celestials' Chosen",
+4,
+5,
+"ensabahnur",
+0,
+"fin_de_tour fouille_deck aime_jouer_beaucoup depend_du_placement"
+],
+[
+"Gambit Horseman of Death",
+"Objectif : joue des cartes créées pour un coût total de 6. Alors détruit des cartes adverses au hasard, 3 de coût total au plus",
+4,
+6,
+"gambithod",
+0,
+"fin_de_tour detruit_adverses"
+],
+[
+"Polaris Horseman of Pestilence",
+"Objectif : -5 au total sur les cartes en jeu. Alors pose ici une carte de ta main",
+2,
+2,
+"polarishop",
+0,
+"fin_de_tour pose_depuis_main"
+],
+[
+"Vampire Deacon Frost",
+"Objectif : 3 de tes cartes ont volé de la puissance. Alors devient Crimson Behemoth",
+4,
+5,
+"deaconfrost",
+0,
+"fin_de_tour affaiblit_adverse puissance_soi"
+],
+[
+"Selene Horseman of Famine",
+"Objectif : 3 alliés sans capacité. Alors vole 5 à une carte adverse ici",
+4,
+4,
+"selenehof",
+0,
+"fin_de_tour affaiblit_adverse puissance_soi aime_les_sans_capacite"
+],
+[
+"Silver Sable",
+"Révélation : vole 2 au personnage du dessus du deck adverse",
+1,
+0,
+"silversable",
+0,
+"quand_revelee puissance_soi affaiblit_adverse"
+],
+[
+"Laufey",
+"Révélation : vole 1 à chaque autre carte ici",
+4,
+5,
+"laufey",
+0,
+"quand_revelee puissance_soi affaiblit_adverse malus_pour_soi"
+],
+[
+"Dragon of the Moon",
+"Révélation : vole 1 aux cartes de coût pair dans les deux mains",
+3,
+4,
+"dragonmoon",
+0,
+"quand_revelee puissance_soi affaiblit_adverse"
+],
+[
+"Vampire Enchantress",
+"Révélation : pour chaque coût différent parmi tes autres cartes en jeu, vole 1 à une carte adverse ici",
+6,
+7,
+"vampenchantress",
+0,
+"quand_revelee puissance_soi affaiblit_adverse aime_jouer_beaucoup"
+],
+[
+"Vampire Killmonger",
+"Fin de tour : si tu as dépensé toute ton énergie, ajoute Vampiric Spear à ta main",
+2,
+1,
+"vampkillmonger",
+0,
+"fin_de_tour ajoute_main puissance_soi affaiblit_adverse"
+],
+[
+"Zombie Blade",
+"Fin de tour : si tu as joué une Révélation, ta Zombie Horde vole 1 à un personnage de la main adverse",
+2,
+3,
+"zombieblade",
+0,
+"fin_de_tour ajoute_plateau affaiblit_adverse aime_les_revelations"
+],
+[
+"Strange Supreme",
+"Fin de tour : absorbe une de tes cartes créées en jeu. +2 de plus à chaque fusion",
+2,
+2,
+"strangesupreme",
+0,
+"fin_de_tour fusionne puissance_soi"
+],
+[
+"Man-Spider",
+"Révélation : absorbe la dernière carte que tu as jouée. Double sa puissance à chaque fusion",
+5,
+1,
+"manspider",
+0,
+"quand_revelee fusionne puissance_soi"
+],
+[
+"Agony",
+"Quand tu joues une carte ici : fusionne avec elle",
+1,
+2,
+"agony",
+0,
+"quand_carte_jouee fusionne puissance_allies"
+],
+[
+"Peni Parker",
+"Révélation : ajoute SP//dr à ta main. Quand elle fusionne, +1 énergie au prochain tour",
+2,
+3,
+"peniparker",
+0,
+"quand_revelee ajoute_main fusionne donne_energie"
+],
+[
+"Phoenix Force",
+"Révélation : ressuscite une de tes cartes détruites ici et fusionne avec elle. Elle peut se déplacer à chaque tour",
+4,
+5,
+"phoenixforce",
+0,
+"quand_revelee ressuscite fusionne aime_bouger profite_des_destructions"
+],
+[
+"King Eitri",
+"Activation : pioche une carte créée de ton deck",
+1,
+2,
+"kingeitri",
+0,
+"quand_activee fouille_deck pioche"
+],
+[
+"Mockingbird",
+"Coûte 1 de moins par carte créée de ton côté en jeu",
+6,
+9,
+"mockingbird",
+0,
+"cout_variable"
+],
+[
+"Scarlet Witch Queen of Chaos",
+"Début de tour : ajoute un sort au hasard à ta main, gratuit ce tour-ci",
+3,
+3,
+"scarletqueen",
+0,
+"debut_de_tour ajoute_main"
+],
+[
+"Mobius M. Mobius",
+"Continu : tes coûts ne peuvent pas augmenter, ceux de l'adversaire ne peuvent pas baisser",
+3,
+2,
+"mobius",
+0,
+"en_continu augmente_couts_adverses protege"
+],
+[
+"Thor",
+"Révélation : mélange Mjolnir dans ton deck",
+3,
+5,
+"thor",
+0,
+"quand_revelee puissance_soi depend_du_tour_suivant"
+],
+[
+"Beta Ray Bill",
+"Révélation : mélange Stormbreaker dans ton deck",
+4,
+6,
+"betaray",
+0,
+"quand_revelee puissance_soi depend_du_tour_suivant"
+],
+[
+"Elder Dragon of the Moon",
+"Coûte 1 de moins par allié dont la puissance a augmenté",
+9,
+12,
+"elderdragon",
+0,
+"cout_variable grosse_carte_nue"
+],
+[
+"Skaar",
+"Coûte 2 de moins par allié à 10 ou plus",
+7,
+12,
+"skaar",
+0,
+"cout_variable grosse_carte_nue"
+],
+[
+"Chamber",
+"Activation : +2 par carte de coût 5 ou plus que tu as ici et en main",
+2,
+1,
+"chamber",
+0,
+"quand_activee puissance_soi aime_les_cartes_cheres depend_de_sa_main"
+],
+[
+"Emperor Hulkling",
+"Début de partie : copie le texte d'une carte à 6 au hasard",
+6,
+12,
+"hulkling",
+0,
+"copie_texte grosse_carte_nue"
+],
+[
+"Karen Page",
+"Révélation : +2 à un allié à 1, un allié à 2 et un allié à 3",
+4,
+5,
+"karenpage",
+0,
+"quand_revelee puissance_allies"
+],
+[
+"Speed",
+"Continu : +1 par tour où tu as dépensé toute ton énergie",
+3,
+3,
+"speed",
+0,
+"en_continu puissance_soi"
+],
+[
+"Rogue Scion of Division",
+"Révélation : vole le texte de la carte la plus chère de la main adverse",
+5,
+5,
+"roguescion",
+0,
+"quand_revelee copie_texte retire_capacites"
+],
+[
+"Omega Sentinel",
+"Activation : -7 à la carte adverse la plus puissante",
+4,
+3,
+"omegasentinel",
+0,
+"quand_activee affaiblit_adverse punit_les_gros"
+],
+[
+"Ikari",
+"Se joue seulement là où une carte adverse a perdu de la puissance",
+4,
+12,
+"ikari",
+0,
+"depend_du_placement grosse_carte_nue"
+],
+[
+"Knight's Vow",
+"Révélation : en main, un personnage à 4 ou plus coûte 1 de moins et un autre à 3 ou moins gagne +3",
+2,
+0,
+"knightsvow",
+0,
+"quand_revelee reduit_ses_couts puissance_main_deck depend_de_sa_main sort"
+],
+[
+"Martyr",
+"Fin de partie : va sur un lieu qui te fait perdre, si possible",
+1,
+5,
+"martyr",
+0,
+"fin_de_partie se_deplace malus_pour_soi"
+],
+[
+"Sinister Six",
+"Début de partie : les 6 premiers personnages piochés sont EVIL. Une fois tous joués, elle les absorbe et arrive sur le lieu du dernier",
+6,
+12,
+"sinistersix",
+0,
+"fusionne ajoute_plateau aime_jouer_beaucoup"
+],
+[
+"Incursion Event",
+"Révélation : change ce lieu. Au prochain tour, les cartes d'ici peuvent se déplacer",
+2,
+0,
+"incursion",
+0,
+"quand_revelee change_de_lieu deplace_allies sort"
+],
+[
+"Madame Web",
+"Continu : chaque tour, une autre de tes cartes ici peut se déplacer",
+2,
+1,
+"madameweb",
+0,
+"en_continu deplace_allies"
+],
+[
+"Electro",
+"Révélation : +1 énergie par tour. Continu : tu ne peux jouer qu'une carte par tour",
+3,
+5,
+"electro",
+0,
+"quand_revelee en_continu donne_energie malus_pour_soi"
+],
+[
+"Destroyer",
+"Révélation : détruit tes cartes sur les autres lieux",
+6,
+20,
+"destroyer",
+0,
+"quand_revelee detruit_allies malus_pour_soi"
+],
+[
+"Selene",
+"Révélation : -3 à la carte la plus faible de chaque main",
+1,
+2,
+"selene",
+0,
+"quand_revelee affaiblit_adverse malus_pour_soi"
+],
+[
+"Negasonic Teenage Warhead",
+"Quand l'adversaire joue un personnage ici : le détruit, une fois par partie",
+4,
+4,
+"negasonic",
+0,
+"quand_carte_jouee detruit_adverses si_adversaire_joue_ici"
+],
+[
+"M'Baku",
+"Fin de partie : saute de ton deck vers ton lieu le plus faible",
+1,
+3,
+"mbaku",
+0,
+"fin_de_partie ajoute_plateau"
+],
+[
+"Valkyrie",
+"Révélation : toutes les cartes ici passent à 3",
+5,
+3,
+"valkyrie",
+0,
+"quand_revelee remet_puissance affaiblit_adverse punit_les_gros"
+],
+[
+"Ms. Marvel",
+"Continu : +6 aux lieux voisins où tu as 2 cartes ou plus, toutes de coûts différents",
+4,
+5,
+"msmarvel",
+0,
+"en_continu puissance_lieu depend_du_placement"
+],
+[
+"Omega Red",
+"Continu : si tu gagnes ici, +3 sur tes autres lieux",
+4,
+6,
+"omegared",
+0,
+"en_continu puissance_lieu"
+],
+[
+"Rescue",
+"Révélation : si tu joues une carte ici au prochain tour, +5",
+4,
+4,
+"rescue",
+0,
+"quand_revelee puissance_soi depend_du_tour_suivant"
+],
+[
+"Crossbones",
+"Se joue seulement là où tu gagnes",
+4,
+10,
+"crossbones",
+0,
+"depend_du_placement grosse_carte_nue"
+],
+[
+"Beast",
+"Révélation : reprend en main tes autres cartes ici. Elles coûtent 1 de moins au prochain tour",
+3,
+5,
+"beast",
+0,
+"quand_revelee ajoute_main reduit_ses_couts"
+],
+[
+"Falcon",
+"Révélation : reprend en main tes cartes à 1",
+2,
+3,
+"falcon",
+0,
+"quand_revelee ajoute_main aime_les_cartes_a_1"
+],
+[
+"Kitty Pryde",
+"Début de tour : revient en main. +1 à chaque retour en main",
+1,
+1,
+"kittypryde",
+0,
+"debut_de_tour ajoute_main puissance_soi"
+],
+[
+"Hit-Monkey",
+"Révélation : +2 par autre carte que tu as jouée ce tour-ci",
+3,
+3,
+"hitmonkey",
+0,
+"quand_revelee puissance_soi aime_jouer_beaucoup"
+],
+[
+"The Hood",
+"Révélation : ajoute un Demon à ta main",
+1,
+-3,
+"hood",
+0,
+"quand_revelee ajoute_main malus_pour_soi"
+],
+[
+"Annihilus",
+"Révélation : tes cartes à puissance négative changent de camp. Détruit celles qui ne peuvent pas",
+5,
+8,
+"annihilus",
+0,
+"quand_revelee change_de_camp detruit_allies encombre_adverse"
+],
+[
+"Sentry",
+"Révélation : ajoute Void, à -9, de ton côté du lieu de droite. Ne se joue pas à droite",
+4,
+9,
+"sentry",
+0,
+"quand_revelee ajoute_plateau malus_pour_soi depend_du_placement"
+],
+[
+"Gladiator",
+"Révélation : pose ici, côté adverse, une carte du deck adverse. La détruit si elle est plus faible",
+3,
+8,
+"gladiator",
+0,
+"quand_revelee detruit_adverses retire_du_deck"
+],
+[
+"Misery",
+"Révélation : rejoue les Révélations de tes autres cartes ici, puis les détruit",
+4,
+8,
+"misery",
+0,
+"quand_revelee repete_effets detruit_allies aime_les_revelations"
+],
+[
+"Maximus",
+"Révélation : l'adversaire pioche 2 cartes",
+2,
+6,
+"maximus",
+0,
+"quand_revelee pioche malus_pour_soi"
+],
+[
+"Jean Grey",
+"Continu : chaque joueur doit jouer ici sa première carte du tour, si possible",
+3,
+4,
+"jeangrey",
+0,
+"en_continu bloque_un_lieu"
+],
+[
+"Alioth",
+"Révélation : retire la capacité des cartes adverses encore face cachée ici",
+6,
+7,
+"alioth",
+0,
+"quand_revelee retire_capacites"
+],
+[
+"Apocalypse, Celestials' Chosen",
+"Révélation : échange ta carte la plus faible des 2 premières places d'un lieu contre une carte de ton deck",
+4,
+8,
+"celestial",
+1,
+"quand_revelee fouille_deck ajoute_plateau jeton"
+],
+[
+"Crimson Behemoth",
+"Révélation : vole toute la puissance d'une des 2 premières cartes adverses ici",
+4,
+9,
+"behemoth",
+1,
+"quand_revelee puissance_soi affaiblit_adverse jeton"
+],
+[
+"Vampiric Spear",
+"Révélation : Vampire Killmonger vole 2 à un personnage de la main adverse",
+1,
+0,
+"vampspear",
+1,
+"quand_revelee puissance_allies affaiblit_adverse sort jeton"
+],
+[
+"Zombie Horde",
+"jeton",
+0,
+0,
+"zombiehorde",
+1,
+"sans_capacite jeton"
+],
+[
+"SP//dr",
+"Révélation : fusionne avec une autre de tes cartes ici, qui peut se déplacer au prochain tour",
+3,
+5,
+"spdr",
+1,
+"quand_revelee fusionne puissance_allies deplace_allies jeton"
+],
+[
+"Mjolnir",
+"Révélation : Thor gagne +7",
+0,
+0,
+"mjolnir",
+1,
+"quand_revelee puissance_allies jeton"
+],
+[
+"Stormbreaker",
+"Révélation : double la puissance de Beta Ray Bill",
+0,
+4,
+"stormbreaker",
+1,
+"quand_revelee puissance_allies jeton"
+],
+[
+"Void",
+"jeton",
+4,
+-9,
+"void",
+1,
+"sans_capacite malus_pour_soi jeton"
 ]
 ],
 "LOCS": [
@@ -3586,8 +4189,8 @@ window.DATA={
 "okoye",
 "thanos",
 "wolfsbane",
-"quinjet",
-"lancelot"
+"omegared",
+"rescue"
 ],
 "clea": [
 "angela",
@@ -3601,7 +4204,7 @@ window.DATA={
 "nightcrawler",
 "shangchi",
 "venus",
-"askanison"
+"kittypryde"
 ],
 "firehair": [
 "baronzemo",
@@ -3613,9 +4216,9 @@ window.DATA={
 "deathstrike",
 "shangchi",
 "yondu",
-"venom",
-"deathlok",
-"x23"
+"gladiator",
+"hood",
+"misery"
 ],
 "copycat": [
 "copycat",
@@ -3628,8 +4231,260 @@ window.DATA={
 "ronan",
 "scarletwitch",
 "shadowking",
-"kahhori",
-"blob"
+"crossbones",
+"maximus"
+],
+"speed": [
+"quicksilver",
+"domino",
+"janefosterff",
+"speed",
+"caliban",
+"jubilee",
+"ensabahnur",
+"karenpage",
+"captainmarvel",
+"roguescion",
+"thanosff",
+"antipolarmagneto"
+],
+"horsemen": [
+"captainbritain",
+"caliban",
+"jubilee",
+"arthurpendragon",
+"ensabahnur",
+"captainmarvel",
+"ironlad",
+"dragonlord",
+"gorr",
+"antipolarmagneto",
+"doctordoomdoomsday",
+"sirpercy"
+],
+"eldermoon": [
+"spiderham",
+"americachavez",
+"nicominoru",
+"spidermanbnd",
+"nightcrawler",
+"adamwarlock",
+"yelena",
+"marvelboy",
+"venus",
+"janefosterff",
+"thanosff",
+"elderdragon"
+],
+"skaar": [
+"chamber",
+"captainbritain",
+"jubilee",
+"arthurpendragon",
+"ironman",
+"dragonlord",
+"doctordoomdoomsday",
+"sirpercy",
+"galactusfs",
+"skaar",
+"finfangfoom",
+"monstro"
+],
+"agony": [
+"agony",
+"fastball",
+"peniparker",
+"magik",
+"lunasnow",
+"adamantium",
+"absorbingman",
+"symbiotespiderman",
+"manspider",
+"blackpanther",
+"zola",
+"taskmaster"
+],
+"vampires": [
+"silversable",
+"vampkillmonger",
+"lukecage",
+"zombieblade",
+"cassandranova",
+"dragonmoon",
+"hopesummers",
+"laufey",
+"leech",
+"deaconfrost",
+"legion",
+"vampenchantress"
+],
+"affliction": [
+"polarishop",
+"scorpion",
+"hellcowff",
+"caliban",
+"omegasentinel",
+"laufey",
+"captainmarvel",
+"ironlad",
+"ikari",
+"dragonlord",
+"antipolarmagneto",
+"scorpionbnd"
+],
+"galactivow": [
+"wingbeat",
+"echo",
+"spidermanbnd",
+"adamwarlock",
+"knightsvow",
+"surge",
+"magik",
+"superior",
+"mffs",
+"wong",
+"shuri",
+"zombiegalacti"
+],
+"sinistersix": [
+"nightcrawler",
+"hydrabob",
+"martyr",
+"adamwarlock",
+"fastball",
+"lizard",
+"crystal",
+"lunasnow",
+"wave",
+"adamantium",
+"galactus",
+"sinistersix"
+],
+"hulkling": [
+"captainbritain",
+"psylockeff",
+"jubilee",
+"arthurpendragon",
+"ironman",
+"dragonlord",
+"cosmicghostrider",
+"doctordoomdoomsday",
+"sirpercy",
+"hulkling",
+"finfangfoom",
+"monstro"
+],
+"madameweb": [
+"batroc",
+"spidermanbnd",
+"vulture",
+"incursion",
+"madameweb",
+"samwilson",
+"kraven",
+"silk",
+"cosmo",
+"hydrastomper",
+"fncarnage",
+"doctordoomdoomsday"
+],
+"mockingbird": [
+"kingeitri",
+"merlin",
+"strangesupreme",
+"mobius",
+"cosmo",
+"scarletqueen",
+"shadowking",
+"stardust",
+"gambithod",
+"thanosff",
+"mockingbird",
+"thanos"
+],
+"electro": [
+"selene",
+"carnage",
+"wolverine",
+"greengoblin",
+"electro",
+"wave",
+"negasonic",
+"hobgoblin",
+"knull",
+"galactus",
+"destroyer",
+"death"
+],
+"cerebro": [
+"bast",
+"mbaku",
+"nightcrawler",
+"lukecage",
+"armor",
+"mrsinister",
+"scarletwitch",
+"sentinel",
+"cerebro",
+"mystique",
+"cosmo",
+"valkyrie"
+],
+"doom2099": [
+"zabu",
+"psylocke",
+"magik",
+"cosmo",
+"jubilee",
+"superskrull",
+"doctordoom2099",
+"ironlad",
+"bluemarvel",
+"doctordoom",
+"doctordoomdoomsday",
+"onslaught"
+],
+"kazoo": [
+"antman",
+"hawkeye",
+"elektra",
+"squirrelgirl",
+"nightcrawler",
+"angela",
+"mrsinister",
+"mrfantastic",
+"cosmo",
+"kazar",
+"bluemarvel",
+"onslaught"
+],
+"modok": [
+"miek",
+"scorn",
+"swarm",
+"morbius",
+"collector",
+"colleenwing",
+"bullseye",
+"gambit",
+"prodigy",
+"wong",
+"modok",
+"khonshu"
+],
+"gambitshang": [
+"spiderham",
+"iceman",
+"korg",
+"grandmaster",
+"mastermold",
+"cassandranova",
+"gambitshang",
+"rockslide",
+"ironlad",
+"darkhawk",
+"ronan",
+"doctordoomdoomsday"
 ]
 },
 "TRAINED": [
