@@ -157,6 +157,10 @@ impl PyGame {
         check_player(p)?;
         Ok(PyGame { g: self.g.determinize(p, seed), rng: self.rng.clone() })
     }
+    /// La partie décrite comme la voit le joueur 0, pour le tuteur (src/setup.rs).
+    fn picture(&self, deck: Vec<String>) -> PyResult<String> {
+        Ok(engine::setup::picture(&self.g, &deck_index(&deck)?))
+    }
     /// Pour les tests : état complet, énergie forcée, carte ajoutée en main.
     fn state(&mut self) -> Vec<Vec<i64>> {
         self.g.state()
@@ -461,6 +465,11 @@ impl Brain {
         check_player(p)?;
         let (l, v) = self.net.eval(&mut g.g, p, true, true);
         Ok((l.to_vec(), v))
+    }
+    /// Une commande du tuteur (src/setup.rs), comme la page : la réponse est en JSON.
+    fn tutor(&self, py: Python<'_>, known: Vec<Vec<String>>, cmd: &str) -> PyResult<String> {
+        let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        Ok(py.detach(|| engine::setup::command(Some(&self.net), &known, cmd)))
     }
     /// Chances de snapper et de fuir pour p, au début de son tour.
     fn stake(&self, g: &mut PyGame, p: usize) -> PyResult<(f64, f64)> {

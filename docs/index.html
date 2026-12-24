@@ -601,11 +601,13 @@ $('who2').innerHTML=Object.keys(WHO).slice(1).map(k=>`<option value="${k}">${WHO
 $('who1').value=WHO[t[0]]?t[0]:'moi';$('who2').value=WHO[t[1]]&&t[1]!=='moi'?t[1]:'ia';fillDecks('theirs',t[3],'tirage');listDecks(t[2]);seats()}
 $('mine').onchange();
 info();
+/* ce que le tuteur (tuteur.js) réutilise */
+const DUEL=window.DUEL={$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own};DUEL.ready=new Promise(r=>DUEL.up=r);
 const hot=window.claude?.hot;hot?.snapshot(()=>({hist,note:$('note').value,draft,dname:$('dname').value,building:$('builder').classList.contains('on')}));
 async function boot(s){
   try{
     await send({wasm:bytes(window.ENGINE),brain:bytes(window.BRAIN)}).then(r=>{if(r.error)throw Error(r.error)});
-    await cmd('known '+Object.values(DECKS).map(d=>d.join(',')).join(';'));
+    await cmd('known '+Object.values(DECKS).map(d=>d.join(',')).join(';'));DUEL.up();
     if(s?.note)$('note').value=s.note;
     if(s?.building&&s.draft){$('setup').classList.add('on');$('menu').setAttribute('aria-expanded',true);openBuilder(true);draft=s.draft;$('dname').value=s.dname||'';drawPick()}
     const h=s?.hist?.length?s.hist:store.get('game');
@@ -615,5 +617,6 @@ async function boot(s){
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
+<script src="tuteur.js"></script>
 </body>
 </html>

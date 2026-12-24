@@ -40,9 +40,11 @@ Tout est écrit deux fois : le moteur Rust (`src/cards.rs`, `src/engine.rs`, `sr
 ## Mettre la page à jour
     RUSTC=/usr/lib/rust-1.97/bin/rustc web/build.sh       # après avoir réinstallé le moteur
     python3 tests/page.py                                 # joue sur la vraie page, « erreurs : [] »
+    python3 tests/tuteur.py                               # la même chose pour l'onglet Tuteur
     cp web/dist/* docs/                                   # GitHub Pages sert docs/ sur main
 
-L'IA de la page est `pretrained/v8.pt` (voir `web/build.py`). Tout le code de la page est dans `web/index.html`.
+L'IA de la page est `pretrained/v8.pt` (voir `web/build.py`). Le code du jeu est dans `web/index.html`, celui du tuteur dans `web/tuteur.js`.
+Un champ ajouté à `Card` ou `Game` : l'ajouter aussi à `src/setup.rs` s'il change la suite de la partie (`cargo test --release` le montre souvent).
 
 ## Envoyer
 `git pull --rebase --autostash origin main`, puis `git push origin HEAD:main`. Un commit par correction, message en français.

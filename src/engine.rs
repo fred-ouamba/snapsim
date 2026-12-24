@@ -4,6 +4,10 @@ use crate::cards::{k, rule, rules, DEFS, POOL};
 use crate::locations::{self as loc, DRAFT, LOCS};
 use crate::util::{List, Rng};
 
+/// Tuteur : construire une partie à partir d'une description. Enfant de ce module pour accéder à ses champs privés.
+#[path = "setup.rs"]
+pub mod setup;
+
 pub type Id = u16;
 pub const MAX_HAND: usize = 7;
 pub const SLOTS: usize = 4;

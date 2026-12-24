@@ -11,7 +11,7 @@ out = R / "web/dist"
 out.mkdir(exist_ok=True)
 data = dict(
     CARDS=[["", "", 0, 0, ""]] + [[c["name"], c["text"], c["cost"], c["power"], k, int(c["token"]), " ".join(c["tags"])] for k, c in CARDS.items()],
-    LOCS=[["?", "Pas encore révélé"]] + [[l.name, l.text] for l in LOCATIONS.values()],
+    LOCS=[["?", "Pas encore révélé", "?"]] + [[l.name, l.text, k] for k, l in LOCATIONS.items()],
     DECKS=DECKS, FAMILIES=FAMILIES, TRAINED=[*TRAIN, *META, *FRESH])
 (out / "data.js").write_text("window.DATA=" + json.dumps(data, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
 b64 = lambda b: base64.b64encode(b).decode()
@@ -20,6 +20,6 @@ brain = export(load(R / "pretrained/v8.pt")[0], None)
 (out / "engine.js").write_text(f'window.ENGINE="{b64(wasm)}";\nwindow.BRAIN="{b64(brain)}";\n')
 (out / "fonts.css").write_text("".join(f"@font-face{{font-family:'{n}';font-weight:1 1000;font-display:swap;src:url(data:font/woff2;base64,{b64((R / 'web/fonts' / f).read_bytes())}) format('woff2')}}\n"
                                        for n, f in (("Sofia Sans", "sofia.woff2"), ("Sofia Sans Extra Condensed", "sofia-condensed.woff2"))))
-for f in ("index.html", "icon.svg", "icon-180.png"):
+for f in ("index.html", "tuteur.js", "icon.svg", "icon-180.png"):
     shutil.copy(R / "web" / f, out / f)
 print({p.name: p.stat().st_size for p in out.iterdir()})

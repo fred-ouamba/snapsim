@@ -3665,287 +3665,358 @@ window.DATA={
 "LOCS": [
 [
 "?",
-"Pas encore révélé"
+"Pas encore révélé",
+"?"
 ],
 [
 "Ruins",
-"Aucun effet"
+"Aucun effet",
+"ruins"
 ],
 [
 "Xandar",
-"+1 aux cartes ici"
+"+1 aux cartes ici",
+"xandar"
 ],
 [
 "Nidavellir",
-"+5 aux cartes ici"
+"+5 aux cartes ici",
+"nidavellir"
 ],
 [
 "Negative Zone",
-"-3 aux cartes ici"
+"-3 aux cartes ici",
+"negative_zone"
 ],
 [
 "Central Park",
-"Un écureuil sur chaque lieu"
+"Un écureuil sur chaque lieu",
+"central_park"
 ],
 [
 "Death's Domain",
-"Carte jouée ici : détruite"
+"Carte jouée ici : détruite",
+"deaths_domain"
 ],
 [
 "Altar of Death",
-"Carte jouée ici : détruite, +2 énergie au tour suivant"
+"Carte jouée ici : détruite, +2 énergie au tour suivant",
+"altar"
 ],
 [
 "Elysium",
-"Les cartes coûtent 1 de moins"
+"Les cartes coûtent 1 de moins",
+"elysium"
 ],
 [
 "Dream Dimension",
-"Tour 5 : les cartes coûtent 1 de plus"
+"Tour 5 : les cartes coûtent 1 de plus",
+"dream"
 ],
 [
 "Onslaught's Citadel",
-"Effets Continu ici doublés"
+"Effets Continu ici doublés",
+"citadel"
 ],
 [
 "The Big House",
-"Pas de carte à 4 ou plus ici"
+"Pas de carte à 4 ou plus ici",
+"big_house"
 ],
 [
 "Nova Roma",
-"Chacun pioche 1 carte"
+"Chacun pioche 1 carte",
+"nova_roma"
 ],
 [
 "Olympia",
-"Chacun pioche 2 cartes"
+"Chacun pioche 2 cartes",
+"olympia"
 ],
 [
 "Project Pegasus",
-"+5 énergie ce tour"
+"+5 énergie ce tour",
+"pegasus"
 ],
 [
 "Kamar-Taj",
-"Les Révélations se déclenchent deux fois ici"
+"Les Révélations se déclenchent deux fois ici",
+"kamar_taj"
 ],
 [
 "Knowhere",
-"Pas de Révélation ici"
+"Pas de Révélation ici",
+"knowhere"
 ],
 [
 "Wakanda",
-"Les cartes ici sont indestructibles"
+"Les cartes ici sont indestructibles",
+"wakanda"
 ],
 [
 "Isle of Silence",
-"Effets Continu désactivés ici"
+"Effets Continu désactivés ici",
+"isle_of_silence"
 ],
 [
 "Atlantis",
-"+5 à une carte seule de son côté"
+"+5 à une carte seule de son côté",
+"atlantis"
 ],
 [
 "Necrosha",
-"-2 aux cartes ici"
+"-2 aux cartes ici",
+"necrosha"
 ],
 [
 "Sewer System",
-"-1 aux cartes ici"
+"-1 aux cartes ici",
+"sewer"
 ],
 [
 "Lake Hellas",
-"+2 aux cartes à 1 ici"
+"+2 aux cartes à 1 ici",
+"lake_hellas"
 ],
 [
 "Washington D.C.",
-"+3 aux cartes sans capacité ici"
+"+3 aux cartes sans capacité ici",
+"washington"
 ],
 [
 "Monster Metropolis",
-"+3 aux cartes les plus puissantes ici"
+"+3 aux cartes les plus puissantes ici",
+"monster_metropolis"
 ],
 [
 "Mojoworld",
-"+100 au joueur qui a le plus de cartes ici"
+"+100 au joueur qui a le plus de cartes ici",
+"mojoworld"
 ],
 [
 "Baxter Building",
-"Mener ici donne +4 aux deux autres lieux"
+"Mener ici donne +4 aux deux autres lieux",
+"baxter"
 ],
 [
 "Bar With No Name",
-"Le moins de puissance gagne ici"
+"Le moins de puissance gagne ici",
+"bar_no_name"
 ],
 [
 "Muir Island",
-"Chaque tour, +1 aux cartes ici"
+"Chaque tour, +1 aux cartes ici",
+"muir_island"
 ],
 [
 "Jotunheim",
-"Chaque tour, -1 aux cartes ici"
+"Chaque tour, -1 aux cartes ici",
+"jotunheim"
 ],
 [
 "Stark Tower",
-"Fin du tour 5 : +2 aux cartes ici"
+"Fin du tour 5 : +2 aux cartes ici",
+"stark_tower"
 ],
 [
 "Murderworld",
-"Fin du tour 3 : tout est détruit ici"
+"Fin du tour 3 : tout est détruit ici",
+"murderworld"
 ],
 [
 "Asgard",
-"Fin du tour 4 : le joueur en tête ici pioche 2"
+"Fin du tour 4 : le joueur en tête ici pioche 2",
+"asgard"
 ],
 [
 "Hala",
-"Fin du tour 4 : les cartes du perdant ici sont détruites"
+"Fin du tour 4 : les cartes du perdant ici sont détruites",
+"hala"
 ],
 [
 "Warrior Falls",
-"Chaque tour, les plus faibles ici sont détruites, sauf égalité générale"
+"Chaque tour, les plus faibles ici sont détruites, sauf égalité générale",
+"warrior_falls"
 ],
 [
 "Rickety Bridge",
-"Chaque tour, détruit tout s'il y a plus d'une carte"
+"Chaque tour, détruit tout s'il y a plus d'une carte",
+"rickety_bridge"
 ],
 [
 "Oscorp Tower",
-"Fin du tour 3 : les cartes changent de camp"
+"Fin du tour 3 : les cartes changent de camp",
+"oscorp"
 ],
 [
 "The Bifrost",
-"Fin du tour 4 : tout glisse d'un lieu à droite"
+"Fin du tour 4 : tout glisse d'un lieu à droite",
+"bifrost"
 ],
 [
 "Gamma Lab",
-"Fin du tour 3 : les cartes ici deviennent des Hulk"
+"Fin du tour 3 : les cartes ici deviennent des Hulk",
+"gamma_lab"
 ],
 [
 "TVA",
-"La partie finit au tour 4"
+"La partie finit au tour 4",
+"tva"
 ],
 [
 "Limbo",
-"Il y a un tour 7"
+"Il y a un tour 7",
+"limbo"
 ],
 [
 "Flooding",
-"Dernier tour où jouer ici"
+"Dernier tour où jouer ici",
+"flooding"
 ],
 [
 "Flooded",
-"On ne peut pas jouer ici"
+"On ne peut pas jouer ici",
+"flooded"
 ],
 [
 "Sanctum Sanctorum",
-"On ne peut pas jouer ici"
+"On ne peut pas jouer ici",
+"sanctum"
 ],
 [
 "Crimson Cosmos",
-"Pas de carte à 3 ou moins ici"
+"Pas de carte à 3 ou moins ici",
+"crimson_cosmos"
 ],
 [
 "Hellfire Club",
-"Pas de carte à 1 ici"
+"Pas de carte à 1 ici",
+"hellfire"
 ],
 [
 "Plunder Castle",
-"Seulement des cartes à 6 ici"
+"Seulement des cartes à 6 ici",
+"plunder"
 ],
 [
 "The Vault",
-"Tour 6 : on ne peut pas jouer ici"
+"Tour 6 : on ne peut pas jouer ici",
+"vault"
 ],
 [
 "Kyln",
-"On ne peut plus jouer ici après le tour 4"
+"On ne peut plus jouer ici après le tour 4",
+"kyln"
 ],
 [
 "The Sandbar",
-"Les cartes créées coûtent 1 de plus (max 6)"
+"Les cartes créées coûtent 1 de plus (max 6)",
+"sandbar"
 ],
 [
 "New York",
-"Tour 6 : on peut déplacer des cartes ici"
+"Tour 6 : on peut déplacer des cartes ici",
+"new_york"
 ],
 [
 "K'un-Lun",
-"Carte déplacée ici : +2"
+"Carte déplacée ici : +2",
+"kun_lun"
 ],
 [
 "Fisk Tower",
-"Carte déplacée ici : -4"
+"Carte déplacée ici : -4",
+"fisk_tower"
 ],
 [
 "Shuri's Lab",
-"Carte jouée ici : puissance doublée"
+"Carte jouée ici : puissance doublée",
+"shuri_lab"
 ],
 [
 "Danger Room",
-"Carte jouée ici : 25 % de chances d'être détruite"
+"Carte jouée ici : 25 % de chances d'être détruite",
+"danger_room"
 ],
 [
 "Luke's Bar",
-"Carte jouée ici : revient en main"
+"Carte jouée ici : revient en main",
+"lukes_bar"
 ],
 [
 "Cloning Vats",
-"Carte jouée ici : copie en main"
+"Carte jouée ici : copie en main",
+"cloning_vats"
 ],
 [
 "Quantum Realm",
-"Carte jouée ici : puissance de base à 2"
+"Carte jouée ici : puissance de base à 2",
+"quantum_realm"
 ],
 [
 "Bar Sinister",
-"Carte jouée ici : remplit ton côté de copies"
+"Carte jouée ici : remplit ton côté de copies",
+"bar_sinister"
 ],
 [
 "Monster Island",
-"Un monstre à 10 de chaque côté"
+"Un monstre à 10 de chaque côté",
+"monster_island"
 ],
 [
 "Shadowland",
-"Un ninja à -2 de chaque côté"
+"Un ninja à -2 de chaque côté",
+"shadowland"
 ],
 [
 "Sokovia",
-"Chacun défausse une carte"
+"Chacun défausse une carte",
+"sokovia"
 ],
 [
 "Hell's Kitchen",
-"Chacun pioche une carte à 1"
+"Chacun pioche une carte à 1",
+"hells_kitchen"
 ],
 [
 "Camp Lehigh",
-"Chacun reçoit une carte à 3"
+"Chacun reçoit une carte à 3",
+"camp_lehigh"
 ],
 [
 "The Hub",
-"Chacun reçoit une carte au hasard"
+"Chacun reçoit une carte au hasard",
+"hub"
 ],
 [
 "Wakandan Embassy",
-"+2 aux cartes en main"
+"+2 aux cartes en main",
+"embassy"
 ],
 [
 "Subterranea",
-"4 rochers dans chaque deck"
+"4 rochers dans chaque deck",
+"subterranea"
 ],
 [
 "Tinkerer's Workshop",
-"+1 énergie ce tour"
+"+1 énergie ce tour",
+"tinkerer"
 ],
 [
 "The Superflow",
-"+1 énergie par tour si tu n'as pas de carte ici"
+"+1 énergie par tour si tu n'as pas de carte ici",
+"superflow"
 ],
 [
 "Titan",
-"Les cartes à 6 coûtent 1 de moins"
+"Les cartes à 6 coûtent 1 de moins",
+"titan"
 ],
 [
 "Lieu détruit",
-"Galactus l'a détruit"
+"Galactus l'a détruit",
+"destroyed"
 ]
 ],
 "DECKS": {

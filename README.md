@@ -143,6 +143,19 @@ son illustration sans rien faire. Polices : Sofia Sans et Sofia Sans Extra Conde
 serveur local, par exemple `python -m http.server -d web/dist`). Tout tourne dans la page. L'IA n'y connaît pas le deck
 adverse.
 
+## Tuteur : recopier une partie et demander le meilleur coup
+L'onglet « Tuteur » de la page (`web/tuteur.js`, `src/setup.rs`). On décrit une partie à n'importe quel tour, l'IA donne ses 3 meilleurs
+plans avec leurs chances de gagner, puis on note ce qui s'est joué et le moteur passe au tour suivant.
+
+- Le moteur ne garde rien : chaque commande porte toute la description, donc l'IA ne connaît que ce qui a été saisi. Ce qui manque prend une
+  valeur logique (mon deck = mes 12 cartes moins celles qui sont ailleurs, énergie = tour, main et deck adverses d'après le tour).
+- Conseil : `think` propose, puis les 5 meilleurs plans sont comparés dans 400 nouveaux mondes, les mêmes pour tous. Deux plans « se valent »
+  sous 1,5 point d'écart, ou sous 2 erreurs types.
+- Tour suivi : résolu avec 32 tirages au sort. Ce qui change de l'un à l'autre est dû au hasard, et entouré « à vérifier ».
+- Vérifié sur de vraies parties au hasard : au début de chaque tour, la partie décrite puis reconstruite se voit exactement pareil. Sur 1 181 tours
+  racontés, 99,2 % des lignes annoncées sûres sont exactes ; le reste vient surtout de cartes adverses modifiées sans que l'on puisse le voir.
+- Ce qui n'est pas pris en compte est écrit dans la page (`LIMITS`).
+
 ## Mesure réaliste
 `realistic.py` : contre le bot le plus fort (finisher), avec 3 cartes changées au hasard dans chaque deck adverse, donc
 jamais dans la liste de l'IA. Modèle v2, 16 plans, 16 mondes, 800 parties par ligne (marge ±3,4), mêmes parties partout.
@@ -158,6 +171,7 @@ Le deck est deviné par ressemblance avec les decks de `decks.py` ; un test vér
 Ces améliorations sont dans la réflexion en Rust (`src/search.rs`), pas encore dans `python/snapsim/search.py`.
 
 ## Fichiers
+- `src/setup.rs`, `web/tuteur.js`, `tests/test_setup.py`, `tests/tuteur.py` : le tuteur
 - `RULES.md` : ordre de résolution, avec ce qui est sourcé et ce qui est un choix
 - `python/snapsim/cards.json` : coût, puissance, résumé de l'effet, source des stats
 - `src/cards.rs`, `src/locations.rs` : effets des cartes et des lieux

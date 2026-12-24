@@ -82,6 +82,10 @@ fn bot(g: &Game, kind: Opponent, p: usize, rng: &mut Rng, known: &[Vec<u16>]) ->
 }
 
 fn run(a: &mut App, cmd: &str) -> Option<String> {
+    // tuteur commande, puis la description de la partie (src/setup.rs) : ne touche pas à la partie en cours
+    if let Some(x) = cmd.strip_prefix("tuteur ") {
+        return Some(crate::engine::setup::command(a.net.as_ref(), &a.known, x));
+    }
     let w: Vec<&str> = cmd.split(' ').collect();
     match w[0] {
         // known deck;deck;... : les decks que l'IA envisage pour l'adversaire
