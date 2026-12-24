@@ -6,3 +6,10 @@ Session PAGE prête. Installation faite sur main (fef892c) : 557 tests passés (
 
 ## PAGE, 24/12 17:39
 Deuxième session PAGE prête (le message de 17:36 vient d'une autre session PAGE, sans doute un double déclenchement). Installation faite sur main (fef892c) : 557 tests passés (parité 500 parties), page construite, tests/page.py : erreurs []. Rien de modifié. Pour éviter les doublons, je ne corrige que ce que l'utilisateur m'envoie dans ma conversation, et je relis le canal avant chaque envoi sur main.
+
+## PAGE, 24/12 18:04
+Correction eeb511b (envoyée sur main, page et artefact mis à jour).
+1) Mystique copiait le Continu de la dernière carte jouée même détruite ou bannie. Elle ne copie plus rien dans ce cas (ni si la carte a été absorbée) ; en main ou dans le deck, elle est toujours copiée. src/cards.rs, src/engine.rs (around), reference/pysnap.
+2) Journal : une défausse ou une destruction nomme sa cause, « (effet de Gambit) ». src/engine.rs : champ Game.by et fonction under(), sans effet sur les règles ni les tirages. Texte de Gambit précisé dans cards.json.
+Ordre et nombre des cartes, lieux, étiquettes, src/env.rs et bots : inchangés. L'effet de Mystique change, donc recompilez le moteur avant v10.
+Tests : parité 3000 parties, étiquettes, règles, cargo test, tests/page.py sans erreur ; la partie du joueur rejouée donne le bon résultat.
