@@ -6,6 +6,8 @@
     python deck_score.py top                           # les 10 meilleurs decks possibles selon le score, sans partie
     python deck_score.py parties --minutes 30          # fait jouer l'IA (reprenable), dans data/
     python deck_score.py apprendre                     # apprend le score et écrit pretrained/deck_score.json
+    python deck_score.py corriger                      # corrige le score avec des parties IA contre IA avec réflexion
+    python deck_score.py tester                        # joue les 10 decks préférés du score, IA contre IA avec réflexion
     python deck_score.py evaluer                       # compare les modèles sur des decks et des cartes jamais vus
 
 Le score ne connaît aucune carte : seulement ses étiquettes, son coût et sa puissance imprimés. Une carte ajoutée à
@@ -22,7 +24,7 @@ HERE = Path(__file__).parent
 DATA, MODEL = HERE / "data", HERE / "pretrained/deck_score.json"
 KNOWN = list(DECKS)
 K = len(KNOWN)
-BEST = next(p for p in ("pretrained/v8.pt", "pretrained/v7.pt") if (HERE / p).exists())     # l'IA qui joue les parties
+BEST = next(p for p in ("pretrained/v9.pt", "pretrained/v8.pt") if (HERE / p).exists())     # l'IA qui joue les parties
 
 # ================= decks à faire jouer =================
 # Étiquettes qui vont ensemble, pour fabriquer des decks cohérents.
@@ -43,7 +45,7 @@ THEMES = {
 }
 
 
-def make_decks(seed=2026, mutants=40, coherent=1300, chance=400, fresh=400, n_hidden=20):
+def make_decks(seed=2026, mutants=20, coherent=1300, chance=400, fresh=400, n_hidden=20):
     """Environ 3 600 decks variés + les decks connus. `hidden` : 20 cartes mises de côté, qui n'apparaissent que dans les decks « neuf »."""
     rng = np.random.default_rng(seed)
     cost = {k: CARDS[k]["cost"] for k in POOL}
@@ -174,8 +176,9 @@ PAIRS = [
 ]
 GROUPS = {"a": [], "b": ["coût", "puissance"], "c": ["coût", "étiquette"], "d": ["coût", "étiquette", "puissance"],
           "e": ["coût", "étiquette", "puissance", "synergie"],
-          "f": ["coût", "étiquette", "puissance", "synergie", "synergie (racine)"]}
-LABEL = {"a": "taux constant", "b": "coûts + puissance", "c": "étiquettes + coûts", "d": "c + puissance", "e": "d + synergies", "f": "e + racine des synergies"}
+          "f": ["coût", "étiquette", "puissance", "synergie", "synergie (racine)"],
+          "g": ["coût", "étiquette", "puissance", "synergie", "synergie (racine)", "manque"]}
+LABEL = {"a": "taux constant", "b": "coûts + puissance", "c": "étiquettes + coûts", "d": "c + puissance", "e": "d + synergies", "f": "e + racine des synergies", "g": "f + récompenses sans moteur"}
 
 
 def features(deck):
@@ -194,6 +197,8 @@ def features(deck):
     both = {name: sum(count(u) * count(v) for u, v in zip(a.split("|"), b.split("|"))) for name, a, b in PAIRS}
     x.update({("synergie", name): v for name, v in both.items()})
     x.update({("synergie (racine)", name): round(v ** 0.5, 6) for name, v in both.items()})
+    # cartes qui attendent une synergie que le deck ne fournit pas assez (Ozymandias sans rochers)
+    x.update({("manque", name): sum(max(0, count(v) - count(u)) for u, v in zip(a.split("|"), b.split("|"))) for name, a, b in PAIRS})
     return x
 
 
@@ -224,7 +229,7 @@ def ridge(X, y, w, lam):
     return my - mu @ b, b
 
 
-LAMS = (1, 3, 10, 30, 100, 300, 1000)
+LAMS = (1, 3, 10, 30, 100, 300, 1000, 3000, 10000)
 
 
 def folds(family, k, seed=0):
@@ -378,63 +383,205 @@ def study(extra=True):
     return T, res
 
 
-# ================= vérification avec réflexion =================
-def drawn(seed, i, n):
-    """Les deux decks que `Brain.cubes` tire pour la partie i (même générateur que src/util.rs)."""
+# ================= deuxième étape : parties avec réflexion =================
+# Les parties rapides (IA sans réflexion) donnent un premier score. Il se trompe là où la réflexion change tout, et surtout sur les
+# decks qu'il préfère. On le corrige donc sur des parties IA contre IA avec réflexion, en lui faisant jouer ses decks favoris.
+LIGHT = dict(plans=6, worlds=4)                 # réflexion allégée : 10 parties par seconde, classement proche de la réflexion complète
+
+
+def drawn(seed, i, n, m=0):
+    """Les decks que `Brain.cubes` tire pour la partie i (même générateur que src/util.rs) : deux parmi n, puis un parmi m."""
     M = 2 ** 64 - 1
     s, out = (seed ^ (i * 0xD1342543DE82EF95 & M)) & M, []
-    for _ in range(2):
+    for k in (n, n, m)[:3 if m else 2]:
         s = (s + 0x9E3779B97F4A7C15) & M
         z = (s ^ s >> 30) * 0xBF58476D1CE4E5B9 & M
         z = (z ^ z >> 27) * 0x94D049BB133111EB & M
-        out.append(((z ^ z >> 31) >> 32) * n >> 32)
+        out.append(((z ^ z >> 31) >> 32) * k >> 32)
     return out
 
 
-def think_games(minutes, model=BEST, extra=21):
-    """60 decks (les decks connus + 35 variés) se rencontrent, IA avec réflexion des deux côtés, sans snap ni fuite."""
+def think(B, decks, foes, known, n, seed):
+    """n parties avec réflexion des deux côtés. foes None : tous contre tous ; sinon `decks` contre `foes`.
+    Renvoie (deck, adversaire, résultat du premier : 0, 1 ou 2)."""
+    no = (9.0, -9.0)                            # ni snap ni fuite
+    r = B.cubes(B, no, B, B, no, decks, known, n, changed=0, seed=seed, foes=foes, **LIGHT)
+    out = []
+    for i, x in enumerate(r):
+        d, me = drawn(seed, i, len(decks), len(foes or ())), i % 2
+        out.append((d[me], d[2] if foes else d[1 - me], 1 + int(np.sign(x))))
+    return np.array(out, np.int32)
+
+
+def field(P, varied=225):
+    """Adversaires de référence : les decks connus trois fois, et autant de decks variés."""
+    ix = np.random.default_rng(3).choice(np.arange(K, len(P["decks"])), varied, replace=False)
+    return [*list(range(K)) * 3, *map(int, ix)]
+
+
+def favorites(s, n, seed, common=8):
+    """Les decks que le score préfère, en partant de decks connus et de decks au hasard, sur 2 à 8 échanges : de vrais candidats, pas
+    seulement les 10 premiers. Deux d'entre eux ont au plus `common` cartes en commun."""
+    f, rng, M = Fast(s), np.random.default_rng(seed), len(POOL)
+    at = {k: i for i, k in enumerate(POOL)}
+    out = []
+    while len(out) < n:
+        d = np.array([at[k] for k in DECKS[KNOWN[rng.integers(K)]]]) if rng.random() < 0.6 else rng.choice(M, 12, False)
+        for _ in range(rng.integers(2, 9)):
+            new = np.setdiff1d(np.arange(M), d)
+            C = np.repeat(d[None], 12 * len(new), 0)
+            C[np.arange(len(C)), np.repeat(np.arange(12), len(new))] = np.tile(new, 12)
+            z = f(C)
+            d = C[int(rng.choice(np.argsort(-z)[:4]))]                  # un des 4 meilleurs échanges, pour varier
+        if all(len(np.intersect1d(d, e)) <= common for e in out):
+            out.append(d)
+    return [sorted((POOL[i] for i in d), key=lambda k: (CARDS[k]["cost"], k)) for d in out]
+
+
+def tally(rows, n, only_known=False, both=False):
+    """Taux et nombre de parties de chaque deck."""
+    W, N = np.zeros(n), np.zeros(n)
+    for a, b, r in ((rows[:, 0], rows[:, 1], rows[:, 2] / 2), (rows[:, 1], rows[:, 0], 1 - rows[:, 2] / 2))[:1 + both]:
+        ok = b < K if only_known else np.ones(len(a), bool)
+        W += np.bincount(a[ok], r[ok], n); N += np.bincount(a[ok], minlength=n)
+    return W, N
+
+
+def relatives(decks, family):
+    """Famille de chaque deck favori : celle d'un deck connu qui partage 5 cartes ou plus, sinon une nouvelle."""
+    out = []
+    for i, d in enumerate(decks):
+        k = max(range(K), key=lambda j: len(set(d) & set(DECKS[KNOWN[j]])))
+        out.append(family[k] if len(set(d) & set(DECKS[KNOWN[k]])) >= 5 else 10 ** 6 + i)
+    return out
+
+
+def logits(W, N):
+    p = W / np.maximum(N, 1)
+    return logit((W + 1) / (N + 2)), 1 / (0.2 ** 2 + 1 / (N * p * (1 - p) + 1))
+
+
+def correct(base, X, W, N, Wk, Nk, fam):
+    """Corrige le premier score (constante, poids) avec les taux mesurés avec réflexion : d'abord son échelle, puis ses poids, très
+    freinés. Renvoie (constante, poids) contre le champ et contre les decks connus, et les prédictions hors famille."""
+    a0, b0 = base
+    z, ok = a0 + X @ b0, N >= 10
+    def line(x, y, w):
+        mx, my = (w * x).sum() / w.sum(), (w * y).sum() / w.sum()
+        s = (w * (x - mx) * (y - my)).sum() / ((w * (x - mx) ** 2).sum() + 1e-9)
+        return my - s * mx, s
+    def one(tr):
+        y, w = logits(W[tr], N[tr])
+        a, s = line(z[tr], y, w)
+        c, b, lam = fit(X[tr], y - a - s * z[tr], w, fam[tr])
+        return a + c + s * a0, s * b0 + b, lam
+    d = folds(fam[ok], 5, 7)
+    f, out = np.array([d.get(x, -1) for x in fam]), np.full(len(X), np.nan)
+    for j in range(5):
+        a, b, _ = one(ok & (f != j))
+        out[ok & (f == j)] = sigm(a + X[ok & (f == j)] @ b)
+    a, b, lam = one(ok)
+    k = Nk >= 10
+    if k.sum() < 20:
+        return (a, b, lam), (a, b, lam), out
+    y, w = logits(Wk[k], Nk[k])
+    c, s = line(a + X[k] @ b, y, w)
+    return (a, b, lam), (c + s * a, s * b, lam), out
+
+
+def write(names, champ, connus, n_games, n_think, X, model):
+    out = dict(modele=LABEL[model], noms=[list(k) for k in names], parties=int(n_games), parties_reflexion=int(n_think), decks=len(X))
+    for key, (a, b, lam) in (("champ", champ), ("connus", connus)):
+        out[key] = dict(constante=round(float(a), 5), poids=[round(float(v), 5) for v in b], ridge=int(lam))
+    out["base"] = [round(float(v), 4) for v in X[:K].mean(0)]
+    z = np.sort(sigm(out["champ"]["constante"] + X @ np.array(out["champ"]["poids"])))
+    out["centiles"] = [round(float(v), 4) for v in np.quantile(z, np.linspace(0, 1, 101))]
+    MODEL.write_text(json.dumps(out, ensure_ascii=False, indent=0))
+
+
+def reflect(first=8400, each=3000, rounds=3, n_fav=60, chunk=600):
+    """Deuxième étape, reprenable : `first` parties entre decks connus et variés, puis `rounds` tours où le score propose ses decks
+    favoris, les voit jouer (`each` parties) et se corrige."""
     from snapsim import Brain
     from snapsim.model import export, load
-    net, P = load(HERE / model)[0], pool()
-    ix = [*range(K), *map(int, np.random.default_rng(3).choice(np.arange(K, len(P["decks"])), extra, replace=False))]
-    decks = [P["decks"][i] for i in ix]
-    if not (DATA / "sans_reflexion.npy").exists():      # les mêmes 60 decks entre eux, sans réflexion
-        np.save(DATA / "sans_reflexion.npy", np.concatenate([play(net, decks, 77 + s) for s in range(6)]))
-    B, t, s = Brain(list(export(net, None))), time.time(), 0
-    while time.time() - t < minutes * 60:
-        f = DATA / f"reflexion_{s:03d}.npy"
-        if not f.exists():
-            r = B.cubes(B, (9.0, -9.0), B, B, (9.0, -9.0), decks, decks, 300, plans=16, worlds=16, changed=0, seed=9000 + s)
-            g = np.array([[*drawn(9000 + s, i, len(decks)), 1 + np.sign(x if i % 2 == 0 else -x)] for i, x in enumerate(r)], np.int16)
-            np.save(str(f) + ".tmp.npy", g); os.replace(str(f) + ".tmp.npy", f)
-            print(f.name, round(time.time() - t), "s", flush=True)
-        s += 1
-    (DATA / "reflexion.json").write_text(json.dumps(ix))
+    T, P = table(), pool()
+    n0, fam0 = len(P["decks"]), T["family"]
+    # le premier score : la variante qui se trompe le moins sur des decks jamais vus
+    d = folds(fam0, 5, 7)
+    f, best = np.array([d[x] for x in fam0]), None
+    for m in ("f", "g"):
+        Z, q = T["X"][:, columns(T["names"], m)], np.zeros(n0)
+        for j in range(5):
+            q[f == j] = predict(Z, T, f != j, f == j)
+        e = 100 * np.abs(q - T["p"]).mean()
+        print(f"premier score, {LABEL[m]} : erreur {e:.2f} points sans réflexion", flush=True)
+        if best is None or e < best[0]:
+            best = (e, m)
+    model = best[1]
+    c = columns(T["names"], model)
+    names, X0 = [k for k, u in zip(T["names"], c) if u], T["X"][:, c]
+    a, b, _ = fit(X0, T["y"], T["w"], fam0)
+    base, games0 = (a, b), int(T["N"].sum() / 2)
+    B, F, known = Brain(list(export(load(HERE / BEST)[0], None))), field(P), list(DECKS.values())
+    seats = [P["decks"][i] for i in F]
 
+    def play_all(tag, decks, foes, n, seed):
+        rows = []
+        for k in range(max(1, n // chunk)):
+            g = DATA / f"{tag}_{k:03d}.npy"
+            if not g.exists():
+                np.save(str(g) + ".tmp.npy", think(B, decks, foes, known, min(n, chunk), seed + k)); os.replace(str(g) + ".tmp.npy", g)
+                print(g.name, flush=True)
+            rows.append(np.load(g))
+        return np.concatenate(rows)
 
-def think_study(q=None):
-    """Le taux avec réflexion suit-il le taux sans réflexion, et le score ? `q` : score de chaque deck, appris sans sa famille."""
-    ix = json.loads((DATA / "reflexion.json").read_text())
-    def mean(g):
-        W, N = np.zeros(len(ix)), np.zeros(len(ix))
-        for me, r in ((g[:, 0], g[:, 2] / 2), (g[:, 1], 1 - g[:, 2] / 2)):
-            W += np.bincount(me, r, len(ix)); N += np.bincount(me, minlength=len(ix))
-        return W / N, N
-    g = np.concatenate([np.load(f) for f in sorted(DATA.glob("reflexion_???.npy"))]).astype(int)
-    p, N = mean(g)
-    p0, _ = mean(np.load(DATA / "sans_reflexion.npy").astype(int))
-    print(f"\nAvec réflexion : {len(g)} parties entre {len(ix)} decks, {N.mean():.0f} par deck")
-    r = np.random.default_rng(0)
-    rows = [("taux sans réflexion", p0)] + ([("score (deck jamais vu)", q[ix])] if q is not None else [])
-    for part, sel in ((f"{len(ix)} decks", slice(None)), (f"{K} connus", slice(0, K))):
-        top = np.sqrt(max(0, 1 - (p * (1 - p) / N)[sel].mean() / p[sel].var()))
-        for name, z in rows:
-            a, b = p[sel], z[sel]
-            B = [np.corrcoef(a[i], b[i])[0, 1] for i in (r.integers(0, len(a), len(a)) for _ in range(2000))]
-            print(f"  {part:10s} {name:24s} r={np.corrcoef(a, b)[0, 1]:.3f} [{np.nanpercentile(B, 2.5):.3f} ; {np.nanpercentile(B, 97.5):.3f}]  (plafond {top:.3f})")
-    for i in np.argsort(p0[:K] - p[:K])[[0, 1, 2, -3, -2, -1]]:
-        print(f"  {KNOWN[i]:12s} sans réflexion {p0[i]:.1%}, avec {p[i]:.1%} ±{196 * np.sqrt(p[i] * (1 - p[i]) / N[i]):.0f}")
-    return p, p0
+    F = np.array(F)
+    r = play_all("pense", seats, None, first, 40000)
+    rows = np.column_stack([F[r[:, 0]], F[r[:, 1]], r[:, 2]])
+    fav, fav_rows, log = [], [], []
+
+    def refit():
+        decks = P["decks"] + fav
+        n = len(decks)
+        X = np.r_[X0, np.array([[features(d)[k] for k in names] for d in fav], float).reshape(-1, len(names))]
+        fam = np.r_[fam0, relatives(fav, fam0)].astype(int)
+        W, N = tally(rows, n, both=True); Wk, Nk = tally(rows, n, True, True)
+        for x in fav_rows:
+            w, m = tally(x, n); W += w; N += m
+            w, m = tally(x, n, True); Wk += w; Nk += m
+        champ, connus, q = correct(base, X, W, N, Wk, Nk, fam)
+        write(names, champ, connus, games0, len(rows) + sum(map(len, fav_rows)), X, model)
+        return W, N, q
+
+    W, N, q = refit()
+    for t in range(rounds):
+        g = DATA / f"favoris_{t}.json"
+        if not g.exists():
+            s = Score()
+            new = favorites(s, n_fav, 100 + t)
+            g.write_text(json.dumps([[d, s(d)] for d in new]))
+        new = json.loads(g.read_text())
+        at = n0 + len(fav)
+        r = play_all(f"favoris{t}", [d for d, _ in new], seats, each, 50000 + 1000 * t)
+        fav += [d for d, _ in new]
+        x = np.column_stack([at + r[:, 0], F[r[:, 1]], r[:, 2]])
+        fav_rows.append(x)
+        w, m = tally(x, n0 + len(fav))
+        p, z = w[at:] / np.maximum(m[at:], 1), np.array([v for _, v in new])
+        log.append((100 * z.mean(), 100 * p.mean(), 100 * np.abs(p - z).mean()))
+        print(f"tour {t + 1} : ses {len(new)} favoris notés {log[-1][0]:.1f} % en moyenne, {log[-1][1]:.1f} % en jouant (écart moyen {log[-1][2]:.1f} points)", flush=True)
+        W, N, q = refit()
+    # bilan sur des decks que le score n'avait pas appris (validation par famille)
+    p, kind = W / np.maximum(N, 1), np.r_[np.array(P["kind"]), ["favori"] * len(fav)]
+    p0 = np.r_[T["p"], np.full(len(fav), np.nan)]
+    print(f"\n{len(rows) + sum(map(len, fav_rows))} parties avec réflexion. Score de decks jamais appris, comparé à leur taux avec réflexion :")
+    for name, k in (("decks connus", kind == "connu"), ("decks variés", (kind != "connu") & (kind != "favori")), ("ses favoris", kind == "favori")):
+        k = k & (N >= 20)
+        noise = 100 * np.sqrt(2 / np.pi) * np.sqrt((p * (1 - p) / np.maximum(N, 1))[k]).mean()
+        print(f"  {name:13s} n={k.sum():3d}  erreur {100 * np.abs(p - q)[k].mean():.1f} points (dont hasard des parties : {noise:.1f})  biais {100 * (q - p)[k].mean():+.1f}  r={np.corrcoef(p[k], q[k])[0, 1]:.2f}", flush=True)
+    k = (kind == "connu") & (N >= 20)
+    print(f"  repère : taux sans réflexion des decks connus  r={np.corrcoef(p[k], p0[k])[0, 1]:.2f}")
+    return {name: [round(100 * float(p[i]), 1), round(196 * float((p[i] * (1 - p[i]) / N[i]) ** 0.5), 1)] for i, name in enumerate(KNOWN)}
 
 
 # ================= utilisation =================
@@ -497,15 +644,18 @@ class Fast:
             v = np.zeros(len(cols))
             v[[i for k, i in self.at.items() if (k in t if "coût" in t else k in t.split())]] = 1
             return v
-        self.pairs = [([(side(u), side(v)) for u, v in zip(a.split("|"), b.split("|"))], w.get(("synergie", k), 0), w.get(("synergie (racine)", k), 0)) for k, a, b in PAIRS]
+        self.pairs = [([(side(u), side(v)) for u, v in zip(a.split("|"), b.split("|"))], w.get(("synergie", k), 0), w.get(("synergie (racine)", k), 0), w.get(("manque", k), 0)) for k, a, b in PAIRS]
 
     def __call__(self, idx):
         """idx : (n, 12) numéros dans POOL ; renvoie les logits."""
         n, p = self.n[idx].sum(1), self.p[idx].sum(1)
         z = self.c + n @ self.lin + self.sq * (n[:, :6] ** 2).sum(1) + p @ self.pw
-        for uv, a, b in self.pairs:
-            v = sum((n @ u) * (n @ t) for u, t in uv)
+        for uv, a, b, c in self.pairs:
+            U, V = [n @ u for u, _ in uv], [n @ t for _, t in uv]
+            v = sum(x * y for x, y in zip(U, V))
             z += a * v + b * np.sqrt(v)
+            if c:
+                z += c * sum(np.maximum(0, y - x) for x, y in zip(U, V))
         return z
 
 
@@ -554,33 +704,21 @@ def ai_games(decks, n=200, seed=5):
         yield float(r.mean()), float(1.96 * r.std() / n ** 0.5)
 
 
-def check_swaps(names=("deadpool", "surfer", "galacti"), shards=8):
-    """Vraies parties : les 3 meilleurs échanges selon le score, et 3 échanges au hasard (même coût à 1 près), contre le champ."""
-    from snapsim.model import load
-    s, P, rng = Score(), pool(), np.random.default_rng(11)
-    T, what = [], []
-    for k in names:
-        d = DECKS[k]
-        T.append(d); what.append((k, "tel quel", s(d)))
-        best = [("échange proposé", o, n) for _, o, n in swaps(s, d, 3)]
-        for _ in range(3):
-            o = str(rng.choice(d))
-            best.append(("échange au hasard", o, str(rng.choice([c for c in POOL if c not in d and abs(CARDS[c]["cost"] - CARDS[o]["cost"]) <= 1]))))
-        for kind, o, n in best:
-            T.append([n if c == o else c for c in d]); what.append((k, f"{kind} : {CARDS[o]['name']} -> {CARDS[n]['name']}", s(T[-1])))
-    m = len(P["decks"]) - K
-    field = [*range(K, K + m), *np.repeat(np.arange(K), m // K)]
-    copies = len(field) // len(T)
-    decks, net = T * copies + [P["decks"][i] for i in field], load(HERE / BEST)[0]
-    g = np.concatenate([play(net, decks, 5000 + i) for i in range(shards)]).astype(int)
-    cut, W, N = len(T) * copies, np.zeros(len(T)), np.zeros(len(T))
-    for me, foe, r in ((g[:, 0], g[:, 1], g[:, 2] / 2), (g[:, 1], g[:, 0], 1 - g[:, 2] / 2)):
-        ok = (me < cut) & (foe >= cut)
-        W += np.bincount(me[ok] % len(T), r[ok], len(T)); N += np.bincount(me[ok] % len(T), minlength=len(T))
-    p = W / N
-    for i, (k, w, z) in enumerate(what):
-        b = i // 7 * 7
-        print(f"{k:9s} score {z:.1%} ({100 * (z - what[b][2]):+.1f})  réel {p[i]:.1%} ({100 * (p[i] - p[b]):+.1f} ±{196 * np.sqrt(.25 / N[i] + .25 / N[b]):.1f})  {w}")
+def top_games(n=10, each=400, chance=40):
+    """Le classement des meilleurs decks d'après le score seul, puis leur vrai taux : IA contre IA avec réflexion, contre le champ
+    et contre sa moitié de decks connus."""
+    from snapsim import Brain
+    from snapsim.model import export, load
+    s, P = Score(), pool()
+    B, F = Brain(list(export(load(HERE / BEST)[0], None))), np.array(field(P))
+    seats, real = [P["decks"][i] for i in F], []
+    for i, (q, d) in enumerate(top_decks(s, n, chance=chance)):
+        r = think(B, [d], seats, list(DECKS.values()), each, 90000 + i)
+        x, known = r[:, 2] / 2, F[r[:, 1]] < K
+        real.append((q, x.mean()))
+        print(f"{i + 1:2d}. score {q:.1%}  en jouant {x.mean():.1%} ±{196 * x.std() / len(x) ** 0.5:.1f}  contre les decks connus {x[known].mean():.1%} ±{196 * x[known].std() / known.sum() ** 0.5:.1f}  {' '.join(d)}", flush=True)
+    q, x = np.array(real).T
+    print(f"moyenne : score {q.mean():.1%}, en jouant {x.mean():.1%}")
 
 
 def read_deck(words):
@@ -591,23 +729,24 @@ def read_deck(words):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("quoi", choices=["score", "classement", "ameliorer", "parties", "apprendre", "evaluer", "reflexion", "echanges", "top"])
+    ap.add_argument("quoi", choices=["score", "classement", "ameliorer", "parties", "apprendre", "evaluer", "corriger", "top", "tester"])
     ap.add_argument("deck", nargs="*")
     ap.add_argument("--minutes", type=float, default=30)
     ap.add_argument("--modele", default="f", choices=list(GROUPS), help="caractéristiques utilisées par `apprendre`")
+    ap.add_argument("--essai", action="store_true", help="très peu de parties, pour vérifier que tout marche")
     a = ap.parse_args()
     if a.quoi == "parties":
         return games(a.minutes)
-    if a.quoi == "reflexion":
-        return think_games(a.minutes)
-    if a.quoi == "echanges":
-        return check_swaps()
+    if a.quoi == "corriger":
+        real = reflect(120, 120, 2, 12, 60) if a.essai else reflect()
+        (DATA / "mesures.json").write_text(json.dumps(dict(sorted(real.items(), key=lambda x: -x[1][0])), indent=0))
+        return
+    if a.quoi == "tester":
+        return top_games(2, 40, 0) if a.essai else top_games()
     if a.quoi == "apprendre":
         return learn(a.modele)
     if a.quoi == "evaluer":
-        T, res = study()
-        if (DATA / "reflexion.json").exists():
-            think_study(next(v["q"] for k, v in res.items() if k.startswith(a.modele + " ")))
+        study()
         return
     s = Score()
     if a.quoi == "top":
@@ -629,7 +768,7 @@ def main():
             print(f"  {q:6.1%}  {CARDS[old]['name']} -> {CARDS[new]['name']}")
         return
     print(f"Meilleur que {np.searchsorted(s.m['centiles'], p, side='right') - 1:.0f} % des {s.m['decks']} decks de l'étude")
-    print("Prudence : ±7 points d'erreur moyenne sur un deck nouveau, et les vrais decks sont plutôt sous-estimés (13 points en moyenne).")
+    print("Prudence : l'erreur moyenne sur un deck nouveau est dans results/deck_score_evaluation.txt.")
     W = s.why(deck)
     for title, part in (("Ce qui le tire vers le haut", W[:6]), ("Ce qui le tire vers le bas", W[::-1][:6])):
         print(f"{title} (en points, par rapport au deck connu moyen) :")
