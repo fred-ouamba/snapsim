@@ -470,6 +470,15 @@ impl Game {
         }
     }
 
+    /// Limite les Révélations imbriquées. Faux si on est déjà trop profond.
+    pub fn nest(&mut self) -> bool {
+        let ok = self.nest < 6;
+        self.nest += ok as u8;
+        ok
+    }
+    pub fn unnest(&mut self) {
+        self.nest -= 1
+    }
     /// Red Onslaught tire ses 3 textes quand il arrive en jeu.
     fn draw_trio(&mut self, c: Id) {
         if self.c(c).t == k::REDONSLAUGHT && self.c(c).trio[0] == 0 {
@@ -1480,8 +1489,8 @@ impl Game {
             return out;
         }
         let first = self.played_cards(p).is_empty();
-        let single = (!first && (0..3).any(|l| self.side_rule(l, rule::ONE_CARD, p))) // Electro
-            || (self.played_cards(p).len() >= 2 && self.limited(p));
+        let single = !self.anywhere(p) && ((!first && (0..3).any(|l| self.side_rule(l, rule::ONE_CARD, p))) // Electro
+            || (self.played_cards(p).len() >= 2 && self.limited(p)));
         let here = [0, 1, 2].map(|l| first && self.has_rule(l, rule::FIRST_HERE) && !self.anywhere(p)); // Jean Grey
         for i in 0..if single { 0 } else { self.hand[p].len() } {
             let c = self.hand[p][i];
@@ -1751,7 +1760,7 @@ impl Game {
         self.dirty = true;
         for l in 0..3 {
             if self.live(l) {
-                self.under(By::Loc(l), |g| g.loc_end_turn(l, g.turn))
+                self.under(By::Loc(l), |g| g.loc_end_turn(l))
             }
         }
         for &c in self.in_play().iter() {

@@ -45,7 +45,6 @@ def _at(turn, fn):
     def f(g, l):
         if g.turn == turn:
             fn(g, l)
-    f.force = fn                            # Snowguard Bear : l'effet, quel que soit le tour
     return f
 
 def _here(g, l):

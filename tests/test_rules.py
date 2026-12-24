@@ -1514,8 +1514,8 @@ def test_angel_replaces(g):
 def test_black_cat_makkari_bruce(g):
     c, m = hand(g, 0, "blackcat", "makkari"); g.resolve()
     assert c in g.discarded[0] and m not in g.hand[0] and m in g.allies(0) and g.last_played[0] is not m
-    b = put(g, "brucebanner"); g.energy = [0, 0]; [g.resolve() for _ in range(20)]; assert b.d.key == "brucebanner"
-    g.energy = [1, 0]; [g.resolve() for _ in range(40)]; assert b.d.key == "hulk" and b.perm == P("hulk")
+    b = put(g, "brucebanner"); g.buff(b, 3); g.energy = [0, 0]; [g.resolve() for _ in range(20)]; assert b.d.key == "brucebanner"
+    g.energy = [1, 0]; [g.resolve() for _ in range(40)]; assert b.d.key == "hulk" and b.perm == P("hulk") + 3
 
 def test_placement_limits_and_war_machine(g):
     gi, cu = hand(g, 0, "giganto", "cullobsidian"); g.energy = [20, 20]
@@ -1609,7 +1609,8 @@ def test_snowguard(g):
     play(g, ("snowguard", 0, 0)); assert [c.d.key for c in g.hand[0]] == ["snowhawk", "snowbear"]
     g.locs[1] = LOCATIONS["xandar"]; w = put(g, "wasp", 0, 1); g.turn = 3; assert g.power(w) == P("wasp") + 1
     play(g, ("snowhawk", 0, 0)); assert g.power(w) == P("wasp"); g.start_turn(); assert g.power(w) == P("wasp"); g.start_turn(); assert g.power(w) == P("wasp") + 1
-    g.locs[2] = LOCATIONS["murderworld"]; put(g, "hulk", 1, 2); g.turn = 5; play(g, ("snowbear", 0, 2)); assert keys(g, 2, 1) == [] == keys(g, 2, 0)
+    g.locs[2] = LOCATIONS["murderworld"]; put(g, "hulk", 1, 2); g.turn = 5; play(g, ("snowbear", 0, 2)); assert keys(g, 2, 1) == ["hulk"]
+    g.locs[2] = LOCATIONS["monster_island"]; play(g, ("snowbear", 0, 2)); assert keys(g, 2, 1) == ["hulk", "monster"]
 
 def test_white_widow(g):
     play(g, ("whitewidow", 0, 0)); assert keys(g, 0, 1) == ["widowskiss"] and g.loc_power(0, 1) == P("widowskiss")
@@ -1651,3 +1652,10 @@ def test_zombies_nova_venom(g):
 def test_uatu_sees_locations(g):
     x = Game(["uatu"] + DECKS["destroy"][1:], DECKS["ongoing"], 5); real = [l.key for l in x.locs]
     assert all([l.key for l in x.determinize(0, s).locs] == real for s in range(9)) and any([l.key for l in x.determinize(1, s).locs] != real for s in range(9))
+
+def test_morph_reveals_what_it_copies(g):
+    hand(g, 1, "medusa"); m = play(g, ("morph", 0, 1)); assert m.d.key == "medusa" and m.perm == P("medusa") + 3
+
+def test_war_machine_beats_electro(g):
+    put(g, "electro"); hand(g, 0, "wasp", "wasp"); g.energy = [9, 9]; g.act(0, 0); assert not any(a < 21 for a in g.legal_actions(0))
+    put(g, "warmachine", 0, 1); assert any(a < 21 for a in g.legal_actions(0))

@@ -189,25 +189,27 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 - **Mystique** et **Absorbing Man** ne copient ta dernière carte jouée que si elle est encore en jeu : rien si elle a été détruite, bannie (un sort l'est
   toujours) ou si elle est revenue en main ou dans le deck. *(confirmé par un joueur, déc. 2026)* Même chose si elle a été absorbée par une fusion. *(choix)*
 
-- **Angel** : remplace la carte après les effets de sa destruction (Bucky d'abord, elle ensuite s'il reste de la place). Posée, pas jouée. *(choix)*
-- **Leader** : les cartes adverses jouées ce tour, même pas encore révélées. Chaque copie garde la puissance du moment et fait sa Révélation. *(choix)*
-- **Morph** : prend la carte, sa puissance et son coût, sans faire sa Révélation (sauf si Wong répète Morph). *(choix)*
-- **Quake** : seuls les lieux changent de place. Un lieu pas encore révélé se révèle quand même au tour prévu. *(choix)*
-- **Bruce Banner** devient un Hulk neuf : il perd les bonus reçus. *(choix)*
-- **Cull Obsidian** : une carte à 1 posée le même tour, avant lui, suffit. *(choix)*
-- **War Machine** lève les interdits de lieu et de carte (Professor X, Sanctum Sanctorum, Giganto...), pas le nombre de cartes par tour (Electro). *(choix)*
+- **Angel** : remplace la carte après les effets de sa destruction (Bucky d'abord, elle ensuite s'il reste de la place). *(confirmé par un joueur)* Posée, pas jouée. *(choix)*
+- **Leader** : seulement la ou les cartes adverses les plus puissantes jouées ce tour, même pas encore révélées. Les copies font leur Révélation. *(confirmé par un joueur)*
+- **Morph** : prend la carte, sa puissance et son coût, puis fait sa Révélation. *(confirmé par un joueur)*
+- **Quake** : seuls les lieux changent de place. *(confirmé par un joueur)* Un lieu pas encore révélé se révèle quand même au tour prévu. *(choix)*
+- **Bruce Banner** garde ses bonus et ses malus en devenant Hulk. *(confirmé par un joueur)*
+- **Cull Obsidian** : une carte à 1 posée le même tour, avant lui, suffit. *(confirmé par un joueur)*
+- **War Machine** lève les interdits de lieu et de carte (Professor X, Sanctum Sanctorum, Giganto...), et aussi la limite d'Electro. *(confirmé par un joueur)* Même chose
+  pour la limite de 2 cartes d'Invisible Woman & Namor. *(choix)*
 - **Invisible Woman** : la carte se révèle à la fin de la partie, comme avec Supergiant. *(choix)*
-- **Snowguard Hawk** coupe les lieux ce tour et le suivant ; un lieu révélé pendant ce temps perd son effet d'arrivée. **Snowguard Bear** relance un effet de révélation ou de
-  fin de tour du lieu, quel que soit le tour. *(choix)*
+- **Invisible Woman & Namor Doomsday** : bonus aussi à égalité de coût, si tu as une carte sur ce lieu. *(confirmé par un joueur)*
+- **Snowguard Hawk** coupe les lieux ce tour et le suivant ; un lieu révélé pendant ce temps perd son effet d'arrivée. *(choix)*
+- **Snowguard Bear** : seulement l'effet d'arrivée du lieu, pas ses effets de fin de tour. *(donné par un joueur, pas certain)*
 - **Loki** : les 12 cartes de départ adverses, sans les Infinity Stones. *(choix)*
 - **Black Knight** lit la puissance après la défausse, comme Dracula. *(choix)*
-- **Victoria Hand** : cartes créées arrivées par la main, pas celles posées directement en jeu. *(choix)*
+- **Victoria Hand** : cartes créées arrivées par la main, pas celles posées directement en jeu. *(confirmé par un joueur)*
 - **Ajax** et **Valentina** : une perte permanente ou continue compte, même si la carte a aussi des bonus. *(choix)*
-- **Red Onslaught** tire ses 3 textes en arrivant en jeu, parmi tous les Continu jouables. *(choix)*
-- **Superior Iron Man** : double les gains permanents et continus ; les réductions de coût sont doublées une fois, au total. *(choix)*
-- **The Grand Design** compte les cartes créées jouées depuis le début de la partie. *(choix)*
+- **Red Onslaught** tire ses 3 textes en arrivant en jeu *(confirmé par un joueur)*, parmi tous les Continu jouables. *(choix)*
+- **Superior Iron Man** : double les gains permanents et continus *(confirmé par un joueur)* ; les réductions de coût sont doublées une fois, au total. *(choix)*
+- **The Grand Design** compte les cartes créées jouées depuis le début de la partie. *(confirmé par un joueur)*
 - **Widow's Kiss** se détruit dès que 4 cartes révélées sont de son côté. *(choix)*
-- **Nocturne** remplace le lieu où elle arrive. **Hercules** ne compte que les cartes révélées. *(choix)*
+- **Nocturne** remplace le lieu où elle arrive. *(confirmé par un joueur)* **Hercules** ne compte que les cartes révélées. *(choix)*
 - **Zombie Venom** : « la première » = la plus ancienne place de ce lieu. *(choix)*
 
 ## Multiplicateurs

@@ -252,20 +252,8 @@ impl Game {
             self.buff(c, v)
         }
     }
-    /// Snowguard Bear : l'effet du lieu, comme si c'était le bon tour.
-    pub fn loc_force(&mut self, l: usize) {
-        let turn = match self.locs[l] {
-            FLOODING => return,
-            STARK_TOWER => 5,
-            MURDERWORLD | OSCORP | GAMMA_LAB => 3,
-            ASGARD | HALA | BIFROST => 4,
-            _ => self.turn,
-        };
-        self.loc_open(l);
-        self.loc_end_turn(l, turn)
-    }
-    pub fn loc_end_turn(&mut self, l: usize, turn: i32) {
-        match (self.locs[l], turn) {
+    pub fn loc_end_turn(&mut self, l: usize) {
+        match (self.locs[l], self.turn) {
             (MUIR_ISLAND, _) => self.buff_all(l, 1),
             (JOTUNHEIM, _) => self.buff_all(l, -1),
             (STARK_TOWER, 5) => self.buff_all(l, 2),

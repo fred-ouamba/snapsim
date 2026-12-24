@@ -879,8 +879,8 @@ class Game:
             return []
         out = []
         first = not self.played_cards(p)
-        single = not first and any(self.has_rule(l, "one_card", (p,)) for l in range(3))           # Electro
-        single = single or (len(self.played_cards(p)) >= 2 and self.limited(p))
+        single = not first and not self.anywhere(p) and any(self.has_rule(l, "one_card", (p,)) for l in range(3))           # Electro
+        single = single or (len(self.played_cards(p)) >= 2 and self.limited(p) and not self.anywhere(p))
         here = [l for l in range(3) if first and self.has_rule(l, "first_here") and not self.anywhere(p)]                    # Jean Grey
         for i, c in enumerate(self.hand[p]):
             if not single and self.cost(c) <= self.energy[p]:

@@ -90,4 +90,27 @@ Avec 26 cartes de plus. Les 4 derniers n'avaient besoin d'aucune carte nouvelle.
 | monstrorogue | https://mobilegaminghub.com/marvel-snap-best-decks/ (sans chiffre) |
 | evojane | https://marvelsnapzone.com/decks/ (111 parties) |
 
+# Troisième lot du 24 décembre 2026
+
+Avec 53 cartes de plus. Jamais montrés à une IA. Kluh, Zombie Venom, Zombie Nova, Black Knight, Loki avec Arishem : leurs listes demandent des cartes
+pas encore codées.
+
+| Deck | Source |
+|---|---|
+| loki | https://snap.untapped.gg/en/meta/cards/loki (156 parties, 62,8 %) |
+| lokithanos | https://snap.untapped.gg/en/meta/cards/loki (56 parties, 48,2 %) |
+| victoria | https://escapistmagazine.com/?p=983629 (liste conseillée, 2025, sans chiffre) |
+| nickfury | https://snap.untapped.gg/en/meta/cards/professor-x (55 parties, 61,8 %) |
+| miracle | https://rosenberryrooms.com/?p=88087 (juillet 2026, sans chiffre) |
+| surtur | https://snap.untapped.gg/en/meta/cards/surtur (20 parties, 75 %) |
+| surturwar | https://www.escapistmagazine.com/best-surtur-decks-in-marvel-snap/ (liste conseillée, 2024, sans chiffre) |
+| warmachine | https://snap.untapped.gg/en/meta/cards/professor-x (31 parties, 77,4 %) |
+| hercules | https://snap.untapped.gg/en/meta/cards/hercules (50 parties, 50 %) |
+| hercmove | https://snap.untapped.gg/en/meta/cards/hercules (35 parties, 57,1 %) |
+| ajax | https://snap.untapped.gg/en/meta/cards/ajax (16 parties, 62,5 %) |
+| invisible | https://snap.untapped.gg/en/meta/cards/invisible-woman (79 parties, 72,2 %) |
+| invishela | https://snap.untapped.gg/en/meta/cards/invisible-woman (65 parties, 58,5 %) |
+| redonslaught | https://snap.untapped.gg/en/meta/cards/red-onslaught (50 parties, 62 %) |
+| superioriron | https://snap.untapped.gg/en/meta/cards/red-onslaught (45 parties, 62,2 %) |
+
 Les autres decks de `decks.py` ont été composés pour ce projet.

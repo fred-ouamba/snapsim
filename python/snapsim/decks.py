@@ -79,6 +79,21 @@ DECKS = {
     "hawkbeast": "armor mordo beast blackwidow darkhawk grandmaster iceman korg mastermold mystique rockslide ronan".split(),
     "monstrorogue": "captainbritain mordred arthurpendragon captainmarvel ironlad jubilee lancelot dragonlord roguescion antipolarmagneto sirpercy monstro".split(),
     "evojane": "sunspot nebula mistyknight scorpion redguardian cosmo janefosterff cyclops mffs highevo abomination hulk".split(),
+    "loki": "agent13 coulson devildino loki mariahill mirage moongirl quinjet spiderham collector valentina victoriahand".split(),
+    "lokithanos": "cassandranova enchantress ironpatriot loki mobius mockingbird phastos samwilson shangchi strangesupreme thanos wiccan".split(),
+    "victoria": "mariahill quinjet hydrabob katebishop ironpatriot sentinel victoriahand mystique coulson shangchi wiccan devildino".split(),
+    "nickfury": "agent13 coulson devildino gorr ironpatriot merlinavalon nickfury professorx quinjet redguardian surge victoriahand".split(),
+    "miracle": "hood grandmaster ironpatriot mirage victoriahand redguardian killmonger mobius frigga shadowking supergiant misery".split(),
+    "surtur": "ares armor attuma crossbones cullobsidian ironpatriot knightsvow psylocke skaar spiderham surtur zabu".split(),
+    "surturwar": "nebula zabu ebonymaw armor surtur shangchi warmachine crossbones cullobsidian typhoidmary skaar infinaut".split(),
+    "warmachine": "domino doctordoom ebonymaw electro giganto infinaut jubilee lockjaw magneto professorx warmachine wave".split(),
+    "hercules": "arana drstrange ghostspider hercules humantorch tribunal madameweb magik multipleman peniparker sparky symbiotespiderman".split(),
+    "hercmove": "cloak dagger drstrange ghostspider heimdall hercules humantorch hydrastomper ironfist kraven silk vulture".split(),
+    "ajax": "abomination ajax cassandranova cyclops highevo hulk laufey mistyknight polarishop rogue thing wasp".split(),
+    "invisible": "cable captainmarvel gambit grandmaster invisiblewoman killmonger lukecage mobius rogue sera shadowking shangchi".split(),
+    "invishela": "crystal death giganto hela hulk infinaut invisiblewoman ironman jubilee magik modok odin".split(),
+    "redonslaught": "antipolarmagneto arthurpendragon captainbritain captainmarvel dragonlord grandmaster ikari ironlad manthing psylocke redonslaught surge".split(),
+    "superioriron": "americachavez antipolarmagneto captainmarvel ensabahnur janefosterff phastos psylockeff redonslaught superiorironman surge thanosff zabu".split(),
 }
 
 # Pour un premier modèle : 4 archétypes différents, dont un bâti sur Activate.
@@ -106,16 +121,20 @@ UNSEEN = "doom2099 kazoo gambitshang eldermoon vampdust gilmock gorgon sparky".s
 LATE = {k: d for k, d in {**LOT, **LOT2}.items() if k not in UNSEEN}
 HELD_OUT = {k: d for k, d in HELD_OUT.items() if k not in LATE}
 
+# Le troisième lot du 24 décembre 2026, jamais montré à aucune IA
+LOT3 = {k: DECKS[k] for k in "loki lokithanos victoria nickfury miracle surtur surturwar warmachine hercules hercmove ajax invisible invishela redonslaught superioriron".split()}
+HELD_OUT = {**HELD_OUT, **LOT3}
+
 # Rayons du choix de deck sur la page : chaque deck est dans un seul
 FAMILIES = {name: keys.split() for name, keys in {
-    "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri monstrorogue",
+    "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri monstrorogue surtur surturwar warmachine redonslaught superioriron",
     "Petites cartes": "zoo kazoo eldermoon elsa clea bounce frigga shanna gilgamesh gilmock",
-    "Continu": "ongoing patriot dazzler tribunal doom2099 cerebro",
+    "Continu": "ongoing patriot dazzler tribunal doom2099 cerebro ajax",
     "Révélation": "reveal surfer serasurfer shaw galacti galactivow chord",
     "Destruction": "destroy deadpool nimrod electro firehair fantomex",
     "Défausse": "discard khonshu modok hela bullseye moongirl",
-    "Déplacement": "move batroc stomper kingpin madameweb sparky",
-    "Gêne et vol": "control darkhawk gambitshang widow scorpion affliction vampires highevo copycat supergiant gorgon malekith vampdust hawkbeast evojane",
+    "Déplacement": "move batroc stomper kingpin madameweb sparky hercules hercmove",
+    "Gêne et vol": "control darkhawk gambitshang widow scorpion affliction vampires highevo copycat supergiant gorgon malekith vampdust hawkbeast evojane invisible",
     "Fins de tour": "firststeps endturn",
-    "Combos": "thanos mockingbird negative agony sinistersix merlin activate zombies virus",
+    "Combos": "thanos mockingbird negative agony sinistersix merlin activate zombies virus loki lokithanos victoria nickfury miracle invishela",
 }.items()}

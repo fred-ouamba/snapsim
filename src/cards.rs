@@ -1447,7 +1447,11 @@ impl Game {
                         d: y.d, t: y.t, perm: y.perm, base: y.base, cost_mod: y.cost_mod, silenced: y.silenced, cut: y.cut,
                         root: y.root, times: y.times, spell: y.spell, past: y.past, trio: y.trio, ..*self.c(c)
                     };
-                    self.dirty = true
+                    self.dirty = true;
+                    if DEFS[y.t as usize].on_reveal && !y.silenced && self.nest() {
+                        self.on_reveal(c); // puis fait la Révélation de la carte copiée
+                        self.unnest()
+                    }
                 }
             }
             k::MYSTERIO => {
@@ -1596,7 +1600,7 @@ impl Game {
             }
             k::SNOWBEAR => {
                 if self.live(l) {
-                    self.under(By::Loc(l), |g| g.loc_force(l))
+                    self.under(By::Loc(l), |g| g.loc_open(l)) // seulement l'effet d'arrivée du lieu
                 }
             }
             k::WHITEWIDOW => self.spawn(k::WIDOWSKISS, o, l, None),
@@ -2298,7 +2302,10 @@ impl Game {
             }
             k::BRUCEBANNER if self.energy[x.p()] > 0 => {
                 if self.rng.below(3) == 0 {
-                    self.transform(c, k::HULK)
+                    let y = self.m(c);
+                    (y.d, y.t, y.base, y.cost_mod) = (k::HULK, k::HULK, DEFS[k::HULK as usize].cost, 0);
+                    self.say("Bruce Banner devient Hulk".into());
+                    self.set_root(c, DEFS[k::HULK as usize].power) // il garde ses bonus et ses malus
                 }
             }
             k::SUNSPOT => self.buff(c, self.energy[x.p()]),
@@ -2571,7 +2578,7 @@ impl Game {
                 if !self.front(c) {
                     for s in 0..3 {
                         let top = |q: usize| self.revealed(s, q).iter().map(|&a| self.c(a).base).max().unwrap_or(-1);
-                        if top(p) > top(1 - p) {
+                        if top(p) >= top(1 - p).max(0) {
                             self.acc(c, 2)
                         }
                     }

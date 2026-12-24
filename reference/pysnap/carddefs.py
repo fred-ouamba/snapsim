@@ -2329,6 +2329,10 @@ def _(g, c):
         for a in ("d", "t", "perm", "base", "cost_mod", "silenced", "cut", "root", "times", "spell", "past", "trio"):
             setattr(c, a, getattr(x, a))
         g.dirty = True
+        if c.t.on_reveal and not c.silenced and g.nest < 6:         # puis fait la Révélation de la carte copiée
+            g.nest += 1
+            c.t.on_reveal(g, c)
+            g.nest -= 1
 
 @hook("on_reveal", "mysterio")
 def _(g, c):
@@ -2400,7 +2404,9 @@ def _(g, c, x):
 @hook("end_turn", "brucebanner")
 def _(g, c):
     if g.energy[c.owner] > 0 and g.rng.randrange(3) == 0:
-        g.transform(c, "hulk")
+        c.d = c.t = CARDS["hulk"]           # il garde ses bonus et ses malus
+        c.base, c.cost_mod = c.d.cost, 0
+        g.set_root(c, c.d.power)
 
 @hook("can_play", "cullobsidian")
 def _(g, c, l):
@@ -2544,11 +2550,8 @@ def _(g, c):
 @hook("on_reveal", "snowbear")
 def _(g, c):
     l = c.loc
-    if g.live(l) and g.locs[l].key != "flooding":
-        if g.locs[l].on_open:
-            g.locs[l].on_open(g, l)
-        elif g.locs[l].end_turn:            # comme si c'était le bon tour
-            getattr(g.locs[l].end_turn, "force", g.locs[l].end_turn)(g, l)
+    if g.live(l) and g.locs[l].on_open:     # seulement l'effet d'arrivée du lieu
+        g.locs[l].on_open(g, l)
 
 @hook("on_reveal", "whitewidow")
 def _(g, c):
@@ -2615,7 +2618,7 @@ def _(g, c, acc):
     if c not in g.board[c.loc][c.owner][:2]:
         for l in range(3):
             best = [max((x.base for x in g.revealed(l, p)), default=-1) for p in (c.owner, 1 - c.owner)]
-            if best[0] > best[1]:
+            if best[0] >= max(0, best[1]):          # égalité comprise
                 acc.card(c, 2)
 
 @hook("on_reveal", "kluh")

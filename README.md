@@ -1,6 +1,6 @@
 # snapsim : un simulateur façon Marvel Snap pour entraîner une IA
 
-Moteur en Rust, utilisable depuis Python. 409 cartes jouables + 60 jetons, 69 lieux, 75 decks de 12.
+Moteur en Rust, utilisable depuis Python. 409 cartes jouables + 60 jetons, 69 lieux, 90 decks de 12.
 Projet de fan, sans lien avec Marvel ni Second Dinner.
 
 ## Installer
@@ -188,7 +188,7 @@ Ces améliorations sont dans la réflexion en Rust (`src/search.rs`), pas encore
 est un des 75 decks connus, l'autre un deck varié (modifié, cohérent, au hasard).
 
     python deck_score.py score destroy          # ou 12 cartes : le score, et ce qui le tire vers le haut ou le bas
-    python deck_score.py classement             # les 75 decks connus
+    python deck_score.py classement             # les decks connus
     python deck_score.py ameliorer destroy      # les échanges d'une carte à essayer
     python deck_score.py top                    # ses 10 decks préférés, sans aucune partie
 

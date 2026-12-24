@@ -755,14 +755,14 @@ def main():
         return
     if a.quoi == "classement":
         for k in sorted(DECKS, key=lambda k: -s(DECKS[k])):
-            print(f"{k:12s} {s(DECKS[k]):6.1%}   contre les {K} connus seuls {s(DECKS[k], 'connus'):6.1%}")
+            print(f"{k:12s} {s(DECKS[k]):6.1%}   contre les connus seuls {s(DECKS[k], 'connus'):6.1%}")
         return
     try:
         deck = read_deck(a.deck)
         p = s(deck)
     except ValueError as e:
         sys.exit(str(e))
-    print(f"Taux de victoire moyen attendu : {p:.1%} contre le champ de référence, {s(deck, 'connus'):.1%} contre les {K} decks connus")
+    print(f"Taux de victoire moyen attendu : {p:.1%} contre le champ de référence, {s(deck, 'connus'):.1%} contre les 75 decks connus du calcul")
     if a.quoi == "ameliorer":
         for q, old, new in swaps(s, deck):
             print(f"  {q:6.1%}  {CARDS[old]['name']} -> {CARDS[new]['name']}")
