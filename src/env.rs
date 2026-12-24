@@ -70,7 +70,7 @@ pub fn observe(g: &mut Game, p: usize, snap: bool, out: &mut ObsOut) {
         }
         out.loc_feats[l * N_LOC_FEATS..(l + 1) * N_LOC_FEATS].copy_from_slice(&[
             clip(g.loc_power(l, p), 20.0), clip(g.loc_power(l, o), 20.0), clip(g.margin(l, p), 20.0),
-            SLOTS.saturating_sub(g.board[l][p].len()) as f32 / 4.0, (SLOTS - opp.len()) as f32 / 4.0,
+            SLOTS.saturating_sub(g.board[l][p].len()) as f32 / 4.0, (SLOTS - opp.len() - g.sleeping(l, o)) as f32 / 4.0,
         ])
     }
     // deck trié : l'ordre reste caché

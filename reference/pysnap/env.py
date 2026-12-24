@@ -88,7 +88,7 @@ class SnapEnv:
             for k, c in enumerate(opp):
                 put(OFF_OPP + l * SLOTS + k, c, c.cost, g.power(c))
             lf[l] = (clip(g.loc_power(l, p), 20), clip(g.loc_power(l, o), 20), clip(g.margin(l, p), 20),
-                     max(0, SLOTS - len(g.board[l][p])) / 4, (SLOTS - len(opp)) / 4)
+                     max(0, SLOTS - len(g.board[l][p])) / 4, (SLOTS - len(opp) - len(g.sleeping(l, o))) / 4)
         # deck trié : l'ordre reste caché
         for k, c in enumerate(sorted(g.deck[p], key=lambda c: (c.d.idx, c.perm, c.cost))[:DECK_SLOTS]):
             put(OFF_DECK + k, c, c.cost, c.perm)

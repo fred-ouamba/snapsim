@@ -133,7 +133,7 @@ def _asgard(g, l):
             g.draw(0 if m > 0 else 1)
 
 def _oscorp(g, l):
-    a, b = g.revealed(l, 0), g.revealed(l, 1)
+    a, b = g.board[l]
     g.board[l] = [b, a]
     for c in a + b:
         c.owner = 1 - c.owner

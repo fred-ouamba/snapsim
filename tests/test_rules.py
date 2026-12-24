@@ -234,7 +234,7 @@ def test_fuzz_all_cards_and_clone():
             assert all(c.owner == p and c.loc == l for l in range(3) for p in (0, 1) for c in g.board[l][p])
             seen_cards |= {c.d.key for c in g.allies(0) + g.allies(1)}
             seen_locs |= {x.key for x, o in zip(g.locs, g.open) if o}
-    assert {k for k, c in CARDS.items() if "skill" not in c.rules and k not in ("khonshufull", "khonshuwaxing", "behemoth", "celestial") and k[:3] != "evo"} <= seen_cards and set(DRAFT) <= seen_locs
+    assert {k for k, c in CARDS.items() if "skill" not in c.rules and k not in ("khonshufull", "khonshuwaxing", "behemoth", "celestial", "infection") and k[:3] != "evo"} <= seen_cards and set(DRAFT) <= seen_locs
 
 def test_greedy_beats_random():
     wins = sum(play_game(DECKS["ongoing"], DECKS["ongoing"], GreedyAgent(s), RandomAgent(s), s).winner == 0
@@ -510,7 +510,7 @@ def test_text_prefix_matches_hooks():
     """Le moteur Rust lit la nature de l'effet dans le début du texte."""
     for c in CARDS.values():
         assert c.text.startswith("Révélation") == bool(c.on_reveal), c.key
-        assert c.text.startswith("Activation") == bool(c.on_activate), c.key
+        assert (c.text.startswith("Activation") or ". Activation :" in c.text) == bool(c.on_activate), c.key
 
 
 # ===================== decks classiques =====================
@@ -1365,3 +1365,78 @@ def test_objective_without_target_is_lost(g):
 def test_every_skill_is_in_scarlet_witch_list():
     from pysnap.carddefs import SKILLS
     assert set(SKILLS) == {k for k, c in CARDS.items() if "skill" in c.rules} - {"vampspear"}
+
+
+# ---------- v13
+def test_supergiant_puts_cards_to_sleep(g):
+    play(g, ("supergiant", 0, 0)); g.turn += 1; w = play(g, ("ironheart", 0, 1)); e = play(g, ("hulk", 1, 1))
+    assert not w.revealed and not e.revealed and g.loc_power(1, 1) == 0 and len(g.asleep) == 2 and g.board[0][0][0].perm == P("supergiant")
+    assert not g._move_targets(w) and [c.d.key for c in g.sleeping(1, 0)] == ["ironheart"]
+    g.turn += 1; play(g, ("wasp", 0, 2)); assert g.board[2][0][0].revealed                       # un seul tour concerné
+    seen = {g.determinize(0, s).board[1][1][0].d.key for s in range(30)}; assert len(seen) > 5      # le joueur 0 ne sait pas ce que c'est
+    assert all(g.determinize(1, s).board[1][1][0] .d.key == "hulk" for s in range(5))
+    g.turn = 6; g.priority = 0; g.advance(); assert w.revealed and e.revealed and g.board[0][0][0].perm + g.board[2][0][0].perm > P("supergiant") + P("wasp")
+
+def test_malekith(g):
+    g.deck[0] = [g.new_card(k, 0) for k in ("hulk", "squirrelgirl")]; play(g, ("malekith", 0, 0)); x = g.board[0][0][1]
+    assert x.d.key == "squirrelgirl" and not x.revealed and keys(g, 1) == []; g.turn = 6; g.advance(); assert x.revealed and keys(g, 1) == ["squirrel"]
+
+def test_iron_patriot(g):
+    put(g, "hulk", 0, 0); play(g, ("ironpatriot", 0, 0)); x, = g.hand[0]; assert x.base >= 4 and x.cost_mod == 0
+    g.turn += 1; g.resolve(); assert x.cost_mod == -3; g.turn += 1; g.resolve(); assert x.cost_mod == -3
+    play(g, ("ironpatriot", 0, 1)); y = g.hand[0][-1]; put(g, "hulk", 1, 1); g.turn += 1; g.resolve(); assert y.cost_mod == 0
+
+def test_maria_wilson_gorgon(g):
+    play(g, ("mariahill", 0, 0)); assert g.hand[0][0].base == 2
+    w, = hand(g, 0, "wilsonfisk"); assert g.cost(w) == 3; put(g, "hulk", 1, 0); assert g.cost(w) == 5; put(g, "hulk"); assert g.cost(w) == 3
+    put(g, "gorgon"); a, b = hand(g, 1, "wasp", "hulk"); a.created = b.created = True; assert g.cost(a) == 1 and g.cost(b) == 6
+
+def test_joaquin_repeats_ones(g):
+    put(g, "joaquin"); play(g, ("squirrelgirl", 0, 0)); assert keys(g, 1) == ["squirrel"] * 2
+    b = put(g, "hulk", 0, 2); play(g, ("medusa", 0, 1)); assert g.board[1][0][-1].perm == P("medusa") + 3
+
+def test_horde(g):
+    play(g, ("thehunger", 0, 0)); h, = [c for c in g.allies(0) if c.d.key == "zombiehorde"]; assert h.perm == 3
+    z = play(g, ("zombiegiant", 0, (h.loc + 1) % 3)); assert h.perm == 5 and z.perm == P("zombiegiant") + 5
+    l = (h.loc + 2) % 3; put(g, "zombiewanda", 0, l); play(g, ("wasp", 0, l)); assert h.perm == 7
+    r = play(g, ("zombiereed", 0, l)); assert h.perm == 11; v = r.perm; [setattr(c, "created", c is h) for c in g.allies(0)]
+    g.staged[0] = [(r, 3)]; g.resolve(); assert h.perm == 12 and r.perm == v
+
+def test_fantomex_marrow_wild_child(g):
+    f, w = put(g, "fantomex"), put(g, "wildchild", 0, 1); a, b, c = [put(g, "hulk", 1, 2) for _ in range(3)]
+    assert g.power(w) == P("wildchild"); m, = hand(g, 0, "marrow"); g.discard(0, [m]); assert g.power(w) == P("wildchild") + 4
+    assert a.perm + b.perm + c.perm == 3 * P("hulk") - 7; g.staged[0] = [(f, 3)]; g.resolve(); assert a.perm + b.perm + c.perm == 3 * P("hulk") - 7
+    f.used = False; g.destroy([put(g, "wasp", 0, 2)]); v = c.perm; g.staged[0] = [(f, 3)]; g.resolve()
+    assert g.power(w) == P("wildchild") + 8 and a.perm + b.perm == 3 * P("hulk") - 11 - v and c.perm == v
+
+def test_zombie_captain_marvel(g):
+    z = put(g, "zombiecarol"); put(g, "wasp"); put(g, "wasp"); put(g, "hulk", 1, 2); g.staged[0] = [(z, 3)]; g.resolve(); assert z.perm == P("zombiecarol") + 6 and z.loc == 2
+
+def test_blink_daken(g):
+    g.deck[0] = [g.new_card(k, 0) for k in ("antman", "squirrelgirl")]; g.deck[0][0].base = 9; x = play(g, ("cyclops", 0, 0)); play(g, ("blink", 0, 1))
+    assert keys(g) == ["antman"] and x in g.deck[0]
+    d = play(g, ("daken", 0, 2)); s = g.hand[0][-1]; assert s.d.key == "shard"; g.discard(0, [s]); assert d.perm == 2 * P("daken")
+
+def test_toxin_frigga(g):
+    a, b = put(g, "wasp"), put(g, "hulk"); t = play(g, ("toxin", 0, 0)); assert g.hand[0] == [a, b] and t.perm == P("toxin") + 4
+    f = play(g, ("frigga", 0, 1)); assert g.hand[0][-1].d.key == "toxin" and g.hand[0][-1].perm == t.perm and g.hand[0][-1].created
+
+def test_sparky_and_lin_lie(g):
+    s, a = put(g, "sparky"), put(g, "hulk", 0, 1); g.move(a, 2); g.staged[0] = [(s, 3)]; g.resolve(); assert a.loc == 1 and a.perm == P("hulk") + 2
+    l = play(g, ("linlie", 0, 0)); w = next(c for c in g.allies(0) if c.d.key == "fuxi"); assert w.loc != 0 and g.power(l) == P("linlie"); g.move(w, 0); assert g.power(l) == P("linlie") + 8
+
+def test_shanna_gilgamesh(g):
+    s = play(g, ("shanna", 0, 0)); assert [len(g.board[l][0]) for l in range(3)] == [2, 1, 1] and all(c.base == 1 for c in g.allies(0) if c is not s)
+    g.board = [[[], []] for _ in range(3)]; g.dirty = True; a = put(g, "wasp"); g.buff(a, 1); put(g, "wasp"); assert play(g, ("gilgamesh", 0, 1)).perm == P("gilgamesh") + 1
+
+def test_virus(g):
+    a, b = put(g, "typhoidmary"), put(g, "wasp"); play(g, ("virus", 0, 0)); assert g.power(a) == P("typhoidmary") + 1 and g.power(b) == P("wasp") + 1
+    v, = g.hand[0]; assert v.d.key == "virus"; play(g, ("virus", 0, 1)); assert g.power(a) == P("typhoidmary") + 2
+
+def test_shadowlands_daredevil_deafening(g):
+    g.deck[0] = []; d = play(g, ("shadowdd", 0, 0)); assert [c.d.key for c in g.deck[0]] == ["demon"] * 3; g.draw(0); assert d.perm == P("shadowdd") + 2
+    a, b = put(g, "hulk", 1, 1), put(g, "wong", 1, 1); play(g, ("deafening", 0, 1)); assert b.silenced == (b.base <= 3) and not a.silenced
+
+def test_new_skills_reach_scarlet_witch():
+    from pysnap.carddefs import SKILLS
+    assert {"thehunger", "virus", "deafening"} <= set(SKILLS)

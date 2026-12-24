@@ -108,6 +108,9 @@ pub fn view(g: &mut Game) -> String {
         if x.evil > 0 && (p0(&x) || g.cast == WATCHED) {
             extra.push_str(",\"ev\":1");
         }
+        if x.loc >= 0 && !x.revealed && g.asleep.iter().any(|y| y.0 == c) {
+            extra.push_str(",\"zz\":1");
+        }
         if let Some((n, of)) = g.progress(c) {
             let _ = write!(extra, ",\"ob\":[{},{of}]", n.min(of));
         }
@@ -244,6 +247,44 @@ mod tests {
                     g.act(1, END_TURN) // l'adversaire ne montre rien
                 }
             }
+        }
+    }
+
+    /// Même chose avec des cartes endormies : Supergiant au tour 1, puis une carte cachée différente de chaque côté.
+    #[test]
+    fn sleeping_cards_stay_hidden() {
+        let d = |s: &str| deck(&format!("{s} supergiant {}", &ME[ME.find("armor").unwrap()..ME.rfind(' ').unwrap()]));
+        let known = [deck(ME), deck(A)];
+        for seed in 0..30 {
+            let mut v = vec![];
+            for foe in ["hulk", "wasp"] {
+                let mut g = Game::new([&deck(ME), &d(foe)], seed, Some([1; 3])).unwrap();
+                let find = |g: &Game, key: &str| (12..24).find(|&c| DEFS[g.c(c).d as usize].key == key).unwrap();
+                let (s, x) = (find(&g, "supergiant"), find(&g, foe));
+                for c in [s, x] {
+                    g.deck[1].retain(|&y| y != c);
+                    if let Some(i) = g.hand[1].iter().position(|&y| y == c) {
+                        g.hand[1].remove(i);
+                    }
+                }
+                while g.hand[1].len() > 2 {
+                    let c = g.hand[1].remove(0);
+                    g.deck[1].insert(0, c)
+                }
+                for c in [s, x] {
+                    g.hand[1].push(c);
+                    g.energy[1] = 20;
+                    let i = g.hand[1].len() - 1;
+                    g.act(1, i * 3);
+                    g.act(0, END_TURN);
+                    g.act(1, END_TURN)
+                }
+                assert!(!g.c(x).revealed && g.sleeping(0, 1) == 1);
+                let w = g.determinize(0, 3);
+                assert!(w.sleeping(0, 1) == 1 && w.board[0][1].len() == 2);
+                v.push((0..12).map(|s| { let mut w = g.guess(0, s, &known); let l = w.legal(0, false); (w.board[0][1].iter().map(|&c| w.c(c).d).collect::<Vec<_>>(), l) }).collect::<Vec<_>>())
+            }
+            assert_eq!(v[0], v[1], "graine {seed}");
         }
     }
 

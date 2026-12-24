@@ -11,7 +11,7 @@ RULES = [       # motif dans le code -> au moins une de ces étiquettes
     (r"g\.spawn\(", "ajoute_plateau"), (r"_from_hand\(", "pose_depuis_main"), (r"quick", "quickdraw"), (r"create_in_hand\((?!.widow|.sentinel., 1)|g\.to_hand\(", "ajoute_main aime_etre_detruit aime_etre_defausse"),
     (r"next_energy", "donne_energie"), (r"set_location|random_location", "change_de_lieu"),
     (r"silenced(, x\.silenced)? = (x\.t, )?True", "retire_capacites"), (r"switch_side", "change_de_camp"),
-    (r"shuffle_in\((?!.mjolnir|.stormbreaker)", "encombre_adverse"), (r"c\.t = x\.t|c\.t, x\.silenced = x\.t|run_text", "copie_texte"),
+    (r"shuffle_in\((?!.mjolnir|.stormbreaker|.demon)", "encombre_adverse"), (r"c\.t = x\.t|c\.t, x\.silenced = x\.t|run_text", "copie_texte"),
 ]
 
 def code(k):

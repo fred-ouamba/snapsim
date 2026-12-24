@@ -65,4 +65,29 @@ Ajoutés le 24 décembre 2026 avec 59 cartes. Chiffres du site, tous joueurs con
 | modok | https://www.snapvault.app/meta (218 parties, 63,3 %) |
 | gambitshang | https://snapcomplete.com/play/decks (121 parties, 58,4 %) |
 
+# Deuxième lot du 24 décembre 2026
+
+Avec 26 cartes de plus. Les 4 derniers n'avaient besoin d'aucune carte nouvelle.
+
+| Deck | Source |
+|---|---|
+| supergiant | https://snap.untapped.gg/en/meta/cards/supergiant (180 parties, 71,1 %) |
+| gorgon | https://snapcomplete.com/play/decks/stardust (454 parties, 60 %) |
+| malekith | https://marvelsnapzone.com/cards/maximus/ (112 parties) |
+| zombies | https://snap.untapped.gg/en/meta/cards/sasquatch (702 parties, 69,2 %) |
+| fantomex | https://snap.untapped.gg/en/meta/cards/fantomex (797 parties, 68,8 %) |
+| moongirl | https://snap.untapped.gg/en/meta/cards/supergiant (46 parties, 78,3 %) |
+| bounce | https://snap.untapped.gg/en/meta/cards/beast (33 parties, 72,7 %) |
+| frigga | https://snap.untapped.gg/en/meta/cards/beast (24 parties, 58,3 %) |
+| sparky | https://snap.untapped.gg/en/meta/cards/beast (40 parties, 67,5 %) |
+| shanna | https://snap.untapped.gg/en/meta/cards/shanna (50 parties, 66 %) |
+| gilgamesh | https://snap.untapped.gg/en/meta/cards/shanna (45 parties, 68,9 %) |
+| gilmock | https://snap.untapped.gg/en/meta/cards/shanna (33 parties, 78,8 %) |
+| virus | https://snapcomplete.com/play/decks/stardust (210 parties, 57 %) |
+| chord | https://mobilegaminghub.com/marvel-snap-best-decks/ (sans chiffre) |
+| vampdust | https://snapcomplete.com/play/decks/stardust (120 parties, 55 %) |
+| hawkbeast | https://snap.untapped.gg/en/meta/cards/beast (36 parties, 66,7 %) |
+| monstrorogue | https://mobilegaminghub.com/marvel-snap-best-decks/ (sans chiffre) |
+| evojane | https://marvelsnapzone.com/decks/ (111 parties) |
+
 Les autres decks de `decks.py` ont été composés pour ce projet.

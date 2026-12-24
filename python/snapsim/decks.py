@@ -61,6 +61,24 @@ DECKS = {
     "kazoo": "antman hawkeye elektra squirrelgirl nightcrawler angela mrsinister mrfantastic cosmo kazar bluemarvel onslaught".split(),
     "modok": "miek scorn swarm morbius collector colleenwing bullseye gambit prodigy wong modok khonshu".split(),
     "gambitshang": "spiderham iceman korg grandmaster mastermold cassandranova gambitshang rockslide ironlad darkhawk ronan doctordoomdoomsday".split(),
+    "supergiant": "captainbritain hydrabob ironpatriot mariahill maximus negasonic ronan shadowking sirpercy stardust supergiant wilsonfisk".split(),
+    "gorgon": "iceman hydrabob gorgon mastermold maximus mobius scarletqueen shadowking negasonic supergiant stardust ronan".split(),
+    "malekith": "silversable mastermold zombieblade cable maximus killmonger dragonmoon ssfs deaconfrost malekith stardust ronan".split(),
+    "zombies": "joaquin wingbeat nicholasscratch sasquatch scarletqueen thehunger vampkillmonger venus zombieblade zombiegiant zombiereed zombiewanda".split(),
+    "fantomex": "blade bucky carnage fantomex gambit hood killmonger marrow mobius shadowking wildchild zombiecarol".split(),
+    "moongirl": "blink daken marrow miek modok moongirl morbius proximamidnight scorn supergiant collector wolverine".split(),
+    "bounce": "americachavez beast falcon hawkeye hitmonkey iceman joaquin nicominoru rocket sasquatch silversable toxin".split(),
+    "frigga": "americachavez beast falcon frigga hawkeye joaquin nicominoru rocket silversable sinistersix toxin venom".split(),
+    "sparky": "arana beast dagger frigga ghostspider ironfist linlie madameweb shadowking sparky toxin vulture".split(),
+    "shanna": "americachavez angela antman armor bishop bluemarvel kazar nightcrawler rocket shanna squirrelgirl strongguy".split(),
+    "gilgamesh": "antman bluemarvel elderdragon gilgamesh kazar lancelot marvelboy nightcrawler shanna spidermanbnd squirrelgirl zombiereed".split(),
+    "gilmock": "antman bluemarvel cosmo dazzler gilgamesh kazar marvelboy mockingbird nightcrawler shadowking shanna squirrelgirl".split(),
+    "virus": "iceman kingeitri mariahill hydrabob virus ironpatriot scarletwitch shadowdd cable shadowking stardust thanosff".split(),
+    "chord": "deafening echo wingbeat spidermanbnd adamwarlock surge magik mffs superior shuri wong zombiegalacti".split(),
+    "vampdust": "silversable vampkillmonger lukecage zombieblade cassandranova dragonmoon laufey stardust deaconfrost ironlad roguescion vampenchantress".split(),
+    "hawkbeast": "armor mordo beast blackwidow darkhawk grandmaster iceman korg mastermold mystique rockslide ronan".split(),
+    "monstrorogue": "captainbritain mordred arthurpendragon captainmarvel ironlad jubilee lancelot dragonlord roguescion antipolarmagneto sirpercy monstro".split(),
+    "evojane": "sunspot nebula mistyknight scorpion redguardian cosmo janefosterff cyclops mffs highevo abomination hulk".split(),
 }
 
 # Pour un premier modèle : 4 archétypes différents, dont un bâti sur Activate.
@@ -79,16 +97,20 @@ HELD_OUT = {**HELD_OUT, **{k: DECKS[k] for k in ("widow", "bullseye", "doom4", "
 LOT = {k: DECKS[k] for k in "speed horsemen eldermoon skaar agony vampires affliction galactivow sinistersix hulkling madameweb mockingbird electro cerebro doom2099 kazoo modok gambitshang".split()}
 HELD_OUT = {**HELD_OUT, **LOT}
 
+# Le deuxième lot du 24 décembre 2026, jamais montré à v8
+LOT2 = {k: DECKS[k] for k in "supergiant gorgon malekith zombies fantomex moongirl bounce frigga sparky shanna gilgamesh gilmock virus chord vampdust hawkbeast monstrorogue evojane".split()}
+HELD_OUT = {**HELD_OUT, **LOT2}
+
 # Rayons du choix de deck sur la page : chaque deck est dans un seul
 FAMILIES = {name: keys.split() for name, keys in {
-    "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri",
-    "Petites cartes": "zoo kazoo eldermoon elsa clea",
+    "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri monstrorogue",
+    "Petites cartes": "zoo kazoo eldermoon elsa clea bounce frigga shanna gilgamesh gilmock",
     "Continu": "ongoing patriot dazzler tribunal doom2099 cerebro",
-    "Révélation": "reveal surfer serasurfer shaw galacti galactivow",
-    "Destruction": "destroy deadpool nimrod electro firehair",
-    "Défausse": "discard khonshu modok hela bullseye",
-    "Déplacement": "move batroc stomper kingpin madameweb",
-    "Gêne et vol": "control darkhawk gambitshang widow scorpion affliction vampires highevo copycat",
+    "Révélation": "reveal surfer serasurfer shaw galacti galactivow chord",
+    "Destruction": "destroy deadpool nimrod electro firehair fantomex",
+    "Défausse": "discard khonshu modok hela bullseye moongirl",
+    "Déplacement": "move batroc stomper kingpin madameweb sparky",
+    "Gêne et vol": "control darkhawk gambitshang widow scorpion affliction vampires highevo copycat supergiant gorgon malekith vampdust hawkbeast evojane",
     "Fins de tour": "firststeps endturn",
-    "Combos": "thanos mockingbird negative agony sinistersix merlin activate",
+    "Combos": "thanos mockingbird negative agony sinistersix merlin activate zombies virus",
 }.items()}

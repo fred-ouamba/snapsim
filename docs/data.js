@@ -3399,6 +3399,267 @@ window.DATA={
 "void",
 1,
 "sans_capacite malus_pour_soi jeton"
+],
+[
+"Supergiant",
+"Révélation : les cartes jouées au prochain tour restent face cachée jusqu'à la fin de la partie",
+4,
+5,
+"supergiant",
+0,
+"quand_revelee bloque_revelations depend_du_tour_suivant"
+],
+[
+"Iron Patriot",
+"Révélation : ajoute à ta main une carte à 4 ou plus. Si tu gagnes ici après le prochain tour, elle coûte 3 de moins",
+2,
+3,
+"ironpatriot",
+0,
+"quand_revelee ajoute_main reduit_ses_couts depend_du_tour_suivant"
+],
+[
+"Maria Hill",
+"Révélation : ajoute à ta main une carte à 2 au hasard",
+1,
+3,
+"mariahill",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Wilson Fisk",
+"Coûte 3 si la carte la plus puissante en jeu est à toi",
+5,
+8,
+"wilsonfisk",
+0,
+"cout_variable grosse_carte_nue"
+],
+[
+"Gorgon",
+"Continu : les cartes créées de l'adversaire coûtent 1 de plus (max 6)",
+2,
+3,
+"gorgon",
+0,
+"en_continu augmente_couts_adverses"
+],
+[
+"Malekith",
+"Révélation : pose ici une carte à 3 ou moins de ton deck, face cachée jusqu'à la fin de la partie",
+4,
+6,
+"malekith",
+0,
+"quand_revelee fouille_deck ajoute_plateau"
+],
+[
+"Joaquin Torres Falcon II",
+"Continu : les Révélations de tes cartes à 1 se répètent ici",
+2,
+2,
+"joaquin",
+0,
+"en_continu repete_effets aime_les_cartes_a_1 aime_les_revelations"
+],
+[
+"The Hunger",
+"Révélation : Horde +3 (ta Zombie Horde gagne 3)",
+1,
+0,
+"thehunger",
+0,
+"quand_revelee ajoute_plateau puissance_allies sort"
+],
+[
+"Zombie Giant-Man",
+"Révélation : Horde +2, puis gagne la puissance de ta Zombie Horde",
+5,
+4,
+"zombiegiant",
+0,
+"quand_revelee ajoute_plateau puissance_soi puissance_allies"
+],
+[
+"Zombie Mister Fantastic",
+"Révélation : Horde +2. Activation : +1 à 4 de tes cartes créées",
+2,
+2,
+"zombiereed",
+0,
+"quand_revelee quand_activee ajoute_plateau puissance_allies"
+],
+[
+"Zombie Scarlet Witch",
+"Quand tu joues une carte ici : Horde +2",
+3,
+3,
+"zombiewanda",
+0,
+"quand_carte_jouee ajoute_plateau puissance_allies aime_jouer_beaucoup"
+],
+[
+"Fantomex",
+"Activation : si une de tes cartes a été défaussée et une autre détruite, -2 aux cartes adverses du premier rang de chaque lieu",
+4,
+7,
+"fantomex",
+0,
+"quand_activee affaiblit_adverse profite_des_defausses profite_des_destructions"
+],
+[
+"Marrow",
+"Défaussé ou détruit : -7 répartis au hasard entre les cartes adverses",
+2,
+3,
+"marrow",
+0,
+"quand_defaussee quand_detruite aime_etre_defausse aime_etre_detruit affaiblit_adverse"
+],
+[
+"Wild Child",
+"Continu : +4 si tu as défaussé une carte, +4 si une de tes cartes a été détruite",
+2,
+1,
+"wildchild",
+0,
+"en_continu puissance_soi profite_des_defausses profite_des_destructions"
+],
+[
+"Zombie Captain Marvel",
+"Activation : détruit tes autres cartes ici, +3 pour chacune, puis va sur un lieu où tu perds",
+4,
+6,
+"zombiecarol",
+0,
+"quand_activee detruit_allies puissance_soi se_deplace"
+],
+[
+"Blink",
+"Révélation : échange la dernière carte que tu as jouée contre une carte de ton deck de coût égal ou supérieur",
+5,
+8,
+"blink",
+0,
+"quand_revelee fouille_deck ajoute_plateau"
+],
+[
+"Daken",
+"Révélation : ajoute Muramasa Shard à ta main",
+3,
+4,
+"daken",
+0,
+"quand_revelee ajoute_main puissance_soi profite_des_defausses"
+],
+[
+"Toxin",
+"Révélation : reprend en main tes autres cartes ici, +2 pour chacune",
+2,
+2,
+"toxin",
+0,
+"quand_revelee ajoute_main puissance_soi"
+],
+[
+"Frigga",
+"Révélation : ajoute à ta main une copie de la dernière carte que tu as jouée",
+3,
+3,
+"frigga",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Sparky",
+"Activation : ta dernière carte déplacée gagne +2 et retourne d'où elle vient",
+2,
+2,
+"sparky",
+0,
+"quand_activee deplace_allies puissance_allies aime_bouger"
+],
+[
+"Lin Lie Iron Fist",
+"Révélation : ajoute Sword of Fu Xi sur un autre lieu",
+2,
+3,
+"linlie",
+0,
+"quand_revelee ajoute_plateau aime_bouger puissance_soi"
+],
+[
+"Shanna",
+"Révélation : ajoute un personnage à 1 au hasard sur chaque lieu",
+3,
+5,
+"shanna",
+0,
+"quand_revelee ajoute_plateau"
+],
+[
+"Gilgamesh",
+"Révélation : +1 par autre allié dont la puissance a augmenté",
+5,
+9,
+"gilgamesh",
+0,
+"quand_revelee puissance_soi quand_renforcee"
+],
+[
+"Techno-Organic Virus",
+"Révélation : infecte tes cartes ici (remplace leur texte par +1 par Virus joué), puis se copie dans ta main",
+2,
+0,
+"virus",
+0,
+"quand_revelee copie_texte puissance_allies ajoute_main sort"
+],
+[
+"Shadowlands Daredevil",
+"Révélation : mélange 3 Demon dans ton deck. Quand tu pioches une carte à 6 ou plus : +2",
+2,
+3,
+"shadowdd",
+0,
+"quand_revelee puissance_soi pioche"
+],
+[
+"Deafening Chord",
+"Révélation : retire le texte d'une carte adverse à 3 ou moins ici",
+1,
+0,
+"deafening",
+0,
+"quand_revelee retire_capacites sort"
+],
+[
+"Muramasa Shard",
+"Défaussé ou détruit : double la puissance de Daken",
+1,
+1,
+"shard",
+1,
+"quand_defaussee quand_detruite puissance_allies aime_etre_defausse jeton"
+],
+[
+"Sword of Fu Xi",
+"Continu : Lin Lie Iron Fist a +8 s'il est ici",
+2,
+3,
+"fuxi",
+1,
+"en_continu puissance_allies jeton"
+],
+[
+"Techno-Organic Virus Infection",
+"Continu : +1 par Techno-Organic Virus que tu as joué",
+0,
+0,
+"infection",
+1,
+"en_continu puissance_soi jeton"
 ]
 ],
 "LOCS": [
@@ -4485,6 +4746,258 @@ window.DATA={
 "darkhawk",
 "ronan",
 "doctordoomdoomsday"
+],
+"supergiant": [
+"captainbritain",
+"hydrabob",
+"ironpatriot",
+"mariahill",
+"maximus",
+"negasonic",
+"ronan",
+"shadowking",
+"sirpercy",
+"stardust",
+"supergiant",
+"wilsonfisk"
+],
+"gorgon": [
+"iceman",
+"hydrabob",
+"gorgon",
+"mastermold",
+"maximus",
+"mobius",
+"scarletqueen",
+"shadowking",
+"negasonic",
+"supergiant",
+"stardust",
+"ronan"
+],
+"malekith": [
+"silversable",
+"mastermold",
+"zombieblade",
+"cable",
+"maximus",
+"killmonger",
+"dragonmoon",
+"ssfs",
+"deaconfrost",
+"malekith",
+"stardust",
+"ronan"
+],
+"zombies": [
+"joaquin",
+"wingbeat",
+"nicholasscratch",
+"sasquatch",
+"scarletqueen",
+"thehunger",
+"vampkillmonger",
+"venus",
+"zombieblade",
+"zombiegiant",
+"zombiereed",
+"zombiewanda"
+],
+"fantomex": [
+"blade",
+"bucky",
+"carnage",
+"fantomex",
+"gambit",
+"hood",
+"killmonger",
+"marrow",
+"mobius",
+"shadowking",
+"wildchild",
+"zombiecarol"
+],
+"moongirl": [
+"blink",
+"daken",
+"marrow",
+"miek",
+"modok",
+"moongirl",
+"morbius",
+"proximamidnight",
+"scorn",
+"supergiant",
+"collector",
+"wolverine"
+],
+"bounce": [
+"americachavez",
+"beast",
+"falcon",
+"hawkeye",
+"hitmonkey",
+"iceman",
+"joaquin",
+"nicominoru",
+"rocket",
+"sasquatch",
+"silversable",
+"toxin"
+],
+"frigga": [
+"americachavez",
+"beast",
+"falcon",
+"frigga",
+"hawkeye",
+"joaquin",
+"nicominoru",
+"rocket",
+"silversable",
+"sinistersix",
+"toxin",
+"venom"
+],
+"sparky": [
+"arana",
+"beast",
+"dagger",
+"frigga",
+"ghostspider",
+"ironfist",
+"linlie",
+"madameweb",
+"shadowking",
+"sparky",
+"toxin",
+"vulture"
+],
+"shanna": [
+"americachavez",
+"angela",
+"antman",
+"armor",
+"bishop",
+"bluemarvel",
+"kazar",
+"nightcrawler",
+"rocket",
+"shanna",
+"squirrelgirl",
+"strongguy"
+],
+"gilgamesh": [
+"antman",
+"bluemarvel",
+"elderdragon",
+"gilgamesh",
+"kazar",
+"lancelot",
+"marvelboy",
+"nightcrawler",
+"shanna",
+"spidermanbnd",
+"squirrelgirl",
+"zombiereed"
+],
+"gilmock": [
+"antman",
+"bluemarvel",
+"cosmo",
+"dazzler",
+"gilgamesh",
+"kazar",
+"marvelboy",
+"mockingbird",
+"nightcrawler",
+"shadowking",
+"shanna",
+"squirrelgirl"
+],
+"virus": [
+"iceman",
+"kingeitri",
+"mariahill",
+"hydrabob",
+"virus",
+"ironpatriot",
+"scarletwitch",
+"shadowdd",
+"cable",
+"shadowking",
+"stardust",
+"thanosff"
+],
+"chord": [
+"deafening",
+"echo",
+"wingbeat",
+"spidermanbnd",
+"adamwarlock",
+"surge",
+"magik",
+"mffs",
+"superior",
+"shuri",
+"wong",
+"zombiegalacti"
+],
+"vampdust": [
+"silversable",
+"vampkillmonger",
+"lukecage",
+"zombieblade",
+"cassandranova",
+"dragonmoon",
+"laufey",
+"stardust",
+"deaconfrost",
+"ironlad",
+"roguescion",
+"vampenchantress"
+],
+"hawkbeast": [
+"armor",
+"mordo",
+"beast",
+"blackwidow",
+"darkhawk",
+"grandmaster",
+"iceman",
+"korg",
+"mastermold",
+"mystique",
+"rockslide",
+"ronan"
+],
+"monstrorogue": [
+"captainbritain",
+"mordred",
+"arthurpendragon",
+"captainmarvel",
+"ironlad",
+"jubilee",
+"lancelot",
+"dragonlord",
+"roguescion",
+"antipolarmagneto",
+"sirpercy",
+"monstro"
+],
+"evojane": [
+"sunspot",
+"nebula",
+"mistyknight",
+"scorpion",
+"redguardian",
+"cosmo",
+"janefosterff",
+"cyclops",
+"mffs",
+"highevo",
+"abomination",
+"hulk"
 ]
 },
 "FAMILIES": {
@@ -4495,14 +5008,20 @@ window.DATA={
 "skaar",
 "hulkling",
 "doom4",
-"shuri"
+"shuri",
+"monstrorogue"
 ],
 "Petites cartes": [
 "zoo",
 "kazoo",
 "eldermoon",
 "elsa",
-"clea"
+"clea",
+"bounce",
+"frigga",
+"shanna",
+"gilgamesh",
+"gilmock"
 ],
 "Continu": [
 "ongoing",
@@ -4518,28 +5037,32 @@ window.DATA={
 "serasurfer",
 "shaw",
 "galacti",
-"galactivow"
+"galactivow",
+"chord"
 ],
 "Destruction": [
 "destroy",
 "deadpool",
 "nimrod",
 "electro",
-"firehair"
+"firehair",
+"fantomex"
 ],
 "Défausse": [
 "discard",
 "khonshu",
 "modok",
 "hela",
-"bullseye"
+"bullseye",
+"moongirl"
 ],
 "Déplacement": [
 "move",
 "batroc",
 "stomper",
 "kingpin",
-"madameweb"
+"madameweb",
+"sparky"
 ],
 "Gêne et vol": [
 "control",
@@ -4550,7 +5073,13 @@ window.DATA={
 "affliction",
 "vampires",
 "highevo",
-"copycat"
+"copycat",
+"supergiant",
+"gorgon",
+"malekith",
+"vampdust",
+"hawkbeast",
+"evojane"
 ],
 "Fins de tour": [
 "firststeps",
@@ -4563,7 +5092,9 @@ window.DATA={
 "agony",
 "sinistersix",
 "merlin",
-"activate"
+"activate",
+"zombies",
+"virus"
 ]
 },
 "TRAINED": [

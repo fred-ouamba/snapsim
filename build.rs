@@ -14,7 +14,7 @@ fn main() {
             defs,
             "    CardDef {{ key: {key:?}, name: {:?}, cost: {}, power: {}, token: {token}, ongoing: {}, on_reveal: {}, activate: {}, ability: {}, end_turn: {}, objective: {} }},",
             c["name"].as_str().unwrap(), c["cost"], c["power"],
-            text.starts_with("Continu") || text.contains(". Continu :"), text.starts_with("Révélation"), text.starts_with("Activation"),
+            text.starts_with("Continu") || text.contains(". Continu :"), text.starts_with("Révélation"), text.starts_with("Activation") || text.contains(". Activation :"),
             !text.is_empty() && text != "jeton", text.starts_with("Fin de tour") || key == "galactusfs", text.starts_with("Objectif"),
         ).unwrap();
     }

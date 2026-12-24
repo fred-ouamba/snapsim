@@ -72,6 +72,9 @@ pub struct Card {
     pub evil: u8,
     /// A déjà volé de la puissance.
     pub stole: bool,
+    /// Iron Patriot : tour et lieu à gagner pour la réduction.
+    pub due: i8,
+    pub spot: u8,
 }
 
 impl Card {
@@ -80,7 +83,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false,
+            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0,
         }
     }
     #[inline]
@@ -165,6 +168,15 @@ pub struct Game {
     pub made_cost: [i64; 2],
     pub full_turns: [i64; 2],
     pub thieves: [i32; 2],
+    /// Supergiant : tour où les cartes jouées restent cachées ; (carte, jouée ?) face cachée jusqu'à la fin.
+    pub veil: i32,
+    pub asleep: Vec<(Id, bool)>,
+    /// Cartes de chaque joueur détruites, Techno-Organic Virus joués, dernière carte déplacée et son lieu de départ.
+    pub own_lost: [i64; 2],
+    pub viruses: [i64; 2],
+    pub last_moved: [Option<(Id, u8)>; 2],
+    /// Gorgon : surcoût des cartes créées.
+    tax: [i64; 2],
     /// Mobius : joueurs qui l'ont en jeu.
     fixed: [bool; 2],
     /// Pour la page : (absorbeur, carte absorbée, puissance).
@@ -219,7 +231,7 @@ impl Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
             open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
-            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], full_turns: [0; 2], thieves: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], full_turns: [0; 2], thieves: [0; 2], veil: -9, asleep: vec![], own_lost: [0; 2], viruses: [0; 2], last_moved: [None; 2], tax: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), loose: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, cast: 0, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
@@ -375,6 +387,13 @@ impl Game {
         if self.evil[x.p()] > 0 && !x.created && !x.skill() && x.d != k::SINISTERSIX {
             self.m(c).evil = 1;
             self.evil[x.p()] -= 1
+        }
+        if self.turn > 0 && !x.skill() && x.perm >= 6 {
+            for &a in self.allies(x.p()).iter() {
+                if self.c(a).t == k::SHADOWDD && !self.c(a).silenced {
+                    self.buff(a, 2)
+                }
+            }
         }
     }
     pub fn surge(&mut self, p: usize) {
@@ -643,6 +662,9 @@ impl Game {
             v += 1
         }
         let p = x.p();
+        if x.created && v < 6 {
+            v = (v + self.tax[p]).min(6)
+        }
         for i in 0..self.auras[p].len() {
             let t = self.aura_t[p][i];
             for _ in 0..self.aura_n[p][i] {
@@ -674,6 +696,7 @@ impl Game {
         self.dirty = false;
         self.side = [[0; 2]; 3];
         self.mult = [[1; 2]; 3];
+        self.tax = [0; 2];
         self.auras = Default::default();
         self.aura_t = Default::default();
         self.shield = [self.shielded(0), self.shielded(1)];
@@ -727,6 +750,9 @@ impl Game {
                             for _ in 0..n {
                                 self.ongoing(c, t)
                             }
+                        }
+                        if t == k::GORGON {
+                            self.tax[1 - p] += n
                         }
                         if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT | k::OMEGARED) {
                             // par joueur et par texte : le même effet s'additionne
@@ -894,9 +920,9 @@ impl Game {
         }
     }
     /// Échange une carte en jeu contre un personnage au hasard du deck, qui fait sa Révélation (Lockjaw, Apocalypse).
-    pub fn swap_deck(&mut self, c: Id, by: &str) {
+    pub fn swap_deck(&mut self, c: Id, by: &str, least: i64) {
         let (p, l) = (self.c(c).p(), self.c(c).l());
-        let pool: Vec<Id> = self.deck[p].iter().copied().filter(|&t| !self.c(t).skill()).collect();
+        let pool: Vec<Id> = self.deck[p].iter().copied().filter(|&t| !self.c(t).skill() && self.c(t).base >= least).collect();
         // Professor X et Stardust : rien n'entre
         if !pool.is_empty() && self.can_swap(l, p) {
             let t = self.rng.choice(&pool);
@@ -972,6 +998,7 @@ impl Game {
                 self.say(format!("{} est détruit", self.name(c)))
             }
             self.remove(c);
+            self.own_lost[self.c(c).p()] += 1;
             self.destroyed_count += 1;
             self.destroyed_power = (self.destroyed_power + pw[i]).clamp(-CAP, CAP);
         }
@@ -1079,6 +1106,7 @@ impl Game {
         }
         self.moved_turn = self.turn;
         self.moved_count[x.p()] += 1;
+        self.last_moved[x.p()] = Some((c, x.loc as u8));
         if x.revealed {
             if !x.silenced {
                 self.on_move(c, x.l())
@@ -1160,6 +1188,14 @@ impl Game {
         for &w in self.board[x.l()][x.p()].iter() {
             if self.c(w).revealed && self.has(w, rule::REPEAT_REVEAL) {
                 n += self.ongoing_times(w)
+            }
+        }
+        if x.base == 1 {
+            // Joaquin Torres
+            for &w in self.board[x.l()][x.p()].iter() {
+                if self.c(w).revealed && self.c(w).seq != x.seq && self.has(w, rule::REPEAT_ONES) {
+                    n += self.ongoing_times(w)
+                }
             }
         }
         (2 * n).max(1)
@@ -1349,6 +1385,65 @@ impl Game {
         }
     }
 
+    /// Cartes face cachée jusqu'à la fin de la partie, de ce côté du lieu.
+    pub fn sleeping(&self, l: usize, p: usize) -> usize {
+        self.asleep.iter().filter(|x| !self.c(x.0).revealed && self.board[l][p].contains(&x.0)).count()
+    }
+    /// Supergiant : la carte jouée ne se révèle pas ce tour-ci.
+    fn hide(&mut self, p: usize, c: Id) {
+        if self.board[self.c(c).l()][p].len() > SLOTS {
+            self.remove(c);
+            self.to_hand(c)
+        } else {
+            self.asleep.push((c, true));
+            if self.trace.is_some() {
+                self.say(format!("{} pose une carte cachée jusqu'à la fin sur @{}@", WHO[self.cast as usize][p], self.locs[self.c(c).l()]))
+            }
+        }
+    }
+    /// Fin de partie : les cartes endormies se révèlent, celles du joueur prioritaire d'abord, dans l'ordre où elles ont été posées.
+    fn wake(&mut self) {
+        while !self.asleep.is_empty() {
+            let mut z = std::mem::take(&mut self.asleep);
+            z.sort_by_key(|x| self.c(x.0).p() != self.priority);
+            for (c, played) in z {
+                if self.c(c).revealed || !self.on_board(c) {
+                    continue;
+                }
+                if played {
+                    self.reveal(self.c(c).p(), c)
+                } else {
+                    // Malekith : posée, pas « jouée »
+                    self.seq += 1;
+                    let seq = self.seq;
+                    let y = self.m(c);
+                    (y.revealed, y.seq, y.seen) = (true, seq, true);
+                    self.dirty = true;
+                    if self.trace.is_some() {
+                        self.say(format!("{} se révèle sur @{}@", self.name(c), self.locs[self.c(c).l()]))
+                    }
+                    self.trigger_reveal(c)
+                }
+                self.snap_view()
+            }
+        }
+    }
+    /// Horde +v : la Zombie Horde de p, posée à 0 sur un lieu au hasard la première fois.
+    pub fn horde(&mut self, p: usize, v: i64) -> Option<Id> {
+        let find = |g: &Game| g.allies(p).iter().copied().find(|&a| g.c(a).d == k::ZOMBIEHORDE);
+        if find(self).is_none() {
+            let ls: Vec<usize> = (0..3).filter(|&l| self.can_add(l, p)).collect();
+            if !ls.is_empty() {
+                let l = self.rng.choice(&ls);
+                self.spawn(k::ZOMBIEHORDE, p, l, None)
+            }
+        }
+        let x = find(self)?;
+        if v != 0 {
+            self.buff(x, v)
+        }
+        Some(x)
+    }
     fn reveal(&mut self, p: usize, c: Id) {
         let place = self.c(c).l();
         if self.board[place][p].len() > SLOTS {
@@ -1383,6 +1478,10 @@ impl Game {
         }
         if self.loader[p] && self.c(c).quick == self.turn && !self.c(c).created {
             self.load_shot(p); // Quickdraw : Thanos charge un tir
+        }
+        if self.c(c).d == k::VIRUS {
+            self.viruses[p] += 1;
+            self.dirty = true
         }
         self.trigger_reveal(c);
         for &(key, v) in &fx {
@@ -1435,7 +1534,8 @@ impl Game {
                 let (c, plan) = self.staged[p][i];
                 if plan == Plan::Play {
                     if self.on_board(c) {
-                        self.reveal(p, c); // sauf si son lieu vient d'être détruit
+                        // sauf si son lieu vient d'être détruit
+                        if self.veil == self.turn { self.hide(p, c) } else { self.reveal(p, c) }
                         self.snap_view()
                     }
                     continue;
@@ -1502,6 +1602,15 @@ impl Game {
             }
         }
         for p in 0..2 {
+            // Iron Patriot
+            for c in self.hand[p].to_vec() {
+                let x = *self.c(c);
+                if x.due as i32 == self.turn && self.margin(x.spot as usize, p) > 0 {
+                    self.m(c).cost_mod -= 3
+                }
+            }
+        }
+        for p in 0..2 {
             self.played_last_turn[p] = self.played_cards(p).len() as i32;
             self.staged[p].clear()
         }
@@ -1537,6 +1646,7 @@ impl Game {
             return self.start_turn();
         }
         self.resolving = true;
+        self.wake();
         for p in [self.priority, 1 - self.priority] {
             for c in self.deck[p].clone() {
                 if self.c(c).t == k::MBAKU && !self.c(c).silenced {
@@ -1583,9 +1693,24 @@ impl Game {
         let known: Vec<Id> = g.hand[o].iter().chain(played.iter()).copied().filter(|&c| g.c(c).d == k::WIDOWSBITE || (g.c(c).d == k::SENTINEL && g.c(c).created)).collect();
         let n = g.hand[o].len() + played.len() - known.len();
         let mut pool: Vec<Id> = g.hand[o].iter().chain(played.iter()).chain(g.deck[o].iter()).copied().filter(|c| !known.contains(c)).collect();
+        // cartes endormies : p voit leur place, pas ce que c'est
+        let z: Vec<(usize, Id, usize, usize)> = (0..g.asleep.len()).filter_map(|i| {
+            let c = g.asleep[i].0;
+            let x = g.c(c);
+            (x.p() == o && !x.revealed && g.on_board(c)).then(|| (i, c, x.l(), g.board[x.l()][o].iter().position(|&y| y == c).unwrap()))
+        }).collect();
+        pool.extend(z.iter().map(|x| x.1));
         g.rng.shuffle(&mut pool);
         g.hand[o] = known.iter().chain(pool[..n].iter()).copied().collect();
-        g.deck[o] = pool[n..].to_vec();
+        g.deck[o] = pool[n + z.len()..].to_vec();
+        for x in &z {
+            g.m(x.1).loc = -1
+        }
+        for (&c, &(i, _, l, j)) in pool[n..].iter().zip(&z) {
+            g.m(c).loc = l as i8;
+            g.board[l][o][j] = c;
+            g.asleep[i].0 = c
+        }
         g.staged[o].clear();
         g.hide_evil(o, &pool);
         if pool.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
@@ -1659,7 +1784,7 @@ impl Game {
         let o = 1 - p;
         let own = own_cards(o); // les 24 premières cartes sont les deux decks
         let seen: Vec<u16> = own.clone().filter(|&c| g.c(c).seen).map(|c| g.c(c).d).collect();
-        let slots: Vec<Id> = own.filter(|&c| !g.c(c).seen && (g.hand[o].contains(&c) || g.deck[o].contains(&c))).collect();
+        let slots: Vec<Id> = own.filter(|&c| !g.c(c).seen && (g.hand[o].contains(&c) || g.deck[o].contains(&c) || (g.on_board(c) && !g.c(c).revealed))).collect();
         let n = POOL.len() as f64;
         let (hit, miss, any) = (KEPT / 12.0 + (1.0 - KEPT) / n, (1.0 - KEPT) / n, 1.0 / n);
         // vraisemblance de chaque deck par rapport à « deck inconnu »
@@ -1679,7 +1804,9 @@ impl Game {
         }
         for &c in &slots {
             let d = rest.pop().unwrap_or_else(|| g.random_card(None));
-            *g.m(c) = Card::new(d, o)
+            let l = g.c(c).loc;
+            *g.m(c) = Card::new(d, o);
+            g.m(c).loc = l
         }
         if slots.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
             g.choose(o)
