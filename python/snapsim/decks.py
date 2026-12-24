@@ -94,6 +94,29 @@ DECKS = {
     "invishela": "crystal death giganto hela hulk infinaut invisiblewoman ironman jubilee magik modok odin".split(),
     "redonslaught": "antipolarmagneto arthurpendragon captainbritain captainmarvel dragonlord grandmaster ikari ironlad manthing psylocke redonslaught surge".split(),
     "superioriron": "americachavez antipolarmagneto captainmarvel ensabahnur janefosterff phastos psylockeff redonslaught superiorironman surge thanosff zabu".split(),
+    "dormammu": "dormammu dragonmoon elektra laufey nicominoru silversable squirrelgirl tombstone deaconfrost werewolf zombieblade zombievenom".split(),
+    "venomsix": "bucky carnage frigga morganlefay nicominoru sinistersix tombstone uncleben venom x23 zombienova zombievenom".split(),
+    "dormadestroy": "bucky carnage death debrii dormammu killmonger squirrelgirl uncleben venom weaponx x23 zombievenom".split(),
+    "weaponx": "adamantium carnage death sabretooth thehunger tombstone venom weaponx wolverine x23 zombienova zombievenom".split(),
+    "morgan": "angel carnage iceman morganlefay nicominoru thehunger phoenixforce tombstone venom zombiereed zombienova zombievenom".split(),
+    "deathff": "carnage deathff firehair jubilee magik misery nicominoru venom zombiegiant zombiereed zombienova zombievenom".split(),
+    "helicarrier": "quinjet ironpatriot collector victoriahand swordmaster shadowking coulson corvusglaive ladysif ghostrider devildino helicarrier".split(),
+    "captaincarter": "agony americachavez forge dolphin mrsinister brood captaincarter maverick silversurfer profxdoomsday jubileess stick".split(),
+    "majorvictory": "agent13 coulson devildino katebishop majorvictory mariahill mirage mystique quinjet redwolfff valentina victoriahand".split(),
+    "askani": "captaincarter frigga knightsvow linlie moongirl moonstone motheraskani nicominoru quinjet victoriahand wasp zabu".split(),
+    "bastion": "quinjet merlinavalon snowguard mariahill katebishop linlie reedbeast victoriahand cosmo frigga bastion moonstone".split(),
+    "stryfe": "doctordoomdoomsday finfangfoom kluh lunasnow mariahill mobius mordred nicominoru pixie redonslaught roguescion stryfe".split(),
+    "jackflag": "agony cable captaincarter crystal forge jackflag dolphin jubileess prodigy profxdoomsday stick surge".split(),
+    "submariner": "agony captainbritain ironlad isca jubileess maverick mrsinister profxdoomsday stick submariner surge zabu".split(),
+    "stormhof": "nova agony americachavez stormhof brood silversurfer venus killmonger scarletqueen profxdoomsday lunasnow professorx".split(),
+    "doomwitch": "doomwitch doctordoomdoomsday ironman klaw lunasnow mystique professorx ravonna stardust superskrull surge zabu".split(),
+    "diamondback": "ajax antivenom diamondback domino hazmat lukecage malekith manthing quicksilver redguardian speed wiccan".split(),
+    "diamondevo": "abomination ajax cassandranova cyclops diamondback hazmat hellcowff highevo polarishop scorpion scorpionbnd surge".split(),
+    "tarantula": "ares cullobsidian enchantress lizard redskull sauron skaar surtur tarantula typhoidmary zabu zero".split(),
+    "xorn": "cloak drstrange ghostspider hercules hulkbuster humantorch ironfist tribunal madameweb magik multipleman xorn".split(),
+    "rossares": "zabu hydrabob ross armor cosmo juggernaut surtur ares attuma crossbones cullobsidian skaar".split(),
+    "rosshela": "blackknight blade ross ladysif ghostrider warmachine hellcow blackcat aero hela infinaut death".split(),
+    "morgandiscard": "x23 blade swarm wildchild carnage marrow angel colleenwing venom morganlefay profxdoomsday fantomex".split(),
 }
 
 # Pour un premier modèle : 4 archétypes différents, dont un bâti sur Activate.
@@ -125,16 +148,20 @@ HELD_OUT = {k: d for k, d in HELD_OUT.items() if k not in LATE}
 LOT3 = {k: DECKS[k] for k in "loki lokithanos victoria nickfury miracle surtur surturwar warmachine hercules hercmove ajax invisible invishela redonslaught superioriron".split()}
 HELD_OUT = {**HELD_OUT, **LOT3}
 
+# Le quatrième lot, même jour, jamais montré à aucune IA
+LOT4 = {k: DECKS[k] for k in "dormammu venomsix dormadestroy weaponx morgan deathff helicarrier captaincarter majorvictory askani bastion stryfe jackflag submariner stormhof doomwitch diamondback diamondevo tarantula xorn rossares rosshela morgandiscard".split()}
+HELD_OUT = {**HELD_OUT, **LOT4}
+
 # Rayons du choix de deck sur la page : chaque deck est dans un seul
 FAMILIES = {name: keys.split() for name, keys in {
-    "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri monstrorogue surtur surturwar warmachine redonslaught superioriron",
+    "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri monstrorogue surtur surturwar warmachine redonslaught superioriron stryfe tarantula rossares doomwitch",
     "Petites cartes": "zoo kazoo eldermoon elsa clea bounce frigga shanna gilgamesh gilmock",
-    "Continu": "ongoing patriot dazzler tribunal doom2099 cerebro ajax",
-    "Révélation": "reveal surfer serasurfer shaw galacti galactivow chord",
-    "Destruction": "destroy deadpool nimrod electro firehair fantomex",
-    "Défausse": "discard khonshu modok hela bullseye moongirl",
-    "Déplacement": "move batroc stomper kingpin madameweb sparky hercules hercmove",
+    "Continu": "ongoing patriot dazzler tribunal doom2099 cerebro ajax diamondback diamondevo",
+    "Révélation": "reveal surfer serasurfer shaw galacti galactivow chord captaincarter jackflag submariner stormhof",
+    "Destruction": "destroy deadpool nimrod electro firehair fantomex dormammu dormadestroy weaponx venomsix morgan deathff",
+    "Défausse": "discard khonshu modok hela bullseye moongirl rosshela morgandiscard helicarrier",
+    "Déplacement": "move batroc stomper kingpin madameweb sparky hercules hercmove xorn",
     "Gêne et vol": "control darkhawk gambitshang widow scorpion affliction vampires highevo copycat supergiant gorgon malekith vampdust hawkbeast evojane invisible",
     "Fins de tour": "firststeps endturn",
-    "Combos": "thanos mockingbird negative agony sinistersix merlin activate zombies virus loki lokithanos victoria nickfury miracle invishela",
+    "Combos": "thanos mockingbird negative agony sinistersix merlin activate zombies virus loki lokithanos victoria nickfury miracle invishela majorvictory askani bastion",
 }.items()}

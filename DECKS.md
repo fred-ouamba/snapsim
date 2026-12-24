@@ -92,8 +92,7 @@ Avec 26 cartes de plus. Les 4 derniers n'avaient besoin d'aucune carte nouvelle.
 
 # Troisième lot du 24 décembre 2026
 
-Avec 53 cartes de plus. Jamais montrés à une IA. Kluh, Zombie Venom, Zombie Nova, Black Knight, Loki avec Arishem : leurs listes demandent des cartes
-pas encore codées.
+Avec 53 cartes de plus. Jamais montrés à une IA. Loki avec Arishem : sa liste demande une carte pas encore codée.
 
 | Deck | Source |
 |---|---|
@@ -112,5 +111,35 @@ pas encore codées.
 | invishela | https://snap.untapped.gg/en/meta/cards/invisible-woman (65 parties, 58,5 %) |
 | redonslaught | https://snap.untapped.gg/en/meta/cards/red-onslaught (50 parties, 62 %) |
 | superioriron | https://snap.untapped.gg/en/meta/cards/red-onslaught (45 parties, 62,2 %) |
+
+# Quatrième lot du 24 décembre 2026
+
+Avec 38 cartes de plus. Jamais montrés à une IA.
+
+| Deck | Source |
+|---|---|
+| dormammu | https://snap.untapped.gg/en/meta/cards/zombie-venom (72 parties, 69,4 %) |
+| venomsix | https://snap.untapped.gg/en/meta/cards/zombie-venom (64 parties, 75 %) |
+| dormadestroy | https://snap.untapped.gg/en/meta/cards/zombie-venom (58 parties, 56,9 %) |
+| weaponx | https://snap.untapped.gg/en/meta/cards/zombie-venom (42 parties, 73,8 %) |
+| morgan | https://snap.untapped.gg/en/meta/cards/zombie-venom (101 parties, 64,4 %) |
+| deathff | https://snap.untapped.gg/en/meta/cards/zombie-venom (65 parties, 61,5 %) |
+| helicarrier | https://snapvault.app/meta (273 parties, 59 %) |
+| captaincarter | https://snapvault.app/meta (977 parties, 55,9 %) |
+| majorvictory | https://snap.untapped.gg/en/meta/cards/victoria-hand (60 parties, 85 %) |
+| askani | https://snap.untapped.gg/en/meta/cards/victoria-hand (59 parties, 64,4 %) |
+| bastion | https://marvelsnapzone.com/decks/ (« Mister Beast », sans chiffre) |
+| stryfe | https://snap.untapped.gg/en/meta/cards/red-onslaught (112 parties, 63,4 %) |
+| jackflag | https://snap.untapped.gg/en/meta/cards/professor-xdoomsday (39 parties, 71,8 %) |
+| submariner | https://snap.untapped.gg/en/meta/cards/professor-xdoomsday (31 parties, 45,2 %) |
+| stormhof | https://snapcomplete.com, page Professor X (1283 parties, 44 %) |
+| doomwitch | https://snap.untapped.gg/en/meta/cards/professor-x (31 parties, 58,1 %) |
+| diamondback | https://snap.untapped.gg/en/meta/cards/ajax (38 parties, 65,8 %) |
+| diamondevo | https://snap.untapped.gg/en/meta/cards/ajax (41 parties, 58,5 %) |
+| tarantula | https://snap.untapped.gg/en/meta/cards/surtur (20 parties, 70 %) |
+| xorn | https://snap.untapped.gg/en/meta/cards/hercules (27 parties, 48,1 %) |
+| rossares | https://www.escapistmagazine.com (liste conseillée, sans chiffre) |
+| rosshela | https://www.escapistmagazine.com (liste conseillée, sans chiffre) |
+| morgandiscard | https://marvelsnapzone.com, page Professor X Doomsday (sans chiffre) |
 
 Les autres decks de `decks.py` ont été composés pour ce projet.

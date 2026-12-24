@@ -4227,6 +4227,411 @@ window.DATA={
 "granddesign",
 1,
 "quand_revelee puissance_allies cout_variable sort jeton"
+],
+[
+"Tombstone",
+"Révélation : détruit ta carte la plus faible sur chaque autre lieu",
+2,
+5,
+"tombstone",
+0,
+"quand_revelee detruit_allies"
+],
+[
+"Weapon X Wolverine",
+"Quand une autre de tes cartes est détruite : +1. Toutes les 3 fois, ce bonus augmente de 1",
+2,
+3,
+"weaponx",
+0,
+"profite_des_destructions puissance_soi"
+],
+[
+"Uncle Ben",
+"Détruit : remplacé par Spider-Man",
+1,
+2,
+"uncleben",
+0,
+"quand_detruite aime_etre_detruit ajoute_plateau"
+],
+[
+"Dormammu",
+"Début de partie : ajoute le premier de ses 3 Summoning Ritual à ta main",
+7,
+13,
+"dormammu",
+0,
+"ajoute_main aime_etre_detruit grosse_carte_nue"
+],
+[
+"Morgan le Fay",
+"Révélation : reprend en main toutes tes cartes défaussées et détruites, avec +3",
+4,
+7,
+"morganlefay",
+0,
+"quand_revelee ajoute_main ressuscite puissance_main_deck"
+],
+[
+"Death Fractured Frontier",
+"Révélation : ressuscite tous tes personnages détruits sur des lieux au hasard",
+5,
+9,
+"deathff",
+0,
+"quand_revelee ressuscite"
+],
+[
+"Archangel Horseman of Death",
+"Objectif : 4 de tes cartes ont été détruites. En ressuscite une ici, avec +5",
+2,
+4,
+"archangel",
+0,
+"ressuscite profite_des_destructions"
+],
+[
+"Juggernaut Horseman of War",
+"Objectif : 6 puissances différentes parmi tes autres cartes en jeu. +6",
+2,
+2,
+"juggernauthow",
+0,
+"puissance_soi"
+],
+[
+"Wolverine Horseman of War",
+"Objectif : avoir 6 de puissance ou plus. +4 à une de tes cartes sur chaque lieu",
+4,
+4,
+"wolverinehow",
+0,
+"puissance_allies"
+],
+[
+"Storm Horseman of Famine",
+"Objectif : finir 2 tours de suite avec de l'énergie en trop. +2 à tes autres cartes ici et dans ta main",
+3,
+1,
+"stormhof",
+0,
+"puissance_allies puissance_main_deck"
+],
+[
+"Stick",
+"Révélation : ta prochaine carte gagne la puissance de Stick",
+4,
+3,
+"stick",
+0,
+"quand_revelee prochaine_carte puissance_allies"
+],
+[
+"Jubilee Silver Surfer",
+"Quand tu pioches une carte, elle gagne la puissance de Jubilee",
+4,
+3,
+"jubileess",
+0,
+"puissance_main_deck"
+],
+[
+"Captain Carter",
+"Continu : tes autres cartes du second rang ici gagnent sa puissance",
+3,
+2,
+"captaincarter",
+0,
+"en_continu puissance_allies depend_du_placement"
+],
+[
+"Jeff the Baby Dolphin!?",
+"Tes cartes se révèlent ici avec +1. Peut se déplacer une fois",
+2,
+2,
+"dolphin",
+0,
+"puissance_allies se_deplace"
+],
+[
+"Jack Flag",
+"Continu : +2 à tes cartes ici dont la puissance a augmenté",
+3,
+3,
+"jackflag",
+0,
+"en_continu puissance_allies"
+],
+[
+"Sub-Mariner",
+"Quand il gagne de la puissance, en main ou en jeu, ajoute à ta main un personnage à 1 au hasard avec le même bonus",
+1,
+2,
+"submariner",
+0,
+"quand_renforcee ajoute_main"
+],
+[
+"Helicarrier",
+"Défaussé : remplit ta main de cartes au hasard, qui coûtent 1 de moins",
+6,
+12,
+"helicarrier",
+0,
+"quand_defaussee aime_etre_defausse ajoute_main reduit_ses_couts"
+],
+[
+"Bastion",
+"Révélation : ajoute à ta main des copies de tes autres cartes ici, à 2 de coût et 3 de puissance",
+4,
+3,
+"bastion",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Mother Askani",
+"Révélation : copie la carte la plus à gauche de ta main, avec -1 de coût et +2",
+4,
+4,
+"motheraskani",
+0,
+"quand_revelee ajoute_main reduit_ses_couts"
+],
+[
+"Major Victory",
+"Révélation : ajoute à ta main 2 membres des Gardiens (Star-Lord, Gamora, Drax, Groot, Rocket Raccoon, Mantis)",
+3,
+5,
+"majorvictory",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Drax",
+"Révélation : +4 si l'adversaire a joué une carte ici ce tour",
+4,
+6,
+"drax",
+0,
+"quand_revelee puissance_soi si_adversaire_joue_ici"
+],
+[
+"Shou-Lao the Undying",
+"Révélation : +2 au dernier personnage que tu as joué, pour chaque tour où tu as joué 2 cartes ou plus",
+5,
+8,
+"shoulao",
+0,
+"quand_revelee puissance_allies aime_jouer_beaucoup"
+],
+[
+"Diamondback",
+"Continu : -2 de plus aux cartes adverses ici qui ont perdu de la puissance",
+3,
+3,
+"diamondback",
+0,
+"en_continu affaiblit_adverse"
+],
+[
+"Stryfe",
+"Objectif : jouer 3 cartes Révélation. Utilise la Révélation la plus chère de ta main",
+4,
+6,
+"stryfe",
+0,
+"aime_les_revelations copie_texte"
+],
+[
+"The First Ghost Rider",
+"Révélation : défausse le personnage le plus faible de ta main et perd sa puissance",
+2,
+8,
+"firstghostrider",
+0,
+"quand_revelee defausse_soi"
+],
+[
+"Doom Witch",
+"Continu : -4 à ton adversaire sur chaque autre lieu",
+4,
+1,
+"doomwitch",
+0,
+"en_continu affaiblit_adverse puissance_lieu"
+],
+[
+"Tarantula",
+"Fin de tour : si tu as la carte en jeu la plus puissante, +1 à elle-même et à 2 personnages de ta main",
+2,
+2,
+"tarantula",
+0,
+"fin_de_tour puissance_soi puissance_main_deck"
+],
+[
+"Lasher",
+"Activation : une carte adverse d'ici perd la puissance de Lasher",
+2,
+2,
+"lasher",
+0,
+"quand_activee affaiblit_adverse"
+],
+[
+"Xorn",
+"Quand n'importe qui joue une carte à 3 ou 4 ici, elle se déplace sur un autre lieu",
+2,
+3,
+"xorn",
+0,
+"quand_carte_jouee deplace_adverses deplace_allies"
+],
+[
+"Mole Man",
+"Révélation : bannit la carte du dessus de ton deck et ajoute à ta main 2 Rock, dont la puissance est son coût",
+3,
+4,
+"moleman",
+0,
+"quand_revelee ajoute_main retire_du_deck"
+],
+[
+"Viv Vision",
+"Début de tour : si tu gagnes ce lieu, +1 aux cartes de ta main ; sinon, elle change de lieu",
+3,
+4,
+"vivvision",
+0,
+"debut_de_tour puissance_main_deck se_deplace"
+],
+[
+"Sandstorm",
+"Révélation : ajoute 2 Rock à ta main, avec +1 pour chacune de tes cartes au premier rang",
+2,
+0,
+"sandstorm",
+0,
+"quand_revelee ajoute_main sort"
+],
+[
+"Toxie Doxie",
+"Révélation : +2 à 2 personnages de ta main, que tu ne peux pas jouer au prochain tour",
+2,
+2,
+"toxiedoxie",
+0,
+"quand_revelee puissance_main_deck"
+],
+[
+"Jennifer Kale",
+"Activation : +1 d'énergie au prochain tour",
+2,
+3,
+"jenniferkale",
+0,
+"quand_activee donne_energie"
+],
+[
+"Air-Walker",
+"Détruit : remplacé par une carte à 4 de ta main ou de ton deck",
+3,
+4,
+"airwalker",
+0,
+"quand_detruite aime_etre_detruit pose_depuis_main"
+],
+[
+"Thaddeus Ross",
+"Fin de tour : si l'adversaire a de l'énergie en trop, pioche une carte à 10 de puissance ou plus",
+2,
+2,
+"ross",
+0,
+"fin_de_tour pioche"
+],
+[
+"Agamotto",
+"Début de partie : mélange 4 Ancient Arcana dans ton deck",
+5,
+10,
+"agamotto",
+0,
+"ajoute_main"
+],
+[
+"Eson",
+"Fin de tour : pose ici une carte créée de ta main",
+6,
+10,
+"eson",
+0,
+"fin_de_tour pose_depuis_main"
+],
+[
+"Summoning Ritual 1",
+"Révélation : fusionne ta carte détruite la plus puissante avec Dormammu, puis passe à l'étape 2",
+0,
+0,
+"ritual1",
+1,
+"quand_revelee puissance_main_deck fusionne ajoute_main sort jeton"
+],
+[
+"Summoning Ritual 2",
+"Révélation : Dormammu vole 1 de puissance à chaque carte ici, puis passe à l'étape 3",
+1,
+0,
+"ritual2",
+1,
+"quand_revelee puissance_main_deck affaiblit_adverse ajoute_main sort jeton"
+],
+[
+"Summoning Ritual 3",
+"Révélation : détruit 2 de tes cartes ici pour invoquer Dormammu",
+2,
+0,
+"ritual3",
+1,
+"quand_revelee detruit_allies ajoute_plateau sort jeton"
+],
+[
+"Temporal Manipulation",
+"Révélation : +3 à Agamotto, qui vient dans ta main s'il n'est pas en jeu",
+1,
+0,
+"temporal",
+1,
+"quand_revelee puissance_main_deck sort jeton"
+],
+[
+"Winds of Watoomb",
+"Révélation : -5 à une carte adverse ici, qui se déplace d'un lieu à droite",
+2,
+0,
+"winds",
+1,
+"quand_revelee affaiblit_adverse deplace_adverses sort jeton"
+],
+[
+"Bolts of Balthakk",
+"Révélation : +4 d'énergie au prochain tour",
+3,
+0,
+"bolts",
+1,
+"quand_revelee donne_energie sort jeton"
+],
+[
+"Images of Ikonn",
+"Révélation : transforme tes cartes ici en copies de la plus puissante",
+4,
+0,
+"images",
+1,
+"quand_revelee puissance_allies sort jeton"
 ]
 ],
 "LOCS": [
@@ -5846,6 +6251,328 @@ window.DATA={
 "surge",
 "thanosff",
 "zabu"
+],
+"dormammu": [
+"dormammu",
+"dragonmoon",
+"elektra",
+"laufey",
+"nicominoru",
+"silversable",
+"squirrelgirl",
+"tombstone",
+"deaconfrost",
+"werewolf",
+"zombieblade",
+"zombievenom"
+],
+"venomsix": [
+"bucky",
+"carnage",
+"frigga",
+"morganlefay",
+"nicominoru",
+"sinistersix",
+"tombstone",
+"uncleben",
+"venom",
+"x23",
+"zombienova",
+"zombievenom"
+],
+"dormadestroy": [
+"bucky",
+"carnage",
+"death",
+"debrii",
+"dormammu",
+"killmonger",
+"squirrelgirl",
+"uncleben",
+"venom",
+"weaponx",
+"x23",
+"zombievenom"
+],
+"weaponx": [
+"adamantium",
+"carnage",
+"death",
+"sabretooth",
+"thehunger",
+"tombstone",
+"venom",
+"weaponx",
+"wolverine",
+"x23",
+"zombienova",
+"zombievenom"
+],
+"morgan": [
+"angel",
+"carnage",
+"iceman",
+"morganlefay",
+"nicominoru",
+"thehunger",
+"phoenixforce",
+"tombstone",
+"venom",
+"zombiereed",
+"zombienova",
+"zombievenom"
+],
+"deathff": [
+"carnage",
+"deathff",
+"firehair",
+"jubilee",
+"magik",
+"misery",
+"nicominoru",
+"venom",
+"zombiegiant",
+"zombiereed",
+"zombienova",
+"zombievenom"
+],
+"helicarrier": [
+"quinjet",
+"ironpatriot",
+"collector",
+"victoriahand",
+"swordmaster",
+"shadowking",
+"coulson",
+"corvusglaive",
+"ladysif",
+"ghostrider",
+"devildino",
+"helicarrier"
+],
+"captaincarter": [
+"agony",
+"americachavez",
+"forge",
+"dolphin",
+"mrsinister",
+"brood",
+"captaincarter",
+"maverick",
+"silversurfer",
+"profxdoomsday",
+"jubileess",
+"stick"
+],
+"majorvictory": [
+"agent13",
+"coulson",
+"devildino",
+"katebishop",
+"majorvictory",
+"mariahill",
+"mirage",
+"mystique",
+"quinjet",
+"redwolfff",
+"valentina",
+"victoriahand"
+],
+"askani": [
+"captaincarter",
+"frigga",
+"knightsvow",
+"linlie",
+"moongirl",
+"moonstone",
+"motheraskani",
+"nicominoru",
+"quinjet",
+"victoriahand",
+"wasp",
+"zabu"
+],
+"bastion": [
+"quinjet",
+"merlinavalon",
+"snowguard",
+"mariahill",
+"katebishop",
+"linlie",
+"reedbeast",
+"victoriahand",
+"cosmo",
+"frigga",
+"bastion",
+"moonstone"
+],
+"stryfe": [
+"doctordoomdoomsday",
+"finfangfoom",
+"kluh",
+"lunasnow",
+"mariahill",
+"mobius",
+"mordred",
+"nicominoru",
+"pixie",
+"redonslaught",
+"roguescion",
+"stryfe"
+],
+"jackflag": [
+"agony",
+"cable",
+"captaincarter",
+"crystal",
+"forge",
+"jackflag",
+"dolphin",
+"jubileess",
+"prodigy",
+"profxdoomsday",
+"stick",
+"surge"
+],
+"submariner": [
+"agony",
+"captainbritain",
+"ironlad",
+"isca",
+"jubileess",
+"maverick",
+"mrsinister",
+"profxdoomsday",
+"stick",
+"submariner",
+"surge",
+"zabu"
+],
+"stormhof": [
+"nova",
+"agony",
+"americachavez",
+"stormhof",
+"brood",
+"silversurfer",
+"venus",
+"killmonger",
+"scarletqueen",
+"profxdoomsday",
+"lunasnow",
+"professorx"
+],
+"doomwitch": [
+"doomwitch",
+"doctordoomdoomsday",
+"ironman",
+"klaw",
+"lunasnow",
+"mystique",
+"professorx",
+"ravonna",
+"stardust",
+"superskrull",
+"surge",
+"zabu"
+],
+"diamondback": [
+"ajax",
+"antivenom",
+"diamondback",
+"domino",
+"hazmat",
+"lukecage",
+"malekith",
+"manthing",
+"quicksilver",
+"redguardian",
+"speed",
+"wiccan"
+],
+"diamondevo": [
+"abomination",
+"ajax",
+"cassandranova",
+"cyclops",
+"diamondback",
+"hazmat",
+"hellcowff",
+"highevo",
+"polarishop",
+"scorpion",
+"scorpionbnd",
+"surge"
+],
+"tarantula": [
+"ares",
+"cullobsidian",
+"enchantress",
+"lizard",
+"redskull",
+"sauron",
+"skaar",
+"surtur",
+"tarantula",
+"typhoidmary",
+"zabu",
+"zero"
+],
+"xorn": [
+"cloak",
+"drstrange",
+"ghostspider",
+"hercules",
+"hulkbuster",
+"humantorch",
+"ironfist",
+"tribunal",
+"madameweb",
+"magik",
+"multipleman",
+"xorn"
+],
+"rossares": [
+"zabu",
+"hydrabob",
+"ross",
+"armor",
+"cosmo",
+"juggernaut",
+"surtur",
+"ares",
+"attuma",
+"crossbones",
+"cullobsidian",
+"skaar"
+],
+"rosshela": [
+"blackknight",
+"blade",
+"ross",
+"ladysif",
+"ghostrider",
+"warmachine",
+"hellcow",
+"blackcat",
+"aero",
+"hela",
+"infinaut",
+"death"
+],
+"morgandiscard": [
+"x23",
+"blade",
+"swarm",
+"wildchild",
+"carnage",
+"marrow",
+"angel",
+"colleenwing",
+"venom",
+"morganlefay",
+"profxdoomsday",
+"fantomex"
 ]
 },
 "FAMILIES": {
@@ -5862,7 +6589,11 @@ window.DATA={
 "surturwar",
 "warmachine",
 "redonslaught",
-"superioriron"
+"superioriron",
+"stryfe",
+"tarantula",
+"rossares",
+"doomwitch"
 ],
 "Petites cartes": [
 "zoo",
@@ -5883,7 +6614,9 @@ window.DATA={
 "tribunal",
 "doom2099",
 "cerebro",
-"ajax"
+"ajax",
+"diamondback",
+"diamondevo"
 ],
 "Révélation": [
 "reveal",
@@ -5892,7 +6625,11 @@ window.DATA={
 "shaw",
 "galacti",
 "galactivow",
-"chord"
+"chord",
+"captaincarter",
+"jackflag",
+"submariner",
+"stormhof"
 ],
 "Destruction": [
 "destroy",
@@ -5900,7 +6637,13 @@ window.DATA={
 "nimrod",
 "electro",
 "firehair",
-"fantomex"
+"fantomex",
+"dormammu",
+"dormadestroy",
+"weaponx",
+"venomsix",
+"morgan",
+"deathff"
 ],
 "Défausse": [
 "discard",
@@ -5908,7 +6651,10 @@ window.DATA={
 "modok",
 "hela",
 "bullseye",
-"moongirl"
+"moongirl",
+"rosshela",
+"morgandiscard",
+"helicarrier"
 ],
 "Déplacement": [
 "move",
@@ -5918,7 +6664,8 @@ window.DATA={
 "madameweb",
 "sparky",
 "hercules",
-"hercmove"
+"hercmove",
+"xorn"
 ],
 "Gêne et vol": [
 "control",
@@ -5957,7 +6704,10 @@ window.DATA={
 "victoria",
 "nickfury",
 "miracle",
-"invishela"
+"invishela",
+"majorvictory",
+"askani",
+"bastion"
 ]
 },
 "TRAINED": [
