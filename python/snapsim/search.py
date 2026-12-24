@@ -7,7 +7,8 @@
    joue `rollouts` tours de plus avant de noter ; 9 = jusqu'à la fin).
 4. On garde le plan à la meilleure moyenne.
 
-Comme le bot glouton, la recherche connaît la liste du deck adverse, mais ni sa main ni l'ordre de sa pioche.
+Ancien outil (entraînement de v2) : il suppose connue la liste du deck adverse, mais ni sa main ni l'ordre de sa pioche.
+La page et les mesures récentes utilisent src/search.rs, où la liste adverse est devinée.
 """
 import numpy as np
 import torch

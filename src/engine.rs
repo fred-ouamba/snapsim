@@ -1396,9 +1396,6 @@ impl Game {
         g
     }
 
-    /// Comme `determinize`, mais sans connaître le deck adverse. On suppose qu'il ressemble à un deck de `known`, avec
-    /// quelques cartes changées : plus un deck contient de cartes déjà vues, plus il a de chances d'être tiré. Si rien ne
-    /// ressemble, les cartes cachées sont tirées au hasard. Rien ne dépend des vraies cartes cachées.
     /// Toujours un tir différent de ceux déjà chargés, donc 6 au plus.
     fn load_shot(&mut self, p: usize) {
         let left: Vec<u16> = (0..6).filter(|s| !self.shots[p].contains(s)).collect();
@@ -1413,6 +1410,16 @@ impl Game {
     pub fn sees_top(&self, p: usize) -> bool {
         self.allies(p).iter().any(|&c| self.c(c).has(rule::SEE_TOP))
     }
+    /// Un monde possible pour p. `known` : None = il connaît la liste du deck adverse ; sinon il la devine parmi ces decks.
+    pub fn imagine(&self, p: usize, seed: u64, known: Option<&[Vec<u16>]>) -> Game {
+        match known {
+            None => self.determinize(p, seed),
+            Some(k) => self.guess(p, seed, k),
+        }
+    }
+    /// Comme `determinize`, mais sans connaître le deck adverse. On suppose qu'il ressemble à un deck de `known`, avec
+    /// quelques cartes changées : plus un deck contient de cartes déjà vues, plus il a de chances d'être tiré. Si rien ne
+    /// ressemble, les cartes cachées sont tirées au hasard. Rien ne dépend des vraies cartes cachées.
     pub fn guess(&self, p: usize, seed: u64, known: &[Vec<u16>]) -> Game {
         const KEPT: f64 = 0.8; // part supposée de cartes gardées telles quelles dans un deck connu
         const UNKNOWN: f64 = 0.05; // chance de départ que le deck ne ressemble à rien de connu

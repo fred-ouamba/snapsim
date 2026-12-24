@@ -160,7 +160,7 @@ impl Opponent {
         match self {
             Opponent::Planner | Opponent::Finisher => {
                 let f = if self == Opponent::Planner { crate::bots::planner_turn } else { crate::bots::finisher_turn };
-                for a in f(g, p, rng) {
+                for a in f(g, p, rng, None) {
                     g.act(p, a)
                 }
             }

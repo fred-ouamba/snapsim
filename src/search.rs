@@ -42,10 +42,7 @@ pub fn play_turn(net: &Net, g: &mut Game, p: usize, rng: &mut Rng, temp: f32) ->
 /// `known` : None = la liste du deck adverse est connue ; sinon, l'IA la devine parmi ces decks et les cartes vues.
 pub fn think(net: &Net, g: &Game, p: usize, b: Budget, known: Option<&[Vec<u16>]>, seed: u64) -> Thought {
     let mut rng = Rng(seed);
-    let world = |rng: &mut Rng| match known {
-        None => g.determinize(p, rng.next()),
-        Some(k) => g.guess(p, rng.next(), k),
-    };
+    let world = |rng: &mut Rng| g.imagine(p, rng.next(), known);
     let mut plans: Vec<Vec<usize>> = vec![];
     for i in 0..b.plans {
         let mut w = world(&mut rng);
@@ -216,13 +213,17 @@ mod tests {
     #[test]
     fn guess_never_depends_on_hidden_cards() {
         let known = [deck(ME), deck(A)];
-        for seed in 0..50 {
+        for seed in 0..20 {
             let l = Some([1u8; 3]);
             let mut a = Game::new([&deck(ME), &deck(A)], seed, l).unwrap();
             let mut b = Game::new([&deck(ME), &deck(B)], seed, l).unwrap();
             for turn in 0..5 {
                 for s in 0..10 {
                     assert_eq!(a.guess(0, s, &known).state(), b.guess(0, s, &known).state(), "graine {seed} tour {turn}");
+                }
+                for f in [crate::bots::planner_turn, crate::bots::finisher_turn] {
+                    let k = Some(&known[..]);
+                    assert_eq!(f(&a, 0, &mut Rng(seed), k), f(&b, 0, &mut Rng(seed), k), "bot, graine {seed} tour {turn}");
                 }
                 for g in [&mut a, &mut b] {
                     let m = g.legal(0, false);

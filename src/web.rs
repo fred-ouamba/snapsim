@@ -61,13 +61,15 @@ fn steps(g: &mut Game) -> String {
 }
 
 /// Le tour d'un bot, sans toucher à la partie.
-fn bot(g: &Game, kind: Opponent, p: usize, rng: &mut Rng) -> Vec<usize> {
+/// Les bots de la page ne connaissent pas le deck adverse : ils le devinent, comme l'IA.
+fn bot(g: &Game, kind: Opponent, p: usize, rng: &mut Rng, known: &[Vec<u16>]) -> Vec<usize> {
     let mut g = g.clone();
     g.trace = None;
     match kind {
-        Opponent::Finisher => crate::bots::finisher_turn(&g, p, rng),
-        Opponent::Planner => crate::bots::planner_turn(&g, p, rng),
+        Opponent::Finisher => crate::bots::finisher_turn(&g, p, rng, Some(known)),
+        Opponent::Planner => crate::bots::planner_turn(&g, p, rng, Some(known)),
         _ => {
+            g = g.guess(p, rng.next(), known);
             let mut plan = vec![];
             while !plan.ends_with(&[END_TURN]) {
                 let x = if kind == Opponent::Greedy { greedy_action(&mut g, p, rng) } else { random_action(&mut g, p, rng) };
@@ -144,7 +146,7 @@ fn run(a: &mut App, cmd: &str) -> Option<String> {
             let p: usize = w[2].parse().ok().filter(|&p| p < 2)?;
             let kind = Opponent::parse(w[1]).filter(|&k| k != Opponent::SelfPlay)?;
             let mut rng = Rng(a.seed ^ (g.turn as u64) << 40 ^ (p as u64 + 2) << 50);
-            Some(format!("{{\"plan\":{:?}}}", bot(g, kind, p, &mut rng)))
+            Some(format!("{{\"plan\":{:?}}}", bot(g, kind, p, &mut rng, &a.known)))
         }
         // both a,b,21 c,d,21 : joue les deux plans, choisis chacun sans voir l'autre, et résout le tour
         "both" => {

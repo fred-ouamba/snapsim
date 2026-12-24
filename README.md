@@ -35,8 +35,11 @@ Pour partir du modèle fourni : `mkdir models && cp pretrained/v7.pt models/late
 
 ## Réfléchir avant de jouer
 `snapsim/search.py` : à chaque tour, l'IA compare plusieurs plans complets dans plusieurs mondes possibles (main adverse,
-pioches et lieux cachés tirés au sort), puis joue le meilleur. Comme le bot glouton, elle connaît la liste du deck adverse,
-mais ni sa main ni l'ordre de sa pioche.
+pioches et lieux cachés tirés au sort), puis joue le meilleur. Elle ne voit jamais la main adverse ni l'ordre des pioches.
+
+La liste du deck adverse : **sur la page et dans les mesures « deck adverse à deviner », l'IA ne la connaît pas** (`src/search.rs`).
+Elle la devine d'après les cartes montrées et les decks connus. Seul l'ancien outil Python `snapsim/search.py`, qui a servi à
+entraîner v2, la suppose connue : les chiffres « + réflexion » du tableau ci-dessous en profitaient.
 
     python arena.py --model pretrained/v2.pt --plans 16 --worlds 16 --rollouts 1
     python expert.py --model pretrained/v2.pt --rounds 4 --minutes 13      # apprendre de sa propre réflexion
@@ -189,4 +192,5 @@ Effet pas encore prouvé : appliquées après coup à v2, elles ne font pas mieu
 - Les deux moteurs partagent la même lecture des règles : la comparaison détecte les bugs, pas une règle mal comprise.
 - Les cartes récentes manquent : sur 11 decks classés relevés en décembre 2026, 29 des 86 cartes différentes sont codées.
 - Les textes des lieux datent de 2023. Les lieux sont tirés à probabilité égale.
-- Le bot glouton connaît la liste du deck adverse (pas sa main). Les observations ne la donnent pas.
+- Dans l'entraînement et les mesures, les bots connaissent la liste du deck adverse (pas sa main) : c'est un avantage pour eux.
+  Sur la page, ils la devinent, comme l'IA. Les observations du modèle ne la donnent jamais.

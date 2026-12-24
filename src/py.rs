@@ -135,8 +135,8 @@ impl PyGame {
         check_player(p)?;
         let (g, r) = (&self.g, &mut self.rng[p]);
         match bot {
-            "planner" => Ok(crate::bots::planner_turn(g, p, r)),
-            "finisher" => Ok(crate::bots::finisher_turn(g, p, r)),
+            "planner" => Ok(crate::bots::planner_turn(g, p, r, None)),
+            "finisher" => Ok(crate::bots::finisher_turn(g, p, r, None)),
             _ => Err(PyValueError::new_err("bot : planner ou finisher")),
         }
     }

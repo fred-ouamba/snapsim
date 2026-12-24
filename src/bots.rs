@@ -2,7 +2,8 @@
 //! - planner : construit des tours complets, les compare face à une réponse gloutonne, et garde le meilleur plateau.
 //! - finisher : pareil, mais joue chaque partie jusqu'au bout avec une règle simple (la carte la plus chère d'abord),
 //!   et garde le plan qui gagne le plus souvent.
-//! Tous connaissent la liste du deck adverse, jamais sa main. À graine égale, ils jouent toujours pareil.
+//! Ils ne voient jamais la main adverse. `known` : None = ils connaissent la liste du deck adverse (entraînement et
+//! mesures) ; sinon ils la devinent parmi ces decks, comme l'IA (sur la page). À graine égale, ils jouent toujours pareil.
 use crate::cards::DEFS;
 use crate::engine::*;
 use crate::env::{greedy_action, value};
@@ -85,13 +86,13 @@ fn best_plan(cands: Vec<Vec<usize>>, worlds: usize, mut eval: impl FnMut(&[usize
     cands.into_iter().nth(best.1).unwrap()
 }
 
-pub fn planner_turn(g: &Game, p: usize, rng: &mut Rng) -> Vec<usize> {
-    let c = plans(g.determinize(p, rng.next()), p, 5, 8);
+pub fn planner_turn(g: &Game, p: usize, rng: &mut Rng, known: Option<&[Vec<u16>]>) -> Vec<usize> {
+    let c = plans(g.imagine(p, rng.next(), known), p, 5, 8);
     if c.len() == 1 {
         return c.into_iter().next().unwrap();
     }
     let worlds: Vec<Game> = (0..6).map(|_| {
-        let mut w = g.determinize(p, rng.next());
+        let mut w = g.imagine(p, rng.next(), known);
         while !w.passed[1 - p] {
             let a = greedy_action(&mut w, 1 - p, rng);
             w.act(1 - p, a)
@@ -109,13 +110,13 @@ pub fn planner_turn(g: &Game, p: usize, rng: &mut Rng) -> Vec<usize> {
     })
 }
 
-pub fn finisher_turn(g: &Game, p: usize, rng: &mut Rng) -> Vec<usize> {
-    let c = plans(g.determinize(p, rng.next()), p, 5, 8);
+pub fn finisher_turn(g: &Game, p: usize, rng: &mut Rng, known: Option<&[Vec<u16>]>) -> Vec<usize> {
+    let c = plans(g.imagine(p, rng.next(), known), p, 5, 8);
     if c.len() == 1 {
         return c.into_iter().next().unwrap();
     }
     let worlds: Vec<(Game, u64)> = (0..32).map(|_| {
-        let mut w = g.determinize(p, rng.next());
+        let mut w = g.imagine(p, rng.next(), known);
         curve_turn(&mut w, 1 - p, rng);
         (w, rng.next())
     }).collect();
