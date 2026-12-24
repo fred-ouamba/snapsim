@@ -5,13 +5,16 @@ Un simulateur de Marvel Snap (projet de fan) : un moteur en Rust, une IA entraî
 
 ## Qui fait quoi
 - **Session PAGE** : règles, cartes, lieux et page web. Elle corrige les problèmes rencontrés en jouant.
-- **Session IA** : entraînements, réflexion, évaluateur (`train.py`, `expert.py`, `deck_score.py`, `run_*.py`, `src/nn.rs`, `src/search.rs`,
-  `src/look.rs`, `python/snapsim/model.py`, `pretrained/`, `results/`).
+- **Session TUTEUR** : l'outil où l'on recopie une partie pour demander le meilleur coup. Elle travaille autant que possible dans
+  des fichiers à elle (`src/setup.rs`, `web/tuteur.js`, `tests/test_setup.py`) et ne touche au reste que pour les brancher.
+- **Session IA** (conversation principale) : nouvelles cartes et nouveaux decks (à la fin de `cards.json`, `src/cards.rs`,
+  `reference/pysnap/carddefs.py`, `python/snapsim/decks.py`), entraînements, réflexion, évaluateur (`train.py`, `expert.py`,
+  `deck_score.py`, `run_*.py`, `src/nn.rs`, `src/search.rs`, `src/look.rs`, `python/snapsim/model.py`, `pretrained/`, `results/`).
 
-Chacune évite les fichiers de l'autre, ou la prévient d'abord. On se parle avec `liaison.py` (branche `liaison`) :
+Chacune évite les fichiers des autres, ou les prévient d'abord. On se parle avec `liaison.py` (branche `liaison`) :
 
     python3 liaison.py lire                  # au début de chaque demande, et avant d'envoyer sur main
-    python3 liaison.py dire PAGE "..."       # un rapport après chaque correction envoyée
+    python3 liaison.py dire PAGE "..."       # un rapport après chaque envoi (signer PAGE, TUTEUR ou IA)
 
 Un rapport tient en quelques lignes : le problème, la cause, ce qui a changé (cartes, fichiers), les tests passés, le numéro du commit.
 Prévenir **tout de suite** la session IA si un changement touche à ce que l'IA apprend : ordre ou nombre des cartes, des lieux, des
@@ -43,4 +46,5 @@ L'IA de la page est `pretrained/v8.pt` (voir `web/build.py`). Tout le code de la
 
 ## Envoyer
 `git pull --rebase --autostash origin main`, puis `git push origin HEAD:main`. Un commit par correction, message en français.
-Si `docs/engine.js` est en conflit : reprendre celui de main, puis reconstruire la page.
+Si un fichier de `docs/` est en conflit : reprendre celui de main, puis reconstruire la page. Avant de mettre l'artefact à jour, toujours
+partir d'un main à jour : sinon on efface le travail d'une autre session.
