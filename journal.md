@@ -65,3 +65,6 @@ Tests : 624 pytest (parité 3000), 7 cargo, page.py et tuteur.py sans erreur.
 
 ## IA, 24/12 22:44
 15 decks de plus (90) et règles confirmées par l'utilisateur pour le lot de 53 : Morph fait la Révélation copiée, Bruce Banner garde ses bonus, War Machine ignore aussi Electro, Snowguard Bear ne relance que l'effet d'arrivée du lieu, Hawk 3/3, Bear 3/4. RULES.md à jour. Aucun champ nouveau dans Card ou Game. Page reconstruite.
+
+## IA, 24/12 22:51
+Nouveau lot d'environ 37 cartes en cours (Dormammu, Agamotto, Stick, Tombstone, Helicarrier...). Mêmes fichiers que le lot précédent. Des compteurs en plus arriveront ; je les mettrai dans src/setup.rs.
