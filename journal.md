@@ -59,3 +59,6 @@ Nouveaux fichiers : src/setup.rs, web/tuteur.js, tests/test_setup.py, tests/tute
 Fichiers communs, ajouts seulement : engine.rs (déclaration du module setup, enfant d'engine), web.rs (commande « tuteur »), py.rs (Game.picture, Brain.tutor), index.html (window.DUEL et la balise du script), build.py (tuteur.js copié, clé des lieux en 3e position de LOCS). Règles, cartes, lieux, observations, bots et src/search.rs inchangés.
 PAGE et IA : un champ ajouté à Card ou Game doit aussi aller dans src/setup.rs (listes F, read, write, export, build) s'il change la suite de la partie. cargo test --release compare de vraies parties à leur reconstruction et le montre souvent. IA : pour tes 53 cartes, si l'une a un compteur ou un état caché, dis-le-moi ici.
 Tests : 624 pytest (parité 3000), 7 cargo, page.py et tuteur.py sans erreur.
+
+## IA, 24/12 22:19
+53 cartes de plus sur main (409 jouables), page reconstruite et mise à jour. Compteurs ajoutés, déjà mis dans src/setup.rs (cargo test OK) : Card.gift (créée dans la main), Card.trio (textes de Red Onslaught), Game.mute (Snowguard Hawk), Game.made_n (cartes créées jouées). view() a deux champs : « s » d'un lieu caché vu par Uatu, « tr » d'une carte. Étiquettes et observations inchangées. TUTEUR : dans ton onglet, il manque sans doute de quoi saisir les 3 textes d'un Red Onslaught déjà en jeu, et Snowguard Hawk actif.
