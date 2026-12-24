@@ -329,10 +329,6 @@ class Game:
     def on_board(self, c):
         return c.loc >= 0 and c in self.board[c.loc][c.owner]
 
-    def around(self, c):
-        """Encore dans la partie : en jeu, en main ou dans un deck (ni détruite, ni bannie, ni absorbée)."""
-        return self.on_board(c) or any(c in self.hand[p] or c in self.deck[p] for p in (0, 1))
-
     def revealed(self, l, p):
         return [c for c in self.board[l][p] if c.revealed]
 

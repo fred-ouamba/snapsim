@@ -588,10 +588,6 @@ impl Game {
         let x = self.c(c);
         x.loc >= 0 && self.board[x.l()][x.p()].contains(&c)
     }
-    /// Encore dans la partie : en jeu, en main ou dans un deck (ni détruite, ni bannie, ni absorbée).
-    pub fn around(&self, c: Id) -> bool {
-        self.on_board(c) || (0..2).any(|p| self.hand[p].contains(&c) || self.deck[p].contains(&c))
-    }
     pub fn revealed(&self, l: usize, p: usize) -> List<SLOTS> {
         self.board[l][p].iter().copied().filter(|&c| self.c(c).revealed).collect()
     }

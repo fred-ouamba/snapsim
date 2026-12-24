@@ -813,14 +813,14 @@ def _(g, c):
 @hook("on_reveal", "mystique")
 def _(g, c):
     x = g.last_played[c.owner]
-    if x is not None and x.is_ongoing and g.around(x):
+    if x is not None and x.is_ongoing and g.on_board(x):
         c.t = x.t
         g.dirty = True
 
 @hook("on_reveal", "absorbingman")
 def _(g, c):
     x = g.last_played[c.owner]
-    if x is not None and not x.silenced and x.t.on_reveal and x.t is not c.t:
+    if x is not None and g.on_board(x) and not x.silenced and x.t.on_reveal and x.t is not c.t:
         g.run_text(c, x.t)
 
 @hook("on_reveal", "rogue")

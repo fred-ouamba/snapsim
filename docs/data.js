@@ -981,7 +981,7 @@ window.DATA={
 ],
 [
 "Mystique",
-"Révélation : copie le Continu de ta dernière carte jouée",
+"Révélation : copie le Continu de ta dernière carte jouée, si elle est encore en jeu",
 3,
 1,
 "mystique",
@@ -1332,7 +1332,7 @@ window.DATA={
 ],
 [
 "Absorbing Man",
-"Révélation : copie la Révélation de ta dernière carte jouée",
+"Révélation : copie la Révélation de ta dernière carte jouée, si elle est encore en jeu",
 4,
 5,
 "absorbingman",

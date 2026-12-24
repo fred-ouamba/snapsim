@@ -171,8 +171,8 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 - **Shadowlands Daredevil** : compte la puissance de la carte au moment de la pioche. **Deafening Chord** : cible au hasard parmi les cartes à 3 ou moins (coût de base).
 
 ## Copier la dernière carte jouée
-- **Mystique** ne copie rien si ta dernière carte jouée a été détruite ou bannie entre-temps. *(confirmé par un joueur, déc. 2026)* Même chose si elle a été absorbée
-  par une fusion. *(choix)* Revenue en main ou dans le deck, elle est toujours copiée. *(choix, à vérifier en jeu)*
+- **Mystique** et **Absorbing Man** ne copient ta dernière carte jouée que si elle est encore en jeu : rien si elle a été détruite, bannie (un sort l'est
+  toujours) ou si elle est revenue en main ou dans le deck. *(confirmé par un joueur, déc. 2026)* Même chose si elle a été absorbée par une fusion. *(choix)*
 
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*

@@ -1056,13 +1056,13 @@ impl Game {
             }
             // copie de texte
             k::MYSTIQUE => {
-                if let Some(t) = self.last_played[p].filter(|&t| self.c(t).is_ongoing() && self.around(t)) {
+                if let Some(t) = self.last_in_play(p).filter(|&t| self.c(t).is_ongoing()) {
                     self.take_text(c, self.c(t).t);
                     self.dirty = true
                 }
             }
             k::ABSORBINGMAN => {
-                if let Some(t) = self.last_played[p].map(|t| *self.c(t)) {
+                if let Some(t) = self.last_in_play(p).map(|t| *self.c(t)) {
                     if !t.silenced && DEFS[t.t as usize].on_reveal && t.t != x.t {
                         self.run_text(c, t.t)
                     }

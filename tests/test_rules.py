@@ -360,13 +360,20 @@ def test_mystique_absorbing_rogue_taskmaster(g):
     play(g, ("blackpanther", 0, 1), ("absorbingman", 0, 1), ("taskmaster", 0, 1))
     assert [c.perm for c in g.board[1][0]] == [8, 8, 8]
 
-def test_mystique_needs_the_card_to_be_around(g):
-    x = play(g, ("ironman", 0, 0)); g.destroy([x])
-    assert play(g, ("mystique", 0, 0)).t.key == "mystique"            # détruite
-    x = play(g, ("ironman", 0, 1)); g.remove(x)
-    assert play(g, ("mystique", 0, 1)).t.key == "mystique"            # bannie
-    x = play(g, ("ironman", 0, 2)); g.bounce(x)
-    assert play(g, ("mystique", 0, 2)).t.key == "ironman"             # revenue en main : toujours là
+def test_mystique_absorbing_need_the_card_in_play(g):
+    for copy, key in (("mystique", "ironman"), ("absorbingman", "blackpanther")):
+        for away in (lambda x: g.destroy([x]), g.remove, g.bounce):         # détruite, bannie ou absorbée, revenue en main
+            g.board = [[[], []] for _ in range(3)]
+            away(play(g, (key, 0, 0)))
+            c = play(g, (copy, 0, 0))
+            assert c.t.key == copy
+        play(g, (key, 0, 1))
+        assert play(g, (copy, 0, 1)).t.key == key                          # toujours en jeu
+
+def test_absorbingman_ignores_a_spent_spell(g):
+    spell = next(k for k, d in CARDS.items() if k in POOL and g.new_card(k, 0).skill and d.on_reveal)
+    play(g, (spell, 0, 0))
+    assert g.last_played[0].d.key == spell and play(g, ("absorbingman", 0, 1)).t.key == "absorbingman"
 
 def test_storm_and_locks(g):
     hand(g, 0, "wasp", "thing", "jeff")
