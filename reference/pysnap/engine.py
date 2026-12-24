@@ -658,7 +658,7 @@ class Game:
                     o.t.on_any_discard(self, o, c)
 
     def move(self, c, l, quiet=False):
-        if l == c.loc or self.gone(l) or len(self.board[l][c.owner]) >= SLOTS or c.has("immovable"):
+        if not self.on_board(c) or l == c.loc or self.gone(l) or len(self.board[l][c.owner]) >= SLOTS or c.has("immovable"):
             return False
         src = c.loc
         self.remove(c)

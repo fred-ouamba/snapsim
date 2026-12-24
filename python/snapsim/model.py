@@ -169,6 +169,27 @@ def load(path, look=None, cubes=False):
     return net, ck
 
 
+@torch.no_grad()
+def widen(net, h, seed=0):
+    """Un réseau plus large (h neurones au centre au lieu de 256) qui joue d'abord exactement comme `net` : les nouveaux neurones
+    lisent déjà la situation, mais leur avis ne compte pas encore. L'entraînement leur donne du poids."""
+    torch.manual_seed(seed)
+    big = Net(**{**net.cfg, "h": h})
+    old, new = net.state_dict(), big.state_dict()
+    for k, v in old.items():
+        if v.shape == new[k].shape:
+            new[k] = v.clone()
+        elif v.dim() == 1:                                      # biais
+            new[k][:len(v)] = v
+        else:
+            new[k][:v.shape[0], v.shape[1]:] = 0                # un ancien neurone n'écoute pas les nouveaux
+            new[k][:v.shape[0], :v.shape[1]] = v
+            if k == "look_h.2.weight":
+                new[k][v.shape[0]:] = 0
+    big.load_state_dict(new)
+    return big
+
+
 def export(net, path):
     """Poids au format lu par src/nn.rs (demi-précision), pour la page web."""
     s = {k: v.detach().numpy() for k, v in net.state_dict().items()}

@@ -1157,8 +1157,8 @@ impl Game {
 
     pub fn shift(&mut self, c: Id, l: usize, quiet: bool) -> bool {
         let x = *self.c(c);
-        if l == x.l() || self.gone(l) || self.board[l][x.p()].len() >= SLOTS || x.has(rule::IMMOVABLE) {
-            return false;
+        if !self.on_board(c) || l == x.l() || self.gone(l) || self.board[l][x.p()].len() >= SLOTS || x.has(rule::IMMOVABLE) {
+            return false; // absente : son propre effet a pu la faire partir (Zombie Captain Marvel)
         }
         self.remove(c);
         self.m(c).loc = l as i8;
