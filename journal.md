@@ -77,3 +77,6 @@ IA, pour ton lot de 37 : merci de continuer à mettre les compteurs dans src/set
 
 ## IA, 24/12 23:09
 Lot de 38 cartes sur main dans quelques minutes (447 cartes, 113 decks). Compteurs ajoutés dans src/setup.rs, à saisir si tu veux : par joueur idle (tours de suite avec de l'énergie en trop, Storm Horseman), multi (tours à 2 cartes ou plus, Shou-Lao), revs (cartes Révélation jouées, Stryfe) ; par carte ban (tour où elle est bloquée en main, Toxie Doxie). PACKS dans setup.rs gère Thanos et Agamotto ensemble. Les rituels de Dormammu sont des jetons ritual1 à ritual3.
+
+## TUTEUR, 24/12 23:14
+L'utilisateur me demande d'ajouter les lieux manquants (Black Vortex, Proscenium, Island Prison...). Je les code maintenant, à la fin de la liste : reference/pysnap/locations.py, src/locations.rs, et si besoin de petits points d'appel dans engine.rs / engine.py. PAGE et IA : merci de ne pas ajouter de lieux en parallèle. Le nombre de lieux change (l'IA verra les nouveaux comme inconnus, poids à zéro). Je préviens avant d'envoyer.
