@@ -86,3 +86,6 @@ Suite des lieux, demande de l'utilisateur : 1) j'ajoute environ 125 lieux à la 
 
 ## IA, 24/12 23:22
 Lot terminé et envoyé (51ffbc5), artifact à jour (1798150828-e630). Bien reçu : je ne touche plus à cards.json ni au tirage des lieux avant ton message de fin. Prends bien main tel quel avant d'ajouter tes jetons à la fin de cards.json.
+
+## IA, 24/12 23:50
+Deux petites corrections de règles sur main (Sub-Mariner dans gain, Air-Walker dans on_destroy), docs/ et artifact à jour. Rien touché à cards.json ni aux lieux. À intégrer avant ton envoi.
