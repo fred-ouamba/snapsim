@@ -27,9 +27,9 @@ pub static POOL: LazyLock<Vec<u16>> = LazyLock::new(|| (1..DEFS.len() as u16).fi
 /// Textes possibles d'Emperor Hulkling.
 pub static SIXES: LazyLock<Vec<u16>> =
     LazyLock::new(|| POOL.iter().copied().filter(|&i| DEFS[i as usize].cost == 6 && i != k::HULKLING && i != k::SINISTERSIX).collect());
-/// Sorts possibles de Scarlet Witch Queen of Chaos : tous ceux qui sont codés, sauf Vampiric Spear, inutile sans Vampire Killmonger.
+/// Sorts possibles de Scarlet Witch Queen of Chaos : tous ceux qui sont codés, sauf ceux qui ne font rien sans une carte précise.
 static SKILLS: LazyLock<Vec<u16>> =
-    LazyLock::new(|| (1..DEFS.len() as u16).filter(|&i| rules(i) & rule::SKILL != 0 && i != k::VAMPSPEAR).collect());
+    LazyLock::new(|| (1..DEFS.len() as u16).filter(|&i| rules(i) & rule::SKILL != 0 && !matches!(i, k::VAMPSPEAR | k::RITUAL1 | k::RITUAL2 | k::RITUAL3 | k::TEMPORAL)).collect());
 
 /// Textes possibles de Red Onslaught : les Continu des cartes jouables, sauf ceux qui en copient d'autres.
 pub static ONGOINGS: LazyLock<Vec<u16>> = LazyLock::new(|| {
@@ -92,7 +92,7 @@ pub fn rules(t: u16) -> u64 {
         k::PROFESSORX => LOCK,
         k::GOOSE => NO_BIG,
         k::EBONYMAW => NO_OWN_PLAY,
-        k::NIGHTCRAWLER | k::NOCTURNE | k::SPIDERMAN2099 => MOVE_ONCE,
+        k::NIGHTCRAWLER | k::NOCTURNE | k::SPIDERMAN2099 | k::DOLPHIN => MOVE_ONCE,
         k::INVISIBLEWOMAN => HIDE_HERE,
         k::WARMACHINE => PLAY_ANYWHERE,
         k::IWNAMOR => LIMIT_TWO,
@@ -105,7 +105,8 @@ pub fn rules(t: u16) -> u64 {
         k::LUKECAGE => SHIELD_FRONT,
         k::PSYLOCKEFF | k::JANEFOSTERFF | k::REDWOLFFF => QUICKDRAW,
         k::OMNIVERSAL | k::ONCEANDFUTURE | k::POLYMORPH | k::FLIGHTHARNESS | k::REMOTEMINES | k::VIBROSHOCK
-        | k::FASTBALL | k::ADAMANTIUM | k::WINGBEAT | k::FLAMESFALTINE | k::KNIGHTSVOW | k::INCURSION | k::VAMPSPEAR | k::THEHUNGER | k::VIRUS | k::DEAFENING | k::GRANDDESIGN => SKILL,
+        | k::FASTBALL | k::ADAMANTIUM | k::WINGBEAT | k::FLAMESFALTINE | k::KNIGHTSVOW | k::INCURSION | k::VAMPSPEAR | k::THEHUNGER | k::VIRUS | k::DEAFENING | k::GRANDDESIGN | k::SANDSTORM
+        | k::RITUAL1 | k::RITUAL2 | k::RITUAL3 | k::TEMPORAL | k::WINDS | k::BOLTS | k::IMAGES => SKILL,
         k::JOAQUIN => REPEAT_ONES,
         k::MADAMEWEB => WEB,
         k::ELECTRO => ONE_CARD,
@@ -128,6 +129,7 @@ pub fn rules(t: u16) -> u64 {
 }
 
 /// Dans l'ordre des bits de `Game::stones`.
+pub const ARCANA: [u16; 4] = [k::TEMPORAL, k::WINDS, k::BOLTS, k::IMAGES];
 pub const STONES: [u16; 6] = [k::SPACESTONE, k::MINDSTONE, k::REALITYSTONE, k::POWERSTONE, k::TIMESTONE, k::SOULSTONE];
 
 /// Texte donné par High Evolutionary aux cartes sans capacité.
@@ -258,7 +260,7 @@ impl Game {
                     self.buff(c, 3)
                 }
             }
-            k::STARLORD | k::GAMORA | k::GROOT | k::ROCKET => {
+            k::STARLORD | k::GAMORA | k::GROOT | k::ROCKET | k::DRAX => {
                 if self.played_here[l][o] > 0 {
                     self.buff(c, 4)
                 }
@@ -1440,14 +1442,7 @@ impl Game {
                 let h = self.people(&self.hand[o]);
                 if let Some(t) = self.any(&h) {
                     let y = *self.c(t);
-                    if self.trace.is_some() {
-                        self.say(format!("{} devient {}", self.name(c), DEFS[y.d as usize].name))
-                    }
-                    *self.m(c) = Card {
-                        d: y.d, t: y.t, perm: y.perm, base: y.base, cost_mod: y.cost_mod, silenced: y.silenced, cut: y.cut,
-                        root: y.root, times: y.times, spell: y.spell, past: y.past, trio: y.trio, ..*self.c(c)
-                    };
-                    self.dirty = true;
+                    self.become_copy(c, t);
                     if DEFS[y.t as usize].on_reveal && !y.silenced && self.nest() {
                         self.on_reveal(c); // puis fait la Révélation de la carte copiée
                         self.unnest()
@@ -1652,6 +1647,162 @@ impl Game {
                 }
                 self.dirty = true
             }
+            // Dormammu, Agamotto, renforts de la main
+            k::TOMBSTONE => {
+                let mut v = vec![];
+                for s in Self::elsewhere(l) {
+                    let r = self.revealed(s, p);
+                    v.extend(self.pick(&r, |g, c| g.power(c), false))
+                }
+                self.destroy(&v);
+            }
+            k::RITUAL1 => {
+                let (pile, d) = (self.people(&self.grave[p]), self.own(p, k::DORMAMMU));
+                if let (Some(t), Some(d)) = (self.pick(&pile, |g, c| g.c(c).perm, true), d) {
+                    if d != t {
+                        self.grave[p].retain(|&y| y != t);
+                        let v = self.c(t).perm;
+                        self.buff(d, v);
+                        self.absorb(d, t);
+                        self.merged(d, t);
+                        self.create_in_hand(k::RITUAL2, p)
+                    }
+                }
+            }
+            k::RITUAL2 => {
+                if let Some(d) = self.own(p, k::DORMAMMU) {
+                    let v: Vec<Id> = self.here(l).iter().copied().filter(|&t| t != c && t != d).collect();
+                    self.steal(d, &v, 1);
+                    self.create_in_hand(k::RITUAL3, p)
+                }
+            }
+            k::RITUAL3 => {
+                let mut v = self.people(&self.others_here(c));
+                if let Some(d) = self.own(p, k::DORMAMMU).filter(|d| v.len() >= 2 && (self.hand[p].contains(d) || self.deck[p].contains(d))) {
+                    self.rng.sample(&mut v, 2);
+                    self.destroy(&v[..2]);
+                    if self.can_add(l, p) {
+                        self.take_out(p, d);
+                        self.place(d, l);
+                    }
+                }
+            }
+            k::MORGANLEFAY => {
+                let v: Vec<Id> = self.people(&self.discarded[p]).into_iter().chain(self.people(&self.grave[p])).collect();
+                for t in v {
+                    if self.hand[p].len() < 7 {
+                        self.grave[p].retain(|&y| y != t);
+                        self.to_hand(t);
+                        self.gain(t, 3)
+                    }
+                }
+            }
+            k::DEATHFF => {
+                for t in self.people(&self.grave[p]) {
+                    if self.place_random(t) {
+                        self.grave[p].retain(|&y| y != t)
+                    }
+                }
+            }
+            k::STICK => {
+                let v = self.power(c);
+                self.next_fx[p].push((x.t, v))
+            }
+            k::BASTION => {
+                for &a in self.others_here(c).iter() {
+                    let y = self.copy_card(a, p);
+                    let z = self.m(y);
+                    z.cost_mod = 2 - z.base;
+                    z.set_power(3, false);
+                    self.to_hand(y)
+                }
+            }
+            k::MOTHERASKANI => {
+                if let Some(&t) = self.hand[p].first() {
+                    let y = self.copy_card(t, p);
+                    self.m(y).cost_mod -= 1;
+                    self.to_hand(y);
+                    if self.hand[p].contains(&y) {
+                        self.gain(y, 2)
+                    }
+                }
+            }
+            k::MAJORVICTORY => {
+                let mut v = [k::STARLORD, k::GAMORA, k::DRAX, k::GROOT, k::ROCKET, k::MANTIS];
+                self.rng.sample(&mut v, 2);
+                self.create_in_hand(v[0], p);
+                self.create_in_hand(v[1], p)
+            }
+            k::SHOULAO => {
+                let n = self.multi[p] + (self.played_cards(p).len() >= 2) as i64;
+                if let Some(t) = self.last_in_play(p).filter(|&t| n > 0 && t != c && self.c(t).p() == p) {
+                    self.buff(t, 2 * n)
+                }
+            }
+            k::FIRSTGHOSTRIDER => {
+                let h = self.people(&self.hand[p]);
+                if let Some(t) = self.pick(&h, |g, c| g.c(c).perm, false) {
+                    self.discard(p, &[t]);
+                    let v = self.c(t).perm;
+                    self.buff(c, -v)
+                }
+            }
+            k::MOLEMAN => {
+                if let Some(t) = self.deck[p].pop() {
+                    let v = self.c(t).cost();
+                    self.banish(t);
+                    for _ in 0..2 {
+                        let y = self.created(k::ROCK, p);
+                        self.m(y).set_power(v, true);
+                        self.to_hand(y)
+                    }
+                }
+            }
+            k::SANDSTORM => {
+                let n = (0..3).flat_map(|s| self.board[s][p].iter().copied().take(2)).filter(|&t| self.c(t).revealed && !self.c(t).skill()).count();
+                for _ in 0..2 {
+                    let y = self.created(k::ROCK, p);
+                    self.to_hand(y);
+                    if n > 0 && self.hand[p].contains(&y) {
+                        self.gain(y, n as i64)
+                    }
+                }
+            }
+            k::TOXIEDOXIE => {
+                let mut v = self.people(&self.hand[p]);
+                let n = v.len().min(2);
+                self.rng.sample(&mut v, n);
+                for &t in &v[..n] {
+                    self.gain(t, 2);
+                    self.m(t).ban = self.turn as i8 + 1
+                }
+            }
+            k::TEMPORAL => {
+                if let Some(a) = self.own(p, k::AGAMOTTO) {
+                    self.buff(a, 3);
+                    if self.deck[p].contains(&a) && self.hand[p].len() < 7 {
+                        self.deck[p].retain(|&y| y != a);
+                        self.to_hand(a)
+                    }
+                }
+            }
+            k::WINDS => {
+                if let Some(t) = self.any(&self.revealed(l, o)) {
+                    self.buff(t, -5);
+                    if l < 2 {
+                        self.move_to(t, l + 1);
+                    }
+                }
+            }
+            k::BOLTS => self.next_energy[p] += 4,
+            k::IMAGES => {
+                let v = self.people(&self.others_here(c));
+                if let Some(t) = self.pick(&v, |g, c| g.power(c), true) {
+                    for &a in v.iter().filter(|&&a| a != t) {
+                        self.become_copy(a, t)
+                    }
+                }
+            }
             _ => debug_assert!(false, "Révélation non codée : {}", DEFS[x.t as usize].key),
         }
     }
@@ -1668,6 +1819,27 @@ impl Game {
     }
     fn front_foes(&self, l: usize, o: usize) -> List<4> {
         self.board[l][o].iter().copied().take(2).filter(|&t| self.c(t).revealed).collect()
+    }
+
+    /// `c` devient une copie de `t`, avec sa puissance et son coût, sans faire sa Révélation.
+    fn become_copy(&mut self, c: Id, t: Id) {
+        let y = *self.c(t);
+        if self.trace.is_some() {
+            self.say(format!("{} devient {}", self.name(c), DEFS[y.d as usize].name))
+        }
+        *self.m(c) = Card {
+            d: y.d, t: y.t, perm: y.perm, base: y.base, cost_mod: y.cost_mod, silenced: y.silenced, cut: y.cut,
+            root: y.root, times: y.times, spell: y.spell, past: y.past, trio: y.trio, ..*self.c(c)
+        };
+        self.dirty = true
+    }
+    /// Une carte précise du deck de départ de p (Dormammu, Agamotto).
+    fn own(&self, p: usize, d: u16) -> Option<Id> {
+        ((p * 12) as Id..(p * 12 + 12) as Id).find(|&c| self.c(c).d == d && self.c(c).p() == p)
+    }
+    /// Retire une carte de la main ou du deck de p, là où elle est.
+    fn take_out(&mut self, p: usize, c: Id) {
+        if self.hand[p].contains(&c) { self.hand[p].remove_val(c) } else { self.deck[p].retain(|&x| x != c) }
     }
 
     // ---------- Activation ----------
@@ -1806,6 +1978,16 @@ impl Game {
                     self.say("Mysterio et son illusion échangent leur puissance".into())
                 }
             }
+            k::LASHER => {
+                let v = self.power(c);
+                let f = self.foes_here(c);
+                if v > 0 {
+                    if let Some(t) = self.any(&f) {
+                        self.buff(t, -v)
+                    }
+                }
+            }
+            k::JENNIFERKALE => self.next_energy[p] += 1,
             _ => debug_assert!(false, "Activation non codée"),
         }
     }
@@ -1826,8 +2008,20 @@ impl Game {
             k::GAMBITHOD => (self.made_cost[p], 6),
             k::POLARISHOP => (self.in_play().iter().map(|&a| self.c(a).cut + self.c(a).neg).sum(), 5),
             k::DEACONFROST => (self.thieves[p] as i64, 3),
+            k::ARCHANGEL => (self.own_lost[p], 4),
+            k::JUGGERNAUTHOW => (self.powers(c), 6),
+            k::WOLVERINEHOW => (self.power(c), 6),
+            k::STORMHOF => (self.idle[p], 2),
+            k::STRYFE => (self.reveals[p], 3),
             _ => (al.iter().filter(|&&a| self.c(a).vanilla()).count() as i64, 3),
         })
+    }
+    /// Nombre de puissances différentes parmi les autres cartes en jeu.
+    fn powers(&mut self, c: Id) -> i64 {
+        let mut v: Vec<i64> = self.allies(self.c(c).p()).iter().filter(|&&a| a != c).map(|&a| self.power(a)).collect();
+        v.sort_unstable();
+        v.dedup();
+        v.len() as i64
     }
     /// Vrai si l'objectif est accompli : il ne sera plus vérifié.
     pub fn objective(&mut self, c: Id) -> bool {
@@ -1880,6 +2074,53 @@ impl Game {
                 self.transform(c, k::BEHEMOTH);
                 self.trigger_reveal(c)
             }
+            k::ARCHANGEL => {
+                if self.own_lost[p] < 4 {
+                    return false;
+                }
+                let pile = self.people(&self.grave[p]);
+                if !pile.is_empty() && self.can_add(l, p) {
+                    let t = self.rng.choice(&pile);
+                    self.grave[p].retain(|&y| y != t);
+                    self.place(t, l);
+                    self.buff(t, 5)
+                }
+            }
+            k::JUGGERNAUTHOW => {
+                if self.powers(c) < 6 {
+                    return false;
+                }
+                self.buff(c, 6)
+            }
+            k::WOLVERINEHOW => {
+                if self.power(c) < 6 {
+                    return false;
+                }
+                for s in 0..3 {
+                    let v = self.people(&self.revealed(s, p));
+                    if let Some(t) = self.any(&v) {
+                        self.buff(t, 4)
+                    }
+                }
+            }
+            k::STORMHOF => {
+                if self.idle[p] < 2 {
+                    return false;
+                }
+                let h = self.people(&self.hand[p]);
+                for t in self.others_here(c).iter().copied().chain(h).collect::<Vec<_>>() {
+                    self.buff(t, 2)
+                }
+            }
+            k::STRYFE => {
+                if self.reveals[p] < 3 {
+                    return false;
+                }
+                let h: Vec<Id> = self.people(&self.hand[p]).into_iter().filter(|&t| DEFS[self.c(t).t as usize].on_reveal && !self.c(t).silenced).collect();
+                if let Some(t) = self.pick(&h, |g, c| g.c(c).base, true) {
+                    self.run_text(c, *self.c(t))
+                }
+            }
             _ => {
                 // Selene Horseman of Famine
                 let f = self.foes_here(c);
@@ -1910,7 +2151,7 @@ impl Game {
     pub fn next_before(&mut self, key: u16, c: Id, v: i64) {
         match key {
             k::FORGE => self.buff(c, 2),
-            k::MAVERICK => self.buff(c, v),
+            k::MAVERICK | k::STICK => self.buff(c, v),
             k::SHURI => {
                 if self.c(c).loc as i64 == v {
                     self.double(c)
@@ -1986,6 +2227,16 @@ impl Game {
             k::ZOMBIENOVA => {
                 self.horde(x.p(), 3);
             }
+            k::UNCLEBEN => self.spawn(k::SPIDERMAN, x.p(), x.l(), None),
+            k::AIRWALKER => {
+                let p = x.p();
+                let v: Vec<Id> = self.people(&self.hand[p]).into_iter().chain(self.people(&self.deck[p])).filter(|&t| self.c(t).base == 4).collect();
+                if !v.is_empty() && self.can_add(x.l(), p) {
+                    let t = self.rng.choice(&v);
+                    self.take_out(p, t);
+                    self.place(t, x.l());
+                }
+            }
             k::NIMROD => {
                 for l in Self::elsewhere(x.l()) {
                     let y = self.copy_card(c, x.p());
@@ -2018,6 +2269,14 @@ impl Game {
             k::KHONSHU | k::KHONSHUWAXING => {
                 self.transform(c, if x.t == k::KHONSHU { k::KHONSHUWAXING } else { k::KHONSHUFULL });
                 self.to_hand(c)
+            }
+            k::HELICARRIER => {
+                while self.hand[x.p()].len() < 7 {
+                    let d = self.random_card(None);
+                    let y = self.created(d, x.p());
+                    self.m(y).cost_mod = -1;
+                    self.to_hand(y)
+                }
             }
             k::SCORN => {
                 self.to_hand(c);
@@ -2177,6 +2436,16 @@ impl Game {
                 self.m(c).n += 1
             }
         }
+        if self.c(c).t == k::VIVVISION {
+            let x = *self.c(c);
+            if self.margin(x.l(), x.p()) > 0 {
+                for t in self.people(&self.hand[x.p()]) {
+                    self.gain(t, 1)
+                }
+            } else {
+                self.move_random(c);
+            }
+        }
         if self.c(c).t == k::PROFXDOOMSDAY {
             let v = self.power(c);
             for t in self.people(&self.hand[self.c(c).p()]) {
@@ -2220,6 +2489,9 @@ impl Game {
             self.m(c).mark = self.turn as i8;
             self.buff(played, 2)
         }
+        if x.t == k::DOLPHIN && self.c(played).loc == x.loc {
+            self.buff(played, 1)
+        }
     }
     /// Une carte vient d'être jouée par `by` sur le lieu `l`.
     pub fn after_play(&mut self, c: Id, played: Id, by: usize, l: usize) {
@@ -2250,6 +2522,9 @@ impl Game {
             k::HOPESUMMERS if mine && here => self.next_energy[by] += 1,
             k::TITANIA if here => {
                 self.switch_side(c);
+            }
+            k::XORN if here && self.on_board(played) && self.c(played).loc == x.loc && matches!(self.c(played).base, 3 | 4) => {
+                self.move_random(played);
             }
             k::SILK if here => {
                 self.move_random(c);
@@ -2299,6 +2574,32 @@ impl Game {
             k::MAKKARI if self.hand[x.p()].contains(&c) && (0..3).any(|l| self.can_add(l, x.p())) => {
                 self.hand[x.p()].remove_val(c); // posée, pas jouée
                 self.place_random(c);
+            }
+            k::TARANTULA => {
+                let mut top = [-CAP; 2];
+                for q in 0..2 {
+                    for &a in self.allies(q).iter() {
+                        top[q] = top[q].max(self.power(a))
+                    }
+                }
+                if top[x.p()] >= top[1 - x.p()] {
+                    self.buff(c, 1);
+                    let h = self.people(&self.hand[x.p()]);
+                    self.some(&h, 2, 1)
+                }
+            }
+            k::ROSS if self.energy[1 - x.p()] > 0 => {
+                if let Some(i) = self.deck[x.p()].iter().rposition(|&t| self.c(t).perm >= 10) {
+                    self.draw_at(x.p(), i)
+                }
+            }
+            k::ESON => {
+                let v: Vec<Id> = self.people(&self.hand[x.p()]).into_iter().filter(|&t| self.c(t).created).collect();
+                if !v.is_empty() && self.can_add(x.l(), x.p()) {
+                    let t = self.rng.choice(&v);
+                    self.hand[x.p()].remove_val(t);
+                    self.place(t, x.l());
+                }
             }
             k::BRUCEBANNER if self.energy[x.p()] > 0 => {
                 if self.rng.below(3) == 0 {
@@ -2540,6 +2841,11 @@ impl Game {
                 }
             }
             k::SPEED => self.acc(c, self.full_turns[p]),
+            k::DOOMWITCH => {
+                for s in Self::elsewhere(l) {
+                    self.side[s][1 - p] -= 4
+                }
+            }
             k::MOJO => {
                 if (0..2).all(|q| self.revealed(l, q).len() == 4) {
                     self.acc(c, 6)
@@ -2726,6 +3032,33 @@ impl Game {
             if self.raw_total(l, p) > self.raw_total(l, 1 - p) {
                 for s in Self::elsewhere(l) {
                     self.side[s][p] += 3
+                }
+            }
+            return;
+        }
+        let (l, p) = (self.c(c).l(), self.c(c).p());
+        if t == k::CAPTAINCARTER {
+            let v = self.c(c).perm + self.c(c).add;
+            for &a in self.board[l][p].iter().skip(2).copied().collect::<Vec<_>>().iter() {
+                if a != c && self.c(a).revealed {
+                    self.acc(a, v)
+                }
+            }
+            return;
+        }
+        if t == k::JACKFLAG {
+            for &a in self.revealed(l, p).iter() {
+                let x = self.c(a);
+                if x.perm + x.add > DEFS[x.d as usize].power {
+                    self.acc(a, 2)
+                }
+            }
+            return;
+        }
+        if t == k::DIAMONDBACK {
+            for &a in self.revealed(l, 1 - p).iter() {
+                if self.c(a).cut + self.c(a).neg > 0 {
+                    self.acc(a, -2)
                 }
             }
             return;

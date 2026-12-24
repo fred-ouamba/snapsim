@@ -1422,7 +1422,7 @@ def test_objective_without_target_is_lost(g):
 
 def test_every_skill_is_in_scarlet_witch_list():
     from pysnap.carddefs import SKILLS
-    assert set(SKILLS) == {k for k, c in CARDS.items() if "skill" in c.rules} - {"vampspear"}
+    assert set(SKILLS) == {k for k, c in CARDS.items() if "skill" in c.rules} - {"vampspear", "ritual1", "ritual2", "ritual3", "temporal"}
 
 
 # ---------- v13
@@ -1659,3 +1659,107 @@ def test_morph_reveals_what_it_copies(g):
 def test_war_machine_beats_electro(g):
     put(g, "electro"); hand(g, 0, "wasp", "wasp"); g.energy = [9, 9]; g.act(0, 0); assert not any(a < 21 for a in g.legal_actions(0))
     put(g, "warmachine", 0, 1); assert any(a < 21 for a in g.legal_actions(0))
+
+# ---------- lot 4 : Dormammu, Agamotto, Zombie Venom, renforts de la main
+
+def test_tombstone_uncle_ben_weapon_x(g):
+    w = put(g, "weaponx", 0, 0); a, h = put(g, "uncleben", 0, 1), put(g, "hulk", 0, 1); b = put(g, "wasp", 0, 2)
+    play(g, ("tombstone", 0, 0)); assert not g.on_board(a) and not g.on_board(b) and g.on_board(h) and keys(g, 1) == ["hulk", "spiderman"] and w.perm == P("weaponx") + 2
+    for _ in range(3): g.destroy([put(g, "wasp", 0, 2)])
+    assert w.perm == P("weaponx") + 2 + 1 + 2 + 2
+    g.destroy([put(g, "wasp", 1, 2)]); assert w.perm == P("weaponx") + 7
+
+def test_dormammu_rituals():
+    g = Game(["dormammu"] + DECKS["destroy"][1:], DECKS["ongoing"], 3, ["ruins"] * 3); g.open = [True] * 3
+    d = g.roster[0][0]; r, = [c for c in g.hand[0] if c.d.key == "ritual1"]; assert g.cost(r) == 0 and not any(c.d.key == "ritual1" for c in g.hand[1])
+    g.hand[0] = []; g.deck[0] = [d]; play(g, ("ritual1", 0, 0)); assert not g.hand[0]                      # rien de détruit : perdu
+    g.destroy([put(g, "hulk"), put(g, "wasp")]); play(g, ("ritual1", 0, 0)); assert d.perm == P("dormammu") + P("hulk") and [c.d.key for c in g.hand[0]] == ["ritual2"] and [c.d.key for c in g.grave[0]] == ["wasp"]
+    a, b = put(g, "hulk", 0, 0), put(g, "hulk", 1, 0); play(g, ("ritual2", 0, 0)); assert a.perm == b.perm == P("hulk") - 1 and d.perm == P("dormammu") + P("hulk") + 2 and g.hand[0][-1].d.key == "ritual3"
+    play(g, ("ritual3", 0, 0)); assert not g.on_board(d) and g.on_board(a)
+    c = put(g, "wasp"); play(g, ("ritual3", 0, 0)); assert keys(g) == ["dormammu"] and not g.on_board(a) and not g.on_board(c)
+
+def test_agamotto():
+    g = Game(["agamotto"] + DECKS["destroy"][1:], DECKS["ongoing"], 3, ["ruins"] * 3); g.open = [True] * 3
+    a = g.roster[0][0]; assert sum(c.created for c in g.deck[0] + g.hand[0]) == 4
+    g.hand[0], g.deck[0] = [], [a]; play(g, ("temporal", 0, 0)); assert g.hand[0] == [a] and a.perm == P("agamotto") + 3
+    h = put(g, "hulk", 1, 0); play(g, ("winds", 0, 0)); assert h.loc == 1 and h.perm == P("hulk") - 5
+    n = g.next_energy[0]; play(g, ("bolts", 0, 0)); assert g.next_energy[0] == n + 4
+    put(g, "wasp", 0, 2); put(g, "hulk", 0, 2); play(g, ("images", 0, 2)); assert keys(g, 2) == ["hulk", "hulk"]
+
+def test_morgan_and_death(g):
+    a, b = hand(g, 0, "wasp", "hulk"); g.discard(0, [a]); c = put(g, "thing"); g.destroy([c])
+    play(g, ("morganlefay", 0, 0)); assert a in g.hand[0] and c in g.hand[0] and a.perm == P("wasp") + 3 and c.perm == P("thing") + 3 and not g.grave[0]
+    x, y = put(g, "wasp"), put(g, "hulk", 0, 1); g.destroy([x, y]); play(g, ("deathff", 0, 2)); assert g.on_board(x) and g.on_board(y) and not g.grave[0]
+
+def test_horsemen(g):
+    from pysnap.carddefs import HOOKS
+    a = put(g, "archangel"); f = lambda c: c.t.objective(g, c)
+    v = [put(g, "hulk", 0, 1) for _ in range(4)]; g.destroy(v[:3]); assert not f(a) or not a.t.objective; g.destroy(v[3:]); assert f(a)
+    assert "hulk" in keys(g) and max(c.perm for c in g.board[0][0]) == P("hulk") + 5
+    j = put(g, "juggernauthow", 0, 1); assert not f(j)
+    for i, l in enumerate((1, 1, 2, 2, 2)): g.set_power(put(g, "wasp", 0, l), 20 + i)
+    assert f(j) and j.perm == P("juggernauthow") + 6
+
+def test_wolverine_and_storm(g):
+    w, a = put(g, "wolverinehow"), put(g, "wasp", 0, 1); assert not w.t.objective(g, w); g.buff(w, 2); assert w.t.objective(g, w) and w.perm == P("wolverinehow") + 6 and a.perm == P("wasp") + 4
+    s = put(g, "stormhof", 0, 1); h, = hand(g, 0, "hulk"); g.idle = [1, 0]; assert not s.t.objective(g, s)
+    g.idle = [2, 0]; assert s.t.objective(g, s) and h.perm == P("hulk") + 2 and a.perm == P("wasp") + 6 and s.perm == P("stormhof")
+
+def test_idle_streak():
+    g = Game(DECKS["destroy"], DECKS["ongoing"], 0, ["ruins"] * 3)
+    for n in (1, 2): g.act(0, 21); g.act(1, 21); assert g.idle == [n, n]
+    g.energy = [0, 1]; g.act(0, 21); g.act(1, 21); assert g.idle == [0, 3]
+
+def test_stick_and_jubilee(g):
+    play(g, ("stick", 0, 0)); w = play(g, ("wasp", 0, 1)); assert w.perm == P("wasp") + P("stick"); assert play(g, ("wasp", 0, 1)).perm == P("wasp")
+    j = put(g, "jubileess", 0, 1); g.buff(j, 2); d = g.deck[0]; x = next(c for c in reversed(d) if not c.skill); d.remove(x); d.append(x); v = x.perm; g.draw(0); assert x.perm == v + P("jubileess") + 2
+
+def test_captain_carter_jack_flag_diamondback(g):
+    a, b, c, cc = (put(g, k) for k in ("wasp", "wasp", "wasp", "captaincarter")); g.buff(cc, 3)
+    assert g.power(a) == P("wasp") and g.power(c) == P("wasp") + P("captaincarter") + 3 and g.power(cc) == P("captaincarter") + 3
+    j, x, y = put(g, "jackflag", 0, 1), put(g, "wasp", 0, 1), put(g, "wasp", 0, 1); g.buff(x, 1); assert g.power(x) == P("wasp") + 3 and g.power(y) == P("wasp") and g.power(j) == P("jackflag")
+    put(g, "diamondback", 0, 2); x, y = put(g, "hulk", 1, 2), put(g, "hulk", 1, 2); g.buff(x, -1); assert g.power(x) == P("hulk") - 3 and g.power(y) == P("hulk")
+
+def test_dolphin_and_sub_mariner(g):
+    d = put(g, "dolphin"); assert play(g, ("wasp", 0, 0)).perm == P("wasp") + 1 and play(g, ("wasp", 0, 1)).perm == P("wasp") and play(g, ("wasp", 1, 0)).perm == P("wasp") and "move_once" in d.d.rules
+    s = put(g, "submariner", 0, 1); g.buff(s, 3); x = g.hand[0][0]; assert x.d.cost == 1 and x.created and x.perm >= x.d.power + 3; n = len(g.hand[0]); g.buff(s, -1); assert len(g.hand[0]) == n
+
+def test_helicarrier_bastion_askani_victory(g):
+    h, = hand(g, 0, "helicarrier"); g.discard(0, [h]); assert len(g.hand[0]) == 7 and all(c.created and c.cost_mod == -1 for c in g.hand[0])
+    g.hand[0] = []; put(g, "hulk"); put(g, "wasp"); play(g, ("bastion", 0, 0)); assert [(c.d.key, g.cost(c), c.perm) for c in g.hand[0]] == [("hulk", 2, 3), ("wasp", 2, 3)]
+    a, b = hand(g, 0, "thing", "wasp"); play(g, ("motheraskani", 0, 1)); x = g.hand[0][-1]; assert x.d.key == "thing" and g.cost(x) == 3 and x.perm == P("thing") + 2 and a.perm == P("thing")
+    g.hand[0] = []; play(g, ("majorvictory", 0, 2)); k = {c.d.key for c in g.hand[0]}; assert len(k) == 2 and k <= {"starlord", "gamora", "drax", "groot", "rocket", "mantis"}
+
+def test_drax_shou_lao(g):
+    assert play(g, ("drax", 0, 0)).perm == P("drax") and play(g, ("drax", 0, 1), ("wasp", 1, 1)).perm == P("drax") + 4
+    g.multi = [2, 0]; w = play(g, ("wasp", 0, 2)); play(g, ("shoulao", 0, 2)); assert w.perm >= P("wasp") + 4
+
+def test_stryfe(g):
+    s = put(g, "stryfe"); hand(g, 0, "wasp", "medusa", "odin", "hulk"); assert not s.t.objective(g, s)
+    n = g.reveals[0]; play(g, ("cable", 0, 1), ("wasp", 0, 1)); assert g.reveals[0] == n + 1
+    g.reveals = [3, 0]; assert s.t.objective(g, s)
+
+def test_first_ghost_rider_doom_witch(g):
+    a, b = hand(g, 0, "thing", "hulk"); r = play(g, ("firstghostrider", 0, 0)); assert a in g.discarded[0] and r.perm == P("firstghostrider") - P("thing")
+    put(g, "doomwitch"); assert [g.loc_power(l, 1) for l in range(3)] == [0, -4, -4]
+
+def test_tarantula_lasher(g):
+    t = put(g, "tarantula"); a, b = hand(g, 0, "wasp", "hulk"); t.t.end_turn(g, t); assert t.perm == P("tarantula") + 1 and a.perm == P("wasp") + 1 and b.perm == P("hulk") + 1
+    e = put(g, "hulk", 1, 1); t.t.end_turn(g, t); assert t.perm == P("tarantula") + 1
+    l = put(g, "lasher", 0, 1); l.t.on_activate(g, l); assert e.perm == P("hulk") - P("lasher")
+
+def test_xorn_mole_man_viv(g):
+    put(g, "xorn"); assert play(g, ("thing", 1, 0)).loc != 0 and play(g, ("thing", 0, 0)).loc != 0 and play(g, ("hulk", 1, 0)).loc == 0 and play(g, ("wasp", 0, 0)).loc == 0
+    n, v = len(g.deck[0]), g.deck[0][-1].d.cost; play(g, ("moleman", 0, 1)); assert len(g.deck[0]) == n - 1 and [(c.d.key, c.perm) for c in g.hand[0]] == [("rock", v)] * 2
+    x = put(g, "vivvision", 0, 2); a, = hand(g, 0, "wasp"); g.buff(x, 50); x.t.start_turn(g, x); assert a.perm == P("wasp") + 1 and x.loc == 2; g.buff(x, -60); x.t.start_turn(g, x); assert x.loc != 2
+
+def test_sandstorm_toxie_kale(g):
+    put(g, "wasp"); put(g, "wasp", 0, 1); play(g, ("sandstorm", 0, 2)); assert [(c.d.key, c.perm) for c in g.hand[0]] == [("rock", P("rock") + 2)] * 2 and not keys(g, 2)
+    a, b = hand(g, 0, "wasp", "wasp")[-2:]; g.hand[0] = [a, b]; play(g, ("toxiedoxie", 0, 2)); assert a.perm == b.perm == P("wasp") + 2
+    g.start_turn() if hasattr(g, "start_turn") else None; g.hand[0] = [a, b]; g.energy = [9, 9]; assert not any(x < 21 for x in g.legal_actions(0)); g.turn += 1; assert any(x < 21 for x in g.legal_actions(0))
+    k = put(g, "jenniferkale", 0, 1); n = g.next_energy[0]; k.t.on_activate(g, k); assert g.next_energy[0] == n + 1
+
+def test_air_walker_ross_eson(g):
+    g.deck[0] = [g.new_card("wasp", 0)]; a, = hand(g, 0, "thing"); w = put(g, "airwalker"); g.destroy([w]); assert keys(g) == ["thing"] and g.on_board(a) and a not in g.hand[0]
+    r = put(g, "ross"); h = g.new_card("hulk", 0); g.deck[0] = [h, g.new_card("wasp", 0)]; g.energy = [0, 0]; r.t.end_turn(g, r); assert not g.hand[0]; g.energy = [0, 1]; r.t.end_turn(g, r); assert g.hand[0] == [h]
+    e = put(g, "eson", 0, 1); e.t.end_turn(g, e); assert keys(g, 1) == ["eson"]; g.create_in_hand("wasp", 0); e.t.end_turn(g, e); assert keys(g, 1) == ["eson", "wasp"] and g.hand[0] == [h]

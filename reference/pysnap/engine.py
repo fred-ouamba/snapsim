@@ -18,11 +18,12 @@ class Card:
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
                  "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen", "cut",
                  "roam", "cheap", "less", "evil", "stole", "due", "spot", "root", "times",
-                 "spell", "past", "gift", "trio")
+                 "spell", "past", "gift", "trio", "ban")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
         self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
+        self.ban = 0                                                # tour où elle ne peut pas être jouée (Toxie Doxie)
         self.gift, self.trio = False, ()                            # créée dans une main (Victoria Hand) ; textes de Red Onslaught
         self.spell = self.past = 0                                  # Nico Minoru : sort du moment (1 à 7, 0 = pas encore tiré), sorts déjà passés
         self.root, self.times = d.power, 1                          # puissance de base, et combien de fois elle compte dans perm
@@ -103,6 +104,7 @@ class Game:
         self.asleep = []                                            # (carte, jouée ?) face cachée jusqu'à la fin : Supergiant, Malekith
         self.own_lost, self.viruses, self.last_moved = [0, 0], [0, 0], [None, None]
         self.made_cost, self.full_turns, self.thieves = [0, 0], [0, 0], [0, 0]      # Gambit, Speed, Deacon Frost
+        self.idle, self.multi, self.reveals = [0, 0], [0, 0], [0, 0]        # tours de suite avec de l'énergie en trop, tours à 2 cartes ou plus, Révélations jouées
         self.made_n = [0, 0]                                        # cartes créées jouées (The Grand Design)
         self.max_energy = [0, 0]                                    # énergie en plus à chaque tour
         for d in self.deck:
@@ -112,6 +114,10 @@ class Game:
             if "thanos" in keys:
                 from .carddefs import STONES
                 for k in STONES:
+                    d.append(self.new_card(k, d[0].owner))
+                    d[-1].created = True
+            if "agamotto" in keys:
+                for k in ("temporal", "winds", "bolts", "images"):
                     d.append(self.new_card(k, d[0].owner))
                     d[-1].created = True
             self.rng.shuffle(d)
@@ -142,6 +148,9 @@ class Game:
         for p in (0, 1):
             for _ in range(3):
                 self.draw(p)
+        for p in (0, 1):
+            if any(c.d.key == "dormammu" for c in self.roster[p]):
+                self.create_in_hand("ritual1", p)
         self.start_turn()
 
     # ================= cartes et zones =================
@@ -225,6 +234,10 @@ class Game:
         o = self.deck[1 - c.owner]
         if c.t.key == "copycat" and o:
             c.t = o[0].t                                # la dernière carte du deck adverse
+        if self.turn and not c.skill:
+            for a in self.allies(c.owner):
+                if a.t.key == "jubileess" and not a.silenced:
+                    self.gain(c, self.power(a))
         self.next_spell(c, True)
 
     def next_spell(self, c, fresh=False):
@@ -473,7 +486,7 @@ class Game:
                                 if t.key == "gorgon":
                                     acc.tax[1 - p] += n
                                 if t.ongoing_late:
-                                    k = (p, t.key, c.uid if t.key in ("omegared", "ajax") else 0)     # Omega Red dépend de son lieu
+                                    k = (p, t.key, c.uid if t.key in ("omegared", "ajax", "captaincarter", "jackflag", "diamondback") else 0)     # Omega Red dépend de son lieu
                                     late[k] = (c, t, late.get(k, (c, t, 0))[2] + n)
                                     if t.key == "scorpionbnd":
                                         worst[p] = max(worst[p], n)
@@ -540,6 +553,12 @@ class Game:
             self.dirty = True
             if v > 0 and c.t.key == "clea" and not c.silenced and (self.on_board(c) or c in self.hand[c.owner]):
                 self.create_in_hand("flamesfaltine", c.owner)
+            if v > 0 and c.t.key == "submariner" and not c.silenced and (self.on_board(c) or c in self.hand[c.owner]):
+                from .carddefs import POOL
+                x = self.new_card(self.rng.choice([k for k in POOL if CARDS[k].cost == 1 and "skill" not in CARDS[k].rules]), c.owner)
+                x.created = True
+                if self.to_hand(x):
+                    self.gain(x, v + more)
 
     def double(self, c):
         """Double la puissance de c, base et bonus déjà reçus."""
@@ -651,6 +670,9 @@ class Game:
             for a in self.allies(p):
                 if a.t.key == "zombievenom" and a is not c and not a.silenced:
                     self.horde(p, 3)
+                elif a.t.key == "weaponx" and a is not c and not a.silenced:
+                    a.n += 1
+                    self.buff(a, 1 + (a.n - 1) // 3)
             a = next((x for x in self.hand[p] + self.deck[p] if x.t.key == "angel" and not x.silenced), None)
             if a is not None and self.can_add(l, p):    # Angel la remplace, sans être jouée
                 (self.hand[p] if a in self.hand[p] else self.deck[p]).remove(a)
@@ -883,7 +905,7 @@ class Game:
         single = single or (len(self.played_cards(p)) >= 2 and self.limited(p) and not self.anywhere(p))
         here = [l for l in range(3) if first and self.has_rule(l, "first_here") and not self.anywhere(p)]                    # Jean Grey
         for i, c in enumerate(self.hand[p]):
-            if not single and self.cost(c) <= self.energy[p]:
+            if not single and c.ban != self.turn and self.cost(c) <= self.energy[p]:
                 ls = [l for l in range(3) if self.can_play(p, c, l)]
                 out += [i * 3 + l for l in [l for l in ls if l in here] or ls]
         out.append(END_TURN)
@@ -999,6 +1021,7 @@ class Game:
             left = [s for s in range(6) if s not in self.shots[p]]                  # toujours un tir différent
             if left:
                 self.shots[p].append(self.rng.choice(left))
+        self.reveals[p] += c.d.on_reveal is not None
         if c.d.key == "virus":
             self.viruses[p] += 1
             self.dirty = True
@@ -1052,6 +1075,8 @@ class Game:
                 self.remove(c)
         for p in (0, 1):
             self.full_turns[p] += self.energy[p] == 0
+            self.idle[p] = self.idle[p] + 1 if self.energy[p] > 0 else 0
+            self.multi[p] += len(self.played_cards(p)) >= 2
         for l in range(3):                              # fin de tour : lieux d'abord...
             if self.live(l) and self.locs[l].end_turn:
                 self.locs[l].end_turn(self, l)
@@ -1069,7 +1094,7 @@ class Game:
             if c.t.objective and not c.silenced and not c.used and self.on_board(c) and c.t.objective(self, c):
                 c.used = True
         for p in (0, 1):                                # Iron Patriot
-            for c in self.hand[p]:
+            for c in list(self.hand[p]):
                 if c.due == self.turn and self.margin(c.spot, p) > 0:
                     c.cost_mod -= 3
         self.sweep()
@@ -1125,7 +1150,7 @@ class Game:
         g.flags = dict(self.flags)
         g.shots = [x[:] for x in self.shots]
         for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn", "unspent",
-                  "discard_count", "moved_count", "max_energy", "again", "loader", "stones", "evil", "made_cost", "made_n", "full_turns", "thieves", "own_lost", "viruses"):
+                  "discard_count", "moved_count", "max_energy", "again", "loader", "stones", "evil", "made_cost", "made_n", "idle", "multi", "reveals", "full_turns", "thieves", "own_lost", "viruses"):
             setattr(g, k, getattr(self, k)[:])
         g.rng = Rng(seed)
         if seed is None:

@@ -16,8 +16,8 @@ use std::fmt::Write;
 
 type Fields = Vec<(String, String)>;
 /// Champs d'une carte qui passent tels quels de la description au moteur.
-const F: [&str; 29] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
-    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "seq"];
+const F: [&str; 30] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
+    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "ban", "seq"];
 /// Zones, dans l'ordre d'écriture.
 const ZONES: [char; 8] = ['h', '0', '1', '2', 'x', 'g', 'b', 'k'];
 /// Un héraut de Galactus First Steps qui n'est plus en jeu.
@@ -28,7 +28,7 @@ const RUNS: u64 = 32;
 fn read(x: &Card) -> [i64; F.len()] {
     [x.perm, x.base, x.cost_mod, x.root, x.times, x.cut, x.silenced as i64, x.created as i64, x.moved as i64, x.used as i64, x.displaced as i64,
         x.mordo as i64, x.chosen as i64, x.n as i64, x.mark as i64, x.quick as i64, x.surged as i64, x.roam as i64, x.cheap as i64, x.less as i64,
-        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.seq as i64]
+        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.ban as i64, x.seq as i64]
 }
 fn write(x: &mut Card, key: &str, v: i64) {
     let small = v.clamp(-100, 100) as i8;
@@ -63,6 +63,7 @@ fn write(x: &mut Card, key: &str, v: i64) {
         "past" => x.past = v.clamp(0, 254) as u8,
         "gift" => x.gift = b,
         "trio" => x.trio = [1, 1000, 1_000_000].map(|k| (v.max(0) / k % 1000).min(DEFS.len() as i64 - 1) as u16),
+        "ban" => x.ban = small,
         "seq" => x.seq = v.clamp(0, 1 << 20) as u32,
         _ => {}
     }
@@ -85,6 +86,11 @@ fn name(d: u16) -> &'static str {
 }
 fn is_stone(d: u16) -> bool {
     crate::cards::STONES.contains(&d)
+}
+/// Cartes mélangées dans un deck au début de la partie : pierres de Thanos, Ancient Arcana d'Agamotto.
+const PACKS: [(u16, &[u16]); 2] = [(k::THANOS, &crate::cards::STONES), (k::AGAMOTTO, &crate::cards::ARCANA)];
+fn is_extra(d: u16) -> bool {
+    PACKS.iter().any(|x| x.1.contains(&d))
 }
 
 fn get<'a>(v: &'a Fields, key: &str) -> Option<&'a str> {
@@ -287,11 +293,19 @@ fn build(mut d: Desc) -> Result<Built, String> {
             add(&mut g, j, &mut ids)
         }
     }
-    let stones = |g: &Game, ids: &[Id], s: usize| crate::cards::STONES.iter().copied().filter(|&t| !ids.iter().any(|&c| g.c(c).d == t && g.c(c).p() == s)).collect::<Vec<u16>>();
-    if d.deck.contains(&k::THANOS) {
-        for t in stones(&g, &ids, 0) {
-            let c = g.created(t, 0);
-            add(&mut g, c, &mut ids)
+    // si un seul des deux decks en a, une telle carte passée dans l'autre camp a été volée
+    let mine = PACKS.map(|x| d.deck.contains(&x.0));
+    let bosses = PACKS.map(|x| shown.contains(&x.0));
+    let missing = |g: &Game, ids: &[Id], i: usize, s: usize| {
+        let only = [mine[i] && !bosses[i], bosses[i] && !mine[i]][s];
+        PACKS[i].1.iter().copied().filter(|&t| !ids.iter().any(|&c| g.c(c).d == t && (only || g.c(c).p() == s))).collect::<Vec<u16>>()
+    };
+    for i in 0..PACKS.len() {
+        if mine[i] {
+            for t in missing(&g, &ids, i, 0) {
+                let c = g.created(t, 0);
+                add(&mut g, c, &mut ids)
+            }
         }
     }
 
@@ -344,18 +358,20 @@ fn build(mut d: Desc) -> Result<Built, String> {
     g.seq = last;
 
     // ---- ce que l'adversaire cache : autant de cartes inconnues qu'il en faut
-    let thanos = shown.iter().any(|&t| t == k::THANOS) || ids.iter().any(|&c| g.c(c).p() == 1 && g.c(c).created && is_stone(g.c(c).d));
+    let packs = [0, 1].map(|i| bosses[i] || !mine[i] && ids.iter().any(|&c| g.c(c).p() == 1 && g.c(c).created && PACKS[i].1.contains(&g.c(c).d)));
     let mut pool: Vec<Id> = known.iter().copied().filter(|&c| g.c(c).d == k::WIDOWSBITE || (g.c(c).d == k::SENTINEL && g.c(c).created)).collect();
     let sure = pool.len();
     pool.extend(known.iter().copied().filter(|c| !pool[..sure].contains(c)).collect::<Vec<_>>());
     pool.extend((12..24).filter(|&j| !taken[j as usize]));
-    if thanos {
-        for t in stones(&g, &ids, 1) {
-            pool.push(g.created(t, 1))
+    for i in 0..PACKS.len() {
+        if packs[i] {
+            for t in missing(&g, &ids, i, 1) {
+                pool.push(g.created(t, 1))
+            }
         }
     }
     let hidden = pool.len() as i64;
-    let size = 9 + 6 * thanos as i64 - turn;
+    let size = 9 + 6 * packs[0] as i64 + 4 * packs[1] as i64 - turn;
     let (h, k_) = match (val("hand1"), val("deck1")) {
         (Some(h), Some(k)) => (h, k),
         (Some(h), None) => (h, (hidden - h).max(0)),
@@ -421,6 +437,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
         g.moved_count[p] = small("moved").max(0);
         g.made_cost[p] = small("made").max(0);
         g.made_n[p] = small("maden").max(0);
+        (g.idle[p], g.multi[p], g.reveals[p]) = (small("idle").max(0), small("multi").max(0), small("revs").max(0));
         g.full_turns[p] = small("full").max(0);
         g.thieves[p] = small("thief").max(0) as i32;
         g.viruses[p] = small("virus").max(0);
@@ -675,7 +692,7 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
                 ('h', _) => {
                     let mut v: Vec<Id> = g.hand[1].iter().chain(&g.deck[1]).copied().filter(|&c| {
                     let x = g.c(c);
-                    x.seen || (x.created && !is_stone(x.d) && (DEFS[x.d as usize].token || x.d == k::SENTINEL))
+                    x.seen || (x.created && !is_extra(x.d) && (DEFS[x.d as usize].token || x.d == k::SENTINEL))
                     }).collect();
                     v.sort_by_key(|&c| (g.c(c).d, c)); // l'ordre dirait lesquelles sont en main
                     v
@@ -685,7 +702,7 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
                 ('g', _) => g.grave[s].clone(),
                 ('b', _) => (0..g.cards.len() as Id).filter(|&c| {
                     let x = g.c(c);
-                    zone[c as usize].is_none() && x.p() == s && (s == 0 || x.seen) && (c < 24 || is_stone(x.d))
+                    zone[c as usize].is_none() && x.p() == s && (s == 0 || x.seen) && (c < 24 || is_extra(x.d))
                 }).collect(),
                 _ => g.board[z as usize - '0' as usize][s].to_vec(),
             };
@@ -791,7 +808,7 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
         debug_assert!(drop(&g.grave[p]) <= g.grave[p].len() as i64);
         pow -= g.grave[p].iter().map(|&c| g.c(c).perm).sum::<i64>();
         for (k, v) in [("max", g.max_energy[p]), ("next", g.next_energy[p]), ("last", g.played_last_turn[p] as i64), ("unsp", g.unspent[p]), ("moved", g.moved_count[p]),
-            ("made", g.made_cost[p]), ("maden", g.made_n[p]), ("full", g.full_turns[p]), ("thief", g.thieves[p] as i64), ("virus", g.viruses[p]), ("snap", g.snapped[p] as i64)] {
+            ("made", g.made_cost[p]), ("maden", g.made_n[p]), ("idle", g.idle[p]), ("multi", g.multi[p]), ("revs", g.reveals[p]), ("full", g.full_turns[p]), ("thief", g.thieves[p] as i64), ("virus", g.viruses[p]), ("snap", g.snapped[p] as i64)] {
             put(&format!("{k}{p}"), v, 0)
         }
         put(&format!("stones{p}"), g.stones[p] as i64, if g.cards.iter().any(|x| is_stone(x.d)) { -1 } else { 0 });
@@ -1184,7 +1201,7 @@ mod tests {
         let mut v = vec![format!("tour {} énergie {} adversaire {} {} lieux {:?} {:?}", g.turn, g.energy[0], g.hand[1].len(), g.deck[1].len(), g.open, [0, 1, 2].map(|l| if g.open[l] { g.locs[l] } else { 0 }))];
         v.push(format!("{:?}", [0, 1, 2].map(|l| (g.loc_power(l, 0), g.loc_power(l, 1), g.margin(l, 0)))));
         v.push(format!("priorité {} compteurs {:?} {:?} {:?} {} {}", g.priority, g.own_lost, g.discard_count, g.moved_count, g.destroyed_count, g.destroyed_power));
-        v.push(format!("{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?}", g.max_energy, g.made_cost, (g.full_turns, g.made_n), g.thieves, g.viruses, g.played_last_turn, g.unspent, g.stones));
+        v.push(format!("{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?}", g.max_energy, g.made_cost, (g.full_turns, g.made_n, g.idle, g.multi, g.reveals), g.thieves, g.viruses, g.played_last_turn, g.unspent, g.stones));
         v.push(format!("{:?}", g.next_fx.iter().map(|f| f.iter().map(|&(t, x)| (t, if t == k::NICOMINORU { x % 8 } else { x })).collect::<Vec<_>>()).collect::<Vec<_>>()));
         v.push(format!("{:?}", g.legal(0, false).iter().enumerate().filter(|x| *x.1).map(|x| x.0).collect::<Vec<_>>()));
         let mut one = |g: &mut Game, c: Id, tag: &str| {

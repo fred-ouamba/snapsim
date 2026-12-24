@@ -66,9 +66,10 @@ RULES = {
     "psylockeff": {"quickdraw"}, "janefosterff": {"quickdraw"}, "redwolfff": {"quickdraw"},
     "moonstone": {"borrow_ongoing"}, "sebastianshaw": {"empowered"}, "widowsbite": {"no_draw"},
     **{k: {"skill"} for k in ("omniversal", "onceandfuture", "polymorph", "flightharness", "remotemines", "vibroshock",
-                              "fastball", "adamantium", "wingbeat", "flamesfaltine", "knightsvow", "incursion", "vampspear", "thehunger", "virus", "deafening", "granddesign")},
+                              "fastball", "adamantium", "wingbeat", "flamesfaltine", "knightsvow", "incursion", "vampspear", "thehunger", "virus", "deafening", "granddesign", "sandstorm", "ritual1", "ritual2", "ritual3", "temporal", "winds", "bolts", "images")},
     "invisiblewoman": {"hide_here"}, "warmachine": {"play_anywhere"}, "iwnamor": {"limit_two"}, "superiorironman": {"double_up"},
-    "nocturne": {"move_once"}, "spiderman2099": {"move_once"}, "ebonyblade": {"indestructible"}, "uatu": {"see_locs"},
+    "nocturne": {"move_once"}, "spiderman2099": {"move_once"}, "ebonyblade": {"indestructible"}, "uatu": {"see_locs"}, "dolphin": {"move_once"}, "dormammu": {"ritual"}, "agamotto": {"arcana"}, "weaponx": {"counts_destroyed"},
+    "jubileess": {"empowers_draws"}, "submariner": {"empowered_adds"},
     "thanos": {"stones"}, "spacestone": {"thanos_free"}, "soulstone": {"guard_thanos"}, "copycat": {"copy_on_draw"}, "angel": {"replaces"}, "redonslaught": {"three_ongoings"},
     "joaquin": {"repeat_ones_here"}, "gorgon": {"tax_created"}, "madameweb": {"web"}, "electro": {"one_card"}, "jeangrey": {"first_here"}, "mobius": {"fixed_costs"},
     "firehair": {"echo_destroyed"}, "clea": {"flames"},
@@ -241,7 +242,7 @@ def _(g, c):
     if c.loc == 1:
         g.buff(c, 3)
 
-@hook("on_reveal", "starlord", "gamora", "groot", "rocket")
+@hook("on_reveal", "starlord", "gamora", "groot", "rocket", "drax")
 def _(g, c):
     if g.played_here[c.loc][1 - c.owner]:
         g.buff(c, 4)
@@ -528,6 +529,7 @@ NEXT_FX = {     # clé : (moment, effet(g, carte jouée, valeur mémorisée))
     "maverick": ("avant", lambda g, c, v: g.buff(c, v)),
     "arana": ("après", _arana),
     "lockjaw": ("après", _lockjaw),
+    "stick": ("avant", lambda g, c, v: g.buff(c, v)),
     "grapplearrow": ("après", lambda g, c, v: g.move(c, v)),
     "nicominoru": ("après", _nico),
 }
@@ -640,7 +642,7 @@ def _(g, c):
 
 @hook("on_reveal", "nakia")
 def _(g, c):
-    for x in g.hand[c.owner]:
+    for x in list(g.hand[c.owner]):
         g.gain(x, 1)
 
 @hook("on_reveal", "okoye")
@@ -650,13 +652,13 @@ def _(g, c):
 
 @hook("on_reveal", "bast")
 def _(g, c):
-    for x in g.hand[c.owner]:
+    for x in list(g.hand[c.owner]):
         if not x.skill:
             g.set_power(x, 3)
 
 @hook("on_reveal", "scorpion")
 def _(g, c):
-    for x in g.hand[1 - c.owner]:
+    for x in list(g.hand[1 - c.owner]):
         g.buff(x, -1)
 
 @hook("on_reveal", "iceman")
@@ -667,7 +669,7 @@ def _(g, c):
 
 @hook("on_reveal", "leech")
 def _(g, c):
-    for x in g.hand[1 - c.owner]:
+    for x in list(g.hand[1 - c.owner]):
         if x.cost >= 6:
             x.silenced = True
 
@@ -1049,7 +1051,7 @@ def _(g, c):
 
 @hook("on_reveal", "psylockeff")
 def _(g, c):
-    for x in g.hand[c.owner]:
+    for x in list(g.hand[c.owner]):
         if c.quick == g.turn or g.cost(x) >= 5:
             x.cost_mod -= 1
 
@@ -1087,7 +1089,7 @@ def _(g, c):
 def _(g, c):
     g.buff(c, len(g.hand[c.owner]))
     if c.quick == g.turn:
-        for x in g.hand[c.owner]:
+        for x in list(g.hand[c.owner]):
             g.gain(x, 1)
 
 
@@ -1567,7 +1569,7 @@ def _(g, c):
         elif s == 3:
             g.buff(c, 3)
         elif s == 4:
-            for x in g.hand[p]:
+            for x in list(g.hand[p]):
                 x.cost_mod -= 1
         else:
             g.destroy(_pick(g, g.revealed(c.loc, 1 - p), g.power))
@@ -1909,8 +1911,8 @@ def _(g, c):
 def _(g, c):
     return -sum(a.created for a in g.allies(c.owner))
 
-# Tous les sorts codés, donc à jour tout seul ; sauf Vampiric Spear, qui ne fait rien sans Vampire Killmonger
-SKILLS = [k for k, d in CARDS.items() if "skill" in d.rules and k != "vampspear"]
+# Tous les sorts codés, donc à jour tout seul ; sauf ceux qui ne font rien sans une carte précise
+SKILLS = [k for k, d in CARDS.items() if "skill" in d.rules and k not in ("vampspear", "ritual1", "ritual2", "ritual3", "temporal")]
 
 @hook("start_turn", "scarletqueen")
 def _(g, c):
@@ -2326,9 +2328,7 @@ def _(g, c):
     pool = _people(g.hand[1 - c.owner])
     if pool:
         x = g.rng.choice(pool)
-        for a in ("d", "t", "perm", "base", "cost_mod", "silenced", "cut", "root", "times", "spell", "past", "trio"):
-            setattr(c, a, getattr(x, a))
-        g.dirty = True
+        _become(g, c, x)
         if c.t.on_reveal and not c.silenced and g.nest < 6:         # puis fait la Révélation de la carte copiée
             g.nest += 1
             c.t.on_reveal(g, c)
@@ -2628,6 +2628,300 @@ def _(g, c):
             if g.hand[p]:
                 g.rng.choice(g.hand[p]).cost_mod -= 1
         g.dirty = True
+
+
+# ---------- v15 : Dormammu, Agamotto, renforts de la main, objectifs
+def _become(g, c, x):
+    """c devient une copie de x, avec sa puissance et son coût, sans faire sa Révélation."""
+    for a in ("d", "t", "perm", "base", "cost_mod", "silenced", "cut", "root", "times", "spell", "past", "trio"):
+        setattr(c, a, getattr(x, a))
+    g.dirty = True
+
+def _own(g, p, key):
+    return next((x for x in g.roster[p] if x.d.key == key and x.owner == p), None)
+
+@hook("on_reveal", "tombstone")
+def _(g, c):
+    g.destroy([x for l in range(3) if l != c.loc for x in _pick(g, g.revealed(l, c.owner), g.power)])
+
+@hook("on_destroy", "uncleben")
+def _(g, c):
+    g.spawn("spiderman", c.owner, c.loc)
+
+@hook("on_reveal", "ritual1")
+def _(g, c):
+    p, d = c.owner, _own(g, c.owner, "dormammu")
+    for x in _pick(g, _people(g.grave[p]), lambda x: x.perm, True):
+        if d is not None and d is not x:
+            g.grave[p].remove(x)
+            g.buff(d, x.perm)
+            g.merged(d, x)
+            g.create_in_hand("ritual2", p)
+
+@hook("on_reveal", "ritual2")
+def _(g, c):
+    d = _own(g, c.owner, "dormammu")
+    if d is not None:
+        g.steal(d, [x for p in (0, 1) for x in g.revealed(c.loc, p) if x is not c and x is not d], 1)
+        g.create_in_hand("ritual3", c.owner)
+
+@hook("on_reveal", "ritual3")
+def _(g, c):
+    p, l, d = c.owner, c.loc, _own(g, c.owner, "dormammu")
+    pool = _people(g.others_here(c))
+    if d is not None and len(pool) >= 2 and (d in g.hand[p] or d in g.deck[p]):
+        g.destroy(g.rng.sample(pool, 2))
+        if g.can_add(l, p):
+            (g.hand[p] if d in g.hand[p] else g.deck[p]).remove(d)
+            g.place(d, l)
+
+@hook("on_reveal", "morganlefay")
+def _(g, c):
+    p = c.owner
+    for x in _people(g.discarded[p]) + _people(g.grave[p]):
+        if len(g.hand[p]) < 7:
+            if x in g.grave[p]:
+                g.grave[p].remove(x)
+            g.to_hand(x)
+            g.gain(x, 3)
+
+@hook("on_reveal", "deathff")
+def _(g, c):
+    p = c.owner
+    for x in _people(g.grave[p]):
+        if g.place_random(x):
+            g.grave[p].remove(x)
+
+@hook("objective", "archangel")
+def _(g, c):
+    p = c.owner
+    if g.own_lost[p] < 4:
+        return False
+    pile = _people(g.grave[p])
+    if pile and g.can_add(c.loc, p):
+        x = g.rng.choice(pile)
+        g.grave[p].remove(x)
+        g.place(x, c.loc)
+        g.buff(x, 5)
+    return True
+
+@hook("objective", "juggernauthow")
+def _(g, c):
+    if len({g.power(a) for a in g.allies(c.owner) if a is not c}) < 6:
+        return False
+    g.buff(c, 6)
+    return True
+
+@hook("objective", "wolverinehow")
+def _(g, c):
+    if g.power(c) < 6:
+        return False
+    for l in range(3):
+        pool = _people(g.revealed(l, c.owner))
+        if pool:
+            g.buff(g.rng.choice(pool), 4)
+    return True
+
+@hook("objective", "stormhof")
+def _(g, c):
+    if g.idle[c.owner] < 2:
+        return False
+    for x in g.others_here(c) + _people(g.hand[c.owner]):
+        g.buff(x, 2)
+    return True
+
+@hook("objective", "stryfe")
+def _(g, c):
+    if g.reveals[c.owner] < 3:
+        return False
+    for x in _pick(g, [x for x in _people(g.hand[c.owner]) if x.t.on_reveal and not x.silenced], lambda x: x.base, True):
+        g.run_text(c, x)
+    return True
+
+@hook("on_reveal", "stick")
+def _(g, c):
+    g.next_fx[c.owner].append(("stick", g.power(c)))
+
+@hook("ongoing_late", "captaincarter")
+def _(g, c, acc):
+    v = acc.power(c)
+    for x in g.board[c.loc][c.owner][2:]:
+        if x.revealed and x is not c:
+            acc.card(x, v)
+
+@hook("before_reveal", "dolphin")
+def _(g, c, x):
+    if x.loc == c.loc:
+        g.buff(x, 1)
+
+@hook("ongoing_late", "jackflag")
+def _(g, c, acc):
+    for x in g.revealed(c.loc, c.owner):
+        if acc.power(x) > x.d.power:
+            acc.card(x, 2)
+
+@hook("ongoing_late", "diamondback")
+def _(g, c, acc):
+    for x in g.revealed(c.loc, 1 - c.owner):
+        if x.cut + acc.neg.get(x.uid, 0) > 0:
+            acc.card(x, -2)
+
+@hook("on_discard", "helicarrier")
+def _(g, c):
+    while len(g.hand[c.owner]) < 7:
+        x = g.new_card(g.rng.choice(POOL), c.owner)
+        x.created, x.cost_mod = True, -1
+        g.to_hand(x)
+
+@hook("on_reveal", "bastion")
+def _(g, c):
+    for a in g.others_here(c):
+        x = g.copy_card(a, c.owner)
+        x.cost_mod = 2 - x.base
+        g.set_power(x, 3)
+        g.to_hand(x)
+
+@hook("on_reveal", "motheraskani")
+def _(g, c):
+    if g.hand[c.owner]:
+        x = g.copy_card(g.hand[c.owner][0], c.owner)
+        x.cost_mod -= 1
+        if g.to_hand(x):
+            g.gain(x, 2)
+
+@hook("on_reveal", "majorvictory")
+def _(g, c):
+    for k in g.rng.sample(["starlord", "gamora", "drax", "groot", "rocket", "mantis"], 2):
+        g.create_in_hand(k, c.owner)
+
+@hook("on_reveal", "shoulao")
+def _(g, c):
+    p, x = c.owner, g.last_played[c.owner]
+    n = g.multi[p] + (len(g.played_cards(p)) >= 2)
+    if n and x is not None and x is not c and g.on_board(x) and x.owner == p:
+        g.buff(x, 2 * n)
+
+@hook("on_reveal", "firstghostrider")
+def _(g, c):
+    for x in _pick(g, _people(g.hand[c.owner]), lambda x: x.perm):
+        g.discard(c.owner, [x])
+        g.buff(c, -x.perm)
+
+@hook("ongoing", "doomwitch")
+def _(g, c, acc):
+    for l in range(3):
+        if l != c.loc:
+            acc.side[l][1 - c.owner] -= 4
+
+@hook("end_turn", "tarantula")
+def _(g, c):
+    top = [max((g.power(x) for x in g.allies(p)), default=-CAP) for p in (c.owner, 1 - c.owner)]
+    if top[0] >= top[1]:
+        g.buff(c, 1)
+        _afflict(g, _people(g.hand[c.owner]), 2, 1)
+
+@hook("on_activate", "lasher")
+def _(g, c):
+    foes = g.revealed(c.loc, 1 - c.owner)
+    if foes and g.power(c) > 0:
+        g.buff(g.rng.choice(foes), -g.power(c))
+
+@hook("after_play", "xorn")
+def _(g, c, x, p, l):
+    if l == c.loc and g.on_board(x) and x.loc == l and x.base in (3, 4):
+        g.move_random(x)
+
+@hook("on_reveal", "moleman")
+def _(g, c):
+    if g.deck[c.owner]:
+        v = g.deck[c.owner].pop().cost              # bannie
+        for _ in range(2):
+            x = g.new_card("rock", c.owner)
+            x.created = True
+            g.set_power(x, v, True)
+            g.to_hand(x)
+
+@hook("start_turn", "vivvision")
+def _(g, c):
+    if g.margin(c.loc, c.owner) > 0:
+        for x in _people(g.hand[c.owner]):
+            g.gain(x, 1)
+    else:
+        g.move_random(c)
+
+@hook("on_reveal", "sandstorm")
+def _(g, c):
+    n = sum(x.revealed and not x.skill for l in range(3) for x in g.board[l][c.owner][:2])
+    for _ in range(2):
+        x = g.new_card("rock", c.owner)
+        x.created = True
+        if g.to_hand(x) and n:
+            g.gain(x, n)
+
+@hook("on_reveal", "toxiedoxie")
+def _(g, c):
+    pool = _people(g.hand[c.owner])
+    for x in g.rng.sample(pool, min(2, len(pool))):
+        g.gain(x, 2)
+        x.ban = g.turn + 1
+
+@hook("on_activate", "jenniferkale")
+def _(g, c):
+    g.next_energy[c.owner] += 1
+
+@hook("on_destroy", "airwalker")
+def _(g, c):
+    p = c.owner
+    pool = [x for x in _people(g.hand[p] + g.deck[p]) if x.base == 4]
+    if pool and g.can_add(c.loc, p):                # posée, pas jouée (étiquette pose_depuis_main)
+        x = g.rng.choice(pool)
+        (g.hand[p] if x in g.hand[p] else g.deck[p]).remove(x)
+        g.place(x, c.loc)
+
+@hook("end_turn", "ross")
+def _(g, c):
+    d = g.deck[c.owner]
+    i = next((i for i in reversed(range(len(d))) if d[i].perm >= 10), None)
+    if g.energy[1 - c.owner] > 0 and i is not None:
+        g.draw_at(c.owner, i)                       # pioche : g.draw(
+
+@hook("end_turn", "eson")
+def _(g, c):
+    pool = [x for x in _people(g.hand[c.owner]) if x.created]
+    if pool and g.can_add(c.loc, c.owner):
+        x = g.rng.choice(pool)
+        g.hand[c.owner].remove(x)
+        g.place(x, c.loc)
+
+@hook("on_reveal", "temporal")
+def _(g, c):
+    p, a = c.owner, _own(g, c.owner, "agamotto")
+    if a is not None:
+        g.buff(a, 3)
+        if a in g.deck[p] and len(g.hand[p]) < 7:
+            g.deck[p].remove(a)
+            g.to_hand(a)
+
+@hook("on_reveal", "winds")
+def _(g, c):
+    foes = g.revealed(c.loc, 1 - c.owner)
+    if foes:
+        x = g.rng.choice(foes)
+        g.buff(x, -5)
+        if c.loc < 2:
+            g.move(x, c.loc + 1)
+
+@hook("on_reveal", "bolts")
+def _(g, c):
+    g.next_energy[c.owner] += 4
+
+@hook("on_reveal", "images")
+def _(g, c):
+    pool = _people(g.others_here(c))
+    for x in _pick(g, pool, g.power, True):
+        for a in pool:
+            if a is not x:
+                _become(g, a, x)
 
 
 POOL = [k for k, d in CARDS.items() if not d.token]

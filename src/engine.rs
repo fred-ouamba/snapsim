@@ -88,6 +88,8 @@ pub struct Card {
     /// Créée dans une main (Victoria Hand). Red Onslaught : ses 3 textes, tirés quand il arrive en jeu.
     pub gift: bool,
     pub trio: [u16; 3],
+    /// Tour où elle ne peut pas être jouée (Toxie Doxie).
+    pub ban: i8,
 }
 
 impl Card {
@@ -96,7 +98,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3],
+            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], ban: 0,
         }
     }
     #[inline]
@@ -196,6 +198,10 @@ pub struct Game {
     pub made_cost: [i64; 2],
     /// Cartes créées jouées (The Grand Design).
     pub made_n: [i64; 2],
+    /// Tours de suite avec de l'énergie en trop, tours à 2 cartes ou plus, cartes Révélation jouées.
+    pub idle: [i64; 2],
+    pub multi: [i64; 2],
+    pub reveals: [i64; 2],
     pub full_turns: [i64; 2],
     pub thieves: [i32; 2],
     /// Supergiant : tour où les cartes jouées restent cachées ; (carte, jouée ?) face cachée jusqu'à la fin.
@@ -263,7 +269,7 @@ impl Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
             open: [false; 3], loc_mark: [0; 3], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
-            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], made_n: [0; 2], mute: -9, full_turns: [0; 2], thieves: [0; 2], veil: -9, asleep: vec![], own_lost: [0; 2], viruses: [0; 2], last_moved: [None; 2], tax: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], made_n: [0; 2], idle: [0; 2], multi: [0; 2], reveals: [0; 2], mute: -9, full_turns: [0; 2], thieves: [0; 2], veil: -9, asleep: vec![], own_lost: [0; 2], viruses: [0; 2], last_moved: [None; 2], tax: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), loose: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, by: By::Nobody, cast: 0, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
@@ -276,6 +282,11 @@ impl Game {
             let mut d = std::mem::take(&mut g.deck[p]);
             if d.iter().any(|&c| g.c(c).d == k::THANOS) {
                 for t in crate::cards::STONES {
+                    d.push(g.created(t, p))
+                }
+            }
+            if d.iter().any(|&c| g.c(c).d == k::AGAMOTTO) {
+                for t in crate::cards::ARCANA {
                     d.push(g.created(t, p))
                 }
             }
@@ -292,6 +303,11 @@ impl Game {
         for p in 0..2 {
             for _ in 0..3 {
                 g.draw(p)
+            }
+        }
+        for p in 0..2 {
+            if own_cards(p).any(|c| g.c(c).d == k::DORMAMMU) {
+                g.create_in_hand(k::RITUAL1, p)
             }
         }
         g.start_turn();
@@ -424,6 +440,14 @@ impl Game {
             for &a in self.allies(x.p()).iter() {
                 if self.c(a).t == k::SHADOWDD && !self.c(a).silenced {
                     self.buff(a, 2)
+                }
+            }
+        }
+        if self.turn > 0 && !x.skill() {
+            for &a in self.allies(x.p()).iter() {
+                if self.c(a).t == k::JUBILEESS && !self.c(a).silenced {
+                    let v = self.power(a);
+                    self.gain(c, v)
                 }
             }
         }
@@ -844,12 +868,12 @@ impl Game {
                         if t == k::GORGON {
                             self.tax[1 - p] += n
                         }
-                        if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT | k::OMEGARED | k::AJAX) {
+                        if matches!(t, k::CEREBRO | k::SCORPIONBND | k::LANCELOT | k::OMEGARED | k::AJAX | k::CAPTAINCARTER | k::JACKFLAG | k::DIAMONDBACK) {
                             // par joueur et par texte : le même effet s'additionne
                             if t == k::SCORPIONBND {
                                 worst[p] = worst[p].max(n)
                             }
-                            match late[..n_late].iter_mut().find(|y| y.1 == t && self.cards[y.0 as usize].owner == x.owner && (!matches!(t, k::OMEGARED | k::AJAX) || y.0 == c)) {
+                            match late[..n_late].iter_mut().find(|y| y.1 == t && self.cards[y.0 as usize].owner == x.owner && (!matches!(t, k::OMEGARED | k::AJAX | k::CAPTAINCARTER | k::JACKFLAG | k::DIAMONDBACK) || y.0 == c)) {
                                 Some(y) => y.2 += n,
                                 None => {
                                     late[n_late] = (c, t, n);
@@ -973,6 +997,15 @@ impl Game {
             let x = *self.c(c);
             if v > 0 && x.t == k::CLEA && !x.silenced && (self.on_board(c) || self.hand[x.p()].contains(&c)) {
                 self.create_in_hand(k::FLAMESFALTINE, x.p())
+            }
+            if v > 0 && x.t == k::SUBMARINER && !x.silenced && (self.on_board(c) || self.hand[x.p()].contains(&c)) {
+                let pool: Vec<u16> = POOL.iter().copied().filter(|&d| DEFS[d as usize].cost == 1 && rules(d) & rule::SKILL == 0).collect();
+                let d = self.rng.choice(&pool);
+                let y = self.created(d, x.p());
+                self.to_hand(y);
+                if self.hand[x.p()].contains(&y) {
+                    self.gain(y, v + more)
+                }
             }
         }
     }
@@ -1142,6 +1175,10 @@ impl Game {
             for &a in self.allies(p).iter() {
                 if a != c && self.c(a).t == k::ZOMBIEVENOM && !self.c(a).silenced {
                     self.horde(p, 3);
+                } else if a != c && self.c(a).t == k::WEAPONX && !self.c(a).silenced {
+                    self.m(a).n += 1;
+                    let v = 1 + (self.c(a).n as i64 - 1) / 3;
+                    self.buff(a, v)
                 }
             }
             let angel = self.hand[p].iter().chain(self.deck[p].iter()).copied().find(|&a| self.c(a).t == k::ANGEL && !self.c(a).silenced);
@@ -1494,7 +1531,7 @@ impl Game {
         let here = [0, 1, 2].map(|l| first && self.has_rule(l, rule::FIRST_HERE) && !self.anywhere(p)); // Jean Grey
         for i in 0..if single { 0 } else { self.hand[p].len() } {
             let c = self.hand[p][i];
-            if self.cost(c) <= self.energy[p] {
+            if self.c(c).ban as i32 != self.turn && self.cost(c) <= self.energy[p] {
                 let ok = [0, 1, 2].map(|l| self.can_play(p, c, l));
                 let only = (0..3).any(|l| ok[l] && here[l]);
                 for l in 0..3 {
@@ -1661,6 +1698,7 @@ impl Game {
         if self.loader[p] && self.c(c).quick == self.turn && !self.c(c).created {
             self.load_shot(p); // Quickdraw : Thanos charge un tir
         }
+        self.reveals[p] += DEFS[self.c(c).d as usize].on_reveal as i64;
         if self.c(c).d == k::VIRUS {
             self.viruses[p] += 1;
             self.dirty = true
@@ -1755,7 +1793,9 @@ impl Game {
             }
         }
         for p in 0..2 {
-            self.full_turns[p] += (self.energy[p] == 0) as i64
+            self.full_turns[p] += (self.energy[p] == 0) as i64;
+            self.idle[p] = if self.energy[p] > 0 { self.idle[p] + 1 } else { 0 };
+            self.multi[p] += (self.played_cards(p).len() >= 2) as i64
         }
         self.dirty = true;
         for l in 0..3 {
@@ -2008,11 +2048,18 @@ impl Game {
         let pick = w.iter().position(|v| { x -= v; x < 0.0 });
         let mut rest: Vec<u16> = pick.map_or_else(|| POOL.clone(), |i| known[i].clone());
         rest.retain(|d| !seen.contains(d));
-        rest.retain(|&d| d != k::THANOS);
+        rest.retain(|&d| !matches!(d, k::THANOS | k::DORMAMMU | k::AGAMOTTO));
         g.rng.shuffle(&mut rest);
         // un deck de 18 cartes se voit : c'est celui de Thanos
         if !seen.contains(&k::THANOS) && g.cards.iter().any(|x| x.owner as usize == o && x.created && crate::cards::STONES.contains(&x.d)) {
             rest.push(k::THANOS)
+        }
+        // de même, 4 cartes de plus dans le deck ou une de plus en main trahissent Agamotto et Dormammu
+        let has = |t: &[u16]| g.cards.iter().any(|x| x.owner as usize == o && x.created && t.contains(&x.d));
+        for (d, t) in [(k::AGAMOTTO, &[k::TEMPORAL][..]), (k::DORMAMMU, &[k::RITUAL1, k::RITUAL2, k::RITUAL3][..])] {
+            if !seen.contains(&d) && has(t) {
+                rest.push(d)
+            }
         }
         for &c in &slots {
             let d = rest.pop().unwrap_or_else(|| g.random_card(None));

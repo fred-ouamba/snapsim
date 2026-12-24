@@ -164,7 +164,7 @@ def _random_hand(cost=None):
     return _both(f)
 
 def _embassy(g, l, p):
-    for c in g.hand[p]:
+    for c in list(g.hand[p]):
         g.gain(c, 2)
 
 def _superflow(g, l):
