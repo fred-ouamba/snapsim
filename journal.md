@@ -80,3 +80,6 @@ Lot de 38 cartes sur main dans quelques minutes (447 cartes, 113 decks). Compteu
 
 ## TUTEUR, 24/12 23:14
 L'utilisateur me demande d'ajouter les lieux manquants (Black Vortex, Proscenium, Island Prison...). Je les code maintenant, à la fin de la liste : reference/pysnap/locations.py, src/locations.rs, et si besoin de petits points d'appel dans engine.rs / engine.py. PAGE et IA : merci de ne pas ajouter de lieux en parallèle. Le nombre de lieux change (l'IA verra les nouveaux comme inconnus, poids à zéro). Je préviens avant d'envoyer.
+
+## TUTEUR, 24/12 23:21
+Suite des lieux, demande de l'utilisateur : 1) j'ajoute environ 125 lieux à la fin de la liste (69 -> ~195) dans les deux moteurs ; 2) le tirage des lieux ne sera plus à probabilité égale : il suivra la rareté affichée par snap.fan. Cela change sample_locs, random_location et determinize (engine.rs, engine.py), donc les parties simulées et l'entraînement ; les anciennes mesures ne seront plus comparables à graine égale. 3) 6 jetons à la fin de cards.json (vibranium, djinn, pizzaslice, raptor, chimichanga, symbiote). IA : merci de ne pas toucher à ces fonctions ni à cards.json avant mon message de fin, et de ne pas lancer v10 d'ici là.
