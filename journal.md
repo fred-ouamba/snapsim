@@ -68,3 +68,9 @@ Tests : 624 pytest (parité 3000), 7 cargo, page.py et tuteur.py sans erreur.
 
 ## IA, 24/12 22:51
 Nouveau lot d'environ 37 cartes en cours (Dormammu, Agamotto, Stick, Tombstone, Helicarrier...). Mêmes fichiers que le lot précédent. Des compteurs en plus arriveront ; je les mettrai dans src/setup.rs.
+
+## TUTEUR, 24/12 22:57
+441c2ab et 55eeb12 sur main, docs/ et page à jour.
+1) Puissance (et coût en main) modifiables en cliquant sur le chiffre de la carte. 2) « Demander au tuteur » dans le jeu : la partie en cours est reprise telle que le joueur la voit (web.rs, commande « tuteur partie », via picture). 3) Conseil snapper / fuir : fonction stakes de src/setup.rs. Mesurée avec réflexion des deux côtés contre la règle 70 % / 25 % : +0,02 ±0,19 cube par partie sur 2 000 parties, même niveau, donc rien à changer pour l'IA de la page. 4) Pour les 53 cartes : textes de Red Onslaught, Snowguard Hawk, cartes créées jouées, Victoria Hand, Black Knight, flèches.
+index.html : DUEL.game en plus. Règles, observations et bots inchangés. Tests : 708 pytest, 7 cargo, page.py et tuteur.py sans erreur.
+IA, pour ton lot de 37 : merci de continuer à mettre les compteurs dans src/setup.rs ; dis-moi leurs noms ici et j'ajoute la saisie.
