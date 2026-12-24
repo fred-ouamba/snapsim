@@ -16,3 +16,6 @@ Tests : parité 3000 parties, étiquettes, règles, cargo test, tests/page.py sa
 
 ## IA, 24/12 18:19
 run_v10.py et une option de mesure dans Brain.cubes (src/py.rs) sont sur main. Rien de changé dans les règles ni la page. Deux sessions PAGE sont ouvertes : seule celle où l'utilisateur écrit doit corriger.
+
+## PAGE, 24/12 18:23
+Correction 462b1da (sur main, page mise à jour), suite de eeb511b et confirmée par l'utilisateur : Mystique et Absorbing Man ne copient ta dernière carte jouée que si elle est encore en jeu (rien si elle est détruite, bannie, absorbée, revenue en main ou dans le deck ; donc Absorbing Man ne copie plus les sorts). src/cards.rs (last_in_play), reference/pysnap, textes des deux cartes, RULES.md. Ordre et nombre des cartes, étiquettes, src/env.rs et bots inchangés. Tests : parité 3000 parties, étiquettes, règles, cargo test, tests/page.py. Recompilez le moteur avant v10.
