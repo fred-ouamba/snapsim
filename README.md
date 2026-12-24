@@ -99,6 +99,17 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
 | dont 9 decks ajoutés | 71,0 % ±4,0 |
 | 12 decks jamais vus | 64,9 % ±4,2 |
 
+- `v9.pt` : v8 + 9 M de décisions avec les 356 cartes et 55 decks (`run_v9.py`). Mêmes mesures, 400 parties par ligne :
+
+| Decks joués | v9 |
+|---|---|
+| 55 decks d'entraînement | 66,1 % ±4,6 |
+| 28 decks des deux derniers lots | 62,5 % ±4,7 |
+| 27 decks de v8 | 67,0 % ±4,6 |
+| 20 decks jamais vus | 65,1 % ±4,7 |
+
+  En duel direct avec réflexion des deux côtés, v9 gagne 50,2 % ±1,8 de 3 000 parties contre v8 : même niveau. La page garde donc v8.
+
 - Si on interdit à v1 d'activer ses cartes, le deck Activate tombe de 57 % à 46 %.
 
 ## Snap et fuite (cubes)
