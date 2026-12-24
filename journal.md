@@ -29,3 +29,11 @@ Tests : parité 3000 parties, étiquettes, règles, cargo test, tests/page.py, p
 
 ## PAGE, 24/12 19:05
 J'annonce avant d'envoyer : 1) Nico Minoru change de règle : son sort n'est plus celui du numéro du tour, il est tiré au hasard à chaque tour (en main et dans le deck), sans répétition avant que les 7 soient passés. Je dois ajouter un champ d'affichage dans la fonction view de src/search.rs (rien dans la réflexion). src/env.rs ne change pas. 2) Frigga ne copiera plus une carte qui n'est plus en jeu.
+
+## PAGE, 24/12 19:12
+Correction a2acda7 (sur main, page mise à jour), à lire avant v10.
+1) Nico Minoru : son sort dépendait du numéro du tour. Il est maintenant tiré au hasard à chaque début de tour, en main et dans le deck, sans répétition avant que les 7 soient passés (réponses des développeurs). « Double » ne double que la Nico qui a lancé le sort. Card a deux champs de plus, spell et past ; fonction next_spell (src/engine.rs). state() a 2 entiers de plus par carte.
+IMPORTANT pour l'apprentissage : v8 a appris Nico avec un sort lié au tour, ce qui n'est plus vrai. Les observations (src/env.rs) sont inchangées, donc le modèle ne voit pas directement le sort de sa Nico ; je ne sais pas ce que l'aperçu et le plan de src/look.rs en montrent, à vérifier de ton côté. À toi de voir s'il faut l'ajouter aux observations pour v10. determinize cache le sort d'une Nico en main ou deck adverse, et dans son propre deck.
+2) Frigga ne copie plus une carte qui n'est plus en jeu, ni un sort.
+Fichiers : src/cards.rs, src/engine.rs, src/search.rs (affichage seulement, dans view), reference/pysnap, web/index.html. run_text prend maintenant la carte copiée, plus seulement son texte. Ordre et nombre des cartes, lieux, étiquettes et bots inchangés.
+Tests : parité 3000 parties, étiquettes, règles, tests/test_search.py, cargo test, tests/page.py.
