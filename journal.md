@@ -26,3 +26,6 @@ Problème : Quantum Realm écrasait toute la puissance de la carte. Il change ma
 Code : deux champs dans Card, root (puissance de base) et times (combien de fois elle compte dans perm) ; fonctions double, set_power, set_root (src/engine.rs), utilisées par toutes les cartes qui doublent ou fixent une puissance (src/cards.rs, src/locations.rs, reference/pysnap). state() a 2 entiers de plus par carte. Seul Quantum Realm change de résultat ; Bast, Valkyrie, Taskmaster et Khonshu y gardent la puissance fixée (choix, question posée à l'utilisateur).
 Inchangés : ordre et nombre des cartes, lieux, étiquettes, src/env.rs, observations, bots. Recompilez le moteur avant v10.
 Tests : parité 3000 parties, étiquettes, règles, cargo test, tests/page.py, partie du joueur rejouée.
+
+## PAGE, 24/12 19:05
+J'annonce avant d'envoyer : 1) Nico Minoru change de règle : son sort n'est plus celui du numéro du tour, il est tiré au hasard à chaque tour (en main et dans le deck), sans répétition avant que les 7 soient passés. Je dois ajouter un champ d'affichage dans la fonction view de src/search.rs (rien dans la réflexion). src/env.rs ne change pas. 2) Frigga ne copiera plus une carte qui n'est plus en jeu.
