@@ -109,6 +109,10 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
 
   En duel direct avec réflexion des deux côtés, v9 gagne 50,2 % ±1,8 de 3 000 parties contre v8 : même niveau. La page garde donc v8.
 
+- Ce que donne plus de réflexion (v8 des deux côtés, contre 16 plans et 16 mondes) : 6 plans et 4 mondes 44,0 % ±5,6 ; simuler 2 tours au
+  lieu d'un 51,7 % ±4,0 ; 64 mondes, 4 fois plus long, 51,9 % ±4,4 ; creuser surtout les meilleurs plans 49,6 % ±3,3 (non gardé). Réfléchir
+  plus longtemps ne rapporte presque plus rien.
+
 - Si on interdit à v1 d'activer ses cartes, le deck Activate tombe de 57 % à 46 %.
 
 ## Snap et fuite (cubes)

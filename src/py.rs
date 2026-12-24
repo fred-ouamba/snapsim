@@ -471,10 +471,11 @@ impl Brain {
     /// les cartes, si ce n'est pas celui qui mise. `rule` : (snap, fuite), des seuils sur la note du meilleur plan.
     /// foes : decks de l'autre IA (par défaut, les mêmes) ; `changed` ne touche alors que ceux-là.
     /// Chaque côté = (modèle qui mise, modèle des cartes, règle ou None).
-    #[pyo3(signature = (cards, rule, other, other_cards, other_rule, decks, known, n, plans=16, worlds=16, changed=3, seed=0, foes=None))]
+    /// mine : (plans, mondes, tours simulés, plans du planner) pour ce côté-ci seulement, pour comparer deux façons de réfléchir.
+    #[pyo3(signature = (cards, rule, other, other_cards, other_rule, decks, known, n, plans=16, worlds=16, changed=3, seed=0, foes=None, mine=None))]
     #[allow(clippy::too_many_arguments)]
     fn cubes(&self, py: Python<'_>, cards: PyRef<'_, Brain>, rule: Option<(f64, f64)>, other: PyRef<'_, Brain>, other_cards: PyRef<'_, Brain>, other_rule: Option<(f64, f64)>,
-             decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, changed: usize, seed: u64, foes: Option<Vec<Vec<String>>>) -> PyResult<Vec<f32>> {
+             decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, changed: usize, seed: u64, foes: Option<Vec<Vec<String>>>, mine: Option<(usize, usize, usize, usize)>) -> PyResult<Vec<f32>> {
         let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
         let field = foes.map(|f| f.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()).transpose()?.filter(|f| !f.is_empty());
         let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
@@ -503,6 +504,10 @@ impl Brain {
                 let mut plan = [vec![], vec![]];
                 for p in [first, 1 - first] {
                     let (bet, net, rule) = sides[(p != me) as usize];
+                    let b = match mine {
+                        Some((plans, worlds, rollouts, beam)) if p == me => crate::search::Budget { plans, worlds, rollouts, beam, ..b },
+                        _ => b,
+                    };
                     let t = crate::search::think(net, &g, p, b, Some(&known[..]), r.next());
                     let m = g.legal(p, true);
                     let u = r.random();
