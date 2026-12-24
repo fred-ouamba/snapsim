@@ -101,6 +101,11 @@ HELD_OUT = {**HELD_OUT, **LOT}
 LOT2 = {k: DECKS[k] for k in "supergiant gorgon malekith zombies fantomex moongirl bounce frigga sparky shanna gilgamesh gilmock virus chord vampdust hawkbeast monstrorogue evojane".split()}
 HELD_OUT = {**HELD_OUT, **LOT2}
 
+# v9 apprend les deux lots, sauf 8 decks gardés pour l'examen
+UNSEEN = "doom2099 kazoo gambitshang eldermoon vampdust gilmock gorgon sparky".split()
+LATE = {k: d for k, d in {**LOT, **LOT2}.items() if k not in UNSEEN}
+HELD_OUT = {k: d for k, d in HELD_OUT.items() if k not in LATE}
+
 # Rayons du choix de deck sur la page : chaque deck est dans un seul
 FAMILIES = {name: keys.split() for name, keys in {
     "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri monstrorogue",

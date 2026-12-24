@@ -553,13 +553,18 @@ impl Game {
         }
     }
     pub fn spawn(&mut self, d: u16, owner: usize, l: usize, perm: Option<i64>) {
-        if self.can_add(l, owner) {
+        self.add_new(d, owner, l, perm);
+    }
+    /// Comme `spawn`, et renvoie la carte posée.
+    pub fn add_new(&mut self, d: u16, owner: usize, l: usize, perm: Option<i64>) -> Option<Id> {
+        self.can_add(l, owner).then(|| {
             let c = self.created(d, owner);
             if let Some(v) = perm {
                 self.m(c).perm = v
             }
             self.place(c, l);
-        }
+            c
+        })
     }
     pub fn remove(&mut self, c: Id) {
         let (l, p) = (self.c(c).l(), self.c(c).p());

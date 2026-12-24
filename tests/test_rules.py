@@ -1426,8 +1426,10 @@ def test_sparky_and_lin_lie(g):
     l = play(g, ("linlie", 0, 0)); w = next(c for c in g.allies(0) if c.d.key == "fuxi"); assert w.loc != 0 and g.power(l) == P("linlie"); g.move(w, 0); assert g.power(l) == P("linlie") + 8
 
 def test_shanna_gilgamesh(g):
-    s = play(g, ("shanna", 0, 0)); assert [len(g.board[l][0]) for l in range(3)] == [2, 1, 1] and all(c.base == 1 for c in g.allies(0) if c is not s)
-    g.board = [[[], []] for _ in range(3)]; g.dirty = True; a = put(g, "wasp"); g.buff(a, 1); put(g, "wasp"); assert play(g, ("gilgamesh", 0, 1)).perm == P("gilgamesh") + 1
+    from pysnap import carddefs
+    log, old = [], g.trigger_reveal; g.trigger_reveal = lambda c: (log.append(c), old(c)); s = play(g, ("shanna", 0, 0)); del g.trigger_reveal
+    assert log[0] is s and len(log) >= 4 and all(c.base == 1 for c in log[1:4]) and [c.d.key != "shanna" for c in log[1:4]] == [True] * 3
+    g.board = [[[], []] for _ in range(3)]; g.next_fx = [[], []]; g.dirty = True; a = put(g, "wasp"); g.buff(a, 1); put(g, "wasp"); assert play(g, ("gilgamesh", 0, 1)).perm == P("gilgamesh") + 1
 
 def test_virus(g):
     a, b = put(g, "typhoidmary"), put(g, "wasp"); play(g, ("virus", 0, 0)); assert g.power(a) == P("typhoidmary") + 1 and g.power(b) == P("wasp") + 1

@@ -319,6 +319,7 @@ class Game:
             if perm is not None:
                 c.perm = perm
             self.place(c, l)
+            return c
 
     def remove(self, c):
         self.board[c.loc][c.owner].remove(c)

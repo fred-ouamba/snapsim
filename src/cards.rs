@@ -1349,9 +1349,13 @@ impl Game {
             }
             k::SHANNA => {
                 let v: Vec<u16> = POOL.iter().copied().filter(|&d| DEFS[d as usize].cost == 1 && rules(d) & rule::SKILL == 0).collect();
+                let mut new = vec![];
                 for s in 0..3 {
                     let d = self.rng.choice(&v);
-                    self.spawn(d, p, s, None)
+                    new.extend(self.add_new(d, p, s, None))
+                }
+                for t in new {
+                    self.trigger_reveal(t) // de gauche à droite
                 }
             }
             k::GILGAMESH => {

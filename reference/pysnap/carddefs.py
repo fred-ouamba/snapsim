@@ -2244,8 +2244,10 @@ def _(g, c, acc):
 @hook("on_reveal", "shanna")
 def _(g, c):
     pool = [k for k in POOL if CARDS[k].cost == 1 and "skill" not in CARDS[k].rules]
-    for l in range(3):
-        g.spawn(g.rng.choice(pool), c.owner, l)
+    new = [g.spawn(g.rng.choice(pool), c.owner, l) for l in range(3)]
+    for x in new:                                       # puis leurs Révélations, de gauche à droite
+        if x is not None:
+            g.trigger_reveal(x)
 
 @hook("on_reveal", "gilgamesh")
 def _(g, c):

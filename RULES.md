@@ -161,12 +161,12 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 - **Malekith** : carte au hasard, à 3 ou moins (coût de base) ; elle se révèle à la fin, sans compter comme « jouée ». *(choix)*
 - **Iron Patriot** : on regarde le lieu où elle s'est révélée, à la fin du tour suivant, même si elle n'y est plus. *(choix)*
 - **Wilson Fisk** : à égalité pour la carte la plus puissante, il coûte 3. *(choix)* **Gorgon** : ses copies s'additionnent, 6 au plus.
-- **Joaquin Torres** s'additionne avec Wong, comme deux Wong. *(choix)* Il répète aussi les sorts à 1.
+- **Joaquin Torres** s'additionne avec Wong, comme deux Wong. *(choix, à vérifier en jeu)* Il répète aussi les sorts à 1.
 - **Fantomex**, **Wild Child** : comptent toute la partie, même avant d'arriver en jeu. **Marrow** : 7 fois -1, chacun sur une carte adverse au hasard. *(choix)*
 - **Zombie Captain Marvel** : lieu perdu au hasard s'il y en a deux ; s'il n'y en a pas, elle reste. *(choix)*
 - **Blink** : la nouvelle carte fait sa Révélation, comme avec Lockjaw. *(choix)*
 - **Frigga** copie la carte avec sa puissance et son coût du moment, même si elle n'est plus en jeu, sorts compris. *(choix)*
-- **Shanna** : les personnages ajoutés ne font pas leur Révélation. *(choix)*
+- **Shanna** : les 3 personnages arrivent, puis font leur Révélation de gauche à droite. *(confirmé par un joueur)*
 - **Techno-Organic Virus** : remplace aussi le texte d'une carte qui n'en avait plus. Tous les Virus joués comptent, sur tous les lieux. *(choix)*
 - **Shadowlands Daredevil** : compte la puissance de la carte au moment de la pioche. **Deafening Chord** : cible au hasard parmi les cartes à 3 ou moins (coût de base).
 
