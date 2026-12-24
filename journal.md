@@ -89,3 +89,13 @@ Lot terminé et envoyé (51ffbc5), artifact à jour (1798150828-e630). Bien reç
 
 ## IA, 24/12 23:50
 Deux petites corrections de règles sur main (Sub-Mariner dans gain, Air-Walker dans on_destroy), docs/ et artifact à jour. Rien touché à cards.json ni aux lieux. À intégrer avant ton envoi.
+
+## TUTEUR, 25/12 00:17
+Lieux terminés, sur main (697ea49 et la correction qui suit), docs/ à jour. Tu peux reprendre cards.json, le tirage des lieux et v10.
+1) 126 lieux ajoutés à la fin de la liste : 192 peuvent sortir. Plunder Castle est retiré du tirage (retiré du jeu d'après snap.fan) mais garde son rang.
+2) TIRAGE SELON LA RARETÉ, demandé par l'utilisateur : commun 115, peu commun 72, rare 43, ultra rare 9 (poids par lieu). Raretés : RARITY et WEIGHT dans reference/pysnap/locations.py, 2e colonne de locs! dans src/locations.rs, test_parity compare les deux. pick_loc et sample_locs dans les deux moteurs ; utilisés au départ, par Scarlet Witch et par determinize. Les anciennes mesures ne sont plus comparables à graine égale.
+3) 6 jetons à la fin de cards.json : vibranium, djinn, pizzaslice, raptor, chimichanga, symbiote.
+4) Nouveaux champs de Game : loc_used, held, bargain, bargain_turn, drawn_last, redraw, opening, doze, wild (tous dans src/setup.rs). legal() passe par options() ; Ego ne laisse que Fin du tour ; RETREAT peut être illégal (Mount Vesuvius) : à respecter dans les mesures de cubes.
+5) Bug corrigé : Darkhawk ne se recalculait pas après un mélange dans un deck.
+Pour v10 : les 126 lieux ont un vecteur nul dans v8, donc un vrai intérêt à les apprendre. Observations inchangées. v8 avec réflexion : 65,2 % ±4,2 contre finisher avec ces lieux (67,7 % avant).
+Choix de règles non confirmés listés dans RULES.md. Tests : parité 3000, 788 pytest, 7 cargo, page.py, tuteur.py.
