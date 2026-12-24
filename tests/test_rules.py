@@ -1356,3 +1356,12 @@ def test_jean_grey_and_alioth(g):
     put(g, "jeangrey", 0, 1); hand(g, 1, "wasp", "wasp"); g.energy = [9, 9]; assert [a for a in g.legal_actions(1, False) if a < 21] == [1, 4]
     g.act(1, 1); assert [a for a in g.legal_actions(1, False) if a < 21] == [0, 1, 2]
     g.staged = [[], []]; g.board[1][1] = []; g.priority = 0; w = play(g, ("alioth", 0, 0), ("ironheart", 1, 0), ("thing", 0, 2)); x = g.board[0][1][0]; assert x.silenced
+
+def test_objective_without_target_is_lost(g):
+    c = put(g, "caliban"); [put(g, "hulk", 0, l) for l in range(3)]; g.resolve(); assert c.used
+    e = put(g, "hulk", 1, 1); g.resolve(); assert e.perm == P("hulk")
+    s = put(g, "selenehof", 0, 1); g.board[1][1] = []; g.dirty = True; g.resolve(); assert s.used and s.perm == P("selenehof")
+
+def test_every_skill_is_in_scarlet_witch_list():
+    from pysnap.carddefs import SKILLS
+    assert set(SKILLS) == {k for k, c in CARDS.items() if "skill" in c.rules} - {"vampspear"}

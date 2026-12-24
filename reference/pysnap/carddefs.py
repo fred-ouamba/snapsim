@@ -1731,10 +1731,10 @@ def _people(cards):
 
 @hook("objective", "caliban")
 def _(g, c):
-    foes = _pick(g, g.allies(1 - c.owner), lambda x: x.base, True)
-    if not foes or sum(a is not c and a.base >= 4 for a in g.allies(c.owner)) < 3:
+    if sum(a is not c and a.base >= 4 for a in g.allies(c.owner)) < 3:
         return False
-    g.buff(foes[0], -6)
+    for x in _pick(g, g.allies(1 - c.owner), lambda x: x.base, True):       # sans cible, l'Objectif est perdu
+        g.buff(x, -6)
     return True
 
 @hook("objective", "ensabahnur")
@@ -1753,9 +1753,9 @@ def _(g, c):
 
 @hook("objective", "gambithod")
 def _(g, c):
-    foes = g.allies(1 - c.owner)
-    if not foes or g.made_cost[c.owner] < 6:
+    if g.made_cost[c.owner] < 6:
         return False
+    foes = g.allies(1 - c.owner)
     g.rng.shuffle(foes)
     left, hit = 3, []
     for x in foes:
@@ -1768,7 +1768,7 @@ def _(g, c):
 @hook("objective", "polarishop")
 def _(g, c):
     neg = g._acc().neg
-    if sum(x.cut + neg.get(x.uid, 0) for x in g.in_play()) < 5 or not g.hand[c.owner] or not g.can_add(c.loc, c.owner):
+    if sum(x.cut + neg.get(x.uid, 0) for x in g.in_play()) < 5:
         return False
     _from_hand(g, c.owner, c.loc, lambda x: True)
     return True
@@ -1790,10 +1790,11 @@ def _(g, c):
 
 @hook("objective", "selenehof")
 def _(g, c):
-    foes = g.revealed(c.loc, 1 - c.owner)
-    if not foes or sum(a.silenced or not a.t.has_ability for a in g.allies(c.owner)) < 3:
+    if sum(a.silenced or not a.t.has_ability for a in g.allies(c.owner)) < 3:
         return False
-    g.steal(c, [g.rng.choice(foes)], 5)
+    foes = g.revealed(c.loc, 1 - c.owner)
+    if foes:
+        g.steal(c, [g.rng.choice(foes)], 5)
     return True
 
 @hook("on_reveal", "silversable")
@@ -1902,8 +1903,8 @@ def _(g, c):
 def _(g, c):
     return -sum(a.created for a in g.allies(c.owner))
 
-SKILLS = ["omniversal", "onceandfuture", "polymorph", "flightharness", "remotemines", "vibroshock", "fastball", "adamantium",
-          "wingbeat", "flamesfaltine", "knightsvow", "incursion"]
+# Tous les sorts codés, donc à jour tout seul ; sauf Vampiric Spear, qui ne fait rien sans Vampire Killmonger
+SKILLS = [k for k, d in CARDS.items() if "skill" in d.rules and k != "vampspear"]
 
 @hook("start_turn", "scarletqueen")
 def _(g, c):

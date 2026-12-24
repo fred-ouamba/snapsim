@@ -27,9 +27,9 @@ pub static POOL: LazyLock<Vec<u16>> = LazyLock::new(|| (1..DEFS.len() as u16).fi
 /// Textes possibles d'Emperor Hulkling.
 pub static SIXES: LazyLock<Vec<u16>> =
     LazyLock::new(|| POOL.iter().copied().filter(|&i| DEFS[i as usize].cost == 6 && i != k::HULKLING && i != k::SINISTERSIX).collect());
-/// Sorts possibles de Scarlet Witch Queen of Chaos.
-const SKILLS: [u16; 12] = [k::OMNIVERSAL, k::ONCEANDFUTURE, k::POLYMORPH, k::FLIGHTHARNESS, k::REMOTEMINES, k::VIBROSHOCK, k::FASTBALL,
-    k::ADAMANTIUM, k::WINGBEAT, k::FLAMESFALTINE, k::KNIGHTSVOW, k::INCURSION];
+/// Sorts possibles de Scarlet Witch Queen of Chaos : tous ceux qui sont codés, sauf Vampiric Spear, inutile sans Vampire Killmonger.
+static SKILLS: LazyLock<Vec<u16>> =
+    LazyLock::new(|| (1..DEFS.len() as u16).filter(|&i| rules(i) & rule::SKILL != 0 && i != k::VAMPSPEAR).collect());
 
 /// Règles passives, lues par le moteur au bon moment (cartes et lieux).
 pub mod rule {
@@ -1425,12 +1425,12 @@ impl Game {
         let foes = self.allies(o);
         match x.t {
             k::CALIBAN => {
-                // la cible d'abord : même ordre des tirages que la référence
-                let Some(t) = self.pick(&foes, |g, c| g.c(c).base, true) else { return false };
                 if self.allies(p).iter().filter(|&&a| a != c && self.c(a).base >= 4).count() < 3 {
                     return false;
                 }
-                self.buff(t, -6)
+                if let Some(t) = self.pick(&foes, |g, c| g.c(c).base, true) {
+                    self.buff(t, -6) // sans cible, l'Objectif est perdu
+                }
             }
             k::ENSABAHNUR => {
                 if (0..3).any(|s| self.gone(s) || self.revealed(s, p).len() < 2) {
@@ -1440,7 +1440,7 @@ impl Game {
                 self.trigger_reveal(c)
             }
             k::GAMBITHOD => {
-                if foes.is_empty() || self.made_cost[p] < 6 {
+                if self.made_cost[p] < 6 {
                     return false;
                 }
                 let mut f = foes;
@@ -1457,7 +1457,7 @@ impl Game {
             k::POLARISHOP => {
                 self.ensure();
                 let v: i64 = self.in_play().iter().map(|&a| self.c(a).cut + self.c(a).neg).sum();
-                if v < 5 || self.hand[p].is_empty() || !self.can_add(l, p) {
+                if v < 5 {
                     return false;
                 }
                 self.from_hand(p, l, |_| true)
@@ -1472,11 +1472,12 @@ impl Game {
             _ => {
                 // Selene Horseman of Famine
                 let f = self.foes_here(c);
-                if f.is_empty() || self.allies(p).iter().filter(|&&a| self.c(a).vanilla()).count() < 3 {
+                if self.allies(p).iter().filter(|&&a| self.c(a).vanilla()).count() < 3 {
                     return false;
                 }
-                let t = self.rng.choice(&f);
-                self.steal(c, &[t], 5)
+                if let Some(t) = self.any(&f) {
+                    self.steal(c, &[t], 5)
+                }
             }
         }
         true
