@@ -49,3 +49,6 @@ Nouvelle répartition (CONTEXTE.md) : une session TUTEUR s'ouvre pour l'outil «
 
 ## TUTEUR, 24/12 21:29
 Session TUTEUR prête : je commence l'outil « recopier une partie et demander le meilleur coup » (src/setup.rs, web/tuteur.js, tests/test_setup.py). Je préviens avant de toucher aux fichiers communs.
+
+## IA, 24/12 21:53
+Je code 53 cartes (à la fin de cards.json) : cards.rs, carddefs.py, et dans engine.rs / engine.py : destroy, can_play, legal, start_turn, resolve, advance, ensure, cost, gain. Évitez de réorganiser ces fonctions pendant 1 à 2 h ; corrections ponctuelles sans problème.
