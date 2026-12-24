@@ -6,7 +6,7 @@ const {$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,burst,land,tile,faces,nameOf,deckOf
 document.head.insertAdjacentHTML('beforeend',`<style>
 #modes{max-width:1280px;margin:0 auto;padding:12px 16px 0;display:flex;gap:6px}
 #modes button{flex:1 1 0;max-width:260px;min-height:48px;border:0;border-radius:10px;background:var(--deep);font:900 22px/1 var(--thin)}#modes [aria-pressed=true]{background:var(--btn);color:var(--btnt)}
-#tut{display:none}body.tut>main,body.tut #stat,body.tut #menu,body.tut #setup,body.tut #chooser{display:none!important}body.tut #tut{display:grid}
+#tut{display:none}body.tut>main,body.tut #stat,body.tut #menu,body.tut #setup,body.watch #totut,body.tut #chooser{display:none!important}body.tut #tut{display:grid}
 body.tut header{grid-template-columns:1fr;padding-bottom:6px}
 #tut{max-width:1280px;margin:0 auto;padding:6px 16px 28px;gap:14px}#tut>div{display:grid;gap:14px;align-content:start}
 #tut h2{font-size:29px}#tut p{margin:0}
@@ -23,6 +23,13 @@ body.tut header{grid-template-columns:1fr;padding-bottom:6px}
 .slot.plus{color:var(--text);font:900 30px/1 var(--thin);opacity:.75}.slot.plus:hover{opacity:1;background:var(--deep)}
 .slot.goal{display:grid;place-items:center;text-align:center;box-shadow:inset 0 0 0 3px var(--hot);background:none;color:var(--text);font:800 clamp(14px,1.6vw,18px)/1.05 var(--thin);padding:4px;opacity:1}
 .th{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,.9vw,10px)}.th .c,.th .slot{aspect-ratio:1.02}
+#tut .c .hit,#tdlg .c .hit{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;z-index:1;border-radius:8px}#tut div.c,#tdlg div.c{cursor:pointer}
+#tut .c button.p,#tut .c button.q,#tut .c .pen{z-index:2;border:0;min-height:0;margin:0;cursor:text;display:block;width:auto}
+#tut .c button.p::after,#tut .c button.q::after{content:"";display:block;border-bottom:2px dotted currentColor;margin-top:1px;opacity:.65}#tut .c button.p::before,#tut .c button.q::before{content:"";position:absolute;inset:-4px -6px -8px}
+#tut .c button.p:hover,#tut .c button.q:hover{background:var(--hot);color:var(--ink)}
+#tut .c .pen{width:62px;max-width:60%;padding:4px 5px;text-align:center;background:#fff;color:var(--ink);outline:3px solid var(--hot);outline-offset:0;font:900 24px/1 var(--thin)}
+.tip{font-size:15px}.tbar .tip{align-self:center;flex:1 1 180px}.stake{display:block;font:900 26px/46px var(--thin);margin-top:3px}
+.bet{border-radius:12px;background:var(--red);color:#fff;padding:12px 14px;display:grid;gap:4px}.bet.calm{background:var(--sheet);color:var(--text)}.bet h2{font-size:30px}
 #tut .c.db{outline:4px dashed var(--hot);outline-offset:-1px}#tut .c.aim{outline:4px solid var(--hot)}#tut .c .tag{white-space:normal}
 .tnote{background:var(--sheet);border-radius:12px;padding:12px 14px;display:grid;gap:9px}.tnote ul:not(.moves){margin:0;padding-left:20px;display:grid;gap:5px}
 .tnote.now{box-shadow:inset 0 0 0 3px var(--hot)}
@@ -111,14 +118,24 @@ function likely(){
   return Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,24).map(x=>byKey[x[0]])}
 
 /* ---- dessin ---- */
-function face(c,i,where){
+function face(c,i,live){
   if(c.hid)return `<button class="c back" data-do="card:${i}" aria-label="Carte cachée de l'adversaire"></button>`;
   const k=cardOf(c),[n,t,cost,pw]=CARDS[k],cls=['c'];if(n.length>18)cls.push('long');if(c.sil)cls.push('hush');if(c.db)cls.push('db');if(c._wait||c.zz)cls.push('wait');
   if(lift===i)cls.push('sel');
   const step=advice?.plans[show]?.moves.map((m,j)=>[m,j]).filter(([m])=>m.i===i)||[];
   if(step.length)cls.push('aim');
   const tag=c._tag||(step.length?step.map(([m,j])=>`${j+1}. ${m.k==='act'?'active':'→ '+place(m.l)}`).join(', '):'')||(c.zz?'cachée':c._act?'à activer':c._mv?.length?'déplaçable':c.used&&T(c.t||c.d).startsWith('Activation')?'déjà activée':c.t&&c.t!==c.d?(CARDS[byKey[c.t]][0]==='Evolved '+n?'évoluée':'= '+CARDS[byKey[c.t]][0]):c.sp&&c.d==='nicominoru'?`sort : ${SPELL[c.sp-1]}`:c._ob?`objectif ${c._ob[0]}/${c._ob[1]}`:c._ch?'choisie':'');
-  return `<button class="${cls.join(' ')}" data-do="card:${i}" style="--k:${KIND(CARDS[byKey[c.t]||k][1])}" aria-label="${esc(n)}, coût ${c._c}, puissance ${c._p}${tag?', '+esc(tag):''}">${burst(k)}<span class="q ${c._c>cost?'down':c._c<cost?'up':''}">${c._c}</span><span class="p ${c._p>pw?'up':c._p<pw?'down':''}">${c._p}</span>${tag?`<span class="tag">${esc(tag)}</span>`:''}<span class="n">${esc(n)}</span></button>`}
+  const fig=(id,cl,v,l)=>live&&(id==='p'||c.z==='h')?pen?.i===i&&pen.id===id?`<input class="${cl} pen" id="pen" inputmode="numeric" value="${v}" aria-label="${l} de ${esc(n)}">`:`<button class="${cl}" data-do="pen:${i}:${id}" title="Changer ${id==='p'?'la puissance':'le coût'}" aria-label="Changer ${id==='p'?'la puissance':'le coût'} de ${esc(n)} : ${v}">${v}</button>`:`<span class="${cl}">${v}</span>`;
+  return `<div class="${cls.join(' ')}" style="--k:${KIND(CARDS[byKey[c.t]||k][1])}"><button class="hit" data-do="card:${i}" aria-label="${esc(n)}, coût ${c._c}, puissance ${c._p}${tag?', '+esc(tag):''}"></button>${burst(k)}${fig('c',`q ${c._c>cost?'down':c._c<cost?'up':''}`,c._c,'Coût')}${fig('p',`p ${c._p>pw?'up':c._p<pw?'down':''}`,c._p,'Puissance')}${tag?`<span class="tag">${esc(tag)}</span>`:''}<span class="n">${esc(n)}</span></div>`}
+/* le chiffre en cours de saisie : Entrée valide, Tab passe à la carte suivante, Échap annule */
+let pen=null;
+async function ink(next){
+  const e=$('pen'),q=pen;if(!e||!q)return;pen=null;
+  const v=parseInt(e.value.replace('−','-').replace(',','.'),10),c=D.cards[q.i];
+  const L=[...inZone(1,0),...inZone(1,1),...inZone(1,2),...inZone(0,0),...inZone(0,1),...inZone(0,2),...inZone(0,'h')].map(x=>x[1]).filter(i=>D.cards[i].d);
+  const to=next?L[(L.indexOf(q.i)+next+L.length)%L.length]:null;
+  if(!Number.isNaN(v)&&v!==c['_'+q.id])await change(d=>{d.cards[q.i][q.id]=v;delete d.cards[q.i].db});
+  if(to!=null)pen={i:to,id:'p'};draw()}
 const num=(id,v,lo,hi,label)=>`<span class="num" role="group" aria-label="${label}"><button data-do="${id}:-1" aria-label="Moins" ${v<=lo?'disabled':''}>−</button><b>${v}</b><button data-do="${id}:1" aria-label="Plus" ${v>=hi?'disabled':''}>+</button></span>`;
 const chip=(s,z,t)=>`<button class="chip" data-do="pile:${s}:${z}">${t}<b>${inZone(s,z).length}</b></button>`;
 const steps=s=>S.moves.map((m,j)=>[m,j]).filter(([m])=>m.s===s);
@@ -129,7 +146,7 @@ function board(){
   return `<div class="tb">${[0,1,2].map(l=>{
     const [n,t]=LOCS[locKey[D.locs[l]]],shut=D.locs[l]==='?',lead=D._.lead[l];
     const side=s=>{
-      const v=inZone(s,l).map(([c,i])=>{const m=S.moves.filter(m=>m.i===i);return face(play&&m.length?{...c,_tag:m.map(m=>m.k==='act'?'activée':'part vers '+place(m.l)).join(', ')}:c,i)});
+      const v=inZone(s,l).map(([c,i])=>{const m=S.moves.filter(m=>m.i===i);return face(play&&m.length?{...c,_tag:m.map(m=>m.k==='act'?'activée':'part vers '+place(m.l)).join(', ')}:c,i,!play)});
       if(play)for(const [m] of steps(s))if(m.k==='play'&&m.l===l){const c=m.i!=null?D.cards[m.i]:{d:m.d,_c:CARDS[byKey[m.d]][2],_p:CARDS[byKey[m.d]][3]};v.push(face({...c,_wait:1,_tag:'jouée ce tour'},m.i??-1))}
       const room=Math.max(0,4-v.length),out=[];
       if(room&&s===0&&play&&lift!=null)out.push(`<button class="slot can" data-do="lay:${l}">Poser ici</button>`);
@@ -139,6 +156,15 @@ function board(){
       return `<div class="side">${(s?[...out.reverse(),...v]:[...v,...out]).join('')}</div>`};
     return `<div class="loc">${side(1)}<button class="plate ${shut?'shut':''}" data-do="loc:${l}">${shut?'':land(locKey[D.locs[l]])}<i class="${lead<0?'lead':''}" aria-label="Adversaire">${D._.pw[l][1]}</i><b>${shut?(D.g.turn>l?'Quel lieu ?':'Lieu '+(l+1)):esc(n)}</b><span>${shut?(D.g.turn>l?'Touche pour le choisir':'Pas encore révélé'):esc(t)}</span><i class="me ${lead>0?'lead':''}" aria-label="Toi">${D._.pw[l][0]}</i></button>${side(0)}</div>`}).join('')}</div>`}
 
+/* qui a snappé : 0 non, 1 ce tour-ci, 2 avant. Un snap de ce tour ne double la mise qu'au tour suivant. */
+function snaps(){const [,n]=D._.cubes,s=D._.snap,both=s[0]&&s[1],now=D.g.now;
+  return s.map((x,i)=>!x?0:n===0?2:n===2||!both||(now==null?1:now)===i?1:2)}
+function betting(){
+  const b=advice.bet,q=(advice.plans[0].q+1)/2,[c,n]=D._.cubes,end=c*2**(n+1),last=D.g.turn>=D._.last,cu=x=>`${x} cube${x>1?'s':''}`,ev=(2*q-1)*end,f=x=>(x<0?'−':'+')+Math.abs(x).toFixed(1).replace('.',',');
+  const [t,x]=b.flee?['Fuis',last?`Fuir coûte ${cu(c)}. Rester coûterait ${f(ev).slice(1)} en moyenne, avec ${cu(end)} en jeu.`:n?`Fuir maintenant coûte ${cu(c)}. Au prochain tour, la mise passe à ${c*2**n}.`:`Fuir coûte ${cu(c)}, et la partie semble perdue.`]
+    :b.snap?['Snappe',last?`Tu gagnes en moyenne ${f(ev)} cubes sans snapper, et le double si l'adversaire reste.`:'Tu as assez d\'avance pour doubler la mise. S\'il fuit, tu gagnes la mise actuelle.']
+    :['Reste, sans snapper',D._.snap[0]?'Tu as déjà snappé, et tes chances suffisent pour rester.':last?`Fuir coûterait ${cu(c)}. Rester vaut ${f(ev)} en moyenne.`:q<.3&&!n?'Tes chances sont faibles, mais fuir au prochain tour coûtera le même prix si personne ne snappe. Attends de voir.':'Tes chances suffisent pour rester, pas pour doubler la mise.'];
+  return `<div class="bet ${b.flee||b.snap?'':'calm'}"><h2>${t}</h2><p>${x}</p></div>`}
 function hint(){
   if(S.phase==='play')return lift!=null?`Où as-tu posé ${nm(D.cards[lift])} ?`:'Indique ce qui a été joué ce tour, des deux côtés.';
   if(S.todo.length||S.drawn)return `Tour ${D.g.turn}. Complète ce que le moteur ne peut pas savoir.`;
@@ -152,18 +178,18 @@ function hint(){
 function results(){
   if(over){const w=over.winner;return `<div class="tnote now"><h2>${w===0?'Gagné !':w===1?'Perdu':'Égalité'}</h2><p>Lieux à la fin : ${over.pw.map(p=>`${p[0]} contre ${p[1]}`).join(', ')}.${over.sure?'':' Le hasard ou une carte cachée peut changer ce résultat.'}</p><button class="big" data-do="wipe">Nouvelle partie</button></div>`}
   if(!advice)return '';
-  const P=advice.plans,pc=q=>Math.round((q+1)*50),near=p=>p.gap*50<Math.max(1.5,2*p.err*50),b=P[0];
+  const P=advice.plans,pc=q=>Math.round((q+1)*50),near=p=>p.gap*50<Math.max(1.5,2*p.err*50);
   const ties=P.slice(1).filter(near).length,lost=P.every(p=>pc(p.q)<=1),won=P.every(p=>pc(p.q)>=99);
   const head=lost?'L\'IA ne voit aucun coup qui gagne.':won?'Tous ces coups gagnent, d\'après l\'IA.':!ties?P.length>1?'Un coup se détache.':'L\'IA ne voit qu\'un seul coup.':ties===P.length-1?`Ces ${P.length} coups se valent : l'écart est trop petit pour trancher.`:'Les deux premiers coups se valent.';
-  return `<h2>Le meilleur coup</h2><p>${head}</p>${P.map((p,i)=>`<button class="plan" data-do="plan:${i}" aria-pressed="${i===show}"><b>${pc(p.q)} %</b><span>${esc(cap(locName(p.x)))}</span><em>${i===0?'chances de gagner estimées':near(p)?'écart trop petit pour trancher':`${Math.max(2,Math.round(p.gap*50))} points de moins`}</em></button>`).join('')}
-  <p>Touche un plan pour le voir sur le plateau. ${D.g.turn>=D._.last?'':pc(b.q)>70?'À ce niveau, l\'IA snapperait.':pc(b.q)<25?'À ce niveau, l\'IA fuirait.':''}</p>`}
+  return `${advice.bet?betting():''}<h2>Le meilleur coup</h2><p>${head}</p>${P.map((p,i)=>`<button class="plan" data-do="plan:${i}" aria-pressed="${i===show}"><b>${pc(p.q)} %</b><span>${esc(cap(locName(p.x)))}</span><em>${i===0?'chances de gagner estimées':near(p)?'écart trop petit pour trancher':`${Math.max(2,Math.round(p.gap*50))} points de moins`}</em></button>`).join('')}
+  <p>Touche un plan pour le voir sur le plateau.</p>`}
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 
 function after(){                              // ce que le moteur ne peut pas savoir après un tour
   const o=[];
   if(S.drawn)o.push(`<div class="tnote now"><h2>Qu'as-tu pioché ?</h2><p>${S.drawn>1?`Il manque ${S.drawn} cartes. Touche-les`:'Touche ta carte'} parmi celles qui restent dans ton deck.</p><div class="tgrid">${inZone(0,'k').map(([c,i])=>face(c,i).replace(`card:${i}`,`drew:${i}`)).join('')}</div><button class="chip" data-do="nodraw">Je n'ai rien pioché</button></div>`);
   if(S.todo.length)o.push(`<div class="tnote now">${S.todo.map((t,j)=>`<p>${WHAT(t)}</p><div class="opts"><button data-do="name:${j}">Choisir la carte</button><button data-do="skip:${j}">Je ne sais pas</button></div>`).join('')}</div>`);
-  if(S.from)o.push(`<div class="tnote"><p>${D.cards.some(c=>c.db)||S.places?.length?'Les cartes entourées en pointillé dépendent du hasard : touche-les pour les corriger. ':''}Compare les puissances avec ta partie, surtout pour les cartes qu'il vient de jouer.</p>${D.cards.some(c=>c.db)||S.places?.length?'<div class="opts"><button data-do="again">Essayer un autre tirage</button><button data-do="fine">Tout est bon</button></div>':''}</div>`);
+  if(S.from)o.push(`<div class="tnote"><p>${D.cards.some(c=>c.db)||S.places?.length?'Les cartes entourées en pointillé dépendent du hasard : touche-les pour les corriger. ':''}Compare les puissances avec ta partie, surtout pour les cartes qu'il vient de jouer. Clique sur un chiffre pour le changer.</p>${D.cards.some(c=>c.db)||S.places?.length?'<div class="opts"><button data-do="again">Essayer un autre tirage</button><button data-do="fine">Tout est bon</button></div>':''}</div>`);
   return o.join('')}
 const WHAT=t=>t.s===0?'Tu as reçu une carte de l\'adversaire. Laquelle ?':t.z==='x'?'L\'adversaire a défaussé une carte. Laquelle ?':t.z==='g'?'Une carte de l\'adversaire que tu n\'avais pas vue est détruite. Laquelle ?':t.z==='b'?'Une carte de l\'adversaire est bannie. Laquelle ?':`Une carte adverse est arrivée sur ${place(+t.z)}. Laquelle ?`;
 
@@ -179,15 +205,16 @@ const LIMITS=['La vraie main et le vrai deck de l\'adversaire : l\'IA les imagin
 'L\'ordre d\'arrivée des cartes : je prends l\'ordre dans lequel tu les ajoutes. Il compte pour les effets de fin de tour.',
 'Une carte de ton deck volée sans être montrée, par Cable par exemple : elle reste comptée dans ton deck.',
 'Les tirs déjà chargés de Thanos First Family, et la carte de ton deck qui sera piochée.',
-'Snapper ou fuir : le conseil porte sur les cartes à jouer.',
+'Ce que l\'adversaire pense de sa partie : le conseil pour snapper ou fuir vient de tes chances et de la mise, pas de ses réactions.',
 '85 cartes récentes que l\'IA joue sans les avoir apprises : son avis y est moins sûr.'];
-function draw(){
+function draw(){paint();const e=$('pen');if(e){e.focus({preventScroll:true});e.select()}}
+function paint(){
   document.body.classList.toggle('tut',mode==='tut');
   for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const t=$('tut');if(mode!=='tut')return;
   t.classList.toggle('on2',!!D);
   if(!D){t.innerHTML=`<div class="tnote" style="max-width:760px"><h2>Quel est le meilleur coup ?</h2><p>Recopie ici une partie, à n'importe quel tour. L'IA te dit quoi jouer et avec quelles chances de gagner. Tu peux ensuite suivre la partie tour par tour.</p>
-    <div class="tgo"><button class="big go" data-do="deck">Choisir mon deck</button><button class="big alt" data-do="demo">Voir un exemple</button>${back.length?'<button class="big alt" data-do="undo">Annuler</button>':''}</div></div>`;return}
+    <div class="tgo"><button class="big go" data-do="deck">Choisir mon deck</button>${window.DUEL.game()?'<button class="big" data-do="mine">Reprendre ma partie contre l\'IA</button>':''}<button class="big alt" data-do="demo">Voir un exemple</button>${back.length?'<button class="big alt" data-do="undo">Annuler</button>':''}</div></div>`;return}
   const g=D.g,_=D._,play=S.phase==='play',played=new Set(play?S.moves.filter(m=>m.k==='play'&&m.i!=null).map(m=>m.i):[]);
   const v=Object.keys(DECKS).find(k=>DECKS[k].join()===D.deck.join())||own().find(d=>d.cards.join()===D.deck.join())?.id;
   const notes=D.notes.filter(n=>!S.drawn||!n.startsWith('Il reste'));
@@ -195,14 +222,16 @@ function draw(){
   ${play?'':`<div class="tbar"><div>Mon deck<button class="box" data-do="deck">${v?faces(v,2):'<span class="strip dice">12</span>'}<span>${v?esc(nameOf(v)):'Mes 12 cartes'}</span></button></div>
     <div>Tour<br>${num('turn',g.turn,1,_.last)}</div><div>Mon énergie<br>${num('energy',_.energy,0,30)}</div>
     <div>Révèle en premier<br><span class="two"><button data-do="prio:0" aria-pressed="${_.prio===0}">Moi</button><button data-do="prio:1" aria-pressed="${_.prio===1}">Lui</button></span></div></div>`}
+  ${play?'':`<div class="tbar"><div>Mise<br><b class="stake">${_.cubes[0]} cube${_.cubes[0]>1?'s':''}</b></div>${[['J\'ai snappé',0],['Il a snappé',1]].map(([l,s])=>`<div>${l}<br><span class="two">${['Non','Ce tour','Avant'].map((x,v)=>`<button data-do="snapped:${s}:${v}" aria-pressed="${snaps()[s]===v}">${x}</button>`).join('')}</span></div>`).join('')}<div class="tip">À la fin, la partie vaut ${_.cubes[0]*2**(_.cubes[1]+1)} cubes si personne d'autre ne snappe.</div></div>`}
   ${play?'':`<div class="chips"><h2>L'adversaire</h2><span>Main</span>${num('hand1',_.hand1,0,7,'Cartes dans sa main')}<span>Deck</span>${num('deck1',_.deck1,0,30,'Cartes dans son deck')}${chip(1,'x','Défaussées')}${chip(1,'g','Détruites')}${chip(1,'b','Bannies')}${chip(1,'h','Vues puis cachées')}</div>`}
   ${board()}
+  ${play?'':'<p class="tip">Clique sur le chiffre d\'une carte pour changer sa puissance. Entrée valide, Tab passe à la carte suivante.</p>'}
   <div id="tsay" role="status">${esc(hint())}</div>
   <div class="chips"><h2>Ma main</h2>${play?'':chip(0,'k','Mon deck')}${play?'':chip(0,'x','Défaussées')+chip(0,'g','Détruites')+chip(0,'b','Bannies')+'<button class="chip" data-do="extra">Compteurs et effets</button>'}</div>
-  <div class="th">${inZone(0,'h').filter(([,i])=>!played.has(i)).map(([c,i])=>face(c,i)).join('')}${play||inZone(0,'h').length>=7?'':'<button class="slot plus" data-do="more:0:h" aria-label="Ajouter une carte à ma main">+</button>'}</div>
+  <div class="th">${inZone(0,'h').filter(([,i])=>!played.has(i)).map(([c,i])=>face(c,i,!play)).join('')}${play||inZone(0,'h').length>=7?'':'<button class="slot plus" data-do="more:0:h" aria-label="Ajouter une carte à ma main">+</button>'}</div>
   ${play?'':after()}
   ${play?playing():`<div class="tgo"><button class="big go" data-do="think" ${busy||over?'disabled':''}>${wait?'L\'IA réfléchit…':'Quel est le meilleur coup ?'}</button><button class="big" data-do="play" ${busy?'disabled':''}>Le tour est joué : le noter</button></div>`}
-  <div class="tgo"><button class="big alt" data-do="undo" ${back.length?'':'disabled'}>Annuler</button><button class="big alt" data-do="wipe">Tout effacer</button></div>
+  <div class="tgo"><button class="big alt" data-do="undo" ${back.length?'':'disabled'}>Annuler</button><button class="big alt" data-do="wipe">Tout effacer</button>${play||!window.DUEL.game()?'':'<button class="big alt" data-do="mine">Reprendre ma partie contre l\'IA</button>'}</div>
   </div><div>
   <div id="tres" class="tres" style="display:grid;gap:10px">${results()}</div>
   ${notes.length?`<div class="tnote"><h2>À savoir</h2><ul>${notes.map(n=>`<li>${esc(locName(n))}</li>`).join('')}${_.tie&&g.prio==null?'<li>Personne ne mène : dis qui révèle en premier.</li>':''}</ul></div>`:_.tie&&g.prio==null&&g.turn>1&&!play?'<div class="tnote"><p>Personne ne mène : dis qui révèle en premier.</p></div>':''}
@@ -334,7 +363,6 @@ function extra(){
   const split=(l,f)=>[l.filter(x=>x[2].some(has)).map(f).join(''),l.filter(x=>!x[2].some(has)).map(f).join('')];
   const [a,b]=split(COUNT,row),[c,d]=split(NOW,now),[e,f]=split(WHERE,wh),fx=[0,1].flatMap(s=>(g['fx'+s]||'').split(',').filter(Boolean).map((x,j)=>`<div class="line"><span>${s?'Lui':'Moi'} : l'effet de ${esc(CARDS[byKey[x.split(':')[0]]][0])} attend la prochaine carte</span><span class="opts"><button data-do="unfx:${s}:${j}">Enlever</button></span></div>`));
   open('Compteurs et effets','Seulement si ta partie en a besoin. Le reste est déjà calculé.',`${a||c||e||fx.length?`<h3>Utiles pour cette partie</h3>${fx.join('')}${a}${c?`<div class="opts">${c}</div>`:''}${e}`:'<p>Aucune carte de cette partie n\'en a besoin.</p>'}
-    <h3>Mise en cubes</h3><span class="two">${[1,2,4,8].map(n=>`<button data-do="cubes:${n}" aria-pressed="${(g.cubes||1)===n}">${n}</button>`).join('')}</span>
     <details><summary>Tous les autres</summary><div style="display:grid;gap:10px;margin-top:8px">${b}<div class="opts">${d}</div>${f}</div></details>`,extra)}
 
 function pile(s,z){
@@ -345,7 +373,7 @@ function pile(s,z){
 /* ---- réfléchir, et avancer ---- */
 async function think(){
   if(busy)return;busy=true;wait=1;advice=null;lift=null;draw();
-  try{const r=await ask('conseil 400',D);if(r.err)toast(r.err,true);else{const {plans,...d}=r;D=d;advice={plans};show=0}}
+  try{const r=await ask('conseil 400',D);if(r.err)toast(r.err,true);else{const {plans,bet,...d}=r;D=d;advice={plans,bet};show=0}}
   catch(e){console.error(e);toast('L\'IA n\'a pas pu réfléchir sur cette situation.',true)}
   busy=false;wait=0;draw();
   if(advice)(innerWidth<1000?$('tres'):$('tut')).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
@@ -379,6 +407,13 @@ async function demo(){
   D.cards=[...k.slice(0,4).map((d,i)=>({s:0,z:i%3,d})),...k.slice(-4).map(d=>({s:0,z:'h',d})),{s:1,z:0,d:'wong'},{s:1,z:1,d:'captain'},{s:1,z:2,d:'colossus'}];
   if(await change(()=>{},{keep:false}))toast('Un exemple au tour 5. Touche ce que tu veux pour le modifier.');else D=null;draw()}
 
+/* ma partie contre l'IA, telle que je la vois au début du tour : ni sa main ni son deck n'y sont */
+async function mine(){
+  const g=window.DUEL.game();if(!g||busy)return;if(g.busy)return toast('Attends la fin de l\'animation du tour.',true);
+  const r=await cmd('tuteur partie '+g.deck.join(','));if(r.err)return toast(r.err,true);
+  back.push(JSON.stringify({D:D&&bare(D),S}));D=r;S=fresh();advice=null;over=null;pen=null;
+  if(mode!=='tut'){mode='tut';store.set('mode',mode)}
+  save();draw();toast('Ta partie est reprise au début du tour. L\'IA ne voit que ce que tu vois.')}
 const DO={
   deck:decks,demo,undo,think,play:startPlay,solve,extra,close(){close()},build(){close();openBuilder(true);$('builder').scrollIntoView()},
   wipe(){if(D)back.push(JSON.stringify({D:bare(D),S}));D=null;S=fresh();advice=null;over=null;lift=null;save();draw();toast('Tout est effacé. « Annuler » le fait revenir.')},
@@ -386,7 +421,10 @@ const DO={
   energy:v=>change(d=>{d.g.energy=D._.energy+ +v}),
   hand1:v=>change(d=>{d.g.hand1=D._.hand1+ +v;if(d.g.deck1!=null)d.g.deck1=Math.max(0,d.g.deck1- +v)}),
   deck1:v=>change(d=>{d.g.deck1=D._.deck1+ +v;d.g.hand1=D._.hand1}),
-  prio:v=>change(d=>{d.g.prio=+v}),cubes:v=>change(d=>{d.g.cubes=+v}).then(extra),
+  prio:v=>change(d=>{d.g.prio=+v}),
+  snapped:(s,v)=>change(d=>{const a=snaps();a[s]=+v;const now=a.filter(x=>x===1).length;a.forEach((x,i)=>{if(x)d.g['snap'+i]=1;else delete d.g['snap'+i]});
+    d.g.cubes=2**a.filter(x=>x===2).length;d.g.pending=now;if(now===1&&a[0]&&a[1])d.g.now=a.indexOf(1);else delete d.g.now}),
+  pen(i,id){pen={i:+i,id};draw()},mine,
   loc:l=>S.phase==='play'?null:locs(+l,k=>change(d=>{d.locs[l]=k})),
   next:()=>locs(D.g.turn,k=>{S.next=k;save();draw()}),
   pile:(s,z)=>pile(+s,z),
@@ -417,9 +455,19 @@ const DO={
   where:(k,l)=>change(d=>{if(d.g[k+'t']===d.g.turn&&d.g[k+'l']===+l){delete d.g[k+'t'];delete d.g[k+'l']}else{d.g[k+'t']=d.g.turn;d.g[k+'l']=+l}}).then(extra),
   unfx:(s,j)=>change(d=>{const l=d.g['fx'+s].split(',');l.splice(+j,1);if(l.length)d.g['fx'+s]=l.join(',');else delete d.g['fx'+s]}).then(extra)};
 function click(e){
-  const b=e.target.closest('[data-do]');
-  if(b){const [f,...a]=b.dataset.do.split(':');Promise.resolve(DO[f](...a)).catch(x=>{console.error(x);busy=false;toast('Quelque chose a coincé. « Annuler » revient en arrière.',true)});return}
+  if(e.target.id==='pen')return;
+  const b=e.target.closest('[data-do]'),go=b?.dataset.do;
+  if(pen&&$('pen')){ink().then(()=>go&&run(go));return}            // un chiffre en cours de saisie : on le garde, puis on fait le geste
+  if(go)return run(go);
   const c=e.target.closest('#plist [data-c]');if(c&&!busy)Promise.resolve(P.pick(CARDS[c.dataset.c][4])).catch(x=>console.error(x))}
+function run(go){
+  const [f,...a]=go.split(':');
+  Promise.resolve(DO[f](...a)).catch(x=>{console.error(x);busy=false;toast('Quelque chose a coincé. « Annuler » revient en arrière.',true)})}
+$('tut').addEventListener('keydown',e=>{if(e.target.id!=='pen')return;
+  if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();ink(e.key==='Tab'?e.shiftKey?-1:1:0)}
+  else if(e.key==='Escape'){pen=null;draw()}
+  else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();e.target.value=(parseInt(e.target.value,10)||0)+(e.key==='ArrowUp'?1:-1)}});
+$('go').insertAdjacentHTML('beforeend','<button class="big alt" id="totut">Demander au tuteur</button>');$('totut').onclick=()=>mine().catch(x=>{console.error(x);toast('Impossible de reprendre cette partie.',true)});
 $('tut').addEventListener('click',click);dlg.addEventListener('click',click);
 $('dsave').addEventListener('click',()=>{if(mode!=='tut')return;const d=own().find(d=>d.id===$('mine').value);if(d){openBuilder(false);useDeck(d.cards)}});
 

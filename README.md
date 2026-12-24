@@ -155,6 +155,10 @@ plans avec leurs chances de gagner, puis on note ce qui s'est joué et le moteur
 - Vérifié sur de vraies parties au hasard : au début de chaque tour, la partie décrite puis reconstruite se voit exactement pareil. Sur 1 181 tours
   racontés, 99,2 % des lignes annoncées sûres sont exactes ; le reste vient surtout de cartes adverses modifiées sans que l'on puisse le voir.
 - Ce qui n'est pas pris en compte est écrit dans la page (`LIMITS`).
+- La partie en cours contre l'IA se reprend dans le tuteur (« Demander au tuteur ») : seul ce que le joueur voit y passe.
+- Snapper ou fuir (`stakes`) : snap au-dessus de 70 % (60 % au dernier tour). Fuite au dernier tour quand rester coûte plus cher en moyenne : sous
+  25 %, 37,5 % après un snap, 43,8 % après deux. Avant, sous 10 %, ou 30 % si un snap attend. Avec réflexion des deux côtés, contre « snap à 70 %,
+  fuite à 25 % » : +0,02 ±0,19 cube par partie (2 000 parties), donc même niveau. Snapper plus tôt (62 %, 55 % à la fin) : −0,06 ±0,20.
 
 ## Mesure réaliste
 `realistic.py` : contre le bot le plus fort (finisher), avec 3 cartes changées au hasard dans chaque deck adverse, donc

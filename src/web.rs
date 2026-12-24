@@ -82,6 +82,11 @@ fn bot(g: &Game, kind: Opponent, p: usize, rng: &mut Rng, known: &[Vec<u16>]) ->
 }
 
 fn run(a: &mut App, cmd: &str) -> Option<String> {
+    // tuteur partie deck : ma partie en cours, telle que je la vois au début du tour, pour la reprendre dans le tuteur
+    if let Some(d) = cmd.strip_prefix("tuteur partie ") {
+        let g = a.start.as_ref().filter(|g| !g.done && g.cast != WATCHED)?;
+        return Some(crate::engine::setup::command(None, &[], &format!("voir\n{}", crate::engine::setup::picture(g, &deck(d)?))));
+    }
     // tuteur commande, puis la description de la partie (src/setup.rs) : ne touche pas à la partie en cours
     if let Some(x) = cmd.strip_prefix("tuteur ") {
         return Some(crate::engine::setup::command(a.net.as_ref(), &a.known, x));

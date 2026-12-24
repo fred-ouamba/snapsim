@@ -43,6 +43,15 @@ async def tour(b, url, name, **screen):
     # puissance corrigée : 5 affichés, gardés après un ajout ailleurs
     await pg.click(".tb [aria-label^=Wong]"); await pg.fill("#v_p", "5"); await pg.press("#v_p", "Enter"); await pg.wait_for_timeout(150); await close()
     assert await count(".tb [aria-label^='Wong, coût 4, puissance 5']") == 1
+    # la puissance se change sur la carte : Entrée, puis Tab pour enchaîner, et un clic ailleurs garde le chiffre
+    power = lambda n: pg.get_attribute(f".tb [aria-label^='{n}, coût']", "aria-label")
+    await pg.click("[aria-label^='Changer la puissance de Wong']"); await pg.keyboard.type("7"); await pg.keyboard.press("Tab"); await pg.wait_for_timeout(150)
+    await pg.keyboard.type("9"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(150)
+    await pg.click("[aria-label^='Changer la puissance de Squirrel Girl']"); await pg.keyboard.type("-2"); await do("snapped:1:1")
+    assert [(await power(n)).split("puissance ")[1] for n in ("Wong", "Ant-Man", "Squirrel Girl")] == ["7", "9", "-2"]
+    assert "vaut 4 cubes" in await text("#tut")
+    for _ in range(4):
+        await do("undo")
     # copie, saisies impossibles, annuler
     await do("more:1:1"); await add("wong"); assert "copie" in await toast()
     await add("wasp", "hulk"); assert not await count("#tdlg[open]")                       # le lieu est plein : la fenêtre se ferme
@@ -76,6 +85,12 @@ async def tour(b, url, name, **screen):
     end = await text("#tres")
     assert "Lieux à la fin" in end, end
     print(name, "->", end.split("\n")[0], "| erreurs :", err)
+    # reprendre la partie contre l'IA, sans rien savoir de ses cartes
+    await pg.click("[data-mode='']"); await pg.wait_for_function("document.querySelector('#end').textContent=='Fin du tour'&&!document.querySelector('#end').disabled", timeout=60000)
+    hand = await count("#hand .c")
+    await pg.click("#totut"); await pg.wait_for_selector(".tb"); assert await count(".th .c") == hand and "Vues puis cachées 0" in (await text("#tut")).replace("\n", " ").replace("cachées0", "cachées 0")
+    await do("think"); await pg.wait_for_selector(".bet", timeout=60000)
+    await shot("reprise")
     # le jeu est toujours là
     await pg.click("[data-mode='']"); assert await pg.is_visible("#board") and not await pg.is_visible("#tut")
     wide = await pg.evaluate("document.documentElement.scrollWidth-innerWidth")

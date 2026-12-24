@@ -616,8 +616,8 @@ fn show(b: &mut Built, doubt: &[usize]) -> String {
     let pw: Vec<String> = (0..3).map(|l| pair([g.loc_power(l, 0), g.loc_power(l, 1)])).collect();
     let lead: Vec<String> = (0..3).map(|l| g.margin(l, 0).signum().to_string()).collect();
     let mut s = format!("\"g\":{{{}}},\"deck\":{},\"locs\":{},\"cards\":{}", fields_json(&b.d.g).join(","), list(&deck), list(&locs), list(&cards));
-    let _ = write!(s, ",\"_\":{{\"energy\":{},\"hand1\":{},\"deck1\":{},\"prio\":{},\"tie\":{},\"last\":{},\"k\":[{},{},{}],\"pw\":{},\"lead\":{},\"lost\":{},\"disc\":{}}}",
-        g.energy[0], g.hand[1].len(), g.deck[1].len(), g.priority, b.tie, g.last_turn(), b.d.locs[0], b.d.locs[1], b.d.locs[2], list(&pw), list(&lead),
+    let _ = write!(s, ",\"_\":{{\"energy\":{},\"hand1\":{},\"deck1\":{},\"prio\":{},\"tie\":{},\"cubes\":[{},{}],\"snap\":[{},{}],\"last\":{},\"k\":[{},{},{}],\"pw\":{},\"lead\":{},\"lost\":{},\"disc\":{}}}",
+        g.energy[0], g.hand[1].len(), g.deck[1].len(), g.priority, b.tie, g.cubes, g.pending, g.snapped[0] as u8, g.snapped[1] as u8, g.last_turn(), b.d.locs[0], b.d.locs[1], b.d.locs[2], list(&pw), list(&lead),
         pair(g.own_lost), pair(g.discard_count));
     let _ = write!(s, ",\"notes\":{}", list(&b.notes.iter().map(|x| js(x)).collect::<Vec<_>>()));
     s
@@ -891,6 +891,27 @@ pub fn advise(net: &Net, g: &Game, known: &[Vec<u16>], worlds: usize, seed: u64)
     out
 }
 
+/// Faut-il snapper, faut-il fuir, au début de son tour ? `q` : chances de gagner, entre 0 et 1.
+/// Au dernier tour, c'est un calcul : fuir perd la mise actuelle, rester joue la mise finale. Avant, rester ne coûte rien de plus tant que
+/// personne n'a snappé, puisque l'on pourra fuir plus tard pour le même prix.
+pub fn stakes(g: &Game, p: usize, q: f64, r: Rule) -> (bool, bool) {
+    let last = g.turn >= g.last_turn();
+    let flee = if last {
+        (1.0 - 0.5f64.powi(g.pending as i32 + 1)) / 2.0
+    } else {
+        r.flee[(g.pending > 0) as usize]
+    };
+    (!g.snapped[p] && q > if last { r.last } else { r.snap }, q < flee)
+}
+/// Seuils : snapper avant le dernier tour, au dernier tour ; fuir avant le dernier tour, sans snap en attente puis avec.
+pub const RULE: Rule = Rule { snap: 0.7, last: 0.6, flee: [0.1, 0.3] };
+#[derive(Clone, Copy)]
+pub struct Rule {
+    pub snap: f64,
+    pub last: f64,
+    pub flee: [f64; 2],
+}
+
 // ================= avancer d'un tour =================
 /// La carte adverse déclarée : une carte déjà vue qu'il a encore, sinon une de ses cartes inconnues, sinon une carte créée.
 fn reveal_foe(g: &mut Game, d: u16, made: bool, used: &[Id]) -> Id {
@@ -1103,12 +1124,14 @@ pub fn command(net: Option<&Net>, known: &[Vec<u16>], cmd: &str) -> String {
             let net = net.ok_or("L'IA n'est pas chargée.")?;
             let seed = b.g.turn as u64 ^ o.seed << 8;
             let v = advise(net, &b.g, known, w.next().and_then(|x| x.parse().ok()).unwrap_or(160).clamp(2, 2000), seed);
+            let v0 = v[0].q;
             let row = |c: Id| b.ids.iter().position(|&y| y == c).unwrap_or(0);
             let v: Vec<String> = v.iter().take(3).map(|a| {
                 let m: Vec<String> = gestures(&b.g, 0, &a.plan).iter().map(|&(c, k, l)| format!("{{\"s\":0,\"k\":\"{k}\",\"i\":{},\"l\":{l}}}", row(c))).collect();
                 format!("{{\"q\":{:.4},\"gap\":{:.4},\"err\":{:.4},\"x\":{},\"moves\":{}}}", a.q, a.gap, a.err, js(&describe(&b.g, 0, &a.plan)), list(&m))
             }).collect();
-            Ok(format!("{{\"plans\":{},{}}}", list(&v), show(&mut b, &[])))
+            let (up, out) = stakes(&b.g, 0, (v0 + 1.0) / 2.0, RULE);
+            Ok(format!("{{\"plans\":{},\"bet\":{{\"snap\":{up},\"flee\":{out}}},{}}}", list(&v), show(&mut b, &[])))
         }
         _ => build(d).map(|mut b| format!("{{{}}}", show(&mut b, &[]))),
     });
@@ -1331,5 +1354,58 @@ mod tests {
         }
         println!("{games} tours, {rows} lignes sûres dont {bad} fausses, {unsure} à vérifier");
         assert!(bad * 100 < rows, "{bad} lignes fausses sur {rows}")
+    }
+
+    /// Mesure des règles de mise, avec réflexion des deux côtés : cubes par partie contre « snap à 70 %, fuite à 25 % ».
+    /// POIDS=modèle.bin PARTIES=1000 cargo test --release bets -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn bets() {
+        let net = Net::parse(&std::fs::read(std::env::var("POIDS").unwrap()).unwrap()).unwrap();
+        let n: usize = std::env::var("PARTIES").map_or(200, |x| x.parse().unwrap());
+        let known: Vec<Vec<u16>> = std::fs::read_to_string(std::env::var("DECKS").unwrap()).unwrap().lines()
+            .map(|l| l.split(',').map(|k| card_key(k).unwrap()).collect()).collect();
+        let rules: Vec<Rule> = std::env::var("REGLES").unwrap().split(';').map(|r| {
+            let v: Vec<f64> = r.split(',').map(|x| x.parse().unwrap()).collect();
+            Rule { snap: v[0], last: v[1], flee: [v[2], v[3]] }
+        }).collect();
+        for rule in rules {
+            let (net, known) = (&net, &known);
+            let res: Vec<f64> = std::thread::scope(|s| (0..2).map(|t| s.spawn(move || (0..n / 2).map(|i| {
+                let i = (2 * i + t) as u64;
+                let mut r = Rng(7 ^ (i / 2).wrapping_mul(0xD134_2543_DE82_EF95)); // la même partie, chacun son côté
+                let me = (i % 2) as usize;
+                let d = [0, 1].map(|_| known[r.below(known.len())].clone());
+                let mut g = Game::new([&d[0], &d[1]], r.next(), None).unwrap();
+                while !g.done {
+                    let first = r.below(2);
+                    let mut plan = [vec![], vec![]];
+                    for p in [first, 1 - first] {
+                        let t = think(net, &g, p, Budget { plans: 6, worlds: 16, rollouts: 1, temp: 1.3, beam: 4 }, Some(known), r.next());
+                        let q = (t.plans[0].1 + 1.0) / 2.0;
+                        let (up, out) = if p == me { stakes(&g, p, q, rule) } else { (q > 0.7 && !g.snapped[p], q < 0.25) };
+                        if out {
+                            g.act(p, RETREAT);
+                            break;
+                        }
+                        if up {
+                            g.act(p, SNAP)
+                        }
+                        plan[p] = t.plans[0].0.clone()
+                    }
+                    if !g.done {
+                        for p in 0..2 {
+                            for &a in &plan[p] {
+                                g.act(p, a)
+                            }
+                        }
+                    }
+                }
+                g.winner.map_or(0.0, |w| if w == me { g.cubes as f64 } else { -(g.cubes as f64) })
+            }).collect::<Vec<_>>())).collect::<Vec<_>>().into_iter().flat_map(|h| h.join().unwrap()).collect());
+            let m = res.iter().sum::<f64>() / res.len() as f64;
+            let sd = (res.iter().map(|x| (x - m).powi(2)).sum::<f64>() / res.len() as f64).sqrt();
+            println!("snap {} / {} au dernier tour, fuite {:?} : {m:+.3} ±{:.3}", rule.snap, rule.last, rule.flee, 1.96 * sd / (res.len() as f64).sqrt())
+        }
     }
 }
