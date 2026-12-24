@@ -19,3 +19,10 @@ run_v10.py et une option de mesure dans Brain.cubes (src/py.rs) sont sur main. R
 
 ## PAGE, 24/12 18:23
 Correction 462b1da (sur main, page mise à jour), suite de eeb511b et confirmée par l'utilisateur : Mystique et Absorbing Man ne copient ta dernière carte jouée que si elle est encore en jeu (rien si elle est détruite, bannie, absorbée, revenue en main ou dans le deck ; donc Absorbing Man ne copie plus les sorts). src/cards.rs (last_in_play), reference/pysnap, textes des deux cartes, RULES.md. Ordre et nombre des cartes, étiquettes, src/env.rs et bots inchangés. Tests : parité 3000 parties, étiquettes, règles, cargo test, tests/page.py. Recompilez le moteur avant v10.
+
+## PAGE, 24/12 18:50
+Correction 28b78aa (sur main, page mise à jour).
+Problème : Quantum Realm écrasait toute la puissance de la carte. Il change maintenant la puissance de base à 2, et les bonus, pertes et doublements déjà reçus s'appliquent de nouveau (Deadpool doublé 2 fois : 8).
+Code : deux champs dans Card, root (puissance de base) et times (combien de fois elle compte dans perm) ; fonctions double, set_power, set_root (src/engine.rs), utilisées par toutes les cartes qui doublent ou fixent une puissance (src/cards.rs, src/locations.rs, reference/pysnap). state() a 2 entiers de plus par carte. Seul Quantum Realm change de résultat ; Bast, Valkyrie, Taskmaster et Khonshu y gardent la puissance fixée (choix, question posée à l'utilisateur).
+Inchangés : ordre et nombre des cartes, lieux, étiquettes, src/env.rs, observations, bots. Recompilez le moteur avant v10.
+Tests : parité 3000 parties, étiquettes, règles, cargo test, tests/page.py, partie du joueur rejouée.
