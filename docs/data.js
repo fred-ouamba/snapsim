@@ -3650,6 +3650,15 @@ window.DATA={
 "darkhawk",
 "batroc",
 "stomper",
-"merlin"
+"merlin",
+"endturn",
+"firststeps",
+"highevo",
+"thanos",
+"tribunal",
+"clea",
+"scorpion",
+"dazzler",
+"firehair"
 ]
 };

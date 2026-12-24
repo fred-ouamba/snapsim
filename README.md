@@ -31,7 +31,7 @@ En self-play, le joueur qui décide change en cours de tour : garde une trajecto
     python train.py --minutes 45 --lr 2.5e-3 --batch 2048 --ent 0.02     # reprend models/latest.pt s'il existe
     python train.py --eval-only
 
-Pour partir du modèle fourni : `mkdir models && cp pretrained/v7.pt models/latest.pt`.
+Pour partir du modèle fourni : `mkdir models && cp pretrained/v8.pt models/latest.pt`.
 
 ## Réfléchir avant de jouer
 `snapsim/search.py` : à chaque tour, l'IA compare plusieurs plans complets dans plusieurs mondes possibles (main adverse,
@@ -89,6 +89,16 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
 | 7 decks jamais vus | 55,5 % | 40,9 % |
 | cartes au hasard | 54,6 % | 40,5 % |
 
+- `v8.pt` : v7 + 9 M de décisions avec les 271 cartes et 27 decks (`run_v8.py`). C'est le modèle de la page. Avec réflexion, contre
+  le finisher, deck adverse à deviner avec 3 cartes changées (500 parties par ligne) :
+
+| Decks joués | v8 |
+|---|---|
+| 27 decks d'entraînement | 67,7 % ±4,1 |
+| dont fins de tour | 67,7 % ±4,1 |
+| dont 9 decks ajoutés | 71,0 % ±4,0 |
+| 12 decks jamais vus | 64,9 % ±4,2 |
+
 - Si on interdit à v1 d'activer ses cartes, le deck Activate tombe de 57 % à 46 %.
 
 ## Snap et fuite (cubes)
@@ -102,7 +112,7 @@ sur les 10 decks d'entraînement (8 000 parties par ligne) :
 | v6 contre v5 + règle simple | −0,05 ±0,09 |
 
 La règle : snapper au-dessus de 70 % de chances de gagner, fuir sous 25 %. Avec réflexion, v6 fait un peu moins bien que v5 +
-règle (−0,28 ±0,26, 1 000 parties, 16 decks avec cartes changées). La page utilise donc v5 et la règle.
+règle (−0,28 ±0,26, 1 000 parties, 16 decks avec cartes changées). La page utilise donc un modèle sans mise et la règle.
 
 ## Jouer contre l'IA
 Sur la page, chaque côté a son deck et son joueur : toi (à gauche seulement), l'IA avec réflexion ou un bot. Sans toi, la partie
@@ -111,7 +121,7 @@ se regarde, avec pause, tour par tour ou saut à la fin. Chaque joueur choisit s
 Le dessin de chaque carte est calculé à partir de ses étiquettes (`MOTIFS` et `READ` dans `web/index.html`) : une carte nouvelle a donc
 son illustration sans rien faire. Polices : Sofia Sans et Sofia Sans Extra Condensed (licence OFL, `web/fonts`).
 
-`web/build.sh` compile le moteur et le modèle v7 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
+`web/build.sh` compile le moteur et le modèle v8 pour le navigateur et écrit la page dans `web/dist` (à ouvrir via un
 serveur local, par exemple `python -m http.server -d web/dist`). Tout tourne dans la page. L'IA n'y connaît pas le deck
 adverse.
 
