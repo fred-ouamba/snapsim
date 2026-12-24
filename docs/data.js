@@ -4487,6 +4487,85 @@ window.DATA={
 "doctordoomdoomsday"
 ]
 },
+"FAMILIES": {
+"Grosses cartes": [
+"doomsday",
+"horsemen",
+"speed",
+"skaar",
+"hulkling",
+"doom4",
+"shuri"
+],
+"Petites cartes": [
+"zoo",
+"kazoo",
+"eldermoon",
+"elsa",
+"clea"
+],
+"Continu": [
+"ongoing",
+"patriot",
+"dazzler",
+"tribunal",
+"doom2099",
+"cerebro"
+],
+"Révélation": [
+"reveal",
+"surfer",
+"serasurfer",
+"shaw",
+"galacti",
+"galactivow"
+],
+"Destruction": [
+"destroy",
+"deadpool",
+"nimrod",
+"electro",
+"firehair"
+],
+"Défausse": [
+"discard",
+"khonshu",
+"modok",
+"hela",
+"bullseye"
+],
+"Déplacement": [
+"move",
+"batroc",
+"stomper",
+"kingpin",
+"madameweb"
+],
+"Gêne et vol": [
+"control",
+"darkhawk",
+"gambitshang",
+"widow",
+"scorpion",
+"affliction",
+"vampires",
+"highevo",
+"copycat"
+],
+"Fins de tour": [
+"firststeps",
+"endturn"
+],
+"Combos": [
+"thanos",
+"mockingbird",
+"negative",
+"agony",
+"sinistersix",
+"merlin",
+"activate"
+]
+},
 "TRAINED": [
 "ongoing",
 "patriot",

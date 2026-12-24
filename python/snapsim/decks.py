@@ -78,3 +78,17 @@ HELD_OUT = {**HELD_OUT, **{k: DECKS[k] for k in ("widow", "bullseye", "doom4", "
 # Le lot du 24 décembre 2026, jamais montré à v8
 LOT = {k: DECKS[k] for k in "speed horsemen eldermoon skaar agony vampires affliction galactivow sinistersix hulkling madameweb mockingbird electro cerebro doom2099 kazoo modok gambitshang".split()}
 HELD_OUT = {**HELD_OUT, **LOT}
+
+# Rayons du choix de deck sur la page : chaque deck est dans un seul
+FAMILIES = {name: keys.split() for name, keys in {
+    "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri",
+    "Petites cartes": "zoo kazoo eldermoon elsa clea",
+    "Continu": "ongoing patriot dazzler tribunal doom2099 cerebro",
+    "Révélation": "reveal surfer serasurfer shaw galacti galactivow",
+    "Destruction": "destroy deadpool nimrod electro firehair",
+    "Défausse": "discard khonshu modok hela bullseye",
+    "Déplacement": "move batroc stomper kingpin madameweb",
+    "Gêne et vol": "control darkhawk gambitshang widow scorpion affliction vampires highevo copycat",
+    "Fins de tour": "firststeps endturn",
+    "Combos": "thanos mockingbird negative agony sinistersix merlin activate",
+}.items()}

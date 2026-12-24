@@ -32,3 +32,7 @@ def test_tags_match_code(k):
     for pat, tags in RULES:
         if re.search(pat, src):
             assert set(tags.split()) & set(CARDS[k]["tags"]), f"{k} : {pat} attend une étiquette parmi {tags}"
+
+def test_every_deck_has_one_family():
+    from snapsim import DECKS, FAMILIES
+    assert sorted(k for ks in FAMILIES.values() for k in ks) == sorted(DECKS)
