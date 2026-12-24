@@ -196,7 +196,7 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 - **Bruce Banner** garde ses bonus et ses malus en devenant Hulk. *(confirmé par un joueur)*
 - **Cull Obsidian** : une carte à 1 posée le même tour, avant lui, suffit. *(confirmé par un joueur)*
 - **War Machine** lève les interdits de lieu et de carte (Professor X, Sanctum Sanctorum, Giganto...), et aussi la limite d'Electro. *(confirmé par un joueur)* Même chose
-  pour la limite de 2 cartes d'Invisible Woman & Namor. *(choix)*
+  pour la limite de 2 cartes d'Invisible Woman & Namor. *(confirmé par un joueur)*
 - **Invisible Woman** : la carte se révèle à la fin de la partie, comme avec Supergiant. *(choix)*
 - **Invisible Woman & Namor Doomsday** : bonus aussi à égalité de coût, si tu as une carte sur ce lieu. *(confirmé par un joueur)*
 - **Snowguard Hawk** coupe les lieux ce tour et le suivant ; un lieu révélé pendant ce temps perd son effet d'arrivée. *(choix)*
@@ -212,18 +212,18 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 - **Nocturne** remplace le lieu où elle arrive. *(confirmé par un joueur)* **Hercules** ne compte que les cartes révélées. *(choix)*
 - **Zombie Venom** : « la première » = la plus ancienne place de ce lieu. *(choix)*
 - **Dormammu** : le premier rituel arrive dans la main au début de la partie, en plus des 3 cartes. Un rituel joué sans remplir sa condition est perdu.
-  Le 2e vole aussi à tes propres cartes ; le 3e détruit 2 cartes au hasard et ne fait rien si Dormammu est déjà en jeu ou perdu. *(choix)*
-- **Morgan le Fay** et **Death Fractured Frontier** reprennent aussi les cartes créées, mais pas les sorts ; Morgan commence par les défaussées. *(choix)*
-- **Archangel** : ses 4 destructions sont comptées depuis le début de la partie. **Storm Horseman of Famine** : l'énergie en trop aussi, même avant son arrivée. *(choix)*
-- **Stick** et **Jubilee Silver Surfer** ajoutent leur puissance affichée, bonus continus compris. **Captain Carter** ajoute la sienne avant les autres effets tardifs. *(choix)*
-- **Jack Flag** compte les bonus permanents et continus. **Diamondback** ne compte que les pertes subies, pas une puissance de départ négative. *(choix)*
-- **Sub-Mariner** : la carte ajoutée peut être un autre Sub-Mariner, qui en ajoute un à son tour. *(choix)*
-- **Major Victory** : Star-Lord, Gamora, Drax, Groot, Rocket Raccoon ou Mantis, 2 différents. *(choix)*
-- **Shou-Lao** compte le tour en cours. **Tarantula** agit aussi à égalité. *(choix)*
-- **Air-Walker** : la carte à 4 est tirée au hasard dans la main et le deck réunis, et ne fait pas sa Révélation. *(choix)*
-- **Xorn** agit aussi sur tes cartes, et regarde le coût de base. *(choix)*
+  Le 2e vole aussi à tes propres cartes ; le 3e détruit 2 cartes au hasard *(confirmé par un joueur)* et ne fait rien si Dormammu est déjà en jeu ou perdu. *(choix)*
+- **Morgan le Fay** et **Death Fractured Frontier** reprennent aussi les cartes créées, mais pas les sorts *(confirmé par un joueur)* ; Morgan commence par les défaussées. *(choix)*
+- **Archangel** : ses 4 destructions sont comptées depuis le début de la partie. *(choix)* **Storm Horseman of Famine** : l'énergie en trop aussi, même avant son arrivée. *(confirmé par un joueur)*
+- **Stick**, **Jubilee Silver Surfer** et **Maverick** ajoutent leur puissance affichée, bonus continus compris. **Captain Carter** compte aussi ses bonus continus *(confirmé par un joueur)*, mais pas ceux d'effets calculés aussi tard que le sien. *(choix)*
+- **Jack Flag** compte les bonus permanents et continus. *(choix)* **Diamondback** ne compte que les pertes subies, pas une puissance de départ négative. *(confirmé par un joueur)*
+- **Sub-Mariner** n'ajoute jamais un autre Sub-Mariner, pour éviter les boucles. *(confirmé par un joueur)*
+- **Major Victory** : Star-Lord, Gamora, Drax, Groot, Rocket Raccoon ou Mantis, 2 différents. *(confirmé par un joueur)*
+- **Shou-Lao** compte le tour en cours. **Tarantula** agit aussi à égalité. *(confirmé par un joueur)*
+- **Air-Walker** : la carte à 4 est tirée au hasard dans la main et le deck réunis, et fait sa Révélation. *(confirmé par un joueur)*
+- **Xorn** agit aussi sur tes cartes *(confirmé par un joueur)*, et regarde le coût de base. *(choix)*
 - **Mole Man** : les Rock prennent le coût imprimé de la carte bannie. *(choix)*
-- **Images of Ikonn** : les copies gardent la puissance de l'originale et ne font pas leur Révélation. *(choix)*
+- **Images of Ikonn** : les copies gardent la puissance de l'originale et ne font pas leur Révélation. *(confirmé par un joueur)*
 
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*

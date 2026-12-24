@@ -555,7 +555,7 @@ class Game:
                 self.create_in_hand("flamesfaltine", c.owner)
             if v > 0 and c.t.key == "submariner" and not c.silenced and (self.on_board(c) or c in self.hand[c.owner]):
                 from .carddefs import POOL
-                x = self.new_card(self.rng.choice([k for k in POOL if CARDS[k].cost == 1 and "skill" not in CARDS[k].rules]), c.owner)
+                x = self.new_card(self.rng.choice([k for k in POOL if CARDS[k].cost == 1 and k != "submariner" and "skill" not in CARDS[k].rules]), c.owner)   # jamais lui-même, pour éviter les boucles
                 x.created = True
                 if self.to_hand(x):
                     self.gain(x, v + more)

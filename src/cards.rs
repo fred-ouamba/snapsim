@@ -2235,6 +2235,7 @@ impl Game {
                     let t = self.rng.choice(&v);
                     self.take_out(p, t);
                     self.place(t, x.l());
+                    self.trigger_reveal(t)
                 }
             }
             k::NIMROD => {

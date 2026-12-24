@@ -1763,3 +1763,11 @@ def test_air_walker_ross_eson(g):
     g.deck[0] = [g.new_card("wasp", 0)]; a, = hand(g, 0, "thing"); w = put(g, "airwalker"); g.destroy([w]); assert keys(g) == ["thing"] and g.on_board(a) and a not in g.hand[0]
     r = put(g, "ross"); h = g.new_card("hulk", 0); g.deck[0] = [h, g.new_card("wasp", 0)]; g.energy = [0, 0]; r.t.end_turn(g, r); assert not g.hand[0]; g.energy = [0, 1]; r.t.end_turn(g, r); assert g.hand[0] == [h]
     e = put(g, "eson", 0, 1); e.t.end_turn(g, e); assert keys(g, 1) == ["eson"]; g.create_in_hand("wasp", 0); e.t.end_turn(g, e); assert keys(g, 1) == ["eson", "wasp"] and g.hand[0] == [h]
+
+def test_sub_mariner_never_adds_himself(g):
+    s = put(g, "submariner")
+    for _ in range(150): g.hand[0] = []; g.buff(s, 1); assert g.hand[0] and all(c.d.key != "submariner" for c in g.hand[0])
+
+def test_air_walker_reveals(g):
+    g.deck[0] = []; hand(g, 0, "bastion")
+    put(g, "wasp"); g.destroy([put(g, "airwalker")]); assert keys(g) == ["wasp", "bastion"] and [c.d.key for c in g.hand[0]] == ["wasp"]

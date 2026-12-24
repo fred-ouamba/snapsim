@@ -999,7 +999,7 @@ impl Game {
                 self.create_in_hand(k::FLAMESFALTINE, x.p())
             }
             if v > 0 && x.t == k::SUBMARINER && !x.silenced && (self.on_board(c) || self.hand[x.p()].contains(&c)) {
-                let pool: Vec<u16> = POOL.iter().copied().filter(|&d| DEFS[d as usize].cost == 1 && rules(d) & rule::SKILL == 0).collect();
+                let pool: Vec<u16> = POOL.iter().copied().filter(|&d| DEFS[d as usize].cost == 1 && d != k::SUBMARINER && rules(d) & rule::SKILL == 0).collect();
                 let d = self.rng.choice(&pool);
                 let y = self.created(d, x.p());
                 self.to_hand(y);

@@ -2873,10 +2873,11 @@ def _(g, c):
 def _(g, c):
     p = c.owner
     pool = [x for x in _people(g.hand[p] + g.deck[p]) if x.base == 4]
-    if pool and g.can_add(c.loc, p):                # posée, pas jouée (étiquette pose_depuis_main)
+    if pool and g.can_add(c.loc, p):
         x = g.rng.choice(pool)
         (g.hand[p] if x in g.hand[p] else g.deck[p]).remove(x)
-        g.place(x, c.loc)
+        g.place(x, c.loc)                           # posée, pas jouée (étiquette pose_depuis_main)
+        g.trigger_reveal(x)
 
 @hook("end_turn", "ross")
 def _(g, c):
