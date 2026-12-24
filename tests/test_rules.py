@@ -375,6 +375,24 @@ def test_absorbingman_ignores_a_spent_spell(g):
     play(g, (spell, 0, 0))
     assert g.last_played[0].d.key == spell and play(g, ("absorbingman", 0, 1)).t.key == "absorbingman"
 
+def test_quantum_realm_changes_the_base_only(g):
+    g.locs[0] = LOCATIONS["quantum_realm"]
+    def at_quantum(key, before=lambda c: None):
+        g.board[0] = [[], []]
+        c = g.new_card(key, 0); before(c)
+        c.loc = 0; g.board[0][0].append(c); g.staged[0].append((c, None)); g.fuel = 300; g.resolve()
+        return c
+    P = lambda k: CARDS[k].power
+    assert at_quantum("hulk").perm == 2
+    assert at_quantum("hulk", lambda c: g.gain(c, 3)).perm == 5                               # les bonus restent
+    c = at_quantum("hulk", lambda c: g.gain(c, -4)); assert c.perm == -2 and c.cut == 4         # les pertes aussi
+    assert at_quantum("hulk", lambda c: (g.gain(c, 3), g.double(c), g.gain(c, 1))).perm == 11   # (2 + 3) x 2 + 1
+    assert at_quantum("blackpanther").perm == 4                                                # sa Révélation passe avant le lieu
+    d = put(g, "deadpool", 0, 1); g.destroy([d]); assert d.perm == 2 * P("deadpool")
+    g.hand[0].remove(d); d.loc = 0; g.board[0] = [[d], []]; g.set_root(d, 2); assert d.perm == 4
+    assert at_quantum("hulk", lambda c: g.set_power(c, 7)).perm == 7                            # « passe à 7 » s'applique après la base
+    assert at_quantum("hulk", lambda c: g.set_power(c, 7, True)).perm == 2
+
 def test_storm_and_locks(g):
     hand(g, 0, "wasp", "thing", "jeff")
     g.energy = [9, 9]

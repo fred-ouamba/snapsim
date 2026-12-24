@@ -170,6 +170,12 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 - **Techno-Organic Virus** : remplace aussi le texte d'une carte qui n'en avait plus. Tous les Virus joués comptent, sur tous les lieux. *(choix)*
 - **Shadowlands Daredevil** : compte la puissance de la carte au moment de la pioche. **Deafening Chord** : cible au hasard parmi les cartes à 3 ou moins (coût de base).
 
+## Puissance de base
+- **Quantum Realm** met la puissance de base à 2, puis les bonus, les pertes et les doublements déjà reçus s'appliquent de nouveau, dans l'ordre : une carte à
+  +3 puis doublée passe à (2 + 3) x 2 = 10. *(confirmé par un joueur, déc. 2026 ; sourcé pour Deadpool : snap.fan, guide Destroy)* Il agit après la Révélation.
+- Une puissance fixée par Bast, Valkyrie, Taskmaster ou Khonshu compte comme une modification : elle reste telle quelle. *(choix, à vérifier en jeu)*
+- L'échange de Mister Negative et le retour à l'origine de Shadow King changent la puissance de base et effacent le reste. *(choix)*
+
 ## Copier la dernière carte jouée
 - **Mystique** et **Absorbing Man** ne copient ta dernière carte jouée que si elle est encore en jeu : rien si elle a été détruite, bannie (un sort l'est
   toujours) ou si elle est revenue en main ou dans le deck. *(confirmé par un joueur, déc. 2026)* Même chose si elle a été absorbée par une fusion. *(choix)*

@@ -218,7 +218,7 @@ impl Game {
                     self.destroy(&[c]);
                 }
             }
-            SHURI_LAB => self.buff(c, x.perm),
+            SHURI_LAB => self.double(c),
             LUKES_BAR => {
                 self.remove(c);
                 self.to_hand(c)
@@ -226,7 +226,7 @@ impl Game {
             CLONING_VATS => self.create_in_hand(x.d, x.p()),
             QUANTUM_REALM => {
                 if !self.c(c).skill() {
-                    (self.m(c).perm, self.m(c).cut) = (2, 0)
+                    self.set_root(c, 2)
                 }
                 self.dirty = true
             }

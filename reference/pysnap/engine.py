@@ -17,11 +17,12 @@ class Card:
     """d = carte d'origine, t = texte actif (diffère après Mystique, Rogue, Absorbing Man)."""
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
                  "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen", "cut",
-                 "roam", "cheap", "less", "evil", "stole", "due", "spot")
+                 "roam", "cheap", "less", "evil", "stole", "due", "spot", "root", "times")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
         self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
+        self.root, self.times = d.power, 1                          # puissance de base, et combien de fois elle compte dans perm
         self.loc, self.seq, self.mark, self.n = -1, 0, -9, 0
         self.quick, self.surged, self.chosen, self.cut = -9, False, False, 0         # quick : tour où son Quickdraw est actif
         # roam : tour où elle peut se déplacer (-1 = toujours) ; cheap, less : tour où elle est gratuite, où elle coûte 1 de moins
@@ -317,7 +318,7 @@ class Game:
             c = self.new_card(key, owner)
             c.created = True
             if perm is not None:
-                c.perm = perm
+                self.set_power(c, perm, True)
             self.place(c, l)
             return c
 
@@ -498,6 +499,24 @@ class Game:
             if v > 0 and c.t.key == "clea" and not c.silenced and (self.on_board(c) or c in self.hand[c.owner]):
                 self.create_in_hand("flamesfaltine", c.owner)
 
+    def double(self, c):
+        """Double la puissance de c, base et bonus déjà reçus."""
+        if not c.skill:
+            c.times = min(CAP, c.times * 2)
+        self.buff(c, c.perm)
+
+    def set_power(self, c, v, root=False):
+        """Fixe la puissance de c. root : v devient aussi sa puissance de base ; sinon changer la base ensuite n'y fait plus rien."""
+        c.perm, c.cut = v, 0
+        c.root, c.times = (v, 1) if root else (c.root, 0)
+        self.dirty = True
+
+    def set_root(self, c, v):
+        """Change la puissance de base : les bonus, les pertes et les doublements déjà reçus s'appliquent de nouveau."""
+        c.perm = max(-CAP, min(CAP, c.perm + c.times * (v - c.root)))
+        c.root = v
+        self.dirty = True
+
     def steal(self, c, targets, v):
         """c vole v à chaque cible : il gagne ce qu'elles ont vraiment perdu."""
         got = 0
@@ -522,7 +541,7 @@ class Game:
         if c.t.key == "strangesupreme" and not c.silenced:
             self.buff(c, 2)
         if c.t.key == "manspider" and not c.silenced:
-            self.buff(c, c.perm)
+            self.double(c)
 
     def swap_deck(self, c, least=-99):
         """Échange une carte en jeu contre un personnage au hasard du deck, de coût `least` ou plus, qui fait sa Révélation
@@ -559,7 +578,8 @@ class Game:
 
     def transform(self, c, key):
         c.d = c.t = CARDS[key]
-        c.perm, c.base, c.cost_mod, c.silenced, c.cut = c.d.power, c.d.cost, 0, False, 0
+        self.set_power(c, c.d.power, True)
+        c.base, c.cost_mod, c.silenced = c.d.cost, 0, False
         self.dirty = True
 
     def destroy(self, targets):
@@ -1086,7 +1106,7 @@ class Game:
         def cs(z):
             return [[c.d.idx, c.t.idx, c.owner, c.loc, c.perm, c.base, c.cost_mod, self.power(c), self.cost(c),
                      int(c.revealed) | c.silenced << 1 | c.created << 2 | c.moved << 3 | c.displaced << 4
-                     | c.mordo << 5 | c.used << 6] for c in z]
+                     | c.mordo << 5 | c.used << 6, c.root, c.times] for c in z]
         w = -1 if self.winner is None else self.winner
         return [[self.turn, self.last_turn, *self.energy, *self.next_energy, self.priority, self.cubes, self.pending,
                  self.destroyed_count, self.destroyed_power, *self.discard_count, self.fuel, self.done, w,

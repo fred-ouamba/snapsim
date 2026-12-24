@@ -181,7 +181,7 @@ def _vats(g, l, c):
 
 def _quantum(g, l, c):
     if not c.skill:
-        c.perm, c.cut = 2, 0
+        g.set_root(c, 2)
     g.dirty = True
 
 def _flooding(g, l):
@@ -259,7 +259,7 @@ _LIST = [
     L("new_york", "New York", "Tour 6 : on peut déplacer des cartes ici"),
     L("kun_lun", "K'un-Lun", "Carte déplacée ici : +2", on_arrival=lambda g, l, c: g.buff(c, 2)),
     L("fisk_tower", "Fisk Tower", "Carte déplacée ici : -4", on_arrival=lambda g, l, c: g.buff(c, -4)),
-    L("shuri_lab", "Shuri's Lab", "Carte jouée ici : puissance doublée", after_play=lambda g, l, c: g.buff(c, c.perm)),
+    L("shuri_lab", "Shuri's Lab", "Carte jouée ici : puissance doublée", after_play=lambda g, l, c: g.double(c)),
     L("danger_room", "Danger Room", "Carte jouée ici : 25 % de chances d'être détruite", after_play=_danger),
     L("lukes_bar", "Luke's Bar", "Carte jouée ici : revient en main", after_play=_lukes),
     L("cloning_vats", "Cloning Vats", "Carte jouée ici : copie en main", after_play=_vats),

@@ -183,10 +183,12 @@ impl Game {
             }
             k::ZOLA => {
                 if let Some(t) = self.any(&self.others_here(c)) {
-                    let (d, perm) = (self.c(t).d, self.c(t).perm);
+                    let was = *self.c(t);
                     if !self.destroy(&[t]).is_empty() {
                         for l in Self::elsewhere(self.c(c).l()) {
-                            self.spawn(d, p, l, Some(perm))
+                            if let Some(y) = self.add_new(was.d, p, l, Some(was.perm)) {
+                                (self.m(y).root, self.m(y).times) = (was.root, was.times)
+                            }
                         }
                     }
                 }
@@ -263,11 +265,11 @@ impl Game {
                 }
             }
             k::WOLFSBANE => self.buff(c, 2 * self.others_here(c).len() as i64),
-            k::BLACKPANTHER => self.buff(c, x.perm),
+            k::BLACKPANTHER => self.double(c),
             k::TASKMASTER => {
                 if let Some(t) = self.last_in_play(p) {
-                    self.m(c).perm = self.power(t);
-                    self.m(c).cut = 0;
+                    let v = self.power(t);
+                    self.m(c).set_power(v, false);
                     self.dirty = true
                 }
             }
@@ -535,7 +537,7 @@ impl Game {
                 for i in 0..self.hand[p].len() {
                     if !self.c(self.hand[p][i]).skill() {
                         let y = self.m(self.hand[p][i]);
-                        (y.perm, y.cut) = (3, 0)
+                        y.set_power(3, false)
                     }
                 }
             }
@@ -577,7 +579,9 @@ impl Game {
             k::MRNEGATIVE => {
                 for i in 0..self.deck[p].len() {
                     let y = self.m(self.deck[p][i]);
-                    (y.base, y.cost_mod, y.perm, y.cut) = (y.perm.max(0), 0, y.cost(), 0)
+                    let cost = y.cost();
+                    (y.base, y.cost_mod) = (y.perm.max(0), 0);
+                    y.set_power(cost, true)
                 }
             }
             k::CRYSTAL => {
@@ -653,8 +657,8 @@ impl Game {
             k::DRAGONLORD => self.from_hand(p, l, |_| true),
             k::SHADOWKING => {
                 for &a in self.here(l).iter() {
-                    self.m(a).perm = DEFS[self.c(a).d as usize].power;
-                    self.m(a).cut = 0
+                    let v = DEFS[self.c(a).d as usize].power;
+                    self.m(a).set_power(v, true)
                 }
                 self.dirty = true
             }
@@ -777,7 +781,8 @@ impl Game {
                 if let Some(t) = self.pick(&pile, |g, c| g.c(c).perm, true) {
                     if self.can_add(l, p) {
                         self.grave[p].retain(|&y| y != t);
-                        self.m(t).perm = (self.c(t).perm * 2).min(CAP);
+                        let y = self.m(t);
+                        (y.perm, y.times) = ((y.perm * 2).min(CAP), (y.times * 2).min(CAP));
                         self.place(t, l);
                     }
                 }
@@ -796,7 +801,8 @@ impl Game {
                     let y = *self.c(t);
                     if y.chosen && t != c && y.p() == p && (self.hand[p].contains(&t) || self.deck[p].contains(&t) || self.on_board(t)) {
                         let y = self.m(t);
-                        (y.d, y.t, y.perm, y.base, y.cost_mod, y.silenced, y.cut) = (me.d, me.d, me.perm, me.base, me.cost_mod, false, 0)
+                        (y.d, y.t, y.perm, y.base, y.cost_mod, y.silenced, y.cut) = (me.d, me.d, me.perm, me.base, me.cost_mod, false, 0);
+                        (y.root, y.times) = (me.root, me.times)
                     }
                 }
                 self.dirty = true
@@ -818,7 +824,7 @@ impl Game {
                     let s = self.rng.choice(&ls);
                     if self.place(t, s as usize) {
                         let v = match x.t { k::KHONSHU => 5, k::KHONSHUWAXING => 8, _ => 12 };
-                        (self.m(t).perm, self.m(t).cut) = (v, 0)
+                        self.m(t).set_power(v, false)
                     }
                 }
             }
@@ -1165,7 +1171,7 @@ impl Game {
                         self.buff(a, 7)
                     }
                     if x.t == k::STORMBREAKER && self.c(a).d == k::BETARAY {
-                        self.buff(a, self.c(a).perm)
+                        self.double(a)
                     }
                 }
             }
@@ -1219,7 +1225,7 @@ impl Game {
                 for &a in self.here(l).iter() {
                     let y = self.m(a);
                     if y.perm < 3 || !y.has(rule::NO_REDUCE) {
-                        (y.perm, y.cut) = (3, 0)
+                        y.set_power(3, false)
                     }
                 }
                 self.dirty = true
@@ -1631,7 +1637,7 @@ impl Game {
             k::MAVERICK => self.buff(c, v),
             k::SHURI => {
                 if self.c(c).loc as i64 == v {
-                    self.buff(c, self.c(c).perm)
+                    self.double(c)
                 }
             }
             k::ZERO => self.m(c).silenced = true,
@@ -1657,7 +1663,8 @@ impl Game {
                 1 => {
                     let x = self.m(c);
                     let y = Card::new(k::DEMON, p);
-                    (x.d, x.t, x.perm, x.base, x.cost_mod, x.silenced, x.cut) = (y.d, y.t, y.perm, y.base, 0, false, 0);
+                    (x.d, x.t, x.base, x.cost_mod, x.silenced) = (y.d, y.t, y.base, 0, false);
+                    x.set_power(y.perm, true);
                     self.dirty = true
                 }
                 2 => {
@@ -1674,7 +1681,7 @@ impl Game {
                 7 => {
                     for &a in self.allies(p).iter() {
                         if self.c(a).t == k::NICOMINORU {
-                            self.buff(a, self.c(a).perm)
+                            self.double(a)
                         }
                     }
                 }
@@ -1690,7 +1697,7 @@ impl Game {
         let x = *self.c(c);
         match x.t {
             k::DEADPOOL => {
-                self.m(c).perm = (x.perm * 2).min(CAP);
+                (self.m(c).perm, self.m(c).times) = ((x.perm * 2).min(CAP), (x.times * 2).min(CAP));
                 self.to_hand(c)
             }
             k::NOVA => {
@@ -1767,7 +1774,7 @@ impl Game {
         }
         for &a in self.allies(x.p()).iter() {
             if self.c(a).d == k::DAKEN {
-                self.buff(a, self.c(a).perm)
+                self.double(a)
             }
         }
     }
@@ -1788,7 +1795,7 @@ impl Game {
     pub fn on_move(&mut self, c: Id, src: usize) {
         let x = *self.c(c);
         match x.t {
-            k::HUMANTORCH => self.buff(c, x.perm),
+            k::HUMANTORCH => self.double(c),
             k::VULTURE => self.buff(c, 4),
             k::CAPSSHIELD => {
                 for &a in self.others_here(c).iter() {
@@ -2029,7 +2036,7 @@ impl Game {
             }
             k::ISCA => {
                 if self.margin(x.l(), x.p()) < 0 {
-                    self.buff(c, x.perm)
+                    self.double(c)
                 }
             }
             k::HYDRABOB if self.pending > 0 => {
@@ -2050,7 +2057,7 @@ impl Game {
             k::HTFS => {
                 if x.n == 0 && self.board[x.l()][x.p()].len() == 4 {
                     self.m(c).n = 1;
-                    self.buff(c, x.perm)
+                    self.double(c)
                 } else {
                     self.buff(c, 1)
                 }

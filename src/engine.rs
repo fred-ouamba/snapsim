@@ -75,6 +75,9 @@ pub struct Card {
     /// Iron Patriot : tour et lieu à gagner pour la réduction.
     pub due: i8,
     pub spot: u8,
+    /// Puissance de base, et combien de fois elle compte dans `perm` (1, 2 une fois doublée, 0 si la puissance a été fixée).
+    pub root: i64,
+    pub times: i64,
 }
 
 impl Card {
@@ -83,7 +86,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0,
+            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1,
         }
     }
     #[inline]
@@ -104,6 +107,11 @@ impl Card {
     /// Sort : pas de puissance, banni juste après son effet.
     pub fn skill(&self) -> bool {
         rules(self.d) & rule::SKILL != 0
+    }
+    /// Fixe la puissance. `root` : elle devient aussi la puissance de base ; sinon changer la base ensuite n'y fait plus rien.
+    pub fn set_power(&mut self, v: i64, root: bool) {
+        (self.perm, self.cut) = (v, 0);
+        (self.root, self.times) = if root { (v, 1) } else { (self.root, 0) }
     }
     pub fn is_ongoing(&self) -> bool {
         !self.silenced && DEFS[self.t as usize].ongoing
@@ -570,7 +578,7 @@ impl Game {
         self.can_add(l, owner).then(|| {
             let c = self.created(d, owner);
             if let Some(v) = perm {
-                self.m(c).perm = v
+                self.m(c).set_power(v, true)
             }
             self.place(c, l);
             c
@@ -897,6 +905,25 @@ impl Game {
             }
         }
     }
+    /// Double la puissance de `c`, base et bonus déjà reçus.
+    pub fn double(&mut self, c: Id) {
+        let x = self.m(c);
+        if !x.skill() {
+            x.times = (x.times * 2).min(CAP)
+        }
+        let v = x.perm;
+        self.buff(c, v)
+    }
+    /// Change la puissance de base : les bonus, les pertes et les doublements déjà reçus s'appliquent de nouveau.
+    pub fn set_root(&mut self, c: Id, v: i64) {
+        let x = self.m(c);
+        x.perm = (x.perm + x.times * (v - x.root)).clamp(-CAP, CAP);
+        x.root = v;
+        self.dirty = true;
+        if self.trace.is_some() {
+            self.say(format!("{} : puissance de base à {v}{}", self.name(c), self.cause(c)))
+        }
+    }
     /// `c` vole `v` à chaque cible : il gagne ce qu'elles ont vraiment perdu.
     pub fn steal(&mut self, c: Id, targets: &[Id], v: i64) {
         let mut got = 0;
@@ -931,7 +958,7 @@ impl Game {
             self.buff(c, 2)
         }
         if y.t == k::MANSPIDER && !y.silenced {
-            self.buff(c, y.perm)
+            self.double(c)
         }
     }
     /// Échange une carte en jeu contre un personnage au hasard du deck, qui fait sa Révélation (Lockjaw, Apocalypse).
@@ -994,7 +1021,8 @@ impl Game {
         }
         let (cost, power) = (DEFS[d as usize].cost, DEFS[d as usize].power);
         let x = self.m(c);
-        (x.d, x.t, x.perm, x.base, x.cost_mod, x.silenced, x.cut) = (d, d, power, cost, 0, false, 0);
+        (x.d, x.t, x.base, x.cost_mod, x.silenced) = (d, d, cost, 0, false);
+        x.set_power(power, true);
         self.dirty = true
     }
 
@@ -1899,7 +1927,7 @@ impl Game {
                 let (pw, cost, x) = (self.power(c), self.cost(c), *self.c(c));
                 let f = [x.revealed, x.silenced, x.created, x.moved, x.displaced, x.mordo, x.used];
                 let bits = f.iter().enumerate().map(|(i, &b)| (b as i64) << i).sum();
-                v.extend([x.d as i64, x.t as i64, x.owner as i64, x.loc as i64, x.perm, x.base, x.cost_mod, pw, cost, bits])
+                v.extend([x.d as i64, x.t as i64, x.owner as i64, x.loc as i64, x.perm, x.base, x.cost_mod, pw, cost, bits, x.root, x.times])
             }
             out.push(v)
         }

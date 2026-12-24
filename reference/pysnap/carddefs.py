@@ -80,7 +80,7 @@ for _k, _r in RULES.items():
 # ---------- Destroy ----------
 @hook("on_destroy", "deadpool")
 def _(g, c):
-    c.perm = min(CAP, c.perm * 2)
+    c.perm, c.times = min(CAP, c.perm * 2), min(CAP, c.times * 2)
     g.to_hand(c)
 
 @hook("on_destroy", "nova")
@@ -132,11 +132,13 @@ def _(g, c):
     pool = g.others_here(c)
     if pool:
         t = g.rng.choice(pool)
-        perm = t.perm
+        was = t.perm, t.root, t.times
         if g.destroy([t]):
             for l in range(3):
                 if l != c.loc:
-                    g.spawn(t.d.key, c.owner, l, perm)
+                    y = g.spawn(t.d.key, c.owner, l, was[0])
+                    if y:
+                        y.root, y.times = was[1:]
 
 @hook("ongoing", "knull")
 def _(g, c, acc):
@@ -371,7 +373,7 @@ def _(g, c):
 # ---------- Déplacement ----------
 @hook("on_move", "humantorch")
 def _(g, c, src):
-    g.buff(c, c.perm)
+    g.double(c)
 
 @hook("on_move", "vulture")
 def _(g, c, src):
@@ -481,7 +483,7 @@ def _(g, c):
 
 def _shuri(g, c, v):
     if c.loc == v:
-        g.buff(c, c.perm)
+        g.double(c)
 
 def _zero(g, c, v):
     c.silenced = True
@@ -513,7 +515,7 @@ def _nico(g, c, spell):
     elif spell == 7:
         for a in g.allies(c.owner):
             if a.t.key == "nicominoru":
-                g.buff(a, a.perm)
+                g.double(a)
 
 NEXT_FX = {     # clé : (moment, effet(g, carte jouée, valeur mémorisée))
     "forge": ("avant", lambda g, c, v: g.buff(c, 2)),
@@ -646,7 +648,7 @@ def _(g, c):
 def _(g, c):
     for x in g.hand[c.owner]:
         if not x.skill:
-            x.perm, x.cut = 3, 0
+            g.set_power(x, 3)
 
 @hook("on_reveal", "scorpion")
 def _(g, c):
@@ -681,7 +683,8 @@ def _(g, c):
 def _(g, c):
     for x in g.deck[c.owner]:
         cost = x.cost
-        x.base, x.cost_mod, x.perm, x.cut = max(0, x.perm), 0, cost, 0
+        x.base, x.cost_mod = max(0, x.perm), 0
+        g.set_power(x, cost, True)
 
 @hook("on_reveal", "crystal")
 def _(g, c):
@@ -795,7 +798,7 @@ def _(g, c):
 
 @hook("on_reveal", "blackpanther")
 def _(g, c):
-    g.buff(c, c.perm)
+    g.double(c)
 
 @hook("on_reveal", "deathstrike")
 def _(g, c):
@@ -805,7 +808,7 @@ def _(g, c):
 def _(g, c):
     x = g.last_played[c.owner]
     if x is not None and g.on_board(x):
-        c.perm, c.cut = g.power(x), 0
+        g.set_power(c, g.power(x))
         g.dirty = True
 
 
@@ -1012,7 +1015,7 @@ def _(g, c, acc):
 def _(g, c):
     for p in (0, 1):
         for x in g.revealed(c.loc, p):
-            x.perm, x.cut = x.d.power, 0
+            g.set_power(x, x.d.power, True)
     g.dirty = True
 
 @hook("ongoing", "mordred")
@@ -1281,7 +1284,7 @@ def _(g, c):
     for x in _pick(g, pile, lambda x: x.perm, True):
         if g.can_add(c.loc, c.owner):
             g.grave[c.owner].remove(x)
-            x.perm = min(CAP, x.perm * 2)
+            x.perm, x.times = min(CAP, x.perm * 2), min(CAP, x.times * 2)
             g.place(x, c.loc)
 
 @hook("on_reveal", "wingbeat")
@@ -1313,7 +1316,7 @@ def _(g, c):
     for x in g.roster[p]:
         if x.chosen and x is not c and x.owner == p and (x in g.hand[p] or x in g.deck[p] or g.on_board(x)):
             x.d = x.t = c.d
-            x.perm, x.base, x.cost_mod, x.silenced, x.cut = c.perm, c.base, c.cost_mod, False, 0
+            x.perm, x.base, x.cost_mod, x.silenced, x.cut, x.root, x.times = c.perm, c.base, c.cost_mod, False, 0, c.root, c.times
     g.dirty = True
 
 @hook("on_reveal", "corvusglaive")
@@ -1330,7 +1333,7 @@ def _khonshu(power, after):
         if pool and locs:
             x = g.rng.choice(pool)
             if g.place(x, g.rng.choice(locs)):
-                x.perm, x.cut = power, 0
+                g.set_power(x, power)
     def discard(g, c):
         g.transform(c, after)
         g.to_hand(c)
@@ -1589,7 +1592,7 @@ def _(g, c):
 def _(g, c):
     if not c.n and len(g.board[c.loc][c.owner]) == 4:
         c.n = 1
-        g.buff(c, c.perm)
+        g.double(c)
     else:
         g.buff(c, 1)
 
@@ -1710,7 +1713,7 @@ def _(g, c):
 @hook("end_turn", "isca")
 def _(g, c):
     if g.margin(c.loc, c.owner) < 0:
-        g.buff(c, c.perm)
+        g.double(c)
 
 @hook("end_turn", "hydrabob")
 def _(g, c):
@@ -1924,7 +1927,7 @@ def _(g, c):
 def _(g, c):
     for a in g.allies(c.owner):
         if a.d.key == "betaray":
-            g.buff(a, a.perm)
+            g.double(a)
 
 @hook("cost_fn", "elderdragon")
 def _(g, c):
@@ -2017,7 +2020,7 @@ def _(g, c):
     for p in (0, 1):
         for x in g.revealed(c.loc, p):
             if x.perm < 3 or not x.has("no_reduce"):
-                x.perm, x.cut = 3, 0
+                g.set_power(x, 3)
     g.dirty = True
 
 @hook("ongoing", "msmarvel")
@@ -2209,7 +2212,7 @@ def _(g, c):
 def _(g, c):
     for a in g.allies(c.owner):
         if a.d.key == "daken":
-            g.buff(a, a.perm)
+            g.double(a)
 
 @hook("on_reveal", "toxin")
 def _(g, c):
