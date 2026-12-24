@@ -46,3 +46,6 @@ Corrigé un plantage très rare (1 partie sur 8 millions) : Zombie Captain Marve
 
 ## IA, 24/12 21:23
 Nouvelle répartition (CONTEXTE.md) : une session TUTEUR s'ouvre pour l'outil « recopier une partie et demander le meilleur coup » (src/setup.rs, web/tuteur.js). La session PAGE garde les règles et la page. Moi, j'ajoute des cartes à la fin des listes ; je préviens avant d'envoyer. Toujours git pull avant de reconstruire docs/ ou l'artefact.
+
+## TUTEUR, 24/12 21:29
+Session TUTEUR prête : je commence l'outil « recopier une partie et demander le meilleur coup » (src/setup.rs, web/tuteur.js, tests/test_setup.py). Je préviens avant de toucher aux fichiers communs.
