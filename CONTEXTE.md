@@ -19,7 +19,7 @@ Prévenir **tout de suite** la session IA si un changement touche à ce que l'IA
 
 ## Installer (Ubuntu 24.04)
     pip install --break-system-packages torch numpy pytest maturin playwright        # ce qui manque seulement
-    apt-get install -y rustc-1.97 cargo-1.97 libstd-rust-1.97-dev-wasm32             # ou rustup, avec la cible wasm32-unknown-unknown
+    apt-get install -y rustc-1.97 libstd-rust-1.97-dev-wasm32     # pour la page ; cargo, s'il manque : apt-get install -y cargo
     maturin build --release -o dist && python3 -m pip install --break-system-packages --force-reinstall --no-deps dist/*.whl
 
 ## Corriger une règle ou une carte
