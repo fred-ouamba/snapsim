@@ -107,6 +107,10 @@ impl Net {
         let bet = if cubes { Some([lin(h + 1, 64)?, lin(64, 2)?]) } else { None };
         Some(Net { d, card, text, loc, zone, feat, card_mlp, loc_mlp, trunk, q, pair, mv, act, misc, value, look, bet })
     }
+    /// 0 : pas d'aperçu, 1 : aperçu, 2 : aperçu et plan.
+    pub fn depth(&self) -> u8 {
+        self.look.as_ref().map_or(0, |k| k.depth)
+    }
     pub fn bets(&self) -> bool {
         self.bet.is_some()
     }

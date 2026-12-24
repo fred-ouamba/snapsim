@@ -521,6 +521,77 @@ impl Brain {
             match g.winner { Some(w) if w == me => g.cubes as f32, Some(_) => -g.cubes as f32, None => 0.0 }
         }).collect()))
     }
+    /// Leçons tirées de la réflexion : n parties de l'IA contre elle-même, une ligne par décision du plan joué. En plus de
+    /// l'observation : `pi` = part de chaque action parmi les plans retenus par la réflexion (note / tau), `note` = ce qu'elle
+    /// en attend, `result` = l'issue de la partie pour ce joueur, `game` = le numéro de la partie. Le plan joué est tiré selon ces parts.
+    #[pyo3(signature = (decks, known, n, plans=8, worlds=8, tau=0.1, random_decks=0.2, mutate_decks=0.4, seed=0))]
+    #[allow(clippy::too_many_arguments)]
+    fn lessons<'py>(&self, py: Python<'py>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, tau: f64, random_decks: f64, mutate_decks: f64, seed: u64) -> PyResult<Bound<'py, PyDict>> {
+        let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        if pool.is_empty() || plans == 0 || worlds == 0 || tau <= 0.0 {
+            return Err(PyValueError::new_err("réglages invalides"));
+        }
+        let b = crate::search::Budget { plans, worlds, rollouts: 1, temp: 1.3, beam: 6 };
+        let how = Shuffle { random: random_decks, mutate: mutate_decks };
+        type Row = (Game, usize, [f32; N_ACTIONS], f32);
+        let rows: Vec<(Row, f32, i32)> = py.detach(|| (0..n).into_par_iter().flat_map_iter(|i| {
+            let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
+            let d = [draw_deck(&pool, how, &mut r).0, draw_deck(&pool, how, &mut r).0];
+            let mut g = Game::new([&d[0], &d[1]], r.next(), None).unwrap();
+            let mut rows: Vec<Row> = vec![];
+            while !g.done {
+                let first = r.below(2);
+                let mut turn = [vec![], vec![]];
+                for p in [first, 1 - first] {
+                    let t = crate::search::think(&self.net, &g, p, b, Some(&known[..]), r.next()).plans;
+                    let mut w: Vec<f64> = t.iter().map(|x| ((x.1 - t[0].1) / tau).exp()).collect();
+                    let all: f64 = w.iter().sum();
+                    w.iter_mut().for_each(|x| *x /= all);
+                    let note = t.iter().zip(&w).map(|(x, w)| x.1 * w).sum::<f64>() as f32;
+                    let mut u = r.random();
+                    let k = w.iter().position(|w| { u -= w; u < 0.0 }).unwrap_or(0);
+                    let plan = &t[k].0;
+                    let mut x = g.clone();
+                    for (j, &a) in plan.iter().enumerate() {
+                        let mut pi = [0f32; N_ACTIONS];
+                        for (y, w) in t.iter().zip(&w).filter(|(y, _)| y.0.len() > j && y.0[..j] == plan[..j]) {
+                            pi[y.0[j]] += *w as f32
+                        }
+                        let s: f32 = pi.iter().sum();
+                        pi.iter_mut().for_each(|x| *x /= s);
+                        if x.legal(p, false).iter().filter(|&&m| m).count() > 1 {
+                            rows.push((x.clone(), p, pi, note))
+                        }
+                        if j + 1 < plan.len() { x.act(p, a) }
+                    }
+                    turn[p] = plan.clone()
+                }
+                for p in 0..2 { for &a in &turn[p] { g.act(p, a) } }
+            }
+            let won = g.winner;
+            rows.into_iter().map(move |x| { let z = won.map_or(0.0, |w| if w == x.1 { 1.0 } else { -1.0 }); (x, z, i as i32) })
+        }).collect());
+        let mut buf = Buf::new(rows.len());
+        let depth = self.net.depth();
+        buf.look = vec![0.0; rows.len() * N_ACTIONS * N_LOOK];
+        let mut see = std::mem::take(&mut buf.look);
+        let mut out = buf.rows();
+        py.detach(|| rows.par_iter().zip(out.par_iter_mut()).zip(see.par_chunks_mut(N_ACTIONS * N_LOOK)).for_each(|((x, o), l)| {
+            let mut g = x.0 .0.clone();
+            observe(&mut g, x.0 .1, false, o);
+            look(&g, x.0 .1, depth, l)
+        }));
+        drop(out);
+        buf.look = see;
+        let d = buf.dict(py)?;
+        let pi: Vec<f32> = rows.iter().flat_map(|x| x.0 .2).collect();
+        d.set_item("pi", PyArray1::from_vec(py, pi).reshape([rows.len(), N_ACTIONS])?)?;
+        d.set_item("note", PyArray1::from_vec(py, rows.iter().map(|x| x.0 .3).collect()))?;
+        d.set_item("result", PyArray1::from_vec(py, rows.iter().map(|x| x.1).collect()))?;
+        d.set_item("game", PyArray1::from_vec(py, rows.iter().map(|x| x.2).collect()))?;
+        Ok(d)
+    }
     /// Parties contre un bot : 1 gagnée, 0 perdue, 0,5 nulle, une par partie.
     /// known vide : l'IA connaît la liste adverse ; sinon elle devine à partir de ces decks.
     /// foes : decks du bot (par défaut, les mêmes que ceux de l'IA).

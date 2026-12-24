@@ -42,7 +42,6 @@ Elle la devine d'après les cartes montrées et les decks connus. Seul l'ancien 
 entraîner v2, la suppose connue : les chiffres « + réflexion » du tableau ci-dessous en profitaient.
 
     python arena.py --model pretrained/v2.pt --plans 16 --worlds 16 --rollouts 1
-    python expert.py --model pretrained/v2.pt --rounds 4 --minutes 13      # apprendre de sa propre réflexion
 
 Victoires (nul = 0,5), sur les 4 decks de `STARTER` (47 cartes), tous les lieux, sans snap ni fuite :
 
@@ -157,39 +156,33 @@ Ces améliorations sont dans la réflexion en Rust (`src/search.rs`), pas encore
 - `src/engine.rs` : règles ; `src/env.rs` : observations, bots, self-play ; `src/py.rs` : liaison Python
 - `python/snapsim/model.py`, `train.py` : réseau et entraînement PPO
 - `python/snapsim/search.py`, `arena.py`, `expert.py` : réflexion, mesures, apprentissage par la réflexion
+- `CONTEXTE.md`, `liaison.py` : pour reprendre le projet dans une autre session, et se parler entre sessions
 - `src/nn.rs`, `src/search.rs`, `src/web.rs`, `web/` : réseau et réflexion en Rust, page de jeu
 - `reference/pysnap` : le même moteur en Python, lent mais lisible
 - `tests/test_parity.py` : joue les mêmes parties sur les deux moteurs et compare tout après chaque coup
 
 ## Score d'un deck
-`deck_score.py` estime le taux de victoire moyen d'un deck quand v7 joue des deux côtés, sans réflexion. Le champ de référence :
-un adversaire sur deux est un des 25 decks connus, l'autre un des 3 400 decks variés (modifiés, cohérents, au hasard).
+`deck_score.py` estime le taux de victoire moyen d'un deck, IA contre IA avec réflexion. Le champ de référence : un adversaire sur deux
+est un des 75 decks connus, l'autre un deck varié (modifié, cohérent, au hasard).
 
     python deck_score.py score destroy          # ou 12 cartes : le score, et ce qui le tire vers le haut ou le bas
-    python deck_score.py classement             # les 25 decks connus
+    python deck_score.py classement             # les 75 decks connus
     python deck_score.py ameliorer destroy      # les échanges d'une carte à essayer
+    python deck_score.py top                    # ses 10 decks préférés, sans aucune partie
 
 Aucun paramètre par carte : 98 poids sur la courbe de coût, la puissance, les étiquettes portées par 3 cartes ou plus et 14 synergies.
-Une carte ajoutée à `cards.json` a donc un score tout de suite. Appris sur 753 664 parties. Erreur moyenne en points, et corrélation r
-entre taux prédit et mesuré (le bruit des parties limite r à 0,95 sur les decks et 0,93 sur les cartes) :
+Appris en deux étapes (`run_deck_score.py`, 1 h) : des parties rapides, puis 17 400 parties avec réflexion où il fait jouer ses decks
+favoris et se corrige. Écart entre le score de ses favoris et leur vrai taux, tour après tour : 13,9 points, 7,8, puis 7,4.
 
-| Modèle | poids | decks jamais vus | 20 cartes jamais vues |
+| Decks que le score n'avait pas appris | erreur moyenne | dont hasard des parties | biais |
 |---|---|---|---|
-| taux constant | 0 | 8,2 | 7,2 |
-| coûts + puissance | 11 | 8,1 (r 0,21) | 6,8 (r 0,32) |
-| étiquettes + coûts | 66 | 7,8 (r 0,34) | 6,1 (r 0,55) |
-| + puissance | 70 | 7,8 (r 0,35) | 6,1 (r 0,57) |
-| + synergies | 84 | 7,0 (r 0,53) | 5,7 (r 0,62) |
-| + racine des synergies (livré) | 98 | 6,7 (r 0,58) | 5,7 (r 0,63) |
-| repère non livré : un effet par carte | 315 | 6,1 (r 0,66) | 5,1 (r 0,72) |
+| 75 decks connus | 9,2 points | 3,6 | −6,5 |
+| 225 decks variés | 9,0 points | 6,3 | +1,5 |
+| 180 decks favoris du score | 7,3 points | 5,4 | +1,1 |
 
-- Limite principale : un vrai deck que le score n'a pas appris est sous-estimé de 13 points en moyenne (25 decks connus, r 0,45).
-  Le score trie des decks à la louche ; pour un verdict, il faut faire jouer des parties.
-- Avec réflexion des deux côtés (4 500 parties, 60 decks), le taux mesuré suit de près celui sans réflexion (r 0,94) ; le score y fait r 0,63.
-- `ameliorer` est trop optimiste. Sur 9 échanges proposés pour 3 decks, le score annonçait +7,4 points en moyenne, les parties ont
-  donné +1,5 (9 échanges au hasard : −4,7). Mesuré sur une version du score presque identique, avant le regroupement de 3 synergies.
+- Son top 10 final : 73,6 % annoncés, 69,7 % en jouant (400 parties par deck, `results/deck_score_top.txt`).
+- Il sous-estime encore les vrais decks de 6,5 points. Pour un verdict, il faut faire jouer des parties.
 - C'est la force du deck entre les mains de cette IA et avec les règles de ce simulateur, pas son taux dans le vrai jeu.
-- Tout refaire : `parties`, puis `apprendre`, `reflexion`, `evaluer` et `echanges`.
 
 ## Étiquettes d'effet
 Chaque carte de `cards.json` a des étiquettes (`tags`, 75 en tout) : quand l'effet se produit et ce qu'il fait. Le vecteur

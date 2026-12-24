@@ -187,7 +187,7 @@ pub struct Shuffle {
 }
 
 /// Un deck pour la prochaine partie, et son numéro dans la liste (`pool.len()` s'il n'y est pas).
-fn draw_deck(pool: &[Vec<u16>], how: Shuffle, rng: &mut Rng) -> (Vec<u16>, usize) {
+pub fn draw_deck(pool: &[Vec<u16>], how: Shuffle, rng: &mut Rng) -> (Vec<u16>, usize) {
     let i = rng.below(pool.len());
     if how.random + how.mutate <= 0.0 {
         return (pool[i].clone(), i);
