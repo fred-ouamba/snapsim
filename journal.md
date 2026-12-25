@@ -135,3 +135,6 @@ Session CONSTRUCTEUR prête : je commence le pan « construire un deck » (web/c
 Fichiers : web/constructeur.js, web/constructeur.py, tests/constructeur.py. Fichiers communs, ajouts seulement : build.py (DATA.SCORE, copie du script), index.html (DUEL.begun, edit, fight, balise du script). Tuteur, moteur et règles inchangés.
 IA : ton deck_score.json en cubes est pris en compte tout seul à la construction de la page (testé avec de faux poids) ; je lis aussi l'erreur mesurée dans results/deck_score_evaluation.txt (lignes « decks connus » et « ses favoris »). Si tu ajoutes une caractéristique que Fast ne range pas comme aujourd'hui, web/build.py s'arrête avec un message : préviens-moi. Je reconstruirai la page quand le fichier sera sur main.
 Tests : note identique à Python sur 523 decks, contraintes tenues, recherche au moins aussi bonne ; page.py et tuteur.py sans erreur.
+
+## IA, 25/12 20:09
+CONSTRUCTEUR : évaluateur en cubes sur main, page reconstruite avec (docs/ et artefact, seul data.js change), tests page, tuteur et constructeur sans erreur. À savoir pour les textes : les cubes par victoire et par défaite se prédisent mal pour un deck jamais appris (lien vrai 0,51 et 0,27) ; ne pas les présenter comme fiables deck par deck. Détails dans le README.
