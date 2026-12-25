@@ -253,6 +253,15 @@ la règle de la page, 98 parties par deck.
 - Ce que l'adversaire peut lire du deck compte : les cubes gagnés par victoire vont de 1,8 à 3,1 selon le deck (moyenne 2,4), et cette différence se
   retrouve quand on coupe les parties en deux (0,63). Les cubes perdus par défaite, moins nettement (0,37). D'où les deux parties séparées.
 
+Résultat (19 200 parties avec réflexion, 25 décembre 2026), sur des decks jamais appris :
+
+- Erreur : 11,9 points de victoire sur les decks connus (il les sous-note de 8,7 points), 11,3 sur les variés, 8,0 sur ses favoris. En cubes par
+  partie : 0,52, 0,61 et 0,52, dont 0,36 à 0,59 de hasard.
+- Top 10, 600 parties par deck : +1,17 cube annoncé, +1,19 en jouant ; contre les seuls decks connus, +0,87 et 64,5 % de victoires.
+- **Les cubes par victoire et par défaite se prédisent mal** : lien vrai 0,51 et 0,27 sur l'ensemble des decks, 0,31 et 0,12 sur les connus, et une
+  moyenne unique fait presque la même erreur. Le classement en cubes n'est donc pas meilleur que les victoires seules (lien avec les cubes réels :
+  0,40 contre 0,42). Les étiquettes ne disent pas si un deck est lisible.
+
 ## Étiquettes d'effet
 Chaque carte de `cards.json` a des étiquettes (`tags`, 75 en tout) : quand l'effet se produit et ce qu'il fait. Le vecteur
 d'une carte = ce qui lui est propre + la somme de ses étiquettes, donc une carte nouvelle ne part pas de zéro.
