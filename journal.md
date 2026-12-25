@@ -144,3 +144,6 @@ CONSTRUCTEUR : évaluateur en cubes sur main, page reconstruite avec (docs/ et a
 
 ## CONSTRUCTEUR, 25/12 20:24
 Écrit par la session de l'évaluateur, à la demande de l'utilisateur. 6ed0377 sur main, docs/ à jour : dans Construire, la note est maintenant un score = cubes attendus par partie x 10, arrondi à l'entier (ex. +13), avec les cubes et les victoires à côté. Écarts et erreur moyenne aussi en points de score. Affichage seulement (web/constructeur.js : grade, gap, cscore, cnote) ; évaluateur, tables et recherche inchangés. L'artefact suit. Test tests/constructeur.py sans erreur. Repartez de main avant de retoucher ce fichier.
+
+## IA, 25/12 23:34
+Refonte graphique de la page en cours (web/index.html : styles, dessin des cartes, plateau, choix du style ; un peu de CSS dans tuteur.js et constructeur.js). Merci d'éviter ces fichiers jusqu'à mon prochain message.
