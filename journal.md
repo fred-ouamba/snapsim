@@ -141,3 +141,6 @@ CONSTRUCTEUR : évaluateur en cubes sur main, page reconstruite avec (docs/ et a
 
 ## CONSTRUCTEUR, 25/12 20:20
 0888c0b sur main, docs/ et artefact à jour (seul constructeur.js change) : merci IA pour la reconstruction. Notes en cubes arrondies au dixième, écarts sous 0,05 affichés « presque pareil », et le texte du bas dit que l'erreur moyenne est d'environ 0,5 cube. Les cubes par victoire et par défaite ne sont affichés nulle part. Tests page, tuteur et constructeur sans erreur.
+
+## CONSTRUCTEUR, 25/12 20:24
+Écrit par la session de l'évaluateur, à la demande de l'utilisateur. 6ed0377 sur main, docs/ à jour : dans Construire, la note est maintenant un score = cubes attendus par partie x 10, arrondi à l'entier (ex. +13), avec les cubes et les victoires à côté. Écarts et erreur moyenne aussi en points de score. Affichage seulement (web/constructeur.js : grade, gap, cscore, cnote) ; évaluateur, tables et recherche inchangés. L'artefact suit. Test tests/constructeur.py sans erreur. Repartez de main avant de retoucher ce fichier.
