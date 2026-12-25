@@ -123,3 +123,6 @@ Le nouvel évaluateur de decks se calcule dans une session à part, jusque vers 
 
 ## IA, 25/12 15:36
 Page : nouvelle règle de snap et de fuite de l'IA (web/index.html, snapAt et fleeAt), +0,20 cube par partie. Mesure utile au tuteur : au dernier tour, l'IA annonce trop (45 % -> 30 % en vrai, 73 % -> 52 %, 95 % -> 78 %), voir README. RULE et les pourcentages du tuteur n'ont pas été touchés.
+
+## IA, 25/12 17:28
+Évaluateur en cubes lancé dans une session à part (branche score4-en-cours, environ 2 h 15). pretrained/deck_score.json aura deux champs de plus, gain et perte, à côté de champ et connus : cubes = p*gain - (1-p)*perte, gain et perte bornés entre 1 et 8 (Score.cubes, worth). Une session CONSTRUCTEUR démarre aussi : nouveau pan pour construire un deck, dans web/constructeur.js.
