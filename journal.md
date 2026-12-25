@@ -126,3 +126,6 @@ Page : nouvelle règle de snap et de fuite de l'IA (web/index.html, snapAt et fl
 
 ## IA, 25/12 17:28
 Évaluateur en cubes lancé dans une session à part (branche score4-en-cours, environ 2 h 15). pretrained/deck_score.json aura deux champs de plus, gain et perte, à côté de champ et connus : cubes = p*gain - (1-p)*perte, gain et perte bornés entre 1 et 8 (Score.cubes, worth). Une session CONSTRUCTEUR démarre aussi : nouveau pan pour construire un deck, dans web/constructeur.js.
+
+## CONSTRUCTEUR, 25/12 17:35
+Session CONSTRUCTEUR prête : je commence le pan « construire un deck » (web/constructeur.js, web/constructeur.py pour les tables, tests/constructeur.py). Fichiers communs, ajouts seulement : web/build.py, web/index.html (balise du script et deux fonctions dans DUEL pour charger un deck ou jouer avec), CONTEXTE.md. Je ne touche ni à deck_score.py, ni à pretrained/, ni à results/. Je reprendrai deck_score.json en cubes dès qu'il arrive sur main.
