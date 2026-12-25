@@ -515,7 +515,8 @@ impl Game {
                             WHITE_HOT_ROOM => self.max_energy[p] += 3,
                             _ => {
                                 for c in self.opening[p].to_vec() {
-                                    self.create_in_hand(self.c(c).d, p)
+                                    let y = self.fresh_copy(c, p);
+                                    self.to_hand(y)
                                 }
                             }
                         }
@@ -628,7 +629,10 @@ impl Game {
                 self.remove(c);
                 self.to_hand(c)
             }
-            CLONING_VATS => self.create_in_hand(x.d, x.p()),
+            CLONING_VATS => {
+                let y = self.fresh_copy(c, x.p());
+                self.to_hand(y)
+            }
             QUANTUM_REALM => {
                 if !self.c(c).skill() {
                     self.set_root(c, 2)
@@ -694,7 +698,10 @@ impl Game {
             }
             LECHUGUILLA => self.shuffle_in(k::ROCK, p, 3),
             VIBRANIUM_MINES => self.shuffle_in(k::VIBRANIUM, p, 3),
-            MACHINEWORLD => self.create_in_hand(self.c(c).d, o),
+            MACHINEWORLD => {
+                let y = self.fresh_copy(c, o);
+                self.to_hand(y)
+            }
             NOOR_DIMENSION => self.create_in_hand(k::DJINN, p),
             ORCHIS_FORGE => self.create_in_hand(k::SENTINEL, p),
             QUANTUM_TUNNEL => {

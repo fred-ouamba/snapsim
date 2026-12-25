@@ -225,6 +225,28 @@ Textes : snap.fan, snapcomplete.com, itsguestgaming.com. Choix quand le texte ne
 - **Mole Man** : les Rock prennent le coût imprimé de la carte bannie. *(choix)*
 - **Images of Ikonn** : les copies gardent la puissance de l'originale et ne font pas leur Révélation. *(confirmé par un joueur)*
 
+Lot du 25 décembre 2026 (toutes les cartes du jeu sauf Arishem, Agatha Harkness, Daredevil et Red Shift) ; tout ce qui suit est un *(choix)* :
+- **Kang** : 4 cartes à 3 pour 5, avec 4 textes différents de personnages à 3 ou plus, sans capacité de début de partie. Le deck a donc 15 cartes.
+- **Nightmare** : même tirage, au coût imprimé de chaque carte ; les sorts ne changent pas. La puissance et le nom restent.
+- **Rama-Tut** : 3 Révélations différentes, parmi tous les personnages Révélation du simulateur, quelle que soit leur date de sortie.
+- **H.E.R.B.I.E.** : ordre au hasard, aucune des 4 Activations ne revient avant que toutes soient passées.
+- **Magus** : au hasard si plusieurs personnages ont le bon coût ; il peut ensuite se servir d'une Activation ou d'un Objectif copiés.
+- **Chameleon**, **Astral Projection** : la Révélation copiée se fait. **Super-Adaptoid** vole le texte : la carte adverse le perd.
+- **Doom Guard** : Doctor Doom arrive sans bonus, il n'y a pas de série de victoires ici.
+- **Énergie bonus** (Entropic Havok, Quicksand, Jim Hammond) : ce qui dépasse l'énergie normale du tour, en début de tour, énergie maximale comprise dans la normale.
+- **The Fallen One** : l'énergie maximale devient sa puissance ce tour-ci, puis monte de 1 par tour comme d'habitude ; elle peut donc baisser.
+- **Star-Lord Master of the Sun** compte les tours déjà finis, même avant son arrivée. **Colonel America** et **Muse** comptent aussi depuis le début.
+- **Aunt May** : n'importe quel déplacement choisi par le joueur compte ; la carte améliorée doit être « déplaçable » par son texte. **Spider Sense** : de même.
+- **Boomerang** : 4 vols de 1, chacun sur une carte au hasard.
+- **Doctor Octopus**, **Redwing**, **Ultron Time Stone**, **Spider-Man Noir** : la carte posée ne fait pas sa Révélation. **Wade Wilson** : si, comme Air-Walker.
+- **Elixir**, **Firelord**, **Fenris Wolf** : pas de Révélation non plus.
+- **Kid Omega** : la carte fait sa Révélation, puis elle est détruite. Il ne gagne rien si elle ne peut pas l'être.
+- **Mercury** bloque tous les déplacements, même ceux causés par son propre camp. **Caiera** se protège si son coût est de 1 ou 6, et protège sur les 3 lieux.
+- **Punisher War Machine** marque le lieu quand elle est piochée ; l'Objectif se vérifie quand elle est en jeu. +1 d'énergie à chaque tour restant.
+- **Web Sling** : une seule carte, la première qui part du lieu gagne +1.
+- **The Ten Rings** : une fois libérés, « Fin de tour : +1 à tes autres cartes ici », où qu'ils soient. **The Inversion** : inverse la puissance propre, bonus continus exclus.
+- **Drax Avatar of Life** : rejoint la carte adverse la plus puissante jouée ce tour, s'il gagne alors son lieu avec son +3.
+
 ## Multiplicateurs
 - Wong s'additionne : 1 Wong = 2 fois, 2 = 4, 3 = 6. Mystique en Wong et Kamar-Taj comptent chacun pour un Wong. *(sourcé)*
 - Le nombre de répétitions est fixé à la révélation : si Zola détruit Wong, la suite a quand même lieu. *(sourcé, forum)*

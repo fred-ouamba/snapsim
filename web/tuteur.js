@@ -301,8 +301,8 @@ const fresh=()=>({phase:'edit',moves:[],next:'?',todo:[],drawn:0,seed:0,log:[],f
 
 /* une carte : sa puissance, son état, et où elle est */
 const SPELL=['Demon','pioche 2','à droite','+2','change lieu','copie','double Nico'];
-const NEXT={forge:0,shuri:0,zero:0,ironfist:0,arana:0,lockjaw:0,maverick:0,nicominoru:0,grapplearrow:0};           // « ta prochaine carte »
-const COPIES=['mystique','rogue','absorbingman','doctordoomdoomsday','ironlad','copycat','prodigy','hulkling','ssfs','symbiotespiderman','roguescion','firehair'];
+const NEXT={forge:0,shuri:0,zero:0,ironfist:0,arana:0,lockjaw:0,maverick:0,stick:0,nicominoru:0,grapplearrow:0};           // « ta prochaine carte »
+const COPIES=['mystique','rogue','absorbingman','doctordoomdoomsday','ironlad','copycat','prodigy','hulkling','ssfs','symbiotespiderman','roguescion','firehair','kang','magus','chameleon','superadaptoid'];
 const has=k=>D.deck.includes(k)||D.cards.some(c=>c.d===k||c.t===k);
 let at=-1;
 function sheet(i){

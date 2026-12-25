@@ -18,12 +18,13 @@ class Card:
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
                  "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen", "cut",
                  "roam", "cheap", "less", "evil", "stole", "due", "spot", "root", "times",
-                 "spell", "past", "gift", "trio", "ban", "numbed")
+                 "spell", "past", "gift", "trio", "ban", "numbed", "died", "went")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
         self.owner, self.uid, self.perm, self.base, self.cost_mod = owner, uid, d.power, d.cost, 0
         self.numbed = False                                         # capacité coupée par Deep Space, tant qu'elle y reste
+        self.died = self.went = 0                                   # tour où elle a été détruite (Elixir), où elle s'est déplacée (Mary Jane)
         self.ban = 0                                                # tour où elle ne peut pas être jouée (Toxie Doxie)
         self.gift, self.trio = False, ()                            # créée dans une main (Victoria Hand) ; textes de Red Onslaught
         self.spell = self.past = 0                                  # Nico Minoru : sort du moment (1 à 7, 0 = pas encore tiré), sorts déjà passés
@@ -106,6 +107,10 @@ class Game:
         self.own_lost, self.viruses, self.last_moved = [0, 0], [0, 0], [None, None]
         self.made_cost, self.full_turns, self.thieves = [0, 0], [0, 0], [0, 0]      # Gambit, Speed, Deacon Frost
         self.idle, self.multi, self.reveals = [0, 0], [0, 0], [0, 0]        # tours de suite avec de l'énergie en trop, tours à 2 cartes ou plus, Révélations jouées
+        self.swan, self.glided, self.glides = [0, 0], [0, 0], [0, 0]        # Black Swan : dernier tour gratuit ; Aunt May : tour d'un déplacement choisi ; cartes déplaçables jouées
+        self.disc_turns, self.disc_mark, self.lost_at = [0, 0], [0, 0], [0, 0]      # tours avec défausse, le dernier ; lieux où l'on a perdu une carte, un bit chacun
+        self.pull, self.sling = [(0, 0), (0, 0)], [(0, 0), (0, 0)]          # (tour, lieu) : Hellion attire, Web Sling fait partir
+        self.prev_last = [None, None]                               # dernier personnage joué au tour précédent (Triton)
         self.made_n = [0, 0]                                        # cartes créées jouées (The Grand Design)
         self.max_energy = [0, 0]                                    # énergie en plus à chaque tour
         for d in self.deck:
@@ -121,6 +126,13 @@ class Game:
                 for k in ("temporal", "winds", "bolts", "images"):
                     d.append(self.new_card(k, d[0].owner))
                     d[-1].created = True
+            if "kang" in keys:                              # il sort du jeu, ses 4 versions le remplacent
+                from .carddefs import KANGS
+                o = d[0].owner
+                d.remove(next(c for c in d if c.d.key == "kang"))
+                for k in self.rng.sample(KANGS, 4):
+                    d.append(self.new_card("kang", o))
+                    d[-1].created, d[-1].t = True, CARDS[k]
             self.rng.shuffle(d)
             d.sort(key=lambda c: "opening_hand" in c.d.rules)       # le dessus du deck est à la fin
         for p in (0, 1):
@@ -157,6 +169,8 @@ class Game:
         for p in (0, 1):
             if any(c.d.key == "dormammu" for c in self.roster[p]):
                 self.create_in_hand("ritual1", p)
+            if any(c.d.key == "shangchirings" for c in self.roster[p]):
+                self.create_in_hand("tenrings", p)
         self.start_turn()
 
     # ================= cartes et zones =================
@@ -177,6 +191,8 @@ class Game:
     def fresh_copy(self, c, owner):
         x = self.new_card(c.d.key, owner)
         x.created = True
+        if c.d.key == "kang":
+            x.t = c.t
         return x
 
     def pick_loc(self, pool):
@@ -295,6 +311,13 @@ class Game:
             for a in self.allies(c.owner):
                 if a.t.key == "jubileess" and not a.silenced:
                     self.gain(c, self.power(a))
+        if self.turn:
+            for a in self.allies(c.owner):
+                if a.t.key == "namorita" and not a.silenced and len(self.board[a.loc][a.owner]) == 1:
+                    c.cost_mod -= 1
+        if c.t.key == "punisherwm":                     # marque un de tes lieux vides : n = lieu + 1
+            ls = [l for l in range(3) if not self.board[l][c.owner]] if self.turn else [0, 1, 2]
+            c.n = self.rng.choice(ls) + 1 if ls else 0
         self.next_spell(c, True)
 
     def next_spell(self, c, fresh=False):
@@ -356,6 +379,11 @@ class Game:
         self.to_hand(c)
         if c.t.key == "kittypryde" and not c.silenced:
             self.gain(c, 1)
+        if c.t.key == "boomerang" and not c.silenced:
+            for _ in range(4):
+                pool = [x for x in self.hand[1 - c.owner] if not x.skill]
+                if pool:
+                    self.steal(c, [self.rng.choice(pool)], 1)
         return True
 
     def create_in_hand(self, key, p):
@@ -512,7 +540,7 @@ class Game:
             v = 6
         if self.flags.get("wave", -9) >= self.turn:
             v = min(v, 4)
-        if c.cheap == self.turn:
+        if c.cheap == self.turn or (c.base == 1 and self.swan[c.owner] >= self.turn):
             v = 0
         for p in (0, 1):                                # Mobius M. Mobius a le dernier mot
             if any(self.has_rule(l, "fixed_costs", (p,)) for l in range(3)):
@@ -716,6 +744,7 @@ class Game:
         hit, was, dull = [], [], set()                  # dull : sans capacité au moment d'être détruites
         for c in targets:
             if (self.on_board(c) and not c.has("indestructible") and not self.guarded(c)
+                    and not (c.base in (1, 6) and any(self.has_rule(l, "guard_ends", (c.owner,)) for l in range(3)))
                     and not self.has_rule(c.loc, "protect_here") and not self.has_rule(c.loc, "lock_here")):
                 hit.append((c, self.power(c)))
         for c, pw in hit:
@@ -723,6 +752,8 @@ class Game:
             if c.silenced:
                 dull.add(c.uid)
             self.remove(c)
+            c.died = self.turn
+            self.lost_at[c.owner] |= 1 << c.loc
             self.own_lost[c.owner] += 1
             self.destroyed_count += 1
             self.destroyed_power = max(-CAP, min(CAP, self.destroyed_power + pw))
@@ -777,6 +808,9 @@ class Game:
             self.hand[p].remove(c)
             self.discarded[p].append(c)
             self.discard_count[p] += 1
+        if cards and self.disc_mark[p] != self.turn:    # Colonel America
+            self.disc_mark[p] = self.turn
+            self.disc_turns[p] += 1
         self.dirty = True
         for c in cards:
             if c.t.on_discard and not c.silenced:
@@ -786,7 +820,7 @@ class Game:
                     o.t.on_any_discard(self, o, c)
 
     def move(self, c, l, quiet=False):
-        if not self.on_board(c) or l == c.loc or self.gone(l) or len(self.board[l][c.owner]) >= self.cap(l) or c.has("immovable") or self.at(c.loc, "island_prison"):
+        if not self.on_board(c) or l == c.loc or self.gone(l) or len(self.board[l][c.owner]) >= self.cap(l) or c.has("immovable") or self.at(c.loc, "island_prison") or self.pinned(c):
             return False
         src = c.loc
         self.remove(c)
@@ -795,9 +829,12 @@ class Game:
         self.dirty = True
         if quiet:
             return True
-        self.moved_turn = self.turn
+        self.moved_turn = c.went = self.turn
         self.moved_count[c.owner] += 1
         self.last_moved[c.owner] = (c, src)
+        if self.resolving and self.sling[c.owner] == (self.turn, src):       # Web Sling : la première qui part d'ici
+            self.sling[c.owner] = (0, 0)
+            self.buff(c, 1)
         if c.revealed:
             self.numb(l, c)
             if c.t.on_move and not c.silenced:
@@ -812,6 +849,30 @@ class Game:
         if c.loc == l and self.live(l) and self.locs[l].on_arrival and self.on_board(c):
             self.locs[l].on_arrival(self, l, c)
         return True
+
+    def pinned(self, c):
+        """Mercury d'en face retient les cartes de son lieu."""
+        return self.has_rule(c.loc, "pin_foes", (1 - c.owner,))
+
+    def mobile(self, c):
+        """Carte « déplaçable »."""
+        return c.has("move_once") or c.has("move_always") or c.has("move_twice")
+
+    def bonus(self, p):
+        """Énergie bonus de p, en début de tour."""
+        return max(0, self.energy[p] - self.turn - self.max_energy[p])
+
+    def borrow(self, c, t):
+        """Rama-Tut utilise la Révélation du texte t, puis retrouve le sien."""
+        if self.fuel > 0 and self.on_board(c) and self.nest < 6:
+            old, c.t = c.t, t
+            self.fuel -= 1
+            self.nest, self.dirty = self.nest + 1, True
+            t.on_reveal(self, c)
+            self.nest -= 1
+            if c.t is t:
+                c.t = old
+            self.dirty = True
 
     def move_random(self, c):
         locs = [l for l in range(3) if l != c.loc and not self.gone(l) and len(self.board[l][c.owner]) < self.cap(l)]
@@ -918,11 +979,11 @@ class Game:
     def _move_targets(self, c):
         """Où la carte peut aller d'elle-même, ou avec l'aide d'une Madame Web du lieu (une carte par tour chacune)."""
         own = self._own_targets(c)
-        if self.at(c.loc, "island_prison"):
+        if self.at(c.loc, "island_prison") or self.pinned(c):
             return []
         if c.revealed and not c.has("immovable") and len(own) < 2:
             row = self.board[c.loc][c.owner]
-            webs = sum(x is not c and x.revealed and not x.silenced and "web" in self.rules_of(x) for x in row)
+            webs = sum(x is not c and x.revealed and not x.silenced and "web" in self.rules_of(x) for x in row) + (self.sling[c.owner] == (self.turn, c.loc))
             if webs > sum(1 for x, to in self.staged[c.owner] if to in (0, 1, 2) and x in row and to not in self._own_targets(x)):
                 return [l for l in range(3) if l != c.loc]
         return own
@@ -940,6 +1001,8 @@ class Game:
             t = {l for l in range(3) if self.live(l) and self.locs[l].key == "new_york" and self.turn == 6}
             if self.flags.get("cloak", (0, 0))[0] == self.turn:
                 t.add(self.flags["cloak"][1])
+            if self.pull[c.owner][0] == self.turn:
+                t.add(self.pull[c.owner][1])
         return sorted(t - {c.loc})
 
     def anywhere(self, p):
@@ -1177,7 +1240,8 @@ class Game:
             left = [s for s in range(6) if s not in self.shots[p]]                  # toujours un tir différent
             if left:
                 self.shots[p].append(self.rng.choice(left))
-        self.reveals[p] += c.d.on_reveal is not None
+        self.reveals[p] += c.d.on_reveal is not None or (c.d.key == "kang" and c.t.on_reveal is not None)
+        self.glides[p] += self.mobile(c)
         if c.d.key == "virus":
             self.viruses[p] += 1
             self.dirty = True
@@ -1231,6 +1295,7 @@ class Game:
                         c.t.on_activate(self, c)
                 elif self.move(c, to):
                     c.moved = True
+                    self.glided[p] = self.turn
                     c.n += c.has("move_twice")
                 self.sweep()
         for c in self.in_play():                        # un sort posé sans être révélé (ressuscité, par exemple)
@@ -1263,6 +1328,9 @@ class Game:
         self.sweep()
         self.played_last_turn = [len(self.played_cards(p)) for p in (0, 1)]
         self.unspent, self.again = self.energy[:], [0, 0]
+        for p in (0, 1):
+            self.next_fx[p] = [x for x in self.next_fx[p] if x[0] != "kidomega"]        # « ce tour-ci »
+            self.prev_last[p] = next((c for c in reversed(self.played_cards(p)) if not c.skill), None)
         self.staged = [[], []]
         self.resolving, self.dirty = False, True
 
@@ -1306,7 +1374,7 @@ class Game:
             setattr(g, k, [[one(c) for c in z] for z in getattr(self, k)])
         g.board = [[[one(c) for c in s] for s in loc] for loc in self.board]
         g.staged = [[(one(c), to) for c, to in z] for z in self.staged]
-        for k in ("last_played", "held", "bargain", "drawn_last"):
+        for k in ("last_played", "held", "bargain", "drawn_last", "prev_last"):
             setattr(g, k, [one(c) for c in getattr(self, k)])
         g.loc_used = [x[:] for x in self.loc_used]
         g.redraw = self.redraw[:]
@@ -1317,7 +1385,7 @@ class Game:
         g.flags = dict(self.flags)
         g.shots = [x[:] for x in self.shots]
         for k in ("locs", "open", "loc_mark", "energy", "next_energy", "passed", "snapped", "played_last_turn", "unspent",
-                  "discard_count", "moved_count", "max_energy", "again", "loader", "stones", "evil", "made_cost", "made_n", "idle", "multi", "reveals", "full_turns", "thieves", "own_lost", "viruses"):
+                  "discard_count", "moved_count", "max_energy", "again", "loader", "stones", "evil", "made_cost", "made_n", "swan", "glided", "glides", "disc_turns", "disc_mark", "lost_at", "pull", "sling", "idle", "multi", "reveals", "full_turns", "thieves", "own_lost", "viruses"):
             setattr(g, k, getattr(self, k)[:])
         g.rng = Rng(seed)
         if seed is None:
@@ -1366,6 +1434,11 @@ class Game:
                 c.t = g.deck[p][0].t
             if c.d.key == "hulkling":
                 g.crown(c)
+            if c.d.key == "kang":                       # ni les textes des Kang adverses, ni le lieu marqué par Punisher War Machine
+                from .carddefs import KANGS
+                c.t = CARDS[g.rng.choice(KANGS)]
+            if c.t.key == "punisherwm":
+                c.n = 1 + g.rng.randrange(3)
         seen = {g.locs[l].key for l in range(3) if g.open[l]}
         rest = g.sample_locs([k for k in DRAFT if k not in seen])
         for l in range(3):

@@ -117,6 +117,16 @@ DECKS = {
     "rossares": "zabu hydrabob ross armor cosmo juggernaut surtur ares attuma crossbones cullobsidian skaar".split(),
     "rosshela": "blackknight blade ross ladysif ghostrider warmachine hellcow blackcat aero hela infinaut death".split(),
     "morgandiscard": "x23 blade swarm wildchild carnage marrow angel colleenwing venom morganlefay profxdoomsday fantomex".split(),
+    "weaponh": "apocalypse blade corvusglaive dracula gambit khonshu modok morbius scorn weaponh zombieblackcat zombiepowerman".split(),
+    "zombiecat": "apocalypse blade colleenwing corvusglaive dracula gambit khonshu modok morbius proximamidnight scorn zombieblackcat".split(),
+    "maryjane": "batroc cosmo hydrastomper janefosterff kraven maryjane nightcrawler samwilson silk spidermanbnd thanosff venus".split(),
+    "spiderpunk": "arana cosmo drstrange fncarnage ghostspider humantorch juggernaut madameweb multipleman peniparker spiderpunk symbiotespiderman".split(),
+    "mercury": "caliban cosmicghostrider doctordoom2099 doctordoom hulkling iwfs ironlad isca legion mercury moondragon samwilson".split(),
+    "fallenone": "antipolarmagneto arthurpendragon captainbritain doctordoom2099 doctordoomdoomsday fallenone gambitshang knightsvow lancelot wingbeat psylockeff roguescion".split(),
+    "ramatut": "captainbritain doctordoomdoomsday knightsvow wingbeat merlin mffs ramatut redonslaught scarletqueen stryfe surge zabu".split(),
+    "ramawong": "brucebanner legion mastermold phastos ramatut scarletqueen sentry sersi spiderham sunspot wong zabu".split(),
+    "ramadoom": "blade corvusglaive doctordoomdoomsday ghostrider firstghostrider gorr hellcow ironman khonshu psylockeff ramatut redonslaught".split(),
+    "kang": "quinjet loki kingeitri ironpatriot cable cosmo scarletqueen kang shadowking lunasnow motheraskani gambithod".split(),
 }
 
 # Pour un premier modèle : 4 archétypes différents, dont un bâti sur Activate.
@@ -152,16 +162,20 @@ HELD_OUT = {**HELD_OUT, **LOT3}
 LOT4 = {k: DECKS[k] for k in "dormammu venomsix dormadestroy weaponx morgan deathff helicarrier captaincarter majorvictory askani bastion stryfe jackflag submariner stormhof doomwitch diamondback diamondevo tarantula xorn rossares rosshela morgandiscard".split()}
 HELD_OUT = {**HELD_OUT, **LOT4}
 
+# Le cinquième lot, du 25 décembre 2026, jamais montré à aucune IA
+LOT5 = {k: DECKS[k] for k in "weaponh zombiecat maryjane spiderpunk mercury fallenone ramatut ramawong ramadoom kang".split()}
+HELD_OUT = {**HELD_OUT, **LOT5}
+
 # Rayons du choix de deck sur la page : chaque deck est dans un seul
 FAMILIES = {name: keys.split() for name, keys in {
-    "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri monstrorogue surtur surturwar warmachine redonslaught superioriron stryfe tarantula rossares doomwitch",
+    "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri monstrorogue surtur surturwar warmachine redonslaught superioriron stryfe tarantula rossares doomwitch mercury fallenone ramatut ramawong ramadoom",
     "Petites cartes": "zoo kazoo eldermoon elsa clea bounce frigga shanna gilgamesh gilmock",
     "Continu": "ongoing patriot dazzler tribunal doom2099 cerebro ajax diamondback diamondevo",
     "Révélation": "reveal surfer serasurfer shaw galacti galactivow chord captaincarter jackflag submariner stormhof",
     "Destruction": "destroy deadpool nimrod electro firehair fantomex dormammu dormadestroy weaponx venomsix morgan deathff",
-    "Défausse": "discard khonshu modok hela bullseye moongirl rosshela morgandiscard helicarrier",
-    "Déplacement": "move batroc stomper kingpin madameweb sparky hercules hercmove xorn",
+    "Défausse": "discard khonshu modok hela bullseye moongirl rosshela morgandiscard weaponh zombiecat helicarrier",
+    "Déplacement": "move batroc stomper kingpin madameweb sparky hercules hercmove maryjane spiderpunk xorn",
     "Gêne et vol": "control darkhawk gambitshang widow scorpion affliction vampires highevo copycat supergiant gorgon malekith vampdust hawkbeast evojane invisible",
     "Fins de tour": "firststeps endturn",
-    "Combos": "thanos mockingbird negative agony sinistersix merlin activate zombies virus loki lokithanos victoria nickfury miracle invishela majorvictory askani bastion",
+    "Combos": "thanos mockingbird negative agony sinistersix merlin activate zombies virus loki lokithanos victoria nickfury miracle invishela majorvictory askani kang bastion",
 }.items()}

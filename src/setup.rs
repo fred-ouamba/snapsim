@@ -16,8 +16,8 @@ use std::fmt::Write;
 
 type Fields = Vec<(String, String)>;
 /// Champs d'une carte qui passent tels quels de la description au moteur.
-const F: [&str; 31] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
-    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "ban", "nb", "seq"];
+const F: [&str; 32] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
+    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "ban", "nb", "died", "seq"];
 /// Zones, dans l'ordre d'écriture.
 const ZONES: [char; 8] = ['h', '0', '1', '2', 'x', 'g', 'b', 'k'];
 /// Un héraut de Galactus First Steps qui n'est plus en jeu.
@@ -30,7 +30,7 @@ const RUNS: u64 = 32;
 fn read(x: &Card) -> [i64; F.len()] {
     [x.perm, x.base, x.cost_mod, x.root, x.times, x.cut, x.silenced as i64, x.created as i64, x.moved as i64, x.used as i64, x.displaced as i64,
         x.mordo as i64, x.chosen as i64, x.n as i64, x.mark as i64, x.quick as i64, x.surged as i64, x.roam as i64, x.cheap as i64, x.less as i64,
-        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.ban as i64, x.numbed as i64, x.seq as i64]
+        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.ban as i64, x.numbed as i64, x.died as i64, x.seq as i64]
 }
 fn write(x: &mut Card, key: &str, v: i64) {
     let small = v.clamp(-100, 100) as i8;
@@ -67,6 +67,7 @@ fn write(x: &mut Card, key: &str, v: i64) {
         "nb" => x.numbed = b,
         "trio" => x.trio = [1, 1000, 1_000_000].map(|k| (v.max(0) / k % 1000).min(DEFS.len() as i64 - 1) as u16),
         "ban" => x.ban = small,
+        "died" => x.died = small,
         "seq" => x.seq = v.clamp(0, 1 << 20) as u32,
         _ => {}
     }
@@ -93,7 +94,7 @@ fn is_stone(d: u16) -> bool {
 /// Cartes mélangées dans un deck au début de la partie : pierres de Thanos, Ancient Arcana d'Agamotto.
 const PACKS: [(u16, &[u16]); 2] = [(k::THANOS, &crate::cards::STONES), (k::AGAMOTTO, &crate::cards::ARCANA)];
 fn is_extra(d: u16) -> bool {
-    PACKS.iter().any(|x| x.1.contains(&d))
+    d == k::KANG || PACKS.iter().any(|x| x.1.contains(&d))
 }
 
 fn get<'a>(v: &'a Fields, key: &str) -> Option<&'a str> {
@@ -293,16 +294,23 @@ fn build(mut d: Desc) -> Result<Built, String> {
         ids.push(c)
     }
     // le reste de mon deck, et les pierres de Thanos
-    let mut add = |g: &mut Game, c: Id, ids: &mut Vec<Id>| {
+    let mut add = |g: &mut Game, c: Id, ids: &mut Vec<Id>, z: char| {
         ids.push(c);
-        d.cards.push(vec![("s".into(), "0".into()), ("z".into(), "k".into()), ("d".into(), DEFS[g.c(c).d as usize].key.into())]);
+        d.cards.push(vec![("s".into(), "0".into()), ("z".into(), z.into()), ("d".into(), DEFS[g.c(c).d as usize].key.into())]);
         if g.c(c).created {
             set(d.cards.last_mut().unwrap(), "cr", 1)
         }
     };
     for j in 0..12u16 {
-        if !taken[j as usize] {
-            add(&mut g, j, &mut ids)
+        if !taken[j as usize] && d.deck[j as usize] == k::KANG {
+            // il est sorti du jeu : ses 4 versions le remplacent
+            add(&mut g, j, &mut ids, 'b');
+            for _ in ids.iter().filter(|&&c| g.c(c).d == k::KANG && g.c(c).created).count()..4 {
+                let c = g.created(k::KANG, 0);
+                add(&mut g, c, &mut ids, 'k')
+            }
+        } else if !taken[j as usize] {
+            add(&mut g, j, &mut ids, 'k')
         }
     }
     // si un seul des deux decks en a, une telle carte passée dans l'autre camp a été volée
@@ -316,7 +324,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
         if mine[i] {
             for t in missing(&g, &ids, i, 0) {
                 let c = g.created(t, 0);
-                add(&mut g, c, &mut ids)
+                add(&mut g, c, &mut ids, 'k')
             }
         }
     }
@@ -442,8 +450,8 @@ fn build(mut d: Desc) -> Result<Built, String> {
     for p in 0..2 {
         let v = |k: &str| val(&format!("{k}{p}"));
         let small = |k: &str| v(k).unwrap_or(0).clamp(-999, 999);
-        g.max_energy[p] = small("max").clamp(-20, 20);
-        g.next_energy[p] = small("next").clamp(-20, 20);
+        g.max_energy[p] = v("max").unwrap_or(0).clamp(-CAP, CAP);
+        g.next_energy[p] = small("next");
         g.played_last_turn[p] = small("last").max(0) as i32;
         g.unspent[p] = small("unsp").max(0);
         g.moved_count[p] = small("moved").max(0);
@@ -451,6 +459,10 @@ fn build(mut d: Desc) -> Result<Built, String> {
         g.made_n[p] = small("maden").max(0);
         (g.idle[p], g.multi[p], g.reveals[p]) = (small("idle").max(0), small("multi").max(0), small("revs").max(0));
         g.full_turns[p] = small("full").max(0);
+        (g.glides[p], g.disc_turns[p], g.lost_at[p]) = (small("glide").max(0), small("dturn").max(0), small("lostat").clamp(0, 7) as u8);
+        g.swan[p] = small("swan").clamp(0, 9) as i32;
+        let here = |k: &str| v(k).filter(|l| (1..=3).contains(l)).map_or((0, 0), |l| (turn as i32, l as i32 - 1));
+        (g.pull[p], g.sling[p]) = (here("pull"), here("sling"));
         g.thieves[p] = small("thief").max(0) as i32;
         g.viruses[p] = small("virus").max(0);
         g.snapped[p] = small("snap") > 0;
@@ -469,7 +481,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
                 g.shots[p].push(t as u16)
             }
         }
-        g.energy[p] = (if p == 0 { val("energy") } else { None }).unwrap_or(turn + g.max_energy[p]).clamp(0, 99)
+        g.energy[p] = (if p == 0 { val("energy") } else { None }).unwrap_or(turn + g.max_energy[p]).clamp(0, 2 * CAP)
     }
     g.destroyed_count = g.own_lost[0] + g.own_lost[1];
     g.destroyed_power = val("dpowx").unwrap_or(0) + g.grave.iter().flatten().map(|&c| g.c(c).perm).sum::<i64>();
@@ -504,6 +516,9 @@ fn build(mut d: Desc) -> Result<Built, String> {
         if num(e, "bg") == Some(1) {
             (g.bargain[p], g.bargain_turn) = (Some(c), g.turn)
         }
+        if num(e, "pl") == Some(1) {
+            g.prev_last[p] = Some(c)
+        }
         if num(e, "op") == Some(1) && g.opening[p].len() < 3 {
             g.opening[p].push(c)
         }
@@ -527,6 +542,9 @@ fn build(mut d: Desc) -> Result<Built, String> {
             if let (1, Some(c), true) = (p, v, g.hand[0].iter().any(|&c| g.c(c).t == k::AERO)) {
                 notes.push(format!("Pour Aero, je suppose que la dernière carte jouée par l'adversaire est {}. Sinon, touche la bonne carte pour le dire.", g.name(c)))
             }
+        }
+        if g.prev_last[p].is_none() && num(&d.g, &format!("npl{p}")) != Some(1) {
+            g.prev_last[p] = g.last_played[p]
         }
         for s in get(&d.g, &format!("fx{p}")).unwrap_or("").split(',').filter(|s| !s.is_empty()) {
             let (a, v) = s.split_once(':').unwrap_or((s, "0"));
@@ -610,7 +628,10 @@ fn build(mut d: Desc) -> Result<Built, String> {
         if x.t == k::NICOMINORU && x.spell == 0 {
             notes.push("Nico Minoru : touche-la pour indiquer son sort du moment, sinon il est tiré au hasard.".into())
         }
-        if x.t == k::COPYCAT || x.t == k::HULKLING {
+        if x.t == k::PUNISHERWM && x.n == 0 {
+            notes.push("Punisher War Machine : je ne sais pas quel lieu il a marqué, donc son Objectif ne compte pas.".into())
+        }
+        if x.t == k::COPYCAT || x.t == k::HULKLING || x.t == k::KANG {
             notes.push(format!("{} : touche-la pour indiquer le texte qu'elle a pris, sinon elle compte comme sans effet.", name(x.d)))
         }
     }
@@ -759,7 +780,7 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
         }
     }
     // ordre d'arrivée, renuméroté
-    let mut order: Vec<Id> = rows.iter().filter(|x| x.1.is_ascii_digit()).map(|x| x.2).collect();
+    let mut order: Vec<Id> = rows.iter().filter(|x| x.1.is_ascii_digit() && (x.0 == 0 || g.c(x.2).revealed)).map(|x| x.2).collect(); // le rang d'une carte cachée la trahirait
     order.sort_by_key(|&c| g.c(c).seq);
     let mut dup: Vec<u16> = vec![];
     for &(s, z, c) in &rows {
@@ -799,7 +820,8 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
         for i in 0..F.len() {
             let skip = match F[i] {
                 "seq" => true,
-                "n" => x.t == k::GALACTUSFS,
+                "n" => x.t == k::GALACTUSFS || (x.t == k::PUNISHERWM && s == 1 && !z.is_ascii_digit()),
+                "died" => z != 'g' || (x.died as i32) < g.turn - 1,
                 "nb" => true, // recalculé d'après les lieux
                 "sil" => x.numbed,
                 "evil" => s == 1, // l'autre joueur ne le voit pas, ni quand elle a été piochée
@@ -821,7 +843,7 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
             set(&mut e, "nh", 1)
         }
         let flags = [("held", g.held[s] == Some(c)), ("dl", s == 0 && g.redraw[0] && g.drawn_last[0] == Some(c)),
-            ("bg", s == 0 && g.bargain_turn == g.turn && g.bargain[0] == Some(c)), ("op", s == 0 && g.opening[0].contains(&c))];
+            ("bg", s == 0 && g.bargain_turn == g.turn && g.bargain[0] == Some(c)), ("op", s == 0 && g.opening[0].contains(&c)), ("pl", g.prev_last[s] == Some(c) && z.is_ascii_digit() && x.revealed)];
         for (k, _) in flags.iter().filter(|f| f.1) {
             set(&mut e, k, 1)
         }
@@ -872,12 +894,21 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
         debug_assert!(drop(&g.grave[p]) <= g.grave[p].len() as i64);
         pow -= g.grave[p].iter().map(|&c| g.c(c).perm).sum::<i64>();
         for (k, v) in [("max", g.max_energy[p]), ("next", g.next_energy[p]), ("last", g.played_last_turn[p] as i64), ("unsp", g.unspent[p]), ("moved", g.moved_count[p]),
-            ("made", g.made_cost[p]), ("maden", g.made_n[p]), ("idle", g.idle[p]), ("multi", g.multi[p]), ("revs", g.reveals[p]), ("full", g.full_turns[p]), ("thief", g.thieves[p] as i64), ("virus", g.viruses[p]), ("snap", g.snapped[p] as i64)] {
+            ("made", g.made_cost[p]), ("maden", g.made_n[p]), ("glide", g.glides[p]), ("dturn", g.disc_turns[p]), ("lostat", g.lost_at[p] as i64), ("idle", g.idle[p]), ("multi", g.multi[p]), ("revs", g.reveals[p]), ("full", g.full_turns[p]), ("thief", g.thieves[p] as i64), ("virus", g.viruses[p]), ("snap", g.snapped[p] as i64)] {
             put(&format!("{k}{p}"), v, 0)
         }
         put(&format!("stones{p}"), g.stones[p] as i64, if g.cards.iter().any(|x| is_stone(x.d)) { -1 } else { 0 });
         let gone = g.last_played[p].is_none_or(|c| !g.on_board(c) || g.c(c).p() != p);
-        put(&format!("nolast{p}"), gone as i64, 0)
+        put(&format!("nolast{p}"), gone as i64, 0);
+        put(&format!("npl{p}"), g.prev_last[p].is_none_or(|c| !g.on_board(c) || !g.c(c).revealed || g.c(c).p() != p) as i64, 0);
+        if g.swan[p] as i64 >= t {
+            put(&format!("swan{p}"), g.swan[p] as i64, 0)
+        }
+        for (k, (a, l)) in [("pull", g.pull[p]), ("sling", g.sling[p])] {
+            if a as i64 == t {
+                put(&format!("{k}{p}"), l as i64 + 1, 0)
+            }
+        }
     }
     put("dpowx", pow, 0);
     if g.leader() != Some(g.priority) {
@@ -1082,7 +1113,8 @@ fn turn(d: Desc, o: Order, known: &[Vec<u16>]) -> Result<Next, String> {
         let c = match (m.at, m.d) {
             (Some(i), _) => *b.ids.get(i).ok_or("Cette carte n'existe plus.")?,
             (_, Some(d)) if m.side == 1 && m.kind == "play" => {
-                let used: Vec<Id> = moves.iter().map(|x| x.2).collect();
+                // ni celles déjà jouées, ni celles que l'utilisateur désigne lui-même
+                let used: Vec<Id> = moves.iter().map(|x| x.2).chain(o.moves.iter().filter_map(|x| b.ids.get(x.at?).copied())).collect();
                 reveal_foe(&mut g0, d, m.created, &used)
             }
             (None, None) if m.side == 1 && m.kind == "play" => {
@@ -1285,7 +1317,7 @@ mod tests {
         let mut v = vec![format!("tour {} énergie {} adversaire {} {} lieux {:?} {:?}", g.turn, g.energy[0], g.hand[1].len(), g.deck[1].len(), g.open, [0, 1, 2].map(|l| if g.open[l] { g.locs[l] } else { 0 }))];
         v.push(format!("{:?}", [0, 1, 2].map(|l| (g.loc_power(l, 0), g.loc_power(l, 1), g.margin(l, 0)))));
         v.push(format!("priorité {} compteurs {:?} {:?} {:?} {} {}", g.priority, g.own_lost, g.discard_count, g.moved_count, g.destroyed_count, g.destroyed_power));
-        v.push(format!("{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?}", g.max_energy, g.made_cost, (g.full_turns, g.made_n, g.idle, g.multi, g.reveals), g.thieves, g.viruses, g.played_last_turn, g.unspent, g.stones));
+        v.push(format!("{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?}", g.max_energy, g.made_cost, (g.full_turns, g.made_n, g.idle, g.multi, g.reveals, g.glides, g.disc_turns, g.lost_at), g.thieves, g.viruses, g.played_last_turn, g.unspent, g.stones));
         v.push(format!("lieux {:?} {:?} {} {:?} {:?}", g.loc_used, [0, 1, 2].map(|l| if g.open[l] { g.loc_mark[l] } else { 0 }), g.doze >= g.turn - 1, g.redraw, [0, 1].map(|p| g.held[p].filter(|c| g.discarded[p].contains(c)).map(|c| g.name(c)))));
         v.push(format!("{:?}", g.next_fx.iter().map(|f| f.iter().map(|&(t, x)| (t, if t == k::NICOMINORU { x % 8 } else { x })).collect::<Vec<_>>()).collect::<Vec<_>>()));
         v.push(format!("{:?}", g.legal(0, false).iter().enumerate().filter(|x| *x.1).map(|x| x.0).collect::<Vec<_>>()));
@@ -1298,6 +1330,10 @@ mod tests {
             if tag == "deck" {
                 (f[24], f[25]) = (0, 0)
             }
+            let died = F.iter().position(|&y| y == "died").unwrap();
+            if tag != "détruite" || f[died] < g.turn as i64 - 1 {
+                f[died] = 0 // Elixir ne regarde que le tour précédent
+            }
             if c >= 12 {
                 f[12] = 0 // choisie dans le deck de l'autre : sans effet pour moi
             }
@@ -1306,6 +1342,9 @@ mod tests {
             }
             if g.c(c).t == k::GALACTUSFS {
                 f[13] = (f[13] > 0) as i64
+            }
+            if g.c(c).t == k::PUNISHERWM && g.c(c).p() == 1 && !tag.starts_with("lieu") {
+                f[13] = 0 // lieu marqué, encore caché
             }
             let (pw, x) = (g.power(c), *g.c(c));
             let cost = if tag == "main" || (tag == "deck" && x.t != k::MONSTRO) { g.cost(c) } else { x.cost() };
@@ -1322,7 +1361,7 @@ mod tests {
             one(g, c, "main")
         }
         let mut d = g.deck[0].clone();
-        d.sort_by_key(|&c| (g.c(c).d, g.c(c).perm, g.c(c).cost_mod, g.c(c).chosen));
+        d.sort_by_key(|&c| (g.c(c).d, g.c(c).t, g.c(c).perm, g.c(c).cost_mod, g.c(c).chosen));
         for c in d {
             one(g, c, "deck")
         }
@@ -1353,8 +1392,10 @@ mod tests {
             let mut rng = Rng(i as u64);
             while !g.done {
                 let mut b = rebuilt(&g, &decks[2 * i]);
-                if (0..12).any(|c| g.c(c).p() == 1 && !g.c(c).seen) {
-                    break; // une carte volée dans mon deck sans être montrée : je la crois encore dans mon deck
+                if (0..12).any(|c| g.c(c).p() == 1 && !g.c(c).seen)
+                    || PACKS.iter().any(|x| decks[2 * i].contains(&x.0) && (x.1.iter().any(|t| !g.cards.iter().any(|y| y.d == *t))
+                        || !decks[2 * i + 1].contains(&x.0) && g.cards.iter().any(|y| y.p() == 1 && !y.seen && x.1.contains(&y.d)))) {
+                    break; // une pierre transformée, ou une carte volée dans mon deck sans être montrée : je la crois encore dans mon deck
                 }
                 let (x, y) = (sight(&mut g), sight(&mut b.g));
                 for (x, y) in x.iter().zip(&y) {
@@ -1424,6 +1465,9 @@ mod tests {
                 }
                 if g.turn < 4 {
                     o.next = g.locs[g.turn as usize - 1]
+                }
+                if g.turn < 4 && o.next == loc::DESTROYED {
+                    break; // le lieu révélé s'est détruit aussitôt : l'utilisateur donnerait son vrai nom
                 }
                 if hidden > 0 || (0..12).any(|c| g.c(c).p() == 1 && !g.c(c).seen) {
                     break;

@@ -92,6 +92,9 @@ pub struct Card {
     pub numbed: bool,
     /// Tour où elle ne peut pas être jouée (Toxie Doxie).
     pub ban: i8,
+    /// Tour où elle a été détruite (Elixir), où elle s'est déplacée (Mary Jane).
+    pub died: i8,
+    pub went: i8,
 }
 
 impl Card {
@@ -100,7 +103,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], numbed: false, ban: 0,
+            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], numbed: false, ban: 0, died: 0, went: 0,
         }
     }
     #[inline]
@@ -214,6 +217,20 @@ pub struct Game {
     pub made_cost: [i64; 2],
     /// Cartes créées jouées (The Grand Design).
     pub made_n: [i64; 2],
+    /// Black Swan : dernier tour où les cartes à 1 sont gratuites. Aunt May : dernier tour où le joueur a déplacé une carte lui-même.
+    pub swan: [i32; 2],
+    pub glided: [i32; 2],
+    /// Cartes déplaçables jouées (Spider Sense). Tours avec défausse, et le dernier (Colonel America).
+    pub glides: [i64; 2],
+    pub disc_turns: [i64; 2],
+    pub disc_mark: [i32; 2],
+    /// Lieux où l'on a perdu une carte, un bit chacun (Muse).
+    pub lost_at: [u8; 2],
+    /// (tour, lieu) : Hellion y attire, Web Sling en fait partir une.
+    pub pull: [(i32, i32); 2],
+    pub sling: [(i32, i32); 2],
+    /// Dernier personnage joué au tour précédent (Triton).
+    pub prev_last: [Option<Id>; 2],
     /// Tours de suite avec de l'énergie en trop, tours à 2 cartes ou plus, cartes Révélation jouées.
     pub idle: [i64; 2],
     pub multi: [i64; 2],
@@ -285,7 +302,7 @@ impl Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
             open: [false; 3], loc_mark: [0; 3], loc_used: [[0; 2]; 3], held: [None; 2], bargain: [None; 2], bargain_turn: -9, drawn_last: [None; 2], redraw: [false; 2], opening: Default::default(), doze: -9, wild: false, turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
-            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], made_n: [0; 2], idle: [0; 2], multi: [0; 2], reveals: [0; 2], mute: -9, full_turns: [0; 2], thieves: [0; 2], veil: -9, asleep: vec![], own_lost: [0; 2], viruses: [0; 2], last_moved: [None; 2], tax: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
+            resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], made_n: [0; 2], swan: [0; 2], glided: [0; 2], glides: [0; 2], disc_turns: [0; 2], disc_mark: [0; 2], lost_at: [0; 2], pull: [(0, 0); 2], sling: [(0, 0); 2], prev_last: [None; 2], idle: [0; 2], multi: [0; 2], reveals: [0; 2], mute: -9, full_turns: [0; 2], thieves: [0; 2], veil: -9, asleep: vec![], own_lost: [0; 2], viruses: [0; 2], last_moved: [None; 2], tax: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), loose: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
             cubes: 1, pending: 0, snapped: [false; 2], trace: None, by: By::Nobody, cast: 0, lost: Default::default(), done: false, winner: None, retreated: None, seq: 0,
@@ -304,6 +321,17 @@ impl Game {
             if d.iter().any(|&c| g.c(c).d == k::AGAMOTTO) {
                 for t in crate::cards::ARCANA {
                     d.push(g.created(t, p))
+                }
+            }
+            if let Some(i) = d.iter().position(|&c| g.c(c).d == k::KANG) {
+                // il sort du jeu, ses 4 versions le remplacent
+                d.remove(i);
+                let mut v = crate::cards::KANGS.clone();
+                g.rng.sample(&mut v, 4);
+                for &t in &v[..4] {
+                    let y = g.created(k::KANG, p);
+                    g.m(y).t = t;
+                    d.push(y)
                 }
             }
             g.rng.shuffle(&mut d);
@@ -325,6 +353,9 @@ impl Game {
         for p in 0..2 {
             if own_cards(p).any(|c| g.c(c).d == k::DORMAMMU) {
                 g.create_in_hand(k::RITUAL1, p)
+            }
+            if own_cards(p).any(|c| g.c(c).d == k::SHANGCHIRINGS) {
+                g.create_in_hand(k::TENRINGS, p)
             }
         }
         g.start_turn();
@@ -405,6 +436,15 @@ impl Game {
         let x = self.new_card(d, owner);
         self.m(x).created = true;
         x
+    }
+    /// Exemplaire neuf de la même carte (un Kang garde son texte).
+    pub fn fresh_copy(&mut self, c: Id, owner: usize) -> Id {
+        let x = *self.c(c);
+        let y = self.created(x.d, owner);
+        if x.d == k::KANG {
+            self.m(y).t = x.t
+        }
+        y
     }
     /// Copie avec sa puissance et son coût actuels.
     pub fn copy_card(&mut self, c: Id, owner: usize) -> Id {
@@ -529,6 +569,19 @@ impl Game {
                 }
             }
         }
+        if self.turn > 0 {
+            for &a in self.allies(x.p()).iter() {
+                let y = self.c(a);
+                if y.t == k::NAMORITA && !y.silenced && self.board[y.l()][y.p()].len() == 1 {
+                    self.m(c).cost_mod -= 1
+                }
+            }
+        }
+        if self.c(c).t == k::PUNISHERWM {
+            // marque un de tes lieux vides : n = lieu + 1
+            let ls: List<3> = (0..3).filter(|&l| self.turn == 0 || self.board[l][x.p()].is_empty()).map(|l| l as u16).collect();
+            self.m(c).n = if ls.is_empty() { 0 } else { self.rng.choice(&ls) + 1 }
+        }
         self.next_spell(c, true)
     }
     /// Nico Minoru change de sort au hasard ; aucun ne revient avant que les 7 soient passés. `fresh` : seulement si elle n'en a pas.
@@ -632,6 +685,15 @@ impl Game {
         }
         if self.c(c).t == k::KITTYPRYDE && !self.c(c).silenced {
             self.gain(c, 1)
+        }
+        if self.c(c).t == k::BOOMERANG && !self.c(c).silenced {
+            for _ in 0..4 {
+                let v: Vec<Id> = self.hand[1 - p].iter().copied().filter(|&t| !self.c(t).skill()).collect();
+                if !v.is_empty() {
+                    let t = self.rng.choice(&v);
+                    self.steal(c, &[t], 1)
+                }
+            }
         }
         true
     }
@@ -871,7 +933,7 @@ impl Game {
         if self.wave >= self.turn {
             v = v.min(4)
         }
-        if x.cheap as i32 == self.turn {
+        if x.cheap as i32 == self.turn || (x.base == 1 && self.swan[p] >= self.turn) {
             v = 0
         }
         for q in 0..2 {
@@ -1227,7 +1289,9 @@ impl Game {
         let mut pw = [0i64; 24];
         let mut was = [(0, 0); 24]; // lieu et camp
         for &c in targets {
-            if self.on_board(c) && !self.c(c).has(rule::INDESTRUCTIBLE) && !self.guarded(c) && !self.has_rule(self.c(c).l(), rule::PROTECT | rule::LOCK) {
+            if self.on_board(c) && !self.c(c).has(rule::INDESTRUCTIBLE) && !self.guarded(c)
+                && !(matches!(self.c(c).base, 1 | 6) && (0..3).any(|l| self.side_rule(l, rule::GUARD_ENDS, self.c(c).p())))
+                && !self.has_rule(self.c(c).l(), rule::PROTECT | rule::LOCK) {
                 pw[hit.len()] = self.power(c);
                 was[hit.len()] = (self.c(c).l(), self.c(c).p());
                 hit.push(c)
@@ -1242,7 +1306,10 @@ impl Game {
                 dull.push(c) // sans capacité au moment d'être détruite (Deep Space)
             }
             self.remove(c);
-            self.own_lost[self.c(c).p()] += 1;
+            self.m(c).died = self.turn as i8;
+            let q = self.c(c).p();
+            self.lost_at[q] |= 1 << self.c(c).l();
+            self.own_lost[q] += 1;
             self.destroyed_count += 1;
             self.destroyed_power = (self.destroyed_power + pw[i]).clamp(-CAP, CAP);
         }
@@ -1340,6 +1407,10 @@ impl Game {
                 self.say(format!("{} : {} est défaussé{}", WHO[self.cast as usize][p], self.name(c), self.cause(c)))
             }
         }
+        if !cards.is_empty() && self.disc_mark[p] != self.turn {
+            self.disc_mark[p] = self.turn;
+            self.disc_turns[p] += 1
+        }
         self.dirty = true;
         for &c in cards {
             if !self.c(c).silenced {
@@ -1362,7 +1433,7 @@ impl Game {
 
     pub fn shift(&mut self, c: Id, l: usize, quiet: bool) -> bool {
         let x = *self.c(c);
-        if !self.on_board(c) || l == x.l() || self.gone(l) || self.board[l][x.p()].len() >= self.cap(l) || x.has(rule::IMMOVABLE) || self.at(x.l(), loc::ISLAND_PRISON) {
+        if !self.on_board(c) || l == x.l() || self.gone(l) || self.board[l][x.p()].len() >= self.cap(l) || x.has(rule::IMMOVABLE) || self.at(x.l(), loc::ISLAND_PRISON) || self.side_rule(x.l(), rule::PIN, 1 - x.p()) {
             return false; // absente : son propre effet a pu la faire partir (Zombie Captain Marvel)
         }
         self.remove(c);
@@ -1375,8 +1446,13 @@ impl Game {
             self.say(format!("{} se déplace vers @{}@", if x.revealed || x.owner == 0 { self.name(c) } else { "Une carte cachée" }, self.locs[l]))
         }
         self.moved_turn = self.turn;
+        self.m(c).went = self.turn as i8;
         self.moved_count[x.p()] += 1;
         self.last_moved[x.p()] = Some((c, x.loc as u8));
+        if self.resolving && self.sling[x.p()] == (self.turn, x.loc as i32) {
+            self.sling[x.p()] = (0, 0); // Web Sling : la première qui part d'ici
+            self.buff(c, 1)
+        }
         if x.revealed {
             self.numb(l, c);
             if !self.c(c).silenced {
@@ -1405,6 +1481,33 @@ impl Game {
     }
     pub fn move_to(&mut self, c: Id, l: usize) -> bool {
         self.shift(c, l, false)
+    }
+    /// Carte « déplaçable ».
+    pub fn mobile(&self, c: Id) -> bool {
+        self.c(c).has(rule::MOVE_ONCE | rule::MOVE_ALWAYS | rule::MOVE_TWICE)
+    }
+    /// Énergie bonus de p, en début de tour.
+    pub fn bonus(&self, p: usize) -> i64 {
+        (self.energy[p] - self.turn as i64 - self.max_energy[p]).max(0)
+    }
+    /// Rama-Tut utilise la Révélation du texte `t`, puis retrouve le sien.
+    pub fn borrow(&mut self, c: Id, t: u16) {
+        if self.fuel > 0 && self.on_board(c) && self.nest < 6 {
+            let old = self.c(c).t;
+            self.m(c).t = t;
+            self.fuel -= 1;
+            self.nest += 1;
+            self.dirty = true;
+            if self.trace.is_some() {
+                self.say(format!("{} utilise la Révélation de {}", self.name(c), DEFS[t as usize].name))
+            }
+            self.under(By::Card(c), |g| g.on_reveal(c));
+            self.nest -= 1;
+            if self.c(c).t == t {
+                self.m(c).t = old
+            }
+            self.dirty = true
+        }
     }
     pub fn move_random(&mut self, c: Id) -> bool {
         let x = *self.c(c);
@@ -1562,7 +1665,7 @@ impl Game {
     fn web_move(&self, c: Id) -> bool {
         let x = *self.c(c);
         let (p, row) = (x.p(), &self.board[x.l()][x.p()]);
-        let webs = row.iter().filter(|&&y| y != c && self.c(y).revealed && self.has(y, rule::WEB)).count();
+        let webs = row.iter().filter(|&&y| y != c && self.c(y).revealed && self.has(y, rule::WEB)).count() + (self.sling[p] == (self.turn, x.loc as i32)) as usize;
         webs > 0 && webs > self.staged[p].iter().filter(|y| match y.1 {
             Plan::Move(l) => row.contains(&y.0) && !self.can_move_to(self.c(y.0), l as usize),
             _ => false,
@@ -1578,7 +1681,7 @@ impl Game {
                 || (matches!(x.t, k::MIEK | k::THANOSFF) && !x.silenced && x.mark as i32 == self.turn - 1)
                 || (x.d == k::CAPSSHIELD && self.allies(x.p()).iter().any(|&a| self.c(a).t == k::SAMWILSON && !self.c(a).silenced))
                 || (self.live(l) && self.locs[l] == loc::NEW_YORK && self.turn == 6)
-                || self.cloak == (self.turn, l as i32))
+                || self.cloak == (self.turn, l as i32) || self.pull[x.p()] == (self.turn, l as i32))
     }
 
     /// War Machine : aucun interdit de lieu.
@@ -1688,7 +1791,7 @@ impl Game {
                 if !x.revealed {
                     continue;
                 }
-                if !x.has(rule::IMMOVABLE) && !self.at(s, loc::ISLAND_PRISON) && !self.staged[p].iter().any(|y| y.0 == c && matches!(y.1, Plan::Move(_))) {
+                if !x.has(rule::IMMOVABLE) && !self.at(s, loc::ISLAND_PRISON) && !self.side_rule(s, rule::PIN, 1 - p) && !self.staged[p].iter().any(|y| y.0 == c && matches!(y.1, Plan::Move(_))) {
                     let web = self.web_move(c);
                     for l in 0..3 {
                         out[MOVE0 + (s * 4 + i) * 3 + l] = free[l] > 0 && (self.can_move_to(x, l) || (web && l != s))
@@ -1853,7 +1956,8 @@ impl Game {
         if self.loader[p] && self.c(c).quick == self.turn && !self.c(c).created {
             self.load_shot(p); // Quickdraw : Thanos charge un tir
         }
-        self.reveals[p] += DEFS[self.c(c).d as usize].on_reveal as i64;
+        self.reveals[p] += (DEFS[self.c(c).d as usize].on_reveal || (self.c(c).d == k::KANG && DEFS[self.c(c).t as usize].on_reveal)) as i64;
+        self.glides[p] += self.mobile(c) as i64;
         if self.c(c).d == k::VIRUS {
             self.viruses[p] += 1;
             self.dirty = true
@@ -1937,6 +2041,7 @@ impl Game {
                     Plan::Move(l) => {
                         if self.move_to(c, l as usize) {
                             self.m(c).moved = true;
+                            self.glided[p] = self.turn;
                             self.m(c).n += self.c(c).has(rule::MOVE_TWICE) as u16
                         }
                     }
@@ -2008,6 +2113,8 @@ impl Game {
         self.sweep();
         for p in 0..2 {
             self.played_last_turn[p] = self.played_cards(p).len() as i32;
+            self.next_fx[p].retain(|x| x.0 != k::KIDOMEGA); // « ce tour-ci »
+            self.prev_last[p] = self.played_cards(p).iter().rev().copied().find(|&c| !self.c(c).skill());
             self.staged[p].clear()
         }
         self.unspent = self.energy;
@@ -2158,6 +2265,13 @@ impl Game {
             if g.c(c).d == k::HULKLING {
                 g.crown(c)
             }
+            if g.c(c).d == k::KANG && !g.c(c).seen {
+                // ni les textes des Kang adverses jamais vus, ni le lieu marqué par Punisher War Machine
+                g.m(c).t = g.rng.choice(&crate::cards::KANGS)
+            }
+            if g.c(c).t == k::PUNISHERWM && !g.c(c).seen {
+                g.m(c).n = 1 + g.rng.below(3) as u16
+            }
         }
         let seen: Vec<u8> = (0..3).filter(|&l| g.open[l]).map(|l| g.locs[l]).collect();
         let sees = g.sees_locs(p); // Uatu les montre
@@ -2217,7 +2331,7 @@ impl Game {
         let pick = w.iter().position(|v| { x -= v; x < 0.0 });
         let mut rest: Vec<u16> = pick.map_or_else(|| POOL.clone(), |i| known[i].clone());
         rest.retain(|d| !seen.contains(d));
-        rest.retain(|&d| !matches!(d, k::THANOS | k::DORMAMMU | k::AGAMOTTO));
+        rest.retain(|&d| !matches!(d, k::THANOS | k::DORMAMMU | k::AGAMOTTO | k::KANG | k::SHANGCHIRINGS));
         g.rng.shuffle(&mut rest);
         // un deck de 18 cartes se voit : c'est celui de Thanos
         if !seen.contains(&k::THANOS) && g.cards.iter().any(|x| x.owner as usize == o && x.created && crate::cards::STONES.contains(&x.d)) {
@@ -2225,7 +2339,7 @@ impl Game {
         }
         // de même, 4 cartes de plus dans le deck ou une de plus en main trahissent Agamotto et Dormammu
         let has = |t: &[u16]| g.cards.iter().any(|x| x.owner as usize == o && x.created && t.contains(&x.d));
-        for (d, t) in [(k::AGAMOTTO, &[k::TEMPORAL][..]), (k::DORMAMMU, &[k::RITUAL1, k::RITUAL2, k::RITUAL3][..])] {
+        for (d, t) in [(k::AGAMOTTO, &[k::TEMPORAL][..]), (k::DORMAMMU, &[k::RITUAL1, k::RITUAL2, k::RITUAL3][..]), (k::SHANGCHIRINGS, &[k::TENRINGS][..])] {
             if !seen.contains(&d) && has(t) {
                 rest.push(d)
             }
@@ -2234,7 +2348,10 @@ impl Game {
             let d = rest.pop().unwrap_or_else(|| g.random_card(None));
             let l = g.c(c).loc;
             *g.m(c) = Card::new(d, o);
-            g.m(c).loc = l
+            g.m(c).loc = l;
+            if d == k::PUNISHERWM {
+                g.m(c).n = 1 + g.rng.below(3) as u16
+            }
         }
         if slots.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
             g.choose(o)

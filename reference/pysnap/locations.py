@@ -792,7 +792,7 @@ _LIST = [
     L("lechuguilla", "Lechuguilla", "Carte jouée ici : 3 rochers dans ton deck", after_play=lambda g, l, c: g.shuffle_in("rock", c.owner, 3)),
     L("lemuria", "Lemuria", "Les cartes jouées ce tour se révèlent au tour suivant", on_open=_lemuria),
     L("los_diablos", "Los Diablos Base", "Fin du tour 3 : un lieu au hasard devient Ruins", end_turn=_at(3, _bases)),
-    L("machineworld", "Machineworld", "Carte jouée ici : copie dans la main adverse", after_play=lambda g, l, c: g.create_in_hand(c.d.key, 1 - c.owner)),
+    L("machineworld", "Machineworld", "Carte jouée ici : copie dans la main adverse", after_play=lambda g, l, c: g.to_hand(g.fresh_copy(c, 1 - c.owner))),
     L("madripoor", "Madripoor", "Chaque tour, +2 aux cartes les plus chères ici", end_turn=_madripoor),
     L("milano", "Milano", "Chacun reçoit un des Gardiens de la Galaxie",
       on_open=_both(lambda g, l, p: g.create_in_hand(g.rng.choice(["starlord", "gamora", "drax", "groot", "rocket", "mantis", "nebula"]), p))),

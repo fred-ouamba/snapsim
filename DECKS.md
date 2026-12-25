@@ -142,4 +142,21 @@ Avec 38 cartes de plus. Jamais montrés à une IA.
 | rosshela | https://www.escapistmagazine.com (liste conseillée, sans chiffre) |
 | morgandiscard | https://marvelsnapzone.com, page Professor X Doomsday (sans chiffre) |
 
+# Cinquième lot, du 25 décembre 2026
+
+Avec 72 cartes de plus. Jamais montrés à une IA.
+
+| Deck | Source |
+|---|---|
+| weaponh | https://snap.untapped.gg/en/meta/cards/weapon-h (82 parties, 67,1 %) |
+| zombiecat | https://snap.untapped.gg/en/meta/cards/zombie-black-cat (110 parties, 66,4 %) |
+| maryjane | https://snap.untapped.gg/en/meta/cards/mary-jane (28 parties, 64,3 %) |
+| spiderpunk | https://snap.untapped.gg/en/meta/cards/spider-punk (82 parties, 64,6 %) |
+| mercury | https://snap.untapped.gg/en/meta/cards/mercury (70 parties, 64,3 %) |
+| fallenone | https://snap.untapped.gg/en/meta/cards/fallen-one (38 parties, 68,4 %) |
+| ramatut | https://snap.untapped.gg/en/meta/cards/rama-tut (135 parties, 53,3 %) |
+| ramawong | https://snap.untapped.gg/en/meta/cards/rama-tut (94 parties, 54,3 %) |
+| ramadoom | https://snap.untapped.gg/en/meta/cards/rama-tut (54 parties, 63 %) |
+| kang | https://marvelsnapzone.com/decks/kang/ (578 parties, victoires non données) |
+
 Les autres decks de `decks.py` ont été composés pour ce projet.
