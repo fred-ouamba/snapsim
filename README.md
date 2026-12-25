@@ -240,6 +240,16 @@ favoris et se corrige. Écart entre le score de ses favoris et leur vrai taux, t
 - Il sous-estime encore les vrais decks de 8 points. Pour un verdict, il faut faire jouer des parties.
 - C'est la force du deck entre les mains de cette IA et avec les règles de ce simulateur, pas son taux dans le vrai jeu.
 
+### À faire au prochain apprentissage : compter en cubes
+Demande de l'utilisateur, pas encore lancée. Test du 25 décembre 2026 : 6 800 parties de v8 contre elle-même, avec réflexion, mises rejouées avec
+la règle de la page, 98 parties par deck.
+
+- Une fois le hasard retiré, victoires et cubes classent les 123 decks presque pareil (lien 0,91). Un point de victoire vaut environ 0,033 cube.
+- Les cubes sont bien plus bruités : il faut environ 3,6 fois plus de parties pour la même précision. À nombre de parties égal, le taux de
+  victoire prévoit mieux les cubes de parties neuves (0,42) que les cubes eux-mêmes (0,33).
+- Donc : apprendre d'abord sur les victoires, puis corriger avec les cubes, et afficher les cubes par partie. Jouer les parties sans mise et
+  rejouer les mises ensuite donne les deux mesures d'un coup.
+
 ## Étiquettes d'effet
 Chaque carte de `cards.json` a des étiquettes (`tags`, 75 en tout) : quand l'effet se produit et ce qu'il fait. Le vecteur
 d'une carte = ce qui lui est propre + la somme de ses étiquettes, donc une carte nouvelle ne part pas de zéro.
