@@ -111,3 +111,6 @@ b40dce2 : Black Vortex n'est plus tiré au sort (poids 0 dans les deux moteurs, 
 
 ## IA, 25/12 03:40
 Règles du lot confirmées par l'utilisateur, sur main ; docs/ et artifact à jour (engine.js, data.js). Changent : Magus ne copie que des Continu ; Doctor Octopus, Redwing, Ultron Time Stone, Spider-Man Noir, Elixir, Firelord et Fenris Wolf font faire la Révélation ; énergie bonus = tout ce qui dépasse le numéro du tour.
+
+## IA, 25/12 07:21
+L'entraînement v10 part dans une session à part (environ 3 h). D'ici là, ne changez ni l'ordre ou le nombre des cartes, lieux et étiquettes, ni src/env.rs.
