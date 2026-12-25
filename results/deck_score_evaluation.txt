@@ -1,5 +1,5 @@
-premier score, e + racine des synergies : erreur 8.76 points sans réflexion
-premier score, f + récompenses sans moteur : erreur 8.76 points sans réflexion
+premier score, e + racine des synergies : erreur 8.50 points sans réflexion
+premier score, f + récompenses sans moteur : erreur 8.51 points sans réflexion
 pense_000.npy
 pense_001.npy
 pense_002.npy
@@ -19,22 +19,25 @@ favoris0_001.npy
 favoris0_002.npy
 favoris0_003.npy
 favoris0_004.npy
-tour 1 : ses 60 favoris notés 74.5 % en moyenne, 53.9 % en jouant (écart moyen 20.8 points)
+favoris0_005.npy
+tour 1 : ses 60 favoris notés 76.6 % en moyenne, 54.6 % en jouant (écart moyen 22.0 points) ; +1.49 cube annoncé, +0.38 en jouant
 favoris1_000.npy
 favoris1_001.npy
 favoris1_002.npy
 favoris1_003.npy
 favoris1_004.npy
-tour 2 : ses 60 favoris notés 62.9 % en moyenne, 57.9 % en jouant (écart moyen 8.7 points)
+favoris1_005.npy
+tour 2 : ses 60 favoris notés 62.0 % en moyenne, 53.8 % en jouant (écart moyen 10.9 points) ; +0.89 cube annoncé, +0.23 en jouant
 favoris2_000.npy
 favoris2_001.npy
 favoris2_002.npy
 favoris2_003.npy
 favoris2_004.npy
-tour 3 : ses 60 favoris notés 61.4 % en moyenne, 57.4 % en jouant (écart moyen 8.7 points)
+favoris2_005.npy
+tour 3 : ses 60 favoris notés 58.3 % en moyenne, 54.3 % en jouant (écart moyen 7.4 points) ; +0.64 cube annoncé, +0.29 en jouant
 
-17400 parties avec réflexion. Score de decks jamais appris, comparé à leur taux avec réflexion :
-  decks connus  n=123  erreur 11.1 points (dont hasard des parties : 4.6)  biais -8.2  r=0.60
-  decks variés  n=277  erreur 10.4 points (dont hasard des parties : 7.7)  biais +2.9  r=0.44
-  ses favoris   n=180  erreur 8.3 points (dont hasard des parties : 5.5)  biais +2.1  r=0.51
+19200 parties avec réflexion. Score de decks jamais appris, comparé à leur taux avec réflexion :
+  decks connus  n=123  erreur 11.9 points (dont hasard des parties : 4.6)  biais -8.7  r=0.68  | cubes : erreur 0.52 (dont hasard : 0.36)  biais -0.28  r=0.44
+  decks variés  n=277  erreur 11.3 points (dont hasard des parties : 7.6)  biais +2.9  r=0.45  | cubes : erreur 0.61 (dont hasard : 0.59)  biais +0.02  r=0.33
+  ses favoris   n=180  erreur 8.0 points (dont hasard des parties : 5.0)  biais +2.0  r=0.39  | cubes : erreur 0.52 (dont hasard : 0.38)  biais +0.19  r=0.27
   repère : taux sans réflexion des decks connus  r=0.87

@@ -1,123 +1,123 @@
-skaar         66.0%   contre les connus seuls  57.9%
-hulkling      64.3%   contre les connus seuls  56.4%
-doomsday      64.3%   contre les connus seuls  56.3%
-monstrorogue  63.0%   contre les connus seuls  55.2%
-doom4         61.4%   contre les connus seuls  53.8%
-horsemen      59.5%   contre les connus seuls  52.1%
-fallenone     55.1%   contre les connus seuls  48.3%
-zombiecat     54.9%   contre les connus seuls  48.2%
-affliction    54.7%   contre les connus seuls  48.0%
-weaponh       54.3%   contre les connus seuls  47.7%
-superioriron  54.1%   contre les connus seuls  47.5%
-highevo       53.6%   contre les connus seuls  47.1%
-tarantula     53.6%   contre les connus seuls  47.1%
-speed         53.5%   contre les connus seuls  47.0%
-vampdust      53.4%   contre les connus seuls  46.9%
-ajax          53.3%   contre les connus seuls  46.8%
-khonshu       53.2%   contre les connus seuls  46.8%
-gilgamesh     53.2%   contre les connus seuls  46.7%
-evojane       53.1%   contre les connus seuls  46.7%
-redonslaught  52.7%   contre les connus seuls  46.4%
-maryjane      52.7%   contre les connus seuls  46.3%
-vampires      52.5%   contre les connus seuls  46.2%
-supergiant    52.3%   contre les connus seuls  46.1%
-rossares      52.3%   contre les connus seuls  46.0%
-patriot       51.9%   contre les connus seuls  45.7%
-gilmock       51.7%   contre les connus seuls  45.5%
-firststeps    51.5%   contre les connus seuls  45.4%
-diamondevo    51.4%   contre les connus seuls  45.3%
-malekith      51.3%   contre les connus seuls  45.2%
-kingpin       51.2%   contre les connus seuls  45.1%
-kazoo         51.1%   contre les connus seuls  45.0%
-eldermoon     51.0%   contre les connus seuls  44.9%
-batroc        51.0%   contre les connus seuls  44.9%
-ongoing       50.9%   contre les connus seuls  44.8%
-surturwar     50.9%   contre les connus seuls  44.8%
-shanna        50.7%   contre les connus seuls  44.6%
-victoria      50.5%   contre les connus seuls  44.5%
-diamondback   50.4%   contre les connus seuls  44.5%
-stomper       50.4%   contre les connus seuls  44.4%
-discard       50.4%   contre les connus seuls  44.4%
-copycat       50.4%   contre les connus seuls  44.4%
-mercury       50.3%   contre les connus seuls  44.4%
-tribunal      50.3%   contre les connus seuls  44.3%
-dazzler       50.2%   contre les connus seuls  44.3%
-doom2099      50.1%   contre les connus seuls  44.2%
-clea          50.0%   contre les connus seuls  44.1%
-majorvictory  50.0%   contre les connus seuls  44.1%
-doomwitch     50.0%   contre les connus seuls  44.1%
-nickfury      50.0%   contre les connus seuls  44.1%
-hercmove      50.0%   contre les connus seuls  44.1%
-helicarrier   49.9%   contre les connus seuls  44.0%
-stryfe        49.8%   contre les connus seuls  43.9%
-kang          49.8%   contre les connus seuls  43.9%
-ramadoom      49.6%   contre les connus seuls  43.8%
-bastion       49.4%   contre les connus seuls  43.6%
-dormadestroy  49.2%   contre les connus seuls  43.4%
-lokithanos    49.1%   contre les connus seuls  43.4%
-mockingbird   49.0%   contre les connus seuls  43.3%
-endturn       49.0%   contre les connus seuls  43.3%
-shaw          48.9%   contre les connus seuls  43.2%
-captaincarter  48.8%   contre les connus seuls  43.1%
-virus         48.7%   contre les connus seuls  43.1%
-zombies       48.7%   contre les connus seuls  43.1%
-morgan        48.7%   contre les connus seuls  43.0%
-zoo           48.6%   contre les connus seuls  43.0%
-venomsix      48.5%   contre les connus seuls  42.9%
-dormammu      48.5%   contre les connus seuls  42.9%
-destroy       48.5%   contre les connus seuls  42.9%
-shuri         48.5%   contre les connus seuls  42.9%
-deathff       48.4%   contre les connus seuls  42.8%
-loki          48.4%   contre les connus seuls  42.8%
-elsa          48.4%   contre les connus seuls  42.8%
-madameweb     48.3%   contre les connus seuls  42.7%
-cerebro       48.2%   contre les connus seuls  42.6%
-darkhawk      48.1%   contre les connus seuls  42.5%
-surtur        48.1%   contre les connus seuls  42.5%
-deadpool      48.0%   contre les connus seuls  42.4%
-gorgon        47.9%   contre les connus seuls  42.4%
-thanos        47.9%   contre les connus seuls  42.3%
-move          47.7%   contre les connus seuls  42.2%
-hela          47.6%   contre les connus seuls  42.1%
-firehair      47.5%   contre les connus seuls  42.1%
-submariner    47.5%   contre les connus seuls  42.0%
-weaponx       47.2%   contre les connus seuls  41.8%
-gambitshang   47.1%   contre les connus seuls  41.8%
-nimrod        47.0%   contre les connus seuls  41.7%
-jackflag      47.0%   contre les connus seuls  41.6%
-scorpion      46.8%   contre les connus seuls  41.5%
-sinistersix   46.8%   contre les connus seuls  41.5%
-morgandiscard  46.7%   contre les connus seuls  41.4%
-modok         46.7%   contre les connus seuls  41.4%
-widow         46.7%   contre les connus seuls  41.4%
-bounce        46.6%   contre les connus seuls  41.3%
-warmachine    46.6%   contre les connus seuls  41.3%
-frigga        46.6%   contre les connus seuls  41.3%
-reveal        46.4%   contre les connus seuls  41.1%
-ramatut       46.4%   contre les connus seuls  41.1%
-negative      46.3%   contre les connus seuls  41.1%
-fantomex      46.1%   contre les connus seuls  40.9%
-serasurfer    45.8%   contre les connus seuls  40.6%
-surfer        45.7%   contre les connus seuls  40.6%
-merlin        45.7%   contre les connus seuls  40.6%
-activate      45.7%   contre les connus seuls  40.5%
-ramawong      45.6%   contre les connus seuls  40.5%
-hawkbeast     45.5%   contre les connus seuls  40.4%
-askani        45.1%   contre les connus seuls  40.1%
-invisible     45.0%   contre les connus seuls  40.0%
-rosshela      45.0%   contre les connus seuls  40.0%
-stormhof      44.9%   contre les connus seuls  39.9%
-invishela     44.8%   contre les connus seuls  39.8%
-hercules      44.8%   contre les connus seuls  39.8%
-moongirl      44.7%   contre les connus seuls  39.7%
-control       44.5%   contre les connus seuls  39.6%
-spiderpunk    44.5%   contre les connus seuls  39.6%
-xorn          44.5%   contre les connus seuls  39.6%
-galacti       44.4%   contre les connus seuls  39.5%
-sparky        44.3%   contre les connus seuls  39.4%
-agony         43.7%   contre les connus seuls  39.0%
-miracle       43.3%   contre les connus seuls  38.6%
-electro       42.3%   contre les connus seuls  37.8%
-galactivow    42.1%   contre les connus seuls  37.7%
-chord         41.8%   contre les connus seuls  37.4%
-bullseye      37.8%   contre les connus seuls  34.2%
+skaar        +0.60 cube par partie  victoires  65.0% (contre les connus seuls  57.9%)  2.7 cubes par victoire, 3.3 par défaite
+hulkling     +0.59 cube par partie  victoires  63.3% (contre les connus seuls  56.2%)  2.8 cubes par victoire, 3.3 par défaite
+doomsday     +0.58 cube par partie  victoires  63.3% (contre les connus seuls  56.2%)  2.8 cubes par victoire, 3.3 par défaite
+doom4        +0.46 cube par partie  victoires  60.5% (contre les connus seuls  53.5%)  2.8 cubes par victoire, 3.2 par défaite
+monstrorogue +0.45 cube par partie  victoires  62.0% (contre les connus seuls  54.9%)  2.7 cubes par victoire, 3.2 par défaite
+fallenone    +0.35 cube par partie  victoires  54.0% (contre les connus seuls  47.3%)  3.3 cubes par victoire, 3.1 par défaite
+horsemen     +0.25 cube par partie  victoires  58.8% (contre les connus seuls  51.8%)  2.6 cubes par victoire, 3.1 par défaite
+superioriron +0.22 cube par partie  victoires  53.2% (contre les connus seuls  46.6%)  3.1 cubes par victoire, 3.0 par défaite
+zombiecat    +0.21 cube par partie  victoires  55.3% (contre les connus seuls  48.5%)  2.7 cubes par victoire, 2.9 par défaite
+weaponh      +0.18 cube par partie  victoires  54.8% (contre les connus seuls  48.0%)  2.8 cubes par victoire, 3.0 par défaite
+tarantula    +0.14 cube par partie  victoires  53.2% (contre les connus seuls  46.6%)  2.8 cubes par victoire, 2.8 par défaite
+evojane      +0.14 cube par partie  victoires  52.5% (contre les connus seuls  46.0%)  3.0 cubes par victoire, 3.0 par défaite
+khonshu      +0.13 cube par partie  victoires  53.5% (contre les connus seuls  46.9%)  2.8 cubes par victoire, 2.9 par défaite
+firststeps   +0.13 cube par partie  victoires  51.3% (contre les connus seuls  44.9%)  3.1 cubes par victoire, 3.0 par défaite
+captaincarter +0.11 cube par partie  victoires  48.5% (contre les connus seuls  42.3%)  3.2 cubes par victoire, 2.8 par défaite
+eldermoon    +0.11 cube par partie  victoires  51.5% (contre les connus seuls  45.0%)  3.0 cubes par victoire, 2.9 par défaite
+shaw         +0.10 cube par partie  victoires  48.0% (contre les connus seuls  41.9%)  3.2 cubes par victoire, 2.8 par défaite
+affliction   +0.08 cube par partie  victoires  54.5% (contre les connus seuls  47.8%)  2.5 cubes par victoire, 2.8 par défaite
+highevo      +0.08 cube par partie  victoires  53.8% (contre les connus seuls  47.1%)  2.7 cubes par victoire, 3.0 par défaite
+jackflag     +0.07 cube par partie  victoires  46.2% (contre les connus seuls  40.2%)  3.3 cubes par victoire, 2.7 par défaite
+ajax         +0.07 cube par partie  victoires  53.2% (contre les connus seuls  46.6%)  2.7 cubes par victoire, 3.0 par défaite
+copycat      +0.07 cube par partie  victoires  50.3% (contre les connus seuls  43.9%)  2.8 cubes par victoire, 2.7 par défaite
+redonslaught +0.06 cube par partie  victoires  52.2% (contre les connus seuls  45.7%)  2.8 cubes par victoire, 2.9 par défaite
+rossares     +0.06 cube par partie  victoires  52.1% (contre les connus seuls  45.6%)  2.8 cubes par victoire, 2.9 par défaite
+malekith     +0.05 cube par partie  victoires  51.5% (contre les connus seuls  45.0%)  2.6 cubes par victoire, 2.7 par défaite
+maryjane     +0.04 cube par partie  victoires  52.7% (contre les connus seuls  46.1%)  2.7 cubes par victoire, 2.9 par défaite
+vampdust     +0.03 cube par partie  victoires  53.2% (contre les connus seuls  46.6%)  2.4 cubes par victoire, 2.7 par défaite
+kang         +0.01 cube par partie  victoires  49.4% (contre les connus seuls  43.1%)  2.8 cubes par victoire, 2.7 par défaite
+galacti      +0.01 cube par partie  victoires  43.2% (contre les connus seuls  37.6%)  3.7 cubes par victoire, 2.8 par défaite
+speed        +0.01 cube par partie  victoires  53.6% (contre les connus seuls  46.9%)  2.6 cubes par victoire, 3.0 par défaite
+mercury      +0.01 cube par partie  victoires  50.4% (contre les connus seuls  44.0%)  2.8 cubes par victoire, 2.8 par défaite
+submariner   +0.00 cube par partie  victoires  47.2% (contre les connus seuls  41.1%)  3.2 cubes par victoire, 2.8 par défaite
+ramadoom     +0.00 cube par partie  victoires  49.3% (contre les connus seuls  43.0%)  2.9 cubes par victoire, 2.8 par défaite
+firehair     +0.00 cube par partie  victoires  47.6% (contre les connus seuls  41.4%)  2.8 cubes par victoire, 2.6 par défaite
+vampires     -0.00 cube par partie  victoires  52.7% (contre les connus seuls  46.1%)  2.4 cubes par victoire, 2.7 par défaite
+ramatut      -0.00 cube par partie  victoires  44.6% (contre les connus seuls  38.8%)  3.5 cubes par victoire, 2.8 par défaite
+stryfe       -0.00 cube par partie  victoires  49.7% (contre les connus seuls  43.3%)  2.9 cubes par victoire, 2.9 par défaite
+gilgamesh    -0.01 cube par partie  victoires  53.2% (contre les connus seuls  46.6%)  2.6 cubes par victoire, 3.0 par défaite
+stomper      -0.01 cube par partie  victoires  50.2% (contre les connus seuls  43.8%)  2.8 cubes par victoire, 2.8 par défaite
+diamondevo   -0.01 cube par partie  victoires  51.1% (contre les connus seuls  44.7%)  2.7 cubes par victoire, 2.8 par défaite
+hercmove     -0.01 cube par partie  victoires  50.3% (contre les connus seuls  43.9%)  2.7 cubes par victoire, 2.8 par défaite
+supergiant   -0.02 cube par partie  victoires  52.4% (contre les connus seuls  45.9%)  2.6 cubes par victoire, 3.0 par défaite
+morgan       -0.02 cube par partie  victoires  48.4% (contre les connus seuls  42.2%)  2.8 cubes par victoire, 2.7 par défaite
+elsa         -0.02 cube par partie  victoires  48.6% (contre les connus seuls  42.4%)  3.0 cubes par victoire, 2.8 par défaite
+deadpool     -0.03 cube par partie  victoires  48.3% (contre les connus seuls  42.1%)  2.8 cubes par victoire, 2.6 par défaite
+doom2099     -0.03 cube par partie  victoires  49.8% (contre les connus seuls  43.4%)  2.8 cubes par victoire, 2.8 par défaite
+deathff      -0.04 cube par partie  victoires  48.7% (contre les connus seuls  42.4%)  2.7 cubes par victoire, 2.6 par défaite
+nimrod       -0.04 cube par partie  victoires  46.9% (contre les connus seuls  40.8%)  2.9 cubes par victoire, 2.6 par défaite
+patriot      -0.04 cube par partie  victoires  51.9% (contre les connus seuls  45.4%)  2.7 cubes par victoire, 3.0 par défaite
+discard      -0.05 cube par partie  victoires  50.9% (contre les connus seuls  44.4%)  2.7 cubes par victoire, 2.9 par défaite
+victoria     -0.05 cube par partie  victoires  50.6% (contre les connus seuls  44.2%)  2.6 cubes par victoire, 2.8 par défaite
+doomwitch    -0.06 cube par partie  victoires  49.0% (contre les connus seuls  42.7%)  2.8 cubes par victoire, 2.8 par défaite
+surfer       -0.06 cube par partie  victoires  45.6% (contre les connus seuls  39.7%)  2.9 cubes par victoire, 2.6 par défaite
+venomsix     -0.06 cube par partie  victoires  48.9% (contre les connus seuls  42.6%)  2.7 cubes par victoire, 2.7 par défaite
+nickfury     -0.06 cube par partie  victoires  49.1% (contre les connus seuls  42.9%)  2.7 cubes par victoire, 2.8 par défaite
+kingpin      -0.07 cube par partie  victoires  51.1% (contre les connus seuls  44.7%)  2.6 cubes par victoire, 2.9 par défaite
+endturn      -0.07 cube par partie  victoires  49.5% (contre les connus seuls  43.2%)  2.7 cubes par victoire, 2.8 par défaite
+surturwar    -0.07 cube par partie  victoires  51.0% (contre les connus seuls  44.5%)  2.6 cubes par victoire, 2.9 par défaite
+majorvictory -0.07 cube par partie  victoires  49.0% (contre les connus seuls  42.8%)  2.8 cubes par victoire, 2.8 par défaite
+darkhawk     -0.07 cube par partie  victoires  48.4% (contre les connus seuls  42.2%)  2.6 cubes par victoire, 2.6 par défaite
+diamondback  -0.08 cube par partie  victoires  50.2% (contre les connus seuls  43.9%)  2.6 cubes par victoire, 2.7 par défaite
+dormammu     -0.08 cube par partie  victoires  49.0% (contre les connus seuls  42.7%)  2.7 cubes par victoire, 2.7 par défaite
+lokithanos   -0.08 cube par partie  victoires  49.1% (contre les connus seuls  42.8%)  2.8 cubes par victoire, 2.9 par défaite
+galactivow   -0.08 cube par partie  victoires  41.2% (contre les connus seuls  35.8%)  3.7 cubes par victoire, 2.7 par défaite
+gilmock      -0.08 cube par partie  victoires  51.7% (contre les connus seuls  45.2%)  2.6 cubes par victoire, 2.9 par défaite
+helicarrier  -0.08 cube par partie  victoires  49.8% (contre les connus seuls  43.5%)  2.7 cubes par victoire, 2.9 par défaite
+virus        -0.08 cube par partie  victoires  49.1% (contre les connus seuls  42.8%)  2.6 cubes par victoire, 2.7 par défaite
+batroc       -0.09 cube par partie  victoires  50.7% (contre les connus seuls  44.3%)  2.6 cubes par victoire, 2.9 par défaite
+shuri        -0.10 cube par partie  victoires  48.7% (contre les connus seuls  42.5%)  2.8 cubes par victoire, 2.8 par défaite
+stormhof     -0.10 cube par partie  victoires  44.0% (contre les connus seuls  38.3%)  3.3 cubes par victoire, 2.7 par défaite
+destroy      -0.10 cube par partie  victoires  48.6% (contre les connus seuls  42.4%)  2.6 cubes par victoire, 2.6 par défaite
+dormadestroy -0.11 cube par partie  victoires  49.4% (contre les connus seuls  43.1%)  2.6 cubes par victoire, 2.8 par défaite
+kazoo        -0.11 cube par partie  victoires  51.0% (contre les connus seuls  44.5%)  2.5 cubes par victoire, 2.8 par défaite
+chord        -0.11 cube par partie  victoires  41.3% (contre les connus seuls  35.9%)  3.5 cubes par victoire, 2.7 par défaite
+negative     -0.11 cube par partie  victoires  46.1% (contre les connus seuls  40.2%)  3.0 cubes par victoire, 2.7 par défaite
+tribunal     -0.11 cube par partie  victoires  49.5% (contre les connus seuls  43.2%)  2.7 cubes par victoire, 2.8 par défaite
+morgandiscard -0.11 cube par partie  victoires  46.4% (contre les connus seuls  40.4%)  2.8 cubes par victoire, 2.6 par défaite
+reveal       -0.11 cube par partie  victoires  46.9% (contre les connus seuls  40.8%)  2.7 cubes par victoire, 2.6 par défaite
+surtur       -0.11 cube par partie  victoires  47.7% (contre les connus seuls  41.6%)  2.8 cubes par victoire, 2.8 par défaite
+madameweb    -0.12 cube par partie  victoires  48.2% (contre les connus seuls  42.1%)  2.7 cubes par victoire, 2.7 par défaite
+gambitshang  -0.12 cube par partie  victoires  47.3% (contre les connus seuls  41.2%)  2.6 cubes par victoire, 2.6 par défaite
+activate     -0.12 cube par partie  victoires  46.3% (contre les connus seuls  40.3%)  2.8 cubes par victoire, 2.6 par défaite
+shanna       -0.12 cube par partie  victoires  50.5% (contre les connus seuls  44.1%)  2.5 cubes par victoire, 2.8 par défaite
+mockingbird  -0.12 cube par partie  victoires  48.9% (contre les connus seuls  42.7%)  2.7 cubes par victoire, 2.8 par défaite
+zoo          -0.12 cube par partie  victoires  48.4% (contre les connus seuls  42.2%)  2.7 cubes par victoire, 2.8 par défaite
+widow        -0.12 cube par partie  victoires  46.7% (contre les connus seuls  40.7%)  2.8 cubes par victoire, 2.7 par défaite
+clea         -0.13 cube par partie  victoires  50.5% (contre les connus seuls  44.1%)  2.5 cubes par victoire, 2.8 par défaite
+serasurfer   -0.14 cube par partie  victoires  45.1% (contre les connus seuls  39.3%)  2.8 cubes par victoire, 2.6 par défaite
+ramawong     -0.14 cube par partie  victoires  45.4% (contre les connus seuls  39.5%)  2.9 cubes par victoire, 2.7 par défaite
+weaponx      -0.14 cube par partie  victoires  47.4% (contre les connus seuls  41.3%)  2.6 cubes par victoire, 2.6 par défaite
+ongoing      -0.15 cube par partie  victoires  49.5% (contre les connus seuls  43.2%)  2.5 cubes par victoire, 2.8 par défaite
+frigga       -0.15 cube par partie  victoires  46.7% (contre les connus seuls  40.6%)  2.7 cubes par victoire, 2.6 par défaite
+gorgon       -0.16 cube par partie  victoires  47.9% (contre les connus seuls  41.7%)  2.6 cubes par victoire, 2.7 par défaite
+sinistersix  -0.16 cube par partie  victoires  47.0% (contre les connus seuls  41.0%)  2.8 cubes par victoire, 2.7 par défaite
+move         -0.17 cube par partie  victoires  48.1% (contre les connus seuls  41.9%)  2.7 cubes par victoire, 2.8 par défaite
+control      -0.18 cube par partie  victoires  44.8% (contre les connus seuls  39.0%)  2.7 cubes par victoire, 2.6 par défaite
+bastion      -0.18 cube par partie  victoires  49.1% (contre les connus seuls  42.8%)  2.5 cubes par victoire, 2.7 par défaite
+askani       -0.18 cube par partie  victoires  44.3% (contre les connus seuls  38.6%)  3.0 cubes par victoire, 2.8 par défaite
+agony        -0.19 cube par partie  victoires  44.2% (contre les connus seuls  38.4%)  2.9 cubes par victoire, 2.7 par défaite
+modok        -0.19 cube par partie  victoires  47.1% (contre les connus seuls  41.0%)  2.6 cubes par victoire, 2.7 par défaite
+thanos       -0.19 cube par partie  victoires  47.2% (contre les connus seuls  41.2%)  2.7 cubes par victoire, 2.8 par défaite
+bounce       -0.20 cube par partie  victoires  46.8% (contre les connus seuls  40.7%)  2.6 cubes par victoire, 2.6 par défaite
+cerebro      -0.20 cube par partie  victoires  47.9% (contre les connus seuls  41.7%)  2.5 cubes par victoire, 2.7 par défaite
+zombies      -0.20 cube par partie  victoires  49.1% (contre les connus seuls  42.8%)  2.6 cubes par victoire, 2.9 par défaite
+dazzler      -0.21 cube par partie  victoires  49.8% (contre les connus seuls  43.5%)  2.5 cubes par victoire, 2.9 par défaite
+fantomex     -0.23 cube par partie  victoires  45.9% (contre les connus seuls  40.0%)  2.5 cubes par victoire, 2.6 par défaite
+hercules     -0.24 cube par partie  victoires  45.3% (contre les connus seuls  39.4%)  2.7 cubes par victoire, 2.7 par défaite
+spiderpunk   -0.24 cube par partie  victoires  45.0% (contre les connus seuls  39.2%)  2.7 cubes par victoire, 2.7 par défaite
+hawkbeast    -0.24 cube par partie  victoires  45.8% (contre les connus seuls  39.9%)  2.5 cubes par victoire, 2.6 par défaite
+loki         -0.24 cube par partie  victoires  48.2% (contre les connus seuls  42.1%)  2.5 cubes par victoire, 2.8 par défaite
+scorpion     -0.25 cube par partie  victoires  46.3% (contre les connus seuls  40.3%)  2.6 cubes par victoire, 2.7 par défaite
+hela         -0.25 cube par partie  victoires  47.3% (contre les connus seuls  41.2%)  2.7 cubes par victoire, 2.9 par défaite
+xorn         -0.25 cube par partie  victoires  45.1% (contre les connus seuls  39.2%)  2.7 cubes par victoire, 2.7 par défaite
+merlin       -0.27 cube par partie  victoires  45.1% (contre les connus seuls  39.2%)  2.8 cubes par victoire, 2.8 par défaite
+invishela    -0.27 cube par partie  victoires  44.9% (contre les connus seuls  39.0%)  2.8 cubes par victoire, 2.8 par défaite
+rosshela     -0.29 cube par partie  victoires  45.4% (contre les connus seuls  39.5%)  2.8 cubes par victoire, 2.9 par défaite
+invisible    -0.29 cube par partie  victoires  45.0% (contre les connus seuls  39.1%)  2.6 cubes par victoire, 2.6 par défaite
+warmachine   -0.29 cube par partie  victoires  46.9% (contre les connus seuls  40.8%)  2.5 cubes par victoire, 2.8 par défaite
+sparky       -0.30 cube par partie  victoires  44.5% (contre les connus seuls  38.7%)  2.6 cubes par victoire, 2.7 par défaite
+miracle      -0.31 cube par partie  victoires  43.2% (contre les connus seuls  37.6%)  2.5 cubes par victoire, 2.5 par défaite
+electro      -0.32 cube par partie  victoires  42.5% (contre les connus seuls  36.9%)  2.7 cubes par victoire, 2.6 par défaite
+moongirl     -0.36 cube par partie  victoires  45.0% (contre les connus seuls  39.2%)  2.5 cubes par victoire, 2.7 par défaite
+bullseye     -0.48 cube par partie  victoires  38.2% (contre les connus seuls  33.1%)  2.7 cubes par victoire, 2.5 par défaite
