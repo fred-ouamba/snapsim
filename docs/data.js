@@ -4686,6 +4686,771 @@ window.DATA={
 "symbiote",
 1,
 "sans_capacite jeton"
+],
+[
+"H.E.R.B.I.E.",
+"Début de tour : prend une nouvelle Activation parmi 4, tant qu'aucune n'a servi",
+2,
+3,
+"herbie",
+0,
+"debut_de_tour quand_activee puissance_soi puissance_allies donne_energie ajoute_plateau"
+],
+[
+"Kang",
+"Début de partie : remplacé par 4 Kang, chacun avec le texte d'une carte à 3 ou plus au hasard",
+3,
+5,
+"kang",
+0,
+"copie_texte ajoute_main"
+],
+[
+"Rama-Tut",
+"Révélation : utilise 3 Révélations de cartes au hasard",
+4,
+5,
+"ramatut",
+0,
+"quand_revelee aime_les_revelations copie_texte"
+],
+[
+"Magus",
+"Activation : copie le texte d'un personnage de ton deck dont le coût est ton énergie en trop, sans faire sa Révélation",
+2,
+4,
+"magus",
+0,
+"quand_activee copie_texte"
+],
+[
+"Doom Guard",
+"Révélation : ajoute Doctor Doom à ta main",
+4,
+3,
+"doomguard",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Fan Fei",
+"Activation : +1 à tes autres cartes ici, puis elles vont d'un lieu vers la droite",
+4,
+5,
+"fanfei",
+0,
+"quand_activee puissance_allies deplace_allies"
+],
+[
+"Agent Venom",
+"Révélation : fixe à 3 la puissance de toutes les cartes de ton deck",
+2,
+5,
+"agentvenom",
+0,
+"quand_revelee puissance_main_deck"
+],
+[
+"Astral Projection",
+"Révélation : utilise la Révélation d'une carte de ta main",
+3,
+0,
+"astral",
+0,
+"quand_revelee copie_texte aime_les_revelations sort"
+],
+[
+"Aunt May",
+"Fin de tour : si tu as déplacé une carte toi-même, une carte déplaçable de ta main coûte 1 de moins et gagne +2",
+2,
+4,
+"auntmay",
+0,
+"fin_de_tour aime_bouger reduit_ses_couts puissance_main_deck"
+],
+[
+"Aurora",
+"Révélation : +2 à une autre de tes cartes Révélation sur chaque lieu, puis de même pour Continu, Activation et Fin de tour",
+6,
+5,
+"aurora",
+0,
+"quand_revelee puissance_allies aime_les_revelations aime_les_continus"
+],
+[
+"Awesome Andy",
+"Activation : +2 à une de tes cartes sur chaque autre lieu",
+2,
+3,
+"awesomeandy",
+0,
+"quand_activee puissance_allies"
+],
+[
+"Black Swan",
+"Activation : jusqu'à la fin du prochain tour, tes cartes à 1 coûtent 0",
+2,
+3,
+"blackswan",
+0,
+"quand_activee reduit_ses_couts aime_les_cartes_a_1"
+],
+[
+"Boomerang",
+"Quand il revient dans ta main, vole 4 de puissance au hasard dans la main adverse. Activation : revient dans ta main",
+2,
+2,
+"boomerang",
+0,
+"quand_activee puissance_soi affaiblit_adverse ajoute_main"
+],
+[
+"Caiera",
+"Continu : tes cartes à 1 et à 6 ne peuvent pas être détruites",
+3,
+5,
+"caiera",
+0,
+"en_continu protege aime_les_cartes_a_1"
+],
+[
+"Chameleon",
+"Révélation : copie le texte d'une autre de tes cartes révélée ici ce tour-ci",
+3,
+3,
+"chameleon",
+0,
+"quand_revelee copie_texte"
+],
+[
+"Cobra",
+"Activation : détruit une carte adverse créée ici",
+2,
+3,
+"cobra",
+0,
+"quand_activee detruit_adverses"
+],
+[
+"Colonel America",
+"Continu : +1 à tes autres cartes ici pour chaque tour où tu as défaussé",
+3,
+4,
+"colonelamerica",
+0,
+"en_continu puissance_allies profite_des_defausses"
+],
+[
+"Danger",
+"Activation : détruit une carte adverse ici moins puissante que Danger",
+4,
+6,
+"danger",
+0,
+"quand_activee detruit_adverses"
+],
+[
+"Doctor Octopus",
+"Révélation : pose ici, chez l'adversaire, le personnage le plus faible de sa main",
+4,
+8,
+"docock",
+0,
+"quand_revelee malus_pour_soi encombre_adverse"
+],
+[
+"Doctor Octopus Fractured Frontier",
+"Révélation : remet la carte la plus à gauche de ta main sur ton deck pour ajouter un personnage au hasard à ta main. +3 aux deux",
+2,
+2,
+"docockff",
+0,
+"quand_revelee ajoute_main puissance_main_deck"
+],
+[
+"Drax Avatar of Life",
+"Fin de tour : +3 si l'adversaire a joué une carte plus puissante ce tour-ci. La rejoint s'il gagne ainsi son lieu",
+3,
+3,
+"draxavatar",
+0,
+"fin_de_tour puissance_soi se_deplace"
+],
+[
+"Elixir",
+"Révélation : ressuscite ici une de tes cartes détruites au tour précédent",
+2,
+3,
+"elixir",
+0,
+"quand_revelee ressuscite"
+],
+[
+"Entropic Havok",
+"Début de tour : vole 1 d'énergie bonus à l'adversaire, s'il en a",
+3,
+4,
+"entropichavok",
+0,
+"debut_de_tour donne_energie"
+],
+[
+"Esme Cuckoo",
+"Révélation : ajoute à ta main la copie d'une carte de ton deck, à 3 de coût et 4 de puissance",
+3,
+4,
+"esme",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"Ezekiel Sims",
+"Quand tu joues ici une carte plus puissante : +2, puis il change de lieu",
+2,
+2,
+"ezekiel",
+0,
+"quand_carte_jouee puissance_soi se_deplace"
+],
+[
+"Fenris Wolf",
+"Activation : ressuscite de ton côté, ici, la carte adverse défaussée ou détruite la plus puissante",
+3,
+4,
+"fenris",
+0,
+"quand_activee ressuscite"
+],
+[
+"Firelord",
+"Révélation : ressuscite ici une de tes cartes à 3 défaussées ou détruites",
+4,
+7,
+"firelord",
+0,
+"quand_revelee ressuscite aime_les_cartes_a_3"
+],
+[
+"Ghost",
+"Révélation : retire leur capacité à toutes les cartes Fin de tour d'ici",
+3,
+5,
+"ghost",
+0,
+"quand_revelee retire_capacites"
+],
+[
+"Goliath",
+"Continu : +1 par autre carte Continu que tu as en jeu",
+2,
+1,
+"goliath",
+0,
+"en_continu puissance_soi aime_les_continus"
+],
+[
+"Headpool",
+"Détruit : revient dans ta main, puis +1 à toutes les cartes de ta main",
+1,
+1,
+"headpool",
+0,
+"quand_detruite aime_etre_detruit puissance_main_deck"
+],
+[
+"Hellion",
+"Révélation : au prochain tour, tes cartes peuvent se déplacer sur ce lieu",
+5,
+8,
+"hellion",
+0,
+"quand_revelee deplace_allies depend_du_tour_suivant"
+],
+[
+"Hydro-Man",
+"Révélation : la carte du dessus de chaque deck coûte 1",
+5,
+10,
+"hydroman",
+0,
+"quand_revelee reduit_ses_couts malus_pour_soi"
+],
+[
+"Infinity Ultron",
+"Révélation : ajoute 2 des 6 pierres d'Ultron à ta main",
+5,
+6,
+"infinityultron",
+0,
+"quand_revelee ajoute_main"
+],
+[
+"J. Jonah Jameson",
+"Continu : tes messages sont plus malpolis (sans effet en jeu)",
+1,
+3,
+"jonah",
+0,
+"en_continu grosse_carte_nue"
+],
+[
+"Jim Hammond Human Torch",
+"Début de tour : +1 par énergie bonus que tu as",
+1,
+2,
+"jimhammond",
+0,
+"debut_de_tour puissance_soi"
+],
+[
+"Kid Omega",
+"Activation : détruit la prochaine carte que tu joues ce tour-ci et gagne sa puissance",
+2,
+1,
+"kidomega",
+0,
+"quand_activee prochaine_carte detruit_allies puissance_soi"
+],
+[
+"Kraglin",
+"Révélation : bannit la carte du dessus de ton deck. À 4 ou plus : +2 d'énergie au prochain tour ; sinon, +4",
+3,
+5,
+"kraglin",
+0,
+"quand_revelee retire_du_deck donne_energie puissance_soi"
+],
+[
+"Lockheed",
+"Fin de tour : si tu as joué une carte à 1, -2 à une carte adverse ici",
+2,
+3,
+"lockheed",
+0,
+"fin_de_tour affaiblit_adverse aime_les_cartes_a_1"
+],
+[
+"Mad Thinker",
+"Début de tour : +2 si ta main est pleine",
+1,
+3,
+"madthinker",
+0,
+"debut_de_tour puissance_soi depend_de_sa_main"
+],
+[
+"Mary Jane",
+"Fin de tour : +1 à chaque autre de tes cartes qui s'est déplacée ce tour-ci",
+3,
+3,
+"maryjane",
+0,
+"fin_de_tour puissance_allies aime_bouger"
+],
+[
+"Mercury",
+"Peut se déplacer une fois. Continu : les cartes adverses d'ici ne peuvent pas se déplacer",
+3,
+4,
+"mercury",
+0,
+"en_continu se_deplace bloque_un_lieu"
+],
+[
+"Moira X",
+"Détruit : ajoute à ta main une copie de ta main de départ",
+1,
+2,
+"moirax",
+0,
+"quand_detruite aime_etre_detruit ajoute_main"
+],
+[
+"Moondragon",
+"Fin de tour : +2 si tu as joué une seule carte et dépensé toute ton énergie",
+2,
+1,
+"moondragon",
+0,
+"fin_de_tour puissance_soi"
+],
+[
+"Muse",
+"Continu : +3 par lieu où une de tes cartes a été détruite",
+3,
+3,
+"muse",
+0,
+"en_continu puissance_soi profite_des_destructions"
+],
+[
+"Namorita",
+"Quand tu pioches une carte, elle coûte 1 de moins si Namorita est ta seule carte ici",
+3,
+5,
+"namorita",
+0,
+"reduit_ses_couts depend_du_placement"
+],
+[
+"Nightmare",
+"Révélation : chaque carte de ta main prend le texte d'une carte au hasard du même coût",
+3,
+1,
+"nightmare",
+0,
+"quand_revelee copie_texte"
+],
+[
+"Nova Frankie Raye",
+"La prochaine fois que tu joues une carte à 6, double sa puissance",
+2,
+3,
+"novafrankie",
+0,
+"quand_carte_jouee puissance_soi aime_les_cartes_cheres"
+],
+[
+"Punisher War Machine",
+"Objectif : gagner le lieu marqué quand tu l'as pioché. +1 d'énergie à chaque tour",
+2,
+2,
+"punisherwm",
+0,
+"donne_energie depend_du_placement"
+],
+[
+"Quicksand",
+"Début de tour : la prochaine fois que l'adversaire a de l'énergie bonus, il la perd",
+2,
+4,
+"quicksand",
+0,
+"debut_de_tour augmente_couts_adverses"
+],
+[
+"Red Hulk Fractured Frontier",
+"Révélation : -1 par carte adverse ici. Quickdraw : +1 à la place",
+3,
+8,
+"redhulkff",
+0,
+"quand_revelee puissance_soi malus_pour_soi quickdraw"
+],
+[
+"Redwing",
+"La première fois qu'il se déplace, pose une carte de ta main sur l'ancien lieu",
+3,
+5,
+"redwing",
+0,
+"quand_deplacee aime_bouger pose_depuis_main"
+],
+[
+"Rocket and Groot",
+"Peut se déplacer une fois. Quand l'adversaire joue une carte ici, lui vole 1 de puissance",
+3,
+3,
+"rocketgroot",
+0,
+"se_deplace quand_carte_jouee si_adversaire_joue_ici affaiblit_adverse puissance_soi"
+],
+[
+"Shang-Chi Master of the Rings",
+"Révélation : libère le pouvoir de The Ten Rings, qui commence la partie dans ta main",
+3,
+5,
+"shangchirings",
+0,
+"quand_revelee ajoute_main puissance_allies"
+],
+[
+"Spider Sense",
+"Révélation : +3 à tes cartes ici. Coûte 1 de moins par carte déplaçable que tu as jouée",
+5,
+0,
+"spidersense",
+0,
+"quand_revelee puissance_allies cout_variable aime_bouger sort"
+],
+[
+"Spider-Man Noir",
+"Révélation : fixe à 8 la puissance du premier personnage de ton deck. Si tes autres cartes en jeu coûtent 8 au total, l'ajoute ici",
+4,
+6,
+"spidernoir",
+0,
+"quand_revelee puissance_main_deck ajoute_plateau fouille_deck"
+],
+[
+"Spider-Punk",
+"Peut se déplacer une fois. Déplacé : vole 2 de puissance à la carte adverse la plus puissante de son nouveau lieu",
+3,
+3,
+"spiderpunk",
+0,
+"se_deplace quand_deplacee aime_bouger affaiblit_adverse puissance_soi"
+],
+[
+"Star-Lord Master of the Sun",
+"Révélation : au prochain tour, +1 d'énergie par tour que tu as fini avec de l'énergie en trop",
+5,
+8,
+"starlordsun",
+0,
+"quand_revelee donne_energie"
+],
+[
+"Starbrand",
+"Continu : +3 à ton adversaire sur chaque autre lieu",
+3,
+10,
+"starbrand",
+0,
+"en_continu malus_pour_soi"
+],
+[
+"Starhawk",
+"Révélation : aux tours impairs, +1 à tes cartes du lieu de gauche ; aux tours pairs, du lieu de droite",
+2,
+3,
+"starhawk",
+0,
+"quand_revelee puissance_allies"
+],
+[
+"Super-Adaptoid",
+"Révélation : vole le texte d'une carte Activation adverse ici",
+3,
+5,
+"superadaptoid",
+0,
+"quand_revelee copie_texte retire_capacites"
+],
+[
+"The Ancient One",
+"Révélation : ajoute Tao Mandala à ta main",
+3,
+5,
+"ancientone",
+0,
+"quand_revelee ajoute_main aime_les_continus"
+],
+[
+"The Fallen One",
+"Révélation : ton énergie maximale devient égale à sa puissance",
+5,
+5,
+"fallenone",
+0,
+"quand_revelee donne_energie"
+],
+[
+"The Inversion",
+"Révélation : inverse la puissance de la ou des cartes les plus faibles ici, dans les deux camps",
+3,
+0,
+"inversion",
+0,
+"quand_revelee affaiblit_adverse puissance_allies sort"
+],
+[
+"Topaz",
+"Quand tu joues une carte ici, elle va sur le lieu du milieu",
+2,
+4,
+"topaz",
+0,
+"quand_carte_jouee deplace_allies"
+],
+[
+"Triton",
+"Révélation : +3 au dernier personnage que CHAQUE joueur a joué au tour précédent",
+3,
+6,
+"triton",
+0,
+"quand_revelee puissance_allies malus_pour_soi"
+],
+[
+"Wade Wilson",
+"Détruit : remplacé par une carte à 1 de ta main ou de ton deck, avec +2",
+2,
+2,
+"wadewilson",
+0,
+"quand_detruite aime_etre_detruit pose_depuis_main aime_les_cartes_a_1"
+],
+[
+"Warlock",
+"Activation : pour chaque énergie en trop, une carte de ta main coûte 1 de moins",
+3,
+4,
+"warlock",
+0,
+"quand_activee reduit_ses_couts"
+],
+[
+"Weapon H",
+"Défaussé : revient en main et coûte 2 de moins",
+7,
+14,
+"weaponh",
+0,
+"quand_defaussee aime_etre_defausse reduit_ses_couts"
+],
+[
+"Web Sling",
+"Révélation : au prochain tour, tu peux déplacer une de tes cartes d'ici, qui gagne +1",
+1,
+0,
+"websling",
+0,
+"quand_revelee deplace_allies puissance_allies depend_du_tour_suivant sort"
+],
+[
+"Zombie Black Cat",
+"Défaussée : défausse une autre carte Défaussé de ta main, puis arrive sur ton lieu qui a le moins de cartes",
+3,
+5,
+"zombieblackcat",
+0,
+"quand_defaussee aime_etre_defausse defausse_soi profite_des_defausses"
+],
+[
+"Zombie Power Man",
+"Fin de tour : si tu gagnes ce lieu, défausse la carte la plus à gauche de ta main",
+2,
+4,
+"zombiepowerman",
+0,
+"fin_de_tour defausse_soi"
+],
+[
+"Zombie Sentry",
+"Révélation : Horde +1 pour chaque autre de tes cartes du lieu de droite",
+2,
+1,
+"zombiesentry",
+0,
+"quand_revelee ajoute_plateau puissance_allies"
+],
+[
+"H.E.R.B.I.E. (énergie)",
+"Activation : +2 d'énergie au prochain tour",
+2,
+3,
+"herbie1",
+1,
+"quand_activee donne_energie jeton"
+],
+[
+"H.E.R.B.I.E. (renfort)",
+"Activation : +1 à 2 de tes cartes sur chaque autre lieu",
+2,
+3,
+"herbie2",
+1,
+"quand_activee puissance_allies jeton"
+],
+[
+"H.E.R.B.I.E. (rocher)",
+"Activation : ajoute ici un Rock à 4 de puissance",
+2,
+3,
+"herbie3",
+1,
+"quand_activee ajoute_plateau jeton"
+],
+[
+"H.E.R.B.I.E. (double)",
+"Activation : double sa puissance",
+2,
+3,
+"herbie4",
+1,
+"quand_activee puissance_soi jeton"
+],
+[
+"The Ten Rings",
+"Révélation : +1 à une autre de tes cartes ici",
+2,
+3,
+"tenrings",
+1,
+"quand_revelee puissance_allies jeton"
+],
+[
+"The Ten Rings (libérés)",
+"Fin de tour : +1 à tes autres cartes ici",
+2,
+3,
+"tenringsfree",
+1,
+"fin_de_tour puissance_allies jeton"
+],
+[
+"Ultron Mind Stone",
+"Continu : tes Révélations se répètent ici",
+2,
+2,
+"umind",
+1,
+"en_continu repete_effets aime_les_revelations jeton"
+],
+[
+"Ultron Power Stone",
+"Révélation : double la puissance d'Infinity Ultron",
+2,
+1,
+"upower",
+1,
+"quand_revelee puissance_allies jeton"
+],
+[
+"Ultron Reality Stone",
+"Révélation : ajoute ici un Drone aussi puissant qu'Infinity Ultron",
+2,
+1,
+"ureality",
+1,
+"quand_revelee ajoute_plateau jeton"
+],
+[
+"Ultron Soul Stone",
+"Révélation : +3 à une de tes cartes sur chacun de tes lieux pleins",
+2,
+3,
+"usoul",
+1,
+"quand_revelee puissance_allies jeton"
+],
+[
+"Ultron Space Stone",
+"Révélation : la carte adverse la plus faible d'ici va sur le lieu d'Infinity Ultron",
+2,
+6,
+"uspace",
+1,
+"quand_revelee deplace_adverses jeton"
+],
+[
+"Ultron Time Stone",
+"Révélation : pose ici une carte de ta main",
+2,
+4,
+"utime",
+1,
+"quand_revelee pose_depuis_main jeton"
+],
+[
+"Tao Mandala",
+"Révélation : tes autres cartes ici copient le texte d'une de tes cartes Continu d'ici",
+3,
+0,
+"taomandala",
+1,
+"quand_revelee copie_texte aime_les_continus sort jeton"
 ]
 ],
 "LOCS": [
@@ -7257,6 +8022,146 @@ window.DATA={
 "morganlefay",
 "profxdoomsday",
 "fantomex"
+],
+"weaponh": [
+"apocalypse",
+"blade",
+"corvusglaive",
+"dracula",
+"gambit",
+"khonshu",
+"modok",
+"morbius",
+"scorn",
+"weaponh",
+"zombieblackcat",
+"zombiepowerman"
+],
+"zombiecat": [
+"apocalypse",
+"blade",
+"colleenwing",
+"corvusglaive",
+"dracula",
+"gambit",
+"khonshu",
+"modok",
+"morbius",
+"proximamidnight",
+"scorn",
+"zombieblackcat"
+],
+"maryjane": [
+"batroc",
+"cosmo",
+"hydrastomper",
+"janefosterff",
+"kraven",
+"maryjane",
+"nightcrawler",
+"samwilson",
+"silk",
+"spidermanbnd",
+"thanosff",
+"venus"
+],
+"spiderpunk": [
+"arana",
+"cosmo",
+"drstrange",
+"fncarnage",
+"ghostspider",
+"humantorch",
+"juggernaut",
+"madameweb",
+"multipleman",
+"peniparker",
+"spiderpunk",
+"symbiotespiderman"
+],
+"mercury": [
+"caliban",
+"cosmicghostrider",
+"doctordoom2099",
+"doctordoom",
+"hulkling",
+"iwfs",
+"ironlad",
+"isca",
+"legion",
+"mercury",
+"moondragon",
+"samwilson"
+],
+"fallenone": [
+"antipolarmagneto",
+"arthurpendragon",
+"captainbritain",
+"doctordoom2099",
+"doctordoomdoomsday",
+"fallenone",
+"gambitshang",
+"knightsvow",
+"lancelot",
+"wingbeat",
+"psylockeff",
+"roguescion"
+],
+"ramatut": [
+"captainbritain",
+"doctordoomdoomsday",
+"knightsvow",
+"wingbeat",
+"merlin",
+"mffs",
+"ramatut",
+"redonslaught",
+"scarletqueen",
+"stryfe",
+"surge",
+"zabu"
+],
+"ramawong": [
+"brucebanner",
+"legion",
+"mastermold",
+"phastos",
+"ramatut",
+"scarletqueen",
+"sentry",
+"sersi",
+"spiderham",
+"sunspot",
+"wong",
+"zabu"
+],
+"ramadoom": [
+"blade",
+"corvusglaive",
+"doctordoomdoomsday",
+"ghostrider",
+"firstghostrider",
+"gorr",
+"hellcow",
+"ironman",
+"khonshu",
+"psylockeff",
+"ramatut",
+"redonslaught"
+],
+"kang": [
+"quinjet",
+"loki",
+"kingeitri",
+"ironpatriot",
+"cable",
+"cosmo",
+"scarletqueen",
+"kang",
+"shadowking",
+"lunasnow",
+"motheraskani",
+"gambithod"
 ]
 },
 "FAMILIES": {
@@ -7277,7 +8182,12 @@ window.DATA={
 "stryfe",
 "tarantula",
 "rossares",
-"doomwitch"
+"doomwitch",
+"mercury",
+"fallenone",
+"ramatut",
+"ramawong",
+"ramadoom"
 ],
 "Petites cartes": [
 "zoo",
@@ -7338,6 +8248,8 @@ window.DATA={
 "moongirl",
 "rosshela",
 "morgandiscard",
+"weaponh",
+"zombiecat",
 "helicarrier"
 ],
 "Déplacement": [
@@ -7349,6 +8261,8 @@ window.DATA={
 "sparky",
 "hercules",
 "hercmove",
+"maryjane",
+"spiderpunk",
 "xorn"
 ],
 "Gêne et vol": [
@@ -7391,6 +8305,7 @@ window.DATA={
 "invishela",
 "majorvictory",
 "askani",
+"kang",
 "bastion"
 ]
 },

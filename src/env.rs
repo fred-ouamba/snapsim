@@ -75,7 +75,7 @@ pub fn observe(g: &mut Game, p: usize, snap: bool, out: &mut ObsOut) {
     }
     // deck trié : l'ordre reste caché
     let mut deck: Vec<Card> = g.deck[p].iter().map(|&c| *g.c(c)).collect();
-    deck.sort_by_key(|x| (x.d, x.perm, x.cost()));
+    deck.sort_by_key(|x| (x.d, x.t, x.perm, x.cost()));
     for (i, x) in deck.iter().take(DECK_SLOTS).enumerate() {
         put(OFF_DECK + i, x, x.cost(), x.perm, [false; 4], false)
     }

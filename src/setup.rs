@@ -424,7 +424,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
         g.loader[p] = all & rule::LOADER != 0;
         if all & rule::UNLOCKER != 0 {
             for &c in &own {
-                if let (Some(t), true) = (crate::cards::evolved(g.c(c).d), g.c(c).t == g.c(c).d) {
+                if let (Some(t), true) = (crate::cards::evolved(g.c(c).d), g.c(c).t == g.c(c).d && (p == 1 || d.deck[c as usize] == g.c(c).d)) {
                     g.m(c).t = t
                 }
             }

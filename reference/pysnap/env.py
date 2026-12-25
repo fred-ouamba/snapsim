@@ -90,7 +90,7 @@ class SnapEnv:
             lf[l] = (clip(g.loc_power(l, p), 20), clip(g.loc_power(l, o), 20), clip(g.margin(l, p), 20),
                      max(0, SLOTS - len(g.board[l][p])) / 4, (SLOTS - len(opp) - len(g.sleeping(l, o))) / 4)
         # deck trié : l'ordre reste caché
-        for k, c in enumerate(sorted(g.deck[p], key=lambda c: (c.d.idx, c.perm, c.cost))[:DECK_SLOTS]):
+        for k, c in enumerate(sorted(g.deck[p], key=lambda c: (c.d.idx, c.t.idx, c.perm, c.cost))[:DECK_SLOTS]):
             put(OFF_DECK + k, c, c.cost, c.perm)
         for k, c in enumerate(g.discarded[p][-DISCARD_SLOTS:]):
             put(OFF_DISCARD + k, c, c.cost, c.perm)
