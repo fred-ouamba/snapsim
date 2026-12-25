@@ -1,57 +1,64 @@
-"""v10 : v8 apprend de ses propres parties avec réflexion (expert.py). Trois manches : 13 minutes de parties, puis apprentissage sur
-toutes les parties vues. v10 n'est retenue que si elle bat v8 en duel, avec réflexion des deux côtés. Environ 1 h.
-Reprenable : le modèle de chaque manche est sur la branche v10-en-cours. --essai : quelques minutes, sans rien envoyer.
+"""v10 : 519 cartes et 191 lieux. Part de v9 ; 18 M de décisions, environ 750 000 parties. 40 % de decks connus (87, les 32 derniers
+comptent double), 30 % modifiés, 30 % au hasard. Mesures IA contre IA, avec réflexion des deux côtés, contre v8 (celle de la page).
+Reprenable, même dans une autre machine : l'avancement est sur la branche v10-en-cours.
 
-Essais préparatoires (24 décembre) : 4 400 parties, une manche : 48,4 % ±3,3 contre v9. Pas de gain à cette petite échelle."""
-import json, sys, time
+    python run_v10.py             # ou --essai pour vérifier que tout marche, en quelques minutes et sans rien envoyer
+"""
+import json, shutil, subprocess, sys, time
 from pathlib import Path
 import numpy as np
-from expert import gather, join, learn
-from session_tools import backup, publish, restore
-from snapsim import DECKS, Brain
+import torch
+from run_v3 import COMMON
+from session_tools import backup, every, publish, restore
+from snapsim import DECKS, FRESH, HELD_OUT, LATE, META, RECENT, TRAIN, Brain
 from snapsim.model import export, load, save
 
-TRY, BRANCH = "--essai" in sys.argv, "v10-en-cours"
-D = Path("models/v10-essai" if TRY else "models/v10")
-ROUNDS, MINUTES, DUEL = (2, 0.3, 40) if TRY else (3, 13, 1500)
+TRY = "--essai" in sys.argv
+GOAL, GAMES = (100_000, 20) if TRY else (18_000_000, 600)
+D, BRANCH = Path("models/v10-essai" if TRY else "models/v10"), "v10-en-cours"
+LAST, RES = D / "latest.pt", D / "v10.json"
+SETS = {"tous les decks": DECKS, "32 decks récents appris": RECENT, f"{len(HELD_OUT)} decks jamais vus": HELD_OUT,
+        "55 decks plus anciens": {**TRAIN, **META, **FRESH, **LATE}}
 
 
 def main():
-    D.mkdir(parents=True, exist_ok=True)
     if TRY:
-        for f in D.glob("*"):
-            f.unlink()
+        shutil.rmtree(D, ignore_errors=True)
     elif restore(BRANCH, D):
         print("reprise de l'avancement", flush=True)
-    note, parts = D / "v10.json", []
-    res = json.loads(note.read_text()) if note.exists() else {"manches": []}
-    log = lambda *a: print(*a, flush=True)
-    for r in range(ROUNDS):
-        f = D / f"manche_{r + 1}.pt"
-        if f.exists():
-            continue
-        net, t = load(D / f"manche_{r}.pt" if r else "pretrained/v8.pt")[0], time.time()
-        data, games = gather(net, DECKS, MINUTES, 10 ** 6 * (r + 1), plans=6, worlds=4)
-        parts.append(data)
-        log(f"manche {r + 1} : {games} parties, {len(data['note'])} décisions, {(time.time() - t) / 60:.1f} min")
-        end = learn(net, join(parts), lr=3e-4, seed=r, log=log)
-        res["manches"].append(dict(parties=games, décisions=len(data["note"]), **{k: float(v) for k, v in end.items()}))
-        save(net, f)
-        note.write_text(json.dumps(res, ensure_ascii=False, indent=1))
-        if not TRY:
-            backup(BRANCH, [*D.glob("*.pt"), note])
-    A, B = (Brain(list(export(load(p)[0], None))) for p in (D / f"manche_{ROUNDS}.pt", "pretrained/v8.pt"))
-    no, known = (9.0, -9.0), list(DECKS.values())
-    x = (np.sign(A.cubes(A, no, B, B, no, known, known, DUEL, plans=16, worlds=16, changed=0, seed=77)) + 1) / 2
-    p, m = 100 * float(x.mean()), 196 * float(x.std()) / DUEL ** 0.5
-    res.update(duel={"v10 contre v8": [round(p, 1), round(m, 1)]}, retenu=p - m > 50)
-    log("avec réflexion des deux côtés |", res["duel"], "| retenue :", res["retenu"])
-    note.write_text(json.dumps(res, ensure_ascii=False, indent=1))
+    D.mkdir(parents=True, exist_ok=True)
     if not TRY:
-        save(load(D / f"manche_{ROUNDS}.pt")[0], "pretrained/v10.pt")
-        Path("results/v10.json").write_text(note.read_text())
-        publish(["pretrained/v10.pt", "results/v10.json"], "v10 : apprise de ses parties avec réflexion", BRANCH)
-    log("TERMINÉ")
+        every(8, lambda: backup(BRANCH, [LAST, RES]))
+    t = time.time()
+    if not LAST.exists() or torch.load(LAST, weights_only=True)["st"]["decisions"] < GOAL:
+        subprocess.run([sys.executable, "-u", "train.py", "--dir", str(D), "--start", "pretrained/v9.pt", "--span", f"0,{GOAL}", "--lr", "2e-3",
+                        "--hide-ids", "0.15", "--random-decks", "0.3", "--mutate-decks", "0.3", *COMMON, "--decks", "v10", "--look", "2"], check=True)
+        print(f"entraînement fini en {(time.time() - t) / 60:.0f} min", flush=True)
+    save(load(LAST)[0], D / "v10.pt")
+    if not TRY:
+        backup(BRANCH, [LAST, RES])
+    res = json.loads(RES.read_text()) if RES.exists() else {}
+    brains, no = {n: Brain(list(export(load(p)[0], None))) for n, p in (("v10", D / "v10.pt"), ("v8", "pretrained/v8.pt"))}, (9.0, -9.0)
+    for i, (name, decks) in enumerate(SETS.items()):   # mêmes decks des deux côtés, sans mise
+        if name not in res:
+            A, B, d = brains["v10"], brains["v8"], list(decks.values())
+            x = (np.sign(A.cubes(A, no, B, B, no, d, d, GAMES * (2 if i == 0 else 1), plans=16, worlds=16, changed=0, seed=21 + i)) + 1) / 2
+            res[name] = [round(100 * float(x.mean()), 1), round(196 * float(x.std()) / len(x) ** 0.5, 1)]
+            RES.write_text(json.dumps(res, ensure_ascii=False, indent=1))
+            if not TRY:
+                backup(BRANCH, [LAST, RES])
+        print("v10 contre v8, avec réflexion |", name, "|", res[name], flush=True)
+    res["retenu"] = bool(res["tous les decks"][0] > 50)
+    res["décisions"] = GOAL
+    RES.write_text(json.dumps(res, ensure_ascii=False, indent=1))
+    print("v10 retenue :", res["retenu"], flush=True)
+    if not TRY:
+        Path("results").mkdir(exist_ok=True)
+        shutil.copy(D / "v10.pt", "pretrained/v10.pt"); shutil.copy(RES, "results/v10.json")
+        with open("results/v10_journal.jsonl", "w") as f:
+            f.write((D / "log.jsonl").read_text() if (D / "log.jsonl").exists() else "")
+        publish(["pretrained/v10.pt", "results/v10.json", "results/v10_journal.jsonl"], "v10 : entraînée sur les 519 cartes et 191 lieux", BRANCH)
+    print("TERMINÉ", flush=True)
 
 
 if __name__ == "__main__":

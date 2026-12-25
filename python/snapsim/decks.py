@@ -166,6 +166,10 @@ HELD_OUT = {**HELD_OUT, **LOT4}
 LOT5 = {k: DECKS[k] for k in "weaponh zombiecat maryjane spiderpunk mercury fallenone ramatut ramawong ramadoom kang".split()}
 HELD_OUT = {**HELD_OUT, **LOT5}
 
+# v10 apprend deux decks sur trois des lots 3 à 5 ; le troisième reste jamais vu, pour mesurer honnêtement
+RECENT = {k: d for i, (k, d) in enumerate({**LOT3, **LOT4, **LOT5}.items()) if i % 3 < 2}
+HELD_OUT = {k: d for k, d in HELD_OUT.items() if k not in RECENT}
+
 # Rayons du choix de deck sur la page : chaque deck est dans un seul
 FAMILIES = {name: keys.split() for name, keys in {
     "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri monstrorogue surtur surturwar warmachine redonslaught superioriron stryfe tarantula rossares doomwitch mercury fallenone ramatut ramawong ramadoom",

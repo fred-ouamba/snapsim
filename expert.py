@@ -1,5 +1,5 @@
 """Apprendre de sa propre réflexion : l'IA joue contre elle-même en réfléchissant, le réseau apprend à proposer les plans que la
-réflexion préfère et à prévoir l'issue de ces parties, puis on recommence avec le réseau amélioré. `run_v10.py` enchaîne les manches."""
+réflexion préfère et à prévoir l'issue de ces parties, puis on recommence avec le réseau amélioré. `run_expert.py` enchaîne les manches."""
 import time
 import numpy as np
 import torch
