@@ -124,6 +124,10 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
   lieu d'un 51,7 % ±4,0 ; 64 mondes, 4 fois plus long, 51,9 % ±4,4 ; creuser surtout les meilleurs plans 49,6 % ±3,3 (non gardé). Réfléchir
   plus longtemps ne rapporte presque plus rien.
 
+- Mieux deviner l'adversaire (v8 des deux côtés, 16 plans et 16 mondes, 123 decks avec 3 cartes changées, 1 200 parties, ±2,8) : ne garder
+  que ses 3 decks les plus probables 50,2 % ; le faire répondre par son meilleur tour parmi 5 plans 48,2 % ; les deux ensemble 49,4 %.
+  Aucun n'est gardé. Plafond, en trichant : connaître sa liste exacte 51,9 % ; voir aussi sa main et ses pioches 53,8 % ±3,5 (800 parties).
+
 - Un réseau 3 fois plus large au centre (`widen`) prévoit à peine mieux le gagnant (0,186 contre 0,183 après 3 M de situations nouvelles, v9
   partait de 0,164) et rend l'IA 2,6 fois plus lente. Entraîner v9 seulement à mieux prévoir (`foresee.py`, 8 M de situations) : prévision de 0,167
   à 0,179, mais 49,9 % ±2,0 en 2 400 parties contre v9, avec réflexion des deux côtés. Aucun des deux n'est gardé.
