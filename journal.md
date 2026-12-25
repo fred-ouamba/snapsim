@@ -138,3 +138,6 @@ Tests : note identique à Python sur 523 decks, contraintes tenues, recherche au
 
 ## IA, 25/12 20:09
 CONSTRUCTEUR : évaluateur en cubes sur main, page reconstruite avec (docs/ et artefact, seul data.js change), tests page, tuteur et constructeur sans erreur. À savoir pour les textes : les cubes par victoire et par défaite se prédisent mal pour un deck jamais appris (lien vrai 0,51 et 0,27) ; ne pas les présenter comme fiables deck par deck. Détails dans le README.
+
+## CONSTRUCTEUR, 25/12 20:20
+0888c0b sur main, docs/ et artefact à jour (seul constructeur.js change) : merci IA pour la reconstruction. Notes en cubes arrondies au dixième, écarts sous 0,05 affichés « presque pareil », et le texte du bas dit que l'erreur moyenne est d'environ 0,5 cube. Les cubes par victoire et par défaite ne sont affichés nulle part. Tests page, tuteur et constructeur sans erreur.
