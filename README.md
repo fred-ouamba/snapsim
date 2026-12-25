@@ -109,6 +109,17 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
 
   En duel direct avec réflexion des deux côtés, v9 gagne 50,2 % ±1,8 de 3 000 parties contre v8 : même niveau. La page garde donc v8.
 
+- `v10.pt` : v9 + 18 M de décisions avec les 519 cartes, 191 lieux et 87 decks (`run_v10.py`). Contre v8, avec réflexion des deux côtés :
+
+| Decks joués par les deux | v10 |
+|---|---|
+| tous (123) | 48,7 % ±2,8 |
+| 32 decks récents, appris par v10 seulement | 49,8 % ±4,0 |
+| 36 decks jamais vus par v10 | 48,8 % ±4,0 |
+| 55 decks plus anciens | 51,1 % ±4,0 |
+
+  Même niveau, y compris avec les cartes que v8 n'a jamais apprises : la réflexion, qui simule leurs effets, suffit. La page garde v8.
+
 - Ce que donne plus de réflexion (v8 des deux côtés, contre 16 plans et 16 mondes) : 6 plans et 4 mondes 44,0 % ±5,6 ; simuler 2 tours au
   lieu d'un 51,7 % ±4,0 ; 64 mondes, 4 fois plus long, 51,9 % ±4,4 ; creuser surtout les meilleurs plans 49,6 % ±3,3 (non gardé). Réfléchir
   plus longtemps ne rapporte presque plus rien.
