@@ -17,7 +17,7 @@ async def main(decks):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"), args=["--no-sandbox"])
-        pg, err = await b.new_page(viewport=dict(width=1280, height=1000)), []
+        pg, err = await b.new_page(reduced_motion="reduce",viewport=dict(width=1280, height=1000)), []
         pg.on("pageerror", lambda e: err.append(str(e)))
         await pg.goto(f"http://127.0.0.1:{server.server_address[1]}/index.html")
         await pg.wait_for_function(READY, timeout=120000)

@@ -95,7 +95,7 @@ async def maths(pg):
 
 
 async def tour(b, url, name, cubes=False, slow=1, **screen):
-    ctx = await b.new_context(**screen)
+    ctx = await b.new_context(reduced_motion="reduce", **screen)
     pg, err = await ctx.new_page(), []
     pg.on("pageerror", lambda e: err.append(str(e)))
     pg.on("console", lambda m: m.type == "error" and err.append(m.text))

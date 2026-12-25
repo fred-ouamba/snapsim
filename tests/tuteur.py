@@ -10,7 +10,7 @@ SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 
 
 async def tour(b, url, name, **screen):
-    ctx = await b.new_context(**screen)
+    ctx = await b.new_context(reduced_motion="reduce", **screen)
     pg, err = await ctx.new_page(), []
     pg.on("pageerror", lambda e: err.append(str(e)))
     pg.on("console", lambda m: m.type == "error" and err.append(m.text))

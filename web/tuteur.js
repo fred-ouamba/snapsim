@@ -2,7 +2,7 @@
    Toute la situation tient dans une description (D) que le moteur relit à chaque changement (src/setup.rs) : il la complète, calcule les
    puissances, ou explique ce qui est impossible. Les champs qui commencent par « _ » sont calculés et ne lui sont jamais renvoyés. */
 {
-const {$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own}=window.DUEL;
+const {side:side_,size,longest,$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own}=window.DUEL;
 document.head.insertAdjacentHTML('beforeend',`<style>
 #modes{max-width:1280px;margin:0 auto;padding:12px 16px 0;display:flex;gap:6px}
 #modes button{flex:1 1 0;max-width:260px;min-height:48px;border:0;border-radius:10px;background:var(--deep);font:900 22px/1 var(--thin)}#modes [aria-pressed=true]{background:var(--btn);color:var(--btnt)}
@@ -120,13 +120,13 @@ function likely(){
 /* ---- dessin ---- */
 function face(c,i,live){
   if(c.hid)return `<button class="c back" data-do="card:${i}" aria-label="Carte cachée de l'adversaire"></button>`;
-  const k=cardOf(c),[n,t,cost,pw]=CARDS[k],cls=['c'];if(n.length>18)cls.push('long');if(c.sil||c._nb)cls.push('hush');if(c.db)cls.push('db');if(c._wait||c.zz)cls.push('wait');
+  const k=cardOf(c),[n,t,cost,pw]=CARDS[k],cls=['c'];cls.push(size(n));if(c.sil||c._nb)cls.push('hush');if(c.db)cls.push('db');if(c._wait||c.zz)cls.push('wait');
   if(lift===i)cls.push('sel');
   const step=advice?.plans[show]?.moves.map((m,j)=>[m,j]).filter(([m])=>m.i===i)||[];
   if(step.length)cls.push('aim');
   const tag=c._tag||(step.length?step.map(([m,j])=>`${j+1}. ${m.k==='act'?'active':'→ '+place(m.l)}`).join(', '):'')||(c.zz?'cachée':c._act?'à activer':c._mv?.length?'déplaçable':c.used&&T(c.t||c.d).startsWith('Activation')?'déjà activée':c.t&&c.t!==c.d?(CARDS[byKey[c.t]][0]==='Evolved '+n?'évoluée':'= '+CARDS[byKey[c.t]][0]):c.sp&&c.d==='nicominoru'?`sort : ${SPELL[c.sp-1]}`:c._ob?`objectif ${c._ob[0]}/${c._ob[1]}`:c._ch?'choisie':'');
   const fig=(id,cl,v,l)=>live&&(id==='p'||c.z==='h')?pen?.i===i&&pen.id===id?`<input class="${cl} pen" id="pen" inputmode="numeric" value="${v}" aria-label="${l} de ${esc(n)}">`:`<button class="${cl}" data-do="pen:${i}:${id}" title="Changer ${id==='p'?'la puissance':'le coût'}" aria-label="Changer ${id==='p'?'la puissance':'le coût'} de ${esc(n)} : ${v}">${v}</button>`:`<span class="${cl}">${v}</span>`;
-  return `<div class="${cls.join(' ')}" style="--k:${KIND(CARDS[byKey[c.t]||k][1])}"><button class="hit" data-do="card:${i}" aria-label="${esc(n)}, coût ${c._c}, puissance ${c._p}${tag?', '+esc(tag):''}"></button>${burst(k)}${fig('c',`q ${c._c>cost?'down':c._c<cost?'up':''}`,c._c,'Coût')}${fig('p',`p ${c._p>pw?'up':c._p<pw?'down':''}`,c._p,'Puissance')}${tag?`<span class="tag">${esc(tag)}</span>`:''}<span class="n">${esc(n)}</span></div>`}
+  return `<div class="${cls.join(' ')}" style="--n:${longest(n)};--k:${KIND(CARDS[byKey[c.t]||k][1])}"><button class="hit" data-do="card:${i}" aria-label="${esc(n)}, coût ${c._c}, puissance ${c._p}${tag?', '+esc(tag):''}"></button>${burst(k)}${fig('c',`q ${c._c>cost?'down':c._c<cost?'up':''}`,c._c,'Coût')}${fig('p',`p ${c._p>pw?'up':c._p<pw?'down':''}`,c._p,'Puissance')}${tag?`<span class="tag">${esc(tag)}</span>`:''}<span class="n">${esc(n)}</span></div>`}
 /* le chiffre en cours de saisie : Entrée valide, Tab passe à la carte suivante, Échap annule */
 let pen=null;
 async function ink(next){
@@ -153,7 +153,7 @@ function board(){
       else if(room&&s===0&&advice){const w=advice.plans[show].moves.map((m,j)=>[m,j]).filter(([m])=>m.k!=='act'&&m.l===l);out.push(...w.slice(0,room).map(([m,j])=>`<div class="slot goal">${j+1}. ${esc(nm(D.cards[m.i]))}</div>`))}
       if(out.length<room&&!(play&&s===0&&lift!=null)&&!(advice&&s===0&&out.length))out.push(`<button class="slot plus" data-do="more:${s}:${l}" aria-label="Ajouter une carte ${s?'adverse':'à toi'} sur ${esc(place(l))}">+</button>`);
       while(out.length<room)out.push('<div class="slot"></div>');
-      return `<div class="side">${(s?[...out.reverse(),...v]:[...v,...out]).join('')}</div>`};
+      return side_([...v,...out],s)};
     return `<div class="loc">${side(1)}<button class="plate ${shut?'shut':''}" data-do="loc:${l}">${shut?'':land(locKey[D.locs[l]])}<i class="${lead<0?'lead':''}" aria-label="Adversaire">${D._.pw[l][1]}</i><b>${shut?(D.g.turn>l?'Quel lieu ?':'Lieu '+(l+1)):esc(n)}</b><span>${shut?(D.g.turn>l?'Touche pour le choisir':'Pas encore révélé'):esc(t)}</span><i class="me ${lead>0?'lead':''}" aria-label="Toi">${D._.pw[l][0]}</i></button>${side(0)}</div>`}).join('')}</div>`}
 
 /* qui a snappé : 0 non, 1 ce tour-ci, 2 avant. Un snap de ce tour ne double la mise qu'au tour suivant. */

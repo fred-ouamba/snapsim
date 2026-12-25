@@ -23,6 +23,12 @@ Un rapport tient en quelques lignes : le problème, la cause, ce qui a changé (
 Prévenir **tout de suite** la session IA si un changement touche à ce que l'IA apprend : ordre ou nombre des cartes, des lieux, des
 étiquettes ou des actions, observations (`src/env.rs`), bots. Un journal est public : rien de personnel.
 
+## Les trois styles de la page
+`web/habits.css` et `web/habits.js` : « Émail et laiton » (par défaut), « Le bassin » et « Boîtes d'allumettes » (le style de base, dans
+`index.html`), chacun avec ses couleurs, choisis avec le bouton « Apparence ». Le dessin des cartes change aussi (`FOND` et `burst` dans
+`index.html`). Un nouvel écran doit donc utiliser les variables (`--deep`, `--sheet`, `--field`, `--text`...) et `DUEL.side` pour un lieu : deux
+rangs par joueur, le premier contre le lieu, comme dans le moteur. Après un changement : `python3 tests/habits.py`.
+
 ## Installer (Ubuntu 24.04)
     pip install --break-system-packages torch numpy pytest maturin playwright        # ce qui manque seulement
     apt-get install -y rustc-1.97 libstd-rust-1.97-dev-wasm32     # pour la page ; cargo, s'il manque : apt-get install -y cargo

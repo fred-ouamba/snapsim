@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
-<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 519 cartes, ou on regarde l'IA et des bots s'affronter, puis chaque tour se résout étape par étape. L'onglet Tuteur sert à recopier une partie à n'importe quel tour, à demander le meilleur coup et à la suivre. L'onglet Construire trouve le meilleur deck avec des cartes voulues et exclues. Tout est dessiné comme des étiquettes de boîtes d'allumettes, sur une table bleu pétrole.">
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit ou on crée un deck de 12 cartes parmi 519, ou on regarde l'IA et des bots jouer. L'onglet Tuteur conseille le meilleur coup d'une partie recopiée, l'onglet Construire trouve le meilleur deck autour des cartes voulues. Trois apparences au choix : cartes d'émail et de laiton, cartes qui flottent dans un bassin, boîtes d'allumettes.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="fonts.css">
+<script>{let k='email';try{k=JSON.parse(localStorage.getItem('duel-skin'))||k}catch{}document.documentElement.dataset.skin=k}</script>
 <style>
 :root{--ink:#14161c;--paper:#f6f3ea;--red:#e0391f;--sun:#f3b51f;--leaf:#13795a;--thin:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;
 color-scheme:dark;--table:#0e2e37;--deep:#184550;--text:#f6f3ea;--sheet:#15404a;--field:#0b252d;--btn:#f6f3ea;--btnt:#14161c;--slot:#ffffff0f;--plate:#1b4f5b;--platet:#fff;--l1:#2a6b78;--l2:#235e6a;--l3:#3b8290;--low:#0b252d;--lowt:#f6f3ea;--hot:#ffb92e}
@@ -59,7 +60,7 @@ h1{font-size:clamp(34px,5vw,52px);margin-right:auto;white-space:nowrap}h1 svg{he
 main{display:grid;gap:18px;padding-bottom:28px}.play{display:grid;gap:12px;align-content:start}
 #board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.8vw,24px)}
 .loc{display:grid;align-content:start}
-.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(4px,.7vw,8px)}
+.side{display:grid;gap:clamp(4px,.7vw,8px)}.rank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(4px,.7vw,8px)}.rank em,h1 b{display:none}
 .slot{border:0;background:var(--slot);border-radius:8px;width:100%;padding:0}
 .slot.can{background:none;box-shadow:inset 0 0 0 3px var(--hot);color:var(--text);font:800 clamp(15px,1.8vw,20px)/1 var(--thin)}
 /* le lieu : une bande sombre, les deux totaux en têtes d'allumette */
@@ -129,10 +130,11 @@ footer{padding-bottom:30px;font-size:15px}
 .side .c,.slot{aspect-ratio:.76}.side .c .n{font-size:13px;min-height:22px}.side .c.long .n{font-size:11.5px}.side .c .q,.side .c .p{min-width:19px;padding:3px 3px 2px;font-size:18px}.plate{min-height:154px;padding:26px 4px}#turns svg{height:36px}#go .big{flex:1 1 auto;padding:0 10px}#go .go{flex-basis:100%}.big.snap{min-width:84px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="habits.css">
 </head>
 <body>
 <header>
-  <h1 aria-label="Duel contre l'IA"><span aria-hidden="true">Duel contre l'I<svg viewBox="10 0 44 58"><path d="M13.5 58L30 24M50.5 58L34 24" stroke="currentColor" stroke-width="8.5"/><path d="M33 0C45 11 46 19 44 26Q41 35 32 35T20 26Q18 17 26 11Q27 17 30 18Q34 12 33 0Z" fill="#e0391f"/><path d="M33 16Q39 22 37 27Q36 31 32 31T27 27Q27 23 29 21Q30 24 31 24Q33 21 33 16Z" fill="#f3b51f"/></svg></span></h1>
+  <h1 aria-label="Duel contre l'IA"><span aria-hidden="true">Duel contre l'I<svg viewBox="10 0 44 58"><path d="M13.5 58L30 24M50.5 58L34 24" stroke="currentColor" stroke-width="8.5"/><path d="M33 0C45 11 46 19 44 26Q41 35 32 35T20 26Q18 17 26 11Q27 17 30 18Q34 12 33 0Z" fill="#e0391f"/><path d="M33 16Q39 22 37 27Q36 31 32 31T27 27Q27 23 29 21Q30 24 31 24Q33 21 33 16Z" fill="#f3b51f"/></svg><b>A</b></span></h1>
   <div id="stat"></div>
   <button class="big" id="menu" aria-expanded="false" aria-controls="setup">Nouvelle partie</button>
   <div id="setup">
@@ -191,7 +193,7 @@ footer{padding-bottom:30px;font-size:15px}
     <button class="big" id="keepit">Noter ce problème</button><p id="kept" role="status"></p><button class="big" id="copy">Tout copier pour Claude</button><button class="big" id="wipe">Effacer la liste</button></section>
 </aside>
 </main>
-<footer><fieldset id="looks"><legend>Couleur de la table</legend><button data-look="petrole" style="--c:#0e2e37;--i:#fff">Pétrole</button><button data-look="gris" style="--c:#dfe4e4;--i:#14161c">Gris clair</button><button data-look="jaune" style="--c:#f3b51f;--i:#14161c">Jaune</button></fieldset>L'IA s'est entraînée avec 271 des 519 cartes, sur 27 decks et des decks au hasard : elle joue les 248 dernières sans les avoir apprises. Elle snappe quand elle pense gagner à plus de 70 %, et fuit sous 25 %. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 113 decks proposés. Les bots devinent ton deck de la même façon, mais ne snappent ni ne fuient. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
+<footer>L'IA s'est entraînée avec 271 des 519 cartes, sur 27 decks et des decks au hasard : elle joue les 248 dernières sans les avoir apprises. Elle snappe quand elle est assez sûre de gagner (75 à 85 % selon le tour), et fuit surtout à la fin. Elle ne voit ni ta main ni tes cartes face cachée, et ne connaît pas ton deck : elle le devine d'après les cartes que tu montres et les 123 decks proposés. Les bots devinent ton deck de la même façon, mais ne snappent ni ne fuient. Coûts et puissances vérifiés le 23 décembre 2026, sauf quelques jetons. Projet de fan, sans lien avec Marvel ni Second Dinner.</footer>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>
@@ -203,7 +205,10 @@ const LABEL={weaponh:"Défausse Weapon H",zombiecat:"Défausse Zombie Black Cat"
 /* ---- les étiquettes : chaque dessin vient de ce que fait la carte ----
    fond = quand elle agit ; motif = son effet ; variantes, nombre d'éléments et deuxième encre = la carte elle-même */
 const INK={k:'#14161c',w:'#f6f3ea',r:'#e0391f',y:'#f3b51f',g:'#13795a',b:'#2457b8',p:'#9fd0ee',s:'#b9c0bd'};
-const KIND=t=>INK[t.startsWith('Révélation')?'r':t.startsWith('Continu')?'g':t.startsWith('Activation')?'y':t&&t!=='jeton'?'b':'s'];
+const GENRE=t=>t.startsWith('Révélation')?'r':t.startsWith('Continu')?'g':t.startsWith('Activation')?'y':t&&t!=='jeton'?'b':'s';
+const KIND=t=>`var(--k${GENRE(t)},${INK[GENRE(t)]})`;
+const longest=n=>Math.max(...n.split(/[ -]/).map(w=>w.length)),size=n=>n.length>18||longest(n)>9?'long':n.length<=5?'wee':'';
+const skin=()=>document.documentElement.dataset.skin;
 const PAIRS={r:['yw','pk','wk','yk','pw'],g:['yw','pw','yk','wp','pk'],y:['rk','bk','wr','gk','rw'],b:['yw','pw','rw','yk','pk'],s:['rk','bk','gk','kr','wk']};
 const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -242,14 +247,33 @@ const READ=[['sort','sort'],['quickdraw','flamme'],['ressuscite','aube'],['detru
 ['ajoute_plateau ajoute_main encombre_adverse aime_jouer_beaucoup pose_depuis_main','foule'],['prochaine_carte depend_du_tour_suivant fin_de_tour fin_de_partie debut_de_tour','sablier'],['aime_les_cartes_cheres puissance_main_deck','poids'],
 ['puissance_allies puissance_lieu aime_les_continus','soleil'],['depend_du_placement si_adversaire_joue_ici','places'],['puissance_soi quand_renforcee','pousse'],['sans_capacite grosse_carte_nue jeton','mont']].map(([t,m])=>[t.split(' '),m]);
 const PRESS=new Map;
+/* les fonds des deux autres styles : cloisons d'émail et de laiton, ou estampes au bord de l'eau */
+const L=(d,c,w,e='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${e}/>`,ONDE=y=>`M-6 ${y}q8-8 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0`;
+const ray=(n,x,y,R,f)=>seq(n,i=>{const p=j=>`${(x+R*Math.cos(j*2*Math.PI/n)).toFixed(1)} ${(y+R*Math.sin(j*2*Math.PI/n)).toFixed(1)}`;return f(`M${x} ${y}L${p(i)}L${p(i+1)}z`,i)});
+const DARK='#0000003d',OR='#e0b04a',scales=f=>seq(5,j=>seq(8,i=>f(-6+i*18+(j%2?9:0),88-j*18,(i+j)%3)));
+const FOND={
+  email:{ink:{...INK,b:'#1c5a86',p:'#a5e3ee',r:'#d8402a'},
+    r:()=>ray(20,60,74,140,(d,i)=>P(d,i%2?DARK:'none',`stroke="${OR}" stroke-width="1.3"`)),
+    g:()=>[74,58,42,26].map((R,i)=>O(60,40,R,i%2?'#ffffff1f':DARK,`stroke="${OR}" stroke-width="1.5"`)).join(''),
+    b:()=>scales((x,y,k)=>P(`M${x-9} ${y}a9 13 0 0 1 18 0z`,['none',DARK,'#ffffff1a'][k],`stroke="${OR}" stroke-width="1.3"`)),
+    y:()=>seq(7,i=>P(`M-4 ${i*16-12}l32-20 32 20 32-20 32 20v8l-32-20-32 20-32-20-32 20z`,i%2?DARK:'#ffffff24',`stroke="${OR}" stroke-width="1.2"`)),
+    s:()=>seq(9,i=>P(`M${i*15-4} 0h7.5v80h-7.5z`,DARK,`stroke="${OR}" stroke-width="1"`))},
+  bassin:{ink:{...INK,b:'#1d6a7d',p:'#8fd0dc'},
+    r:()=>R(0,0,120,80,'#ffd98a')+O(60,38,36,'#d8402a')+[52,59,65,70].map(y=>L(`M0 ${y}H120`,'#ffd98a',2.6)).join(''),
+    g:()=>R(0,0,120,80,'#c9efdc')+seq(5,j=>seq(5,i=>[15,9,3].map(q=>`<circle cx="${i*32+(j%2?16:0)-4}" cy="${j*18+4}" r="${q}" fill="none" stroke="#13795a" stroke-width="3"/>`).join(''))),
+    b:()=>R(0,0,120,80,'#1d6a7d')+seq(7,i=>L(ONDE(8+i*12),'#ffd3bd',2.2,'opacity=".6"')),
+    y:()=>R(0,0,120,80,'#ffe9b8')+ray(16,60,40,110,(d,i)=>P(d,i%2?'#f3b51f':'none')),
+    s:()=>R(0,0,120,80,'#cfe9ee')+seq(6,i=>L(`M0 ${i*16+4}H120M${i*24+(i%2?8:0)} 0V80`,'#8fbcc6',1.8))}};
 function burst(d){
-  if(PRESS.has(d))return PRESS.get(d);
+  const look=skin(),id=look+d;if(PRESS.has(id))return PRESS.get(id);
   const [,text,cost,pw,key,,tags='']=CARDS[d],has=new Set(tags.split(' ')),r=rnd(Math.imul([...key].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261),1));
-  const g=Object.keys(INK).find(k=>INK[k]===KIND(text)),pair=PAIRS[g][Math.floor(r()*5)],a=INK[pair[0]],z=INK[pair[1]];
+  const g=GENRE(text),pair=PAIRS[g][Math.floor(r()*5)],ink=FOND[look]?.ink||INK,a=ink[pair[0]],z=ink[pair[1]];
   const m=MOTIFS[(READ.find(([t])=>t.some(x=>has.has(x)))||[0,'oeil'])[1]],n=Math.max(2,Math.min(6,cost)),t=Math.floor(r()*5),dark='#14161c26';
   const back=t===0?seq(9,i=>R(i*14,0,7,80,dark)):t===1?seq(8,i=>R(0,i*11,120,4,dark)):t===2?seq(5,j=>seq(8,i=>O(8+i*15,8+j*16,2.6,dark))):t===3?P('M0 80L120 0V80z',dark):seq(5,i=>`<path d="M-4 ${12+i*16}q8-9 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0" fill="none" stroke="${dark}" stroke-width="4"/>`);
-  const s=`<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${back}<g class="o">${m(a,z,n,r,Math.max(0,Math.min(1,pw/16)))}</g></svg>`;
-  PRESS.set(d,s);return s}
+  const s=`<svg class="est" data-b="${d}" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FOND[look]?FOND[look][g](r):back}<g class="o">${m(a,z,n,r,Math.max(0,Math.min(1,pw/16)))}</g></svg>`;
+  PRESS.set(id,s);return s}
+/* une des deux moitiés d'un lieu : le premier rang touche le lieu, le second est derrière. `l` : les places, dans l'ordre du moteur */
+const side=(l,foe)=>{const r=[0,1].map(i=>`<div class="rank ${i?'far':'near'}"><em>${i?'2e rang':'1er rang'}</em>${l.slice(2*i,2*i+2).join('')}</div>`);return `<div class="side ${foe?'foe':''}">${(foe?r.reverse():r).join('')}</div>`};
 /* le paysage d'un lieu, ton sur ton */
 function land(k){
   const r=rnd(k*7919+3),t='var(--l1)',u='var(--l2)',x=20+r()*80,m=k%5;
@@ -258,6 +282,17 @@ function land(k){
   return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${far}${near}</svg>`}
 /* une allumette : neuve, allumée ou brûlée */
 const match=s=>`<svg viewBox="0 0 16 60" aria-hidden="true">${s===2?`<path d="M8 58L8 34Q8 24 11 18" fill="none" stroke="currentColor" stroke-width="3.6"/>${O(11,17,3.4,'currentColor')}`:R(6.2,20,3.6,38,'var(--stick,#f6f3ea)')+(s?P('M8 0q7 9 6 16q-1 7-6 7t-6-7q0-6 4-8q2-3 2-8z','#d93a22')+P('M8 10q4 5 3 8q-1 3-3 3t-3-3q0-4 3-8z',INK.y):O(8,19,4.6,'#c92f1b'))}</svg>`;
+/* le compteur de tours : des allumettes, un cadran émaillé ou une ligne de flotteurs */
+function clock(now,last,done){
+  if(skin()==='email'){const p=(i,r)=>{const a=(i/last-.25)*2*Math.PI;return [(40+r*Math.cos(a)).toFixed(1),(40+r*Math.sin(a)).toFixed(1)]},[x,y]=p(now,19);
+    return `<svg viewBox="0 0 80 80" aria-hidden="true">${O(40,40,39,'#8a5a12')+O(40,40,37.5,'#e3b04b')+O(40,40,33,INK.w)}${seq(last,i=>{const [u,v]=p(i+1,25);return `<text x="${u}" y="${+v+4.6}" text-anchor="middle" font-size="14" fill="${i+1===now?'#b3200c':'#14161c'}" font-family="Federo">${i+1}</text>`})}${L(`M40 40L${x} ${y}`,'#c92f1b',4,'stroke-linecap="round"')+O(40,40,4.5,'#e3b04b')}</svg>`}
+  if(skin()==='bassin')return `<svg viewBox="0 0 ${last*21+4} 30" aria-hidden="true">${L(`M0 15H${last*21+4}`,INK.w,2)}${seq(last,i=>O(12+i*21,15,i+1===now&&!done?10:8,i+1<now||done?'#7fa9b3':i+1===now?INK.r:INK.y,`stroke="${INK.w}" stroke-width="2"`)+L(`M${7+i*21} 12q3-4 7-3`,'#fff',2,'stroke-linecap="round" opacity=".8"'))}</svg>`;
+  return seq(last,i=>match(i+1<now||done?2:i+1===now?1:0))}
+/* l'emblème de la fin de partie : 1 gagné, 2 perdu, 0 égalité */
+function badge(s){
+  if(skin()==='email')return `<svg viewBox="0 0 80 80" aria-hidden="true">${ray(24,40,40,39,(d,i)=>P(d,i%2?'#c48822':'#fbe7a4'))+O(40,40,29,'#8a5a12')+O(40,40,27,s===1?'#d8402a':s===2?'#33525b':'#13795a')}${P('M40 20l5.500 13.500 14.500 1-11 9.500 3.500 14L40 50.500 27.500 58l3.500-14-11-9.500 14.500-1z',s===2?'#8fa9af':'#fbe7a4')}</svg>`;
+  if(skin()==='bassin')return `<svg viewBox="0 0 80 80" aria-hidden="true">${O(40,40,38,INK.w)}<circle cx="40" cy="40" r="29" fill="none" stroke="${s===2?'#7fa9b3':INK.r}" stroke-width="18" stroke-dasharray="22.780"/>${O(40,40,20,'#0f414f')}</svg>`;
+  return match(s)}
 const store={get(k){try{return JSON.parse(localStorage.getItem('duel-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('duel-'+k,JSON.stringify(v))}catch{}}};
 
 /* ---- moteur et IA, dans un fil à part ---- */
@@ -289,17 +324,32 @@ const watching=()=>who[0]!=='moi', betting=()=>who[0]==='moi'&&who[1]==='ia';
 const N=p=>watching()?'Joueur '+(p+1):p?who[1]==='ia'?"L'IA":'Le bot':'Toi';
 const locName=s=>s.replace(/@(\d+)@/g,(_,i)=>LOCS[i][0]);
 
+/* ---- mouvements : une carte déplacée glisse vers sa nouvelle place, une carte qui quitte le plateau disparaît sur place ---- */
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const places=()=>{if(rush||still.matches||skin()==='allumettes')return null;const m=new Map,o=$('board').getBoundingClientRect();
+  for(const e of $('board').querySelectorAll('.side [data-u]'))m.set(+e.dataset.u,[e,e.offsetParent===null?null:e.getBoundingClientRect(),o]);return m};
+function drift(old){
+  if(!old?.size)return;
+  const b=$('board'),o=b.getBoundingClientRect(),held=new Set([...view.hand,...view.hand2||[]].map(c=>c.u));let n=0;
+  for(const [u,[e,q,p]] of old){
+    if(!q)continue;const now=b.querySelector(`.side [data-u="${u}"]`),x=q.left-p.left,y=q.top-p.top;
+    if(now){const t=now.getBoundingClientRect(),dx=x-(t.left-o.left),dy=y-(t.top-o.top);
+      if(Math.hypot(dx,dy)>8)now.animate([{transform:`translate(${dx}px,${dy}px)`,zIndex:3},{transform:'none',zIndex:3}],{duration:520,easing:'cubic-bezier(.4,0,.2,1)'})}
+    else if(!held.has(u)&&n++<12){const g=e.cloneNode(true);g.classList.add('gone');for(const a of ['data-u','data-a'])g.removeAttribute(a);g.setAttribute('aria-hidden',true);g.tabIndex=-1;
+      g.style.cssText+=`;left:${x}px;top:${y}px;width:${q.width}px;height:${q.height}px`;b.append(g);setTimeout(()=>g.remove(),950)}}}
+let landed=null;                          // la carte qui vient d'être posée
 /* ---- dessin ---- */
 function card(c,where){
   if(c.h)return '<div class="c back" role="img" aria-label="Carte cachée"></div>';
-  const [name,text,cost,pw]=CARDS[c.d],cls=['c'],held=where[0]==='h';if(name.length>18)cls.push('long');
+  const [name,text,cost,pw]=CARDS[c.d],cls=['c'],held=where[0]==='h';cls.push(size(name));
   if(sel&&sel.u===c.u)cls.push('sel');
   if(!held&&!c.r)cls.push('wait');
   if(where==='hand'&&!watching()&&!c.to.length)cls.push('off');
   if(c.s)cls.push('hush');
   if(seen&&(held?c.u in seen&&seen[c.u]!==c.c+'/'+c.p:seen[c.u]!==(c.r?c.p:'x')))cls.push('hit');
+  if(landed===c.u&&!held)cls.push('land');
   const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'',ate=c.ab?`${c.ab.length} absorbée${c.ab.length>1?'s':''}`:c.t!==c.d&&(c.r||held)?(CARDS[c.t][0]==='Evolved '+name?'évoluée':'= '+CARDS[c.t][0]):c.zz?'cachée jusqu\'à la fin':c.ob?`objectif ${c.ob[0]}/${c.ob[1]}`:c.sp?c.sp[0]+(c.ev?', EVIL':''):c.ev?'EVIL':'';
-  return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--k:${KIND(CARDS[c.t][1])}" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}">${burst(c.d)}<span class="q ${c.c>cost?'down':c.c<cost?'up':''}">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'&&!watching()?`<span class="tag">${tag}</span>`:ate?`<span class="tag">${ate}</span>`:''}<span class="n">${esc(name)}</span></button>`}
+  return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--n:${longest(name)};--k:${KIND(CARDS[c.t][1])};--t:-${((performance.now()/1000+c.u*1.37)%6).toFixed(2)}s" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}">${burst(c.d)}<span class="q ${c.c>cost?'down':c.c<cost?'up':''}">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'&&!watching()?`<span class="tag">${tag}</span>`:ate?`<span class="tag">${ate}</span>`:''}<span class="n">${esc(name)}</span></button>`}
 const all=()=>[...view.hand,...view.hand2||[],...view.locs.flatMap(l=>l.b.flat())];
 const GONE=LOCS.findIndex(l=>l[0]==='Lieu détruit');
 const target=l=>{if(!sel||busy||watching())return null;const a=(sel.to||sel.mv||[]).find(a=>a%3===l);return a??null};
@@ -307,14 +357,16 @@ function draw(){
   if(!view)return;
   const v=view;
   document.body.classList.toggle('watch',watching());document.body.classList.toggle('nobet',!betting());
-  const now=Math.min(v.turn,v.last),turn=`<div id="turns" role="img" aria-label="Tour ${now} sur ${v.last}">${seq(v.last,i=>match(i+1<now||v.done?2:i+1===now?1:0))}</div><span>Tour <b>${now}</b> sur ${v.last}</span>`;
+  const now=Math.min(v.turn,v.last),turn=`<div id="turns" role="img" aria-label="Tour ${now} sur ${v.last}">${clock(now,v.last,v.done)}</div><span>Tour <b>${now}</b> sur ${v.last}</span>`;
+  const old=places();
   $('stat').innerHTML=watching()?turn+`<span>Énergie <b>${v.energy}</b> et <b>${v.energy2}</b></span>`:turn+`<span>Énergie <b>${v.energy}</b></span><span>${N(1)} : <b>${v.oppHand}</b> en main${v.snapped[1]?', a snappé':''}</span>`+(betting()?`<span id="stake">Mise <b>${v.cubes}</b>${next(v)}</span><span>Ton total <b>${signed(store.get('cubes')||0)}</b></span>`:'');
   $('board').innerHTML=v.locs.map((l,i)=>{
     const [n,t]=l.s?[LOCS[l.s][0],'Uatu le voit, il n’est pas encore révélé']:LOCS[l.k],opp=l.b[1].map(c=>card(c,'opp')),me=l.b[0].map(c=>card(c,'me')),a=target(i);
-    while(opp.length<4)opp.unshift('<div class="slot"></div>');
+    while(opp.length<4)opp.push('<div class="slot"></div>');
     if(a!=null&&me.length<4)me.push(`<button class="slot can" data-a="${a}">${sel.to?'Poser ici':'Déplacer ici'}</button>`);
     while(me.length<4)me.push('<div class="slot"></div>');
-    return `<div class="loc${v.done&&v.fled<0?l.lead>0?' won':l.lead<0?' lost':'':''}${GONE===l.k?' gone':''}"><div class="side">${opp.join('')}</div><button class="plate ${l.k?'':'shut'}" data-l="${i}">${l.k?land(l.k):''}<i class="${l.lead<0?'lead':''}" aria-label="${N(1)}">${l.pw[1]}</i><b>${esc(n)}</b><span>${esc(t)}</span><i class="me ${l.lead>0?'lead':''}" aria-label="${N(0)}">${l.pw[0]}</i></button><div class="side">${me.join('')}</div></div>`}).join('');
+    return `<div class="loc${v.done&&v.fled<0?l.lead>0?' won':l.lead<0?' lost':'':''}${GONE===l.k?' gone':''}">${side(opp,1)}<button class="plate ${l.k?'':'shut'}" data-l="${i}">${l.k?land(l.k):''}<i class="${l.lead<0?'lead':''}" aria-label="${N(1)}">${l.pw[1]}</i><b>${esc(n)}</b><span>${esc(t)}</span><i class="me ${l.lead>0?'lead':''}" aria-label="${N(0)}">${l.pw[0]}</i></button>${side(me)}</div>`}).join('');
+  drift(old);
   const whose=p=>watching()?`<p class="whose">${N(p)} : <b>${WHO[who[p]]}</b>, ${esc(names[p])}</p>`:'';
   $('hand').innerHTML=whose(0)+v.hand.map(c=>card(c,'hand')).join('');$('hand').setAttribute('aria-label',watching()?'Main du joueur 1':'Ta main');
   if(v.top!=null)$('hand').insertAdjacentHTML('beforeend',`<p class="whose">Prochaine carte de ${watching()?'son':'ton'} deck : <b>${esc(CARDS[v.top][0])}</b></p>`);
@@ -334,10 +386,10 @@ function drawOver(){                       // la fin de partie, en grand
   if(was)setTimeout(()=>o.scrollIntoView({block:'nearest'}),60);   // une fois la page redessinée
   const w=v.winner,n=[1,-1].map(s=>v.locs.filter(l=>l.lead===s).length),sum=[0,1].map(p=>v.locs.reduce((t,l)=>t+l.pw[p],0));
   const last=n[0]!==n[1]?`Lieux gagnés : ${n[0]} contre ${n[1]}.`:`Autant de lieux chacun (${n[0]}). Puissance totale : ${sum[0]} contre ${sum[1]}.`;
-  if(watching()){o.className=w<0?'even':'';o.innerHTML=`${match(w<0?0:1)}<strong>${w<0?'Égalité':`Joueur ${w+1} gagne`}</strong><p>${w<0?'':`${WHO[who[w]]}, ${esc(names[w])}. `}${w===1&&n[0]!==n[1]?`Lieux gagnés : ${n[1]} contre ${n[0]}.`:w===1?`Autant de lieux chacun (${n[0]}). Puissance totale : ${sum[1]} contre ${sum[0]}.`:last}</p><button class="big" id="again">Relancer</button>`;return}
+  if(watching()){o.className=w<0?'even':'';o.innerHTML=`${badge(w<0?0:1)}<strong>${w<0?'Égalité':`Joueur ${w+1} gagne`}</strong><p>${w<0?'':`${WHO[who[w]]}, ${esc(names[w])}. `}${w===1&&n[0]!==n[1]?`Lieux gagnés : ${n[1]} contre ${n[0]}.`:w===1?`Autant de lieux chacun (${n[0]}). Puissance totale : ${sum[1]} contre ${sum[0]}.`:last}</p><button class="big" id="again">Relancer</button>`;return}
   o.className=w===0?'':w===1?'lost':'even';
   const why=v.fled===1?'L\'IA a fui.':v.fled===0?'Tu as fui.':n[0]!==n[1]?`Lieux gagnés : toi ${n[0]}, ${N(1).toLowerCase().replace('ia','IA')} ${n[1]}.`:`Autant de lieux chacun (${n[0]}). Puissance totale : toi ${sum[0]}, ${N(1).toLowerCase().replace('ia','IA')} ${sum[1]}.`;
-  o.innerHTML=`${match(w===0?1:w===1?2:0)}<strong>${w===0?'Gagné !':w===1?'Perdu':'Égalité'}</strong><p>${why}${betting()?`<br>${w===0?'+':w===1?'−':''}${w<0?'Aucun cube échangé.':cubesWord(v.cubes)+'.'}`:''}</p><button class="big" id="again">Rejouer</button>`}
+  o.innerHTML=`${badge(w===0?1:w===1?2:0)}<strong>${w===0?'Gagné !':w===1?'Perdu':'Égalité'}</strong><p>${why}${betting()?`<br>${w===0?'+':w===1?'−':''}${w<0?'Aucun cube échangé.':cubesWord(v.cubes)+'.'}`:''}</p><button class="big" id="again">Rejouer</button>`}
 function info(c,l){
   let h='';
   if(l!=null){const y=view.locs[l],[n,t]=LOCS[y.s||y.k];h=`<div><h2>${esc(n)}</h2><p>${esc(t)}</p></div>`}
@@ -395,7 +447,7 @@ async function botSnap(){                 // au début du tour, avant que tu jou
   if(!betting()||view.done||view.snapped[1])return;
   const t=await cmd('think 16 24 1');if((t.plans[0].q+1)/2>snapAt())await bet('snap 1')}
 async function play(a){
-  busy=true;const r=await cmd('act '+a);hist.push('act '+a);view=r.view;busy=false;sel=null;mark();keep();draw();info()}
+  busy=true;const u=sel?.u,r=await cmd('act '+a);hist.push('act '+a);view=r.view;busy=false;sel=null;mark();keep();landed=u;draw();landed=null;info()}
 async function undo(){
   if(busy)return;busy=true;const r=await cmd('undo');
   const bets=[];while(/^(act|snap)/.test(hist.at(-1))){const c=hist.pop();if(c[0]==='s')bets.unshift(c)}
@@ -451,7 +503,7 @@ function fillDecks(id,v,def){
 function listDecks(v){
   fillDecks('mine',v,'ongoing');fillDecks('theirs',$('theirs').value,'tirage');boxes();
   $('make').textContent=$('mine').value.startsWith('perso-')?'Modifier ce deck':'Créer un deck'}
-function tile(i,cls=''){const [n,t,c,p]=CARDS[i];return `<button class="c ${cls}" data-c="${i}" style="--k:${KIND(t)}" title="${esc(t||'Sans capacité')}" aria-label="${esc(n)}, coût ${c}, puissance ${p}. ${esc(t||'Sans capacité')}">${burst(i)}<span class="q">${c}</span><span class="p">${p}</span><span class="n">${esc(n)}</span></button>`}
+function tile(i,cls=''){const [n,t,c,p]=CARDS[i];return `<button class="c ${size(n)} ${cls}" data-c="${i}" style="--n:${longest(n)};--k:${KIND(t)}" title="${esc(t||'Sans capacité')}" aria-label="${esc(n)}, coût ${c}, puissance ${p}. ${esc(t||'Sans capacité')}">${burst(i)}<span class="q">${c}</span><span class="p">${p}</span><span class="n">${esc(n)}</span></button>`}
 const tell=t=>{$('tell').textContent=t};
 
 /* ---- choix d'un deck : on voit ses 12 cartes avant de le prendre ---- */
@@ -557,7 +609,7 @@ async function start(){
   if(!betting())return;
   busy=true;draw();say('L\'IA regarde sa main…');await botSnap();if(id!==run)return;busy=false;draw();turnText()}
 async function replay(list){               // sert aussi à reprendre une partie
-  busy=true;log=[];hist=[];mind=null;sel=null;
+  busy=true;log=[];hist=[];mind=null;sel=null;$('board').innerHTML='';
   const h=list[0].split(' ');who=h.length>5?[h[4],h[5]]:['moi','ia'];names=[deckName(h[1]),deckName(h[2])];
   $('mind').innerHTML=`<p>${who.includes('ia')?'Ses plans du tour s\'affichent ici une fois joués, avec ses chances de gagner selon elle.':'L\'IA ne joue pas cette partie.'}</p>`;
   for(const c of list){
@@ -594,9 +646,6 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(t);$('copy').textContent='Copié : colle-le à Claude'}catch{$('copy').textContent='Copie refusée par le navigateur'}
   setTimeout(()=>$('copy').textContent='Tout copier pour Claude',3000)};
 drawBugs();
-function look(l){document.documentElement.dataset.look=l;for(const b of $('looks').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.look===l)}
-$('looks').onclick=e=>{const l=e.target.dataset.look;if(l){look(l);store.set('look',l)}};
-look(store.get('look')||'petrole');
 function fail(x){console.error(x);busy=false;say('Erreur : '+x.message+'. Lance une nouvelle partie.')}
 
 $('who1').innerHTML=Object.keys(WHO).map(k=>`<option value="${k}">${WHO[k]}</option>`).join('');
@@ -606,7 +655,7 @@ $('who1').value=WHO[t[0]]?t[0]:'moi';$('who2').value=WHO[t[1]]&&t[1]!=='moi'?t[1
 $('mine').onchange();
 info();
 /* ce que le tuteur (tuteur.js) réutilise */
-const DUEL=window.DUEL={$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own,game:()=>view&&!view.done&&!watching()&&hist.length?{deck:hist[0].split(' ')[1].split(','),busy}:null,
+const DUEL=window.DUEL={side,size,longest,skin,redraw:()=>{draw();if(view)drawOver()},$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own,game:()=>view&&!view.done&&!watching()&&hist.length?{deck:hist[0].split(' ')[1].split(','),busy}:null,
   /* pour le constructeur (constructeur.js) : ouvrir un deck dans « Créer un deck », ou jouer avec (il est gardé dans « Mes decks ») */
   begun:()=>!!view&&!view.done&&hist.length>1,
   edit(cards,name){draft={id:null,cards:[...cards]};$('dname').value=name.slice(0,30);$('setup').classList.add('on');$('menu').setAttribute('aria-expanded',true);openBuilder(true,true)},
@@ -630,5 +679,6 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 </script>
 <script src="tuteur.js"></script>
 <script src="constructeur.js"></script>
+<script src="habits.js"></script>
 </body>
 </html>
