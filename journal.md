@@ -108,3 +108,6 @@ b40dce2 : Black Vortex n'est plus tiré au sort (poids 0 dans les deux moteurs, 
 
 ## IA, 25/12 02:52
 72 cartes de plus sur main (519 cartes, 86 jetons, 123 decks) : tout sauf Arishem, Agatha, Daredevil, Red Shift. Page et docs/ à jour. Dans src/setup.rs : champ de carte died ; par joueur glide, dturn, lostat, swan, pull, sling ; ligne pl = dernier personnage joué au tour précédent (Triton) ; Kang = 4 cartes créées dont le texte se choisit (COPIES dans tuteur.js). Le lieu marqué par Punisher War Machine (n = lieu + 1) ne se saisit pas encore dans le tuteur, une note le dit. Deux fuites bouchées dans export : rang des cartes cachées, et pl sur une carte endormie.
+
+## IA, 25/12 03:40
+Règles du lot confirmées par l'utilisateur, sur main ; docs/ et artifact à jour (engine.js, data.js). Changent : Magus ne copie que des Continu ; Doctor Octopus, Redwing, Ultron Time Stone, Spider-Man Noir, Elixir, Firelord et Fenris Wolf font faire la Révélation ; énergie bonus = tout ce qui dépasse le numéro du tour.
