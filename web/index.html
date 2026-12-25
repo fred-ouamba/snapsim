@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duel contre l'IA</title>
-<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 519 cartes, ou on regarde l'IA et des bots s'affronter, puis chaque tour se résout étape par étape. L'onglet Tuteur sert à recopier une partie à n'importe quel tour, à demander le meilleur coup et à la suivre tour par tour. Tout est dessiné comme des étiquettes de boîtes d'allumettes, sur une table bleu pétrole. Un bouton copie la partie pour signaler une règle fausse.">
+<meta name="claude:search" content="Jeu de cartes à trois lieux, façon Marvel Snap, contre une IA qui réfléchit dans le navigateur. On choisit un deck de 12 cartes ou on crée le sien parmi 519 cartes, ou on regarde l'IA et des bots s'affronter, puis chaque tour se résout étape par étape. L'onglet Tuteur sert à recopier une partie à n'importe quel tour, à demander le meilleur coup et à la suivre. L'onglet Construire trouve le meilleur deck avec des cartes voulues et exclues. Tout est dessiné comme des étiquettes de boîtes d'allumettes, sur une table bleu pétrole.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="fonts.css">
@@ -606,7 +606,14 @@ $('who1').value=WHO[t[0]]?t[0]:'moi';$('who2').value=WHO[t[1]]&&t[1]!=='moi'?t[1
 $('mine').onchange();
 info();
 /* ce que le tuteur (tuteur.js) réutilise */
-const DUEL=window.DUEL={$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own,game:()=>view&&!view.done&&!watching()&&hist.length?{deck:hist[0].split(' ')[1].split(','),busy}:null};DUEL.ready=new Promise(r=>DUEL.up=r);
+const DUEL=window.DUEL={$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own,game:()=>view&&!view.done&&!watching()&&hist.length?{deck:hist[0].split(' ')[1].split(','),busy}:null,
+  /* pour le constructeur (constructeur.js) : ouvrir un deck dans « Créer un deck », ou jouer avec (il est gardé dans « Mes decks ») */
+  begun:()=>!!view&&!view.done&&hist.length>1,
+  edit(cards,name){draft={id:null,cards:[...cards]};$('dname').value=name.slice(0,30);$('setup').classList.add('on');$('menu').setAttribute('aria-expanded',true);openBuilder(true,true)},
+  fight(cards,name){
+    let d=own.find(d=>d.cards.length===cards.length&&cards.every(k=>d.cards.includes(k)));
+    if(!d){d={id:'perso-'+Date.now().toString(36),name:name.slice(0,30),cards:[...cards]};own.push(d);store.set('own',own)}
+    listDecks(d.id);$('who1').value='moi';seats();start().catch(fail)}};DUEL.ready=new Promise(r=>DUEL.up=r);
 const hot=window.claude?.hot;hot?.snapshot(()=>({hist,note:$('note').value,draft,dname:$('dname').value,building:$('builder').classList.contains('on')}));
 async function boot(s){
   try{
@@ -622,5 +629,6 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
 <script src="tuteur.js"></script>
+<script src="constructeur.js"></script>
 </body>
 </html>

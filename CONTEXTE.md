@@ -7,6 +7,9 @@ Un simulateur de Marvel Snap (projet de fan) : un moteur en Rust, une IA entraî
 - **Session PAGE** : règles, cartes, lieux et page web. Elle corrige les problèmes rencontrés en jouant.
 - **Session TUTEUR** : l'outil où l'on recopie une partie pour demander le meilleur coup. Elle travaille autant que possible dans
   des fichiers à elle (`src/setup.rs`, `web/tuteur.js`, `tests/test_setup.py`) et ne touche au reste que pour les brancher.
+- **Session CONSTRUCTEUR** : le pan « Construire » (le meilleur deck selon l'évaluateur, avec des cartes voulues et exclues). Ses fichiers :
+  `web/constructeur.js` (note, recherche, pan), `web/constructeur.py` (tables tirées de `deck_score.py` et `pretrained/deck_score.json` par
+  `web/build.py`), `tests/constructeur.py`. Après un nouvel évaluateur ou de nouvelles cartes, reconstruire la page suffit.
 - **Session IA** (conversation principale) : nouvelles cartes et nouveaux decks (à la fin de `cards.json`, `src/cards.rs`,
   `reference/pysnap/carddefs.py`, `python/snapsim/decks.py`), entraînements, réflexion, évaluateur (`train.py`, `expert.py`,
   `deck_score.py`, `run_*.py`, `src/nn.rs`, `src/search.rs`, `src/look.rs`, `python/snapsim/model.py`, `pretrained/`, `results/`).
@@ -14,7 +17,7 @@ Un simulateur de Marvel Snap (projet de fan) : un moteur en Rust, une IA entraî
 Chacune évite les fichiers des autres, ou les prévient d'abord. On se parle avec `liaison.py` (branche `liaison`) :
 
     python3 liaison.py lire                  # au début de chaque demande, et avant d'envoyer sur main
-    python3 liaison.py dire PAGE "..."       # un rapport après chaque envoi (signer PAGE, TUTEUR ou IA)
+    python3 liaison.py dire PAGE "..."       # un rapport après chaque envoi (signer PAGE, TUTEUR, CONSTRUCTEUR ou IA)
 
 Un rapport tient en quelques lignes : le problème, la cause, ce qui a changé (cartes, fichiers), les tests passés, le numéro du commit.
 Prévenir **tout de suite** la session IA si un changement touche à ce que l'IA apprend : ordre ou nombre des cartes, des lieux, des
@@ -42,6 +45,7 @@ Tout est écrit deux fois : le moteur Rust (`src/cards.rs`, `src/engine.rs`, `sr
     RUSTC=/usr/lib/rust-1.97/bin/rustc web/build.sh       # après avoir réinstallé le moteur
     python3 tests/page.py                                 # joue sur la vraie page, « erreurs : [] »
     python3 tests/tuteur.py                               # la même chose pour l'onglet Tuteur
+    python3 tests/constructeur.py                         # et pour l'onglet Construire (note et recherche comparées à Python)
     cp web/dist/* docs/                                   # GitHub Pages sert docs/ sur main
 
 L'IA de la page est `pretrained/v8.pt` (voir `web/build.py`). Le code du jeu est dans `web/index.html`, celui du tuteur dans `web/tuteur.js`.
