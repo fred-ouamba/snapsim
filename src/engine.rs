@@ -1486,9 +1486,9 @@ impl Game {
     pub fn mobile(&self, c: Id) -> bool {
         self.c(c).has(rule::MOVE_ONCE | rule::MOVE_ALWAYS | rule::MOVE_TWICE)
     }
-    /// Énergie bonus de p, en début de tour.
+    /// Énergie bonus de p, en début de tour : tout ce qui dépasse le numéro du tour.
     pub fn bonus(&self, p: usize) -> i64 {
-        (self.energy[p] - self.turn as i64 - self.max_energy[p]).max(0)
+        (self.energy[p] - self.turn as i64).max(0)
     }
     /// Rama-Tut utilise la Révélation du texte `t`, puis retrouve le sien.
     pub fn borrow(&mut self, c: Id, t: u16) {

@@ -1883,7 +1883,7 @@ impl Game {
                     let h = self.people(&self.hand[o]);
                     if let Some(t) = self.pick(&h, |g, c| g.c(c).perm, false) {
                         self.hand[o].remove_val(t);
-                        self.place(t, l);
+                        self.place(t, l); self.trigger_reveal(t)
                     }
                 }
             }
@@ -1904,7 +1904,7 @@ impl Game {
                 if !v.is_empty() && self.can_add(l, p) {
                     let t = self.rng.choice(&v);
                     self.grave[p].retain(|&y| y != t);
-                    self.place(t, l);
+                    self.place(t, l); self.trigger_reveal(t)
                 }
             }
             k::ESME => {
@@ -1922,7 +1922,7 @@ impl Game {
                 if !v.is_empty() && self.can_add(l, p) {
                     let t = self.rng.choice(&v);
                     self.exhume(p, t);
-                    self.place(t, l);
+                    self.place(t, l); self.trigger_reveal(t)
                 }
             }
             k::GHOST => {
@@ -1981,7 +1981,7 @@ impl Game {
                 if !v.is_empty() && self.can_add(l, p) {
                     let t = self.rng.choice(&v);
                     self.hand[p].remove_val(t);
-                    self.place(t, l);
+                    self.place(t, l); self.trigger_reveal(t)
                 }
             }
             k::KRAGLIN => {
@@ -2034,7 +2034,7 @@ impl Game {
                     self.dirty = true;
                     if self.allies(p).iter().filter(|&&a| a != c).map(|&a| self.c(a).base).sum::<i64>() == 8 && self.can_add(l, p) {
                         self.deck[p].retain(|&y| y != t);
-                        self.place(t, l);
+                        self.place(t, l); self.trigger_reveal(t)
                     }
                 }
             }
@@ -2305,12 +2305,11 @@ impl Game {
             k::HERBIE3 => self.spawn(k::ROCK, p, l, Some(4)),
             k::HERBIE4 => self.double(c),
             k::MAGUS => {
-                let v: Vec<Id> = self.people(&self.deck[p]).into_iter().filter(|&t| self.c(t).cost() == self.energy[p]).collect();
+                let v: Vec<Id> = self.people(&self.deck[p]).into_iter().filter(|&t| self.c(t).is_ongoing() && self.c(t).cost() == self.energy[p]).collect();
                 if let Some(t) = self.any(&v) {
                     let d = self.c(t).t;
                     self.wear(c, d);
-                    self.take_text(c, d);
-                    self.m(c).used = false // il peut se servir d'une Activation ou d'un Objectif copiés
+                    self.take_text(c, d)
                 }
             }
             k::FANFEI => {
@@ -2353,7 +2352,7 @@ impl Game {
                     if let Some(t) = self.pick(&v, |g, c| g.c(c).perm, true) {
                         self.exhume(o, t);
                         self.m(t).owner = p as u8;
-                        self.place(t, l);
+                        self.place(t, l); self.trigger_reveal(t)
                     }
                 }
             }
@@ -2785,7 +2784,7 @@ impl Game {
                     self.m(c).used = true;
                     let t = self.rng.choice(&v);
                     self.hand[x.p()].remove_val(t);
-                    self.place(t, src);
+                    self.place(t, src); self.trigger_reveal(t)
                 }
             }
             k::CAPSSHIELD => {

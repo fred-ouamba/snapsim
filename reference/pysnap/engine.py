@@ -859,8 +859,8 @@ class Game:
         return c.has("move_once") or c.has("move_always") or c.has("move_twice")
 
     def bonus(self, p):
-        """Énergie bonus de p, en début de tour."""
-        return max(0, self.energy[p] - self.turn - self.max_energy[p])
+        """Énergie bonus de p, en début de tour : tout ce qui dépasse le numéro du tour."""
+        return max(0, self.energy[p] - self.turn)
 
     def borrow(self, c, t):
         """Rama-Tut utilise la Révélation du texte t, puis retrouve le sien."""

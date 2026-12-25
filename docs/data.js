@@ -4716,7 +4716,7 @@ window.DATA={
 ],
 [
 "Magus",
-"Activation : copie le texte d'un personnage de ton deck dont le coût est ton énergie en trop, sans faire sa Révélation",
+"Activation : copie le Continu d'une carte de ton deck dont le coût est ton énergie en trop",
 2,
 4,
 "magus",

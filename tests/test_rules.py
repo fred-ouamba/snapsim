@@ -1796,7 +1796,7 @@ def test_rama_tut_keeps_his_text(g):
     n = g.fuel; r = play(g, ("ramatut", 0, 0)); assert g.fuel <= n - 4 and (r.t.key == "ramatut" or r.t.on_reveal or r.t.is_ongoing)
 
 def test_magus_and_adaptoid(g):
-    m = put(g, "magus"); g.deck[0] = [g.new_card("wasp", 0), g.new_card("ironman", 0)]; g.energy = [5, 5]; m.t.on_activate(g, m); assert m.t.key == "ironman" and m.d.key == "magus"
+    m = put(g, "magus"); g.deck[0] = [g.new_card("wasp", 0), g.new_card("ironman", 0)]; g.energy = [5, 5]; m.t.on_activate(g, m); assert m.t.key == "ironman" and m.d.key == "magus"; m = put(g, "magus"); g.deck[0] = [g.new_card("cable", 0)]; g.energy = [g.deck[0][0].cost, 5]; m.t.on_activate(g, m); assert m.t.key == "magus"
     x = put(g, "lasher", 1, 1); s = play(g, ("superadaptoid", 0, 1)); assert s.t.key == "lasher" and x.silenced and not s.used
 
 def test_doom_guard_fan_fei_agent_venom(g):
@@ -1851,7 +1851,7 @@ def test_elixir_firelord_fenris(g):
 def test_bonus_energy(g):
     j, e = put(g, "jimhammond"), put(g, "entropichavok"); g.energy = [g.turn + 2, g.turn + 1]; j.t.start_turn(g, j); assert j.perm == P("jimhammond") + 2
     e.t.start_turn(g, e); assert g.energy == [g.turn + 3, g.turn]; e.t.start_turn(g, e); assert g.energy[1] == g.turn
-    q = put(g, "quicksand"); q.t.start_turn(g, q); assert not q.used; g.energy[1] += 4; q.t.start_turn(g, q); assert g.energy[1] == g.turn and q.used
+    g.max_energy[1] = 1; g.energy[1] += 1; assert g.bonus(1) == 1; g.max_energy[1] = 0; g.energy[1] -= 1; q = put(g, "quicksand"); q.t.start_turn(g, q); assert not q.used; g.energy[1] += 4; q.t.start_turn(g, q); assert g.energy[1] == g.turn and q.used
 
 def test_esme_ezekiel(g):
     n = len(g.deck[0]); play(g, ("esme", 0, 0)); x = g.hand[0][-1]; assert g.cost(x) == 3 and x.perm == 4 and len(g.deck[0]) == n
@@ -1951,3 +1951,15 @@ def test_same_lists_in_both_engines():
     from pysnap.carddefs import POOL
     src = open("src/cards.rs").read(); line = src[src.index("fn when_discarded"):]; line = line[:line.index("\n}")]
     assert {k for k, d in CARDS.items() if d.on_discard} == {k.lower() for k in __import__("re").findall(r"k::(\w+)", line)}
+
+def test_cards_put_down_reveal(g):
+    """Doctor Octopus, Redwing, Ultron Time Stone, Spider-Man Noir, Elixir, Firelord, Fenris : la carte posée fait sa Révélation."""
+    def cable(p): c = g.new_card("cable", p); c.base = 3; return c
+    def ok(p, f): n = len(g.deck[1 - p]); f(); assert len(g.deck[1 - p]) == n - 1, n
+    g.hand = [[], [cable(1)]]; ok(1, lambda: play(g, ("docock", 0, 0)))
+    r = put(g, "redwing", 0, 1); g.hand[0] = [cable(0)]; ok(0, lambda: g.move(r, 0))
+    g.hand[0] = [cable(0)]; ok(0, lambda: play(g, ("utime", 0, 2)))
+    g.board = [[[], []] for _ in range(3)]; g.dirty = True; x = put(g, "hulk", 0, 1); x.base = 8; g.deck[0].append(cable(0)); ok(0, lambda: play(g, ("spidernoir", 0, 0)))
+    c = cable(0); c.died = g.turn - 1; g.grave[0] = [c]; ok(0, lambda: play(g, ("elixir", 0, 0)))
+    g.grave[0] = [cable(0)]; ok(0, lambda: play(g, ("firelord", 0, 2)))
+    g.discarded[1], g.grave[1] = [], [cable(1)]; f = put(g, "fenris", 0, 2); ok(0, lambda: f.t.on_activate(g, f))

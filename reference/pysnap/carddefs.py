@@ -2996,12 +2996,12 @@ def _(g, c):
 
 @hook("on_activate", "magus")
 def _(g, c):
-    pool = [x for x in _people(g.deck[c.owner]) if x.cost == g.energy[c.owner]]
+    pool = [x for x in _people(g.deck[c.owner]) if x.is_ongoing and x.cost == g.energy[c.owner]]
     if pool:
         x = g.rng.choice(pool)
         _some_text(g, c, x)                         # c.t = x.t
         g.draw_trio(c)
-        c.used = False                              # il peut se servir d'une Activation ou d'un Objectif copiés
+
 
 @hook("on_reveal", "doomguard")
 def _(g, c):
@@ -3087,6 +3087,7 @@ def _(g, c):
         for x in _pick(g, _people(g.hand[o]), lambda x: x.perm):
             g.hand[o].remove(x)
             g.place(x, c.loc)
+            g.trigger_reveal(x)
 
 @hook("on_reveal", "docockff")
 def _(g, c):
@@ -3117,6 +3118,7 @@ def _(g, c):
         x = g.rng.choice(pool)
         g.grave[p].remove(x)
         g.place(x, c.loc)
+        g.trigger_reveal(x)
 
 @hook("start_turn", "entropichavok")
 def _(g, c):
@@ -3160,6 +3162,7 @@ def _(g, c):
             (g.discarded[o] if x in g.discarded[o] else g.grave[o]).remove(x)
             x.owner = p
             g.place(x, c.loc)
+            g.trigger_reveal(x)
 
 @hook("on_reveal", "firelord")
 def _(g, c):
@@ -3169,6 +3172,7 @@ def _(g, c):
         x = g.rng.choice(pool)
         (g.discarded[p] if x in g.discarded[p] else g.grave[p]).remove(x)
         g.place(x, c.loc)
+        g.trigger_reveal(x)
 
 @hook("on_reveal", "ghost")
 def _(g, c):
@@ -3239,6 +3243,7 @@ def _(g, c):
         x = g.rng.choice(pool)
         g.hand[c.owner].remove(x)
         g.place(x, c.loc)
+        g.trigger_reveal(x)
 
 @hook("on_activate", "kidomega")
 def _(g, c):
@@ -3321,6 +3326,7 @@ def _(g, c, src):
         x = g.rng.choice(pool)
         g.hand[c.owner].remove(x)
         g.place(x, src)
+        g.trigger_reveal(x)
 
 @hook("after_play", "rocketgroot")
 def _(g, c, x, p, l):
@@ -3363,6 +3369,7 @@ def _(g, c):
         if sum(a.base for a in g.allies(p) if a is not c) == 8 and g.can_add(c.loc, p):
             g.deck[p].remove(x)
             g.place(x, c.loc)
+            g.trigger_reveal(x)
 
 @hook("on_move", "spiderpunk")
 def _(g, c, src):
