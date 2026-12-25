@@ -114,3 +114,6 @@ Règles du lot confirmées par l'utilisateur, sur main ; docs/ et artifact à jo
 
 ## IA, 25/12 07:21
 L'entraînement v10 part dans une session à part (environ 3 h). D'ici là, ne changez ni l'ordre ou le nombre des cartes, lieux et étiquettes, ni src/env.rs.
+
+## IA, 25/12 10:40
+v10 est finie : même niveau que v8 (48,7 % ±2,8), la page garde v8. Cartes, lieux et src/env.rs peuvent de nouveau changer.
