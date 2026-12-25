@@ -24,7 +24,7 @@ HERE = Path(__file__).parent
 DATA, MODEL = HERE / "data", HERE / "pretrained/deck_score.json"
 KNOWN = list(DECKS)
 K = len(KNOWN)
-BEST = next(p for p in ("pretrained/v9.pt", "pretrained/v8.pt") if (HERE / p).exists())     # l'IA qui joue les parties
+BEST = "pretrained/v8.pt"        # l'IA qui joue les parties : celle de la page (v9 et v10 ne font pas mieux)
 
 # ================= decks à faire jouer =================
 # Étiquettes qui vont ensemble, pour fabriquer des decks cohérents.
@@ -45,7 +45,7 @@ THEMES = {
 }
 
 
-def make_decks(seed=2026, mutants=20, coherent=1300, chance=400, fresh=400, n_hidden=20):
+def make_decks(seed=2026, mutants=14, coherent=1300, chance=400, fresh=400, n_hidden=20):
     """Environ 3 600 decks variés + les decks connus. `hidden` : 20 cartes mises de côté, qui n'apparaissent que dans les decks « neuf »."""
     rng = np.random.default_rng(seed)
     cost = {k: CARDS[k]["cost"] for k in POOL}
@@ -413,7 +413,7 @@ def think(B, decks, foes, known, n, seed):
     return np.array(out, np.int32)
 
 
-def field(P, varied=225):
+def field(P, varied=3 * K):
     """Adversaires de référence : les decks connus trois fois, et autant de decks variés."""
     ix = np.random.default_rng(3).choice(np.arange(K, len(P["decks"])), varied, replace=False)
     return [*list(range(K)) * 3, *map(int, ix)]
@@ -762,7 +762,7 @@ def main():
         p = s(deck)
     except ValueError as e:
         sys.exit(str(e))
-    print(f"Taux de victoire moyen attendu : {p:.1%} contre le champ de référence, {s(deck, 'connus'):.1%} contre les 75 decks connus du calcul")
+    print(f"Taux de victoire moyen attendu : {p:.1%} contre le champ de référence, {s(deck, 'connus'):.1%} contre les {K} decks connus du calcul")
     if a.quoi == "ameliorer":
         for q, old, new in swaps(s, deck):
             print(f"  {q:6.1%}  {CARDS[old]['name']} -> {CARDS[new]['name']}")

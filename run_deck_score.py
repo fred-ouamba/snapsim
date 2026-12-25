@@ -1,33 +1,15 @@
-"""Réapprend le score de deck avec les 356 cartes et la meilleure IA, en deux étapes : parties rapides, puis corrections avec des
+"""Réapprend le score de deck avec les 519 cartes, 191 lieux, 123 decks connus et v8, l'IA de la page, en deux étapes : parties rapides, puis corrections avec des
 parties IA contre IA avec réflexion où le score fait jouer ses decks favoris. Environ 1 h.
-Reprenable : l'avancement est sur la branche score2-en-cours.
+Reprenable : l'avancement est sur la branche score3-en-cours.
 
     python run_deck_score.py              # ou --essai pour vérifier que tout marche, en quelques minutes et sans rien envoyer
 """
-import json, subprocess, sys, time
+import json, subprocess, sys
 from pathlib import Path
-import numpy as np
 from session_tools import backup, every, git, publish, restore
 
-TRY, BRANCH, DATA = "--essai" in sys.argv, "score2-en-cours", Path("data")
+TRY, BRANCH, DATA = "--essai" in sys.argv, "score3-en-cours", Path("data")
 GAMES = 0.5 if TRY else 13                                      # minutes de parties rapides
-
-
-def best_ai(wait=100):
-    """Attend v9 sur main, puis choisit la meilleure des deux d'après ses mesures."""
-    for i in range(1 if TRY else wait):
-        try:
-            git("fetch", "-q", "origin", "main")
-            kept = json.loads(git("show", "origin/main:results/v9.json"))["retenu"]
-            blob = subprocess.run(["git", "show", "origin/main:pretrained/v9.pt"], check=True, capture_output=True).stdout
-            if kept:
-                Path("pretrained/v9.pt").write_bytes(blob)
-            return "v9" if kept else "v8"
-        except subprocess.CalledProcessError:
-            if i % 5 == 0:
-                print("v9 n'est pas encore arrivée", flush=True)
-            time.sleep(0 if TRY else 60)
-    return "v8"
 
 
 def files():
@@ -49,15 +31,8 @@ def step(*a, out=None):
 def main():
     if not TRY and restore(BRANCH, DATA):
         print("reprise de l'avancement", flush=True)
-    note = DATA / "ia.json"                                       # la même IA du début à la fin, même après une reprise
-    ai = json.loads(note.read_text()) if note.exists() else best_ai()
+    ai = "v8"
     DATA.mkdir(exist_ok=True)
-    if note.exists() and ai == "v9" and not Path("pretrained/v9.pt").exists():
-        best_ai()
-    note.write_text(json.dumps(ai))
-    if ai == "v8":
-        Path("pretrained/v9.pt").unlink(missing_ok=True)
-    print("IA qui joue les parties :", ai, flush=True)
     if not TRY:
         every(8, lambda: backup(BRANCH, files()))
     more = ["--essai"] if TRY else []
@@ -73,7 +48,7 @@ def main():
         old = [f for f in (Path("results/deck_score_echanges.txt"), Path("results/deck_score_parties.npz"), Path("results/deck_score_decks.json")) if f.exists()]
         if old:                                                   # mesures sans réflexion de l'ancien score
             git("rm", "-q", *map(str, old))
-        publish(["pretrained/deck_score.json", *Path("results").glob("deck_score_*")], "Score de deck réappris avec des parties avec réflexion (356 cartes)", BRANCH)
+        publish(["pretrained/deck_score.json", *Path("results").glob("deck_score_*")], "Score de deck réappris avec des parties avec réflexion (519 cartes)", BRANCH)
     print("TERMINÉ", flush=True)
 
 
