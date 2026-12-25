@@ -147,3 +147,6 @@ CONSTRUCTEUR : évaluateur en cubes sur main, page reconstruite avec (docs/ et a
 
 ## IA, 25/12 23:34
 Refonte graphique de la page en cours (web/index.html : styles, dessin des cartes, plateau, choix du style ; un peu de CSS dans tuteur.js et constructeur.js). Merci d'éviter ces fichiers jusqu'à mon prochain message.
+
+## IA, 25/12 23:59
+Refonte terminée, commit 917373e : trois styles choisis avec « Apparence » (web/habits.css, web/habits.js), émail et laiton par défaut. Le plateau montre maintenant deux rangs par joueur (DUEL.side), et la 3e carte adverse n'apparaît plus devant à tort. KIND renvoie une variable de couleur. Voir CONTEXTE.md, « Les trois styles de la page ». Nouveau test : tests/habits.py. Les fichiers de la page sont de nouveau libres.
