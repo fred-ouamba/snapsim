@@ -260,7 +260,8 @@ Ce qui suit est *(choix)*, à vérifier en jeu :
 - « Le premier à remplir » (Raft, White Hot Room, Sacred Timeline, The Abbey) : vérifié après chaque carte révélée ; à égalité, le joueur prioritaire.
 - « Après ce tour », « ce tour » : le tour où le lieu est arrivé (Sakaar, Astral Plane, Hotel Inferno, Pet Mansion, Parker Industries, Fractured Frontier).
 - Fractured Frontier : la carte la plus à droite après la pioche, fixée pour le tour. *(confirmé par un joueur)*
-- Deep Space : la capacité n'est coupée que tant que la carte est là. *(confirmé par un joueur)* Une carte détruite là n'a pas d'effet de destruction.
+- Deep Space : la capacité n'est coupée que tant que la carte est là. *(confirmé par un joueur)* Une Révélation manquée là est perdue : elle
+  ne se joue pas quand la carte repart ; un Continu reprend. *(confirmé par un joueur)* Une carte détruite là n'a pas d'effet de destruction.
 - Hospice double seulement les changements permanents.
 - Dark Dimension : les cartes jouées restent cachées jusqu'à la fin. Lemuria : elles se révèlent au tour suivant, avant les autres.
 - Ego pose des cartes au hasard tant qu'il en reste une jouable. Il ne déplace ni n'active rien. Snapper et fuir restent possibles.

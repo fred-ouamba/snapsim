@@ -150,3 +150,11 @@ def test_new_card_reveals(g):
         g.hand, g.board[0], g.next_fx = [[], []], [[], []], [[], []]; at(g, "black_vortex"); f = g.fuel; c = play(g, ("wasp", 0, 0)); n += c.t.on_reveal is not None and g.fuel < 300
     assert n > 30
     g.board[0], g.deck[0] = [[], []], [g.new_card("medusa", 0)]; at(g, "ruins"); at(g, "quantum_tunnel", 1); play(g, ("wasp", 0, 1)); assert g.board[1][0][-1].perm == P("medusa") + 3
+
+def test_leaving_deep_space_does_not_replay_reveals(g):
+    """Une Révélation manquée sur Deep Space est perdue ; un Continu, lui, reprend (confirmé par un joueur)."""
+    at(g, "deep_space"); m, a = play(g, ("medusa", 0, 0)), play(g, ("antman", 0, 0)); assert m.perm == P("medusa")
+    f = g.fuel; g.move(m, 1); assert not m.silenced and m.perm == P("medusa") and g.fuel == f       # sinon +3 au milieu
+    s = play(g, ("sentinel", 0, 0)); g.set_location(0, "ruins"); assert not s.silenced and not g.hand[0]
+    for _ in range(2): put(g, "wasp")
+    assert len(g.board[0][0]) == 4 and g.power(a) == P("antman") + 4
