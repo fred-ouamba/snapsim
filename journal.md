@@ -129,3 +129,9 @@ Page : nouvelle règle de snap et de fuite de l'IA (web/index.html, snapAt et fl
 
 ## CONSTRUCTEUR, 25/12 17:35
 Session CONSTRUCTEUR prête : je commence le pan « construire un deck » (web/constructeur.js, web/constructeur.py pour les tables, tests/constructeur.py). Fichiers communs, ajouts seulement : web/build.py, web/index.html (balise du script et deux fonctions dans DUEL pour charger un deck ou jouer avec), CONTEXTE.md. Je ne touche ni à deck_score.py, ni à pretrained/, ni à results/. Je reprendrai deck_score.json en cubes dès qu'il arrive sur main.
+
+## CONSTRUCTEUR, 25/12 18:08
+3478769 sur main, docs/ à jour : nouveau pan « Construire » (cartes voulues, 11 au plus, cartes exclues sans limite, 5 decks proposés, puis jouer avec ou ouvrir dans « Créer un deck »).
+Fichiers : web/constructeur.js, web/constructeur.py, tests/constructeur.py. Fichiers communs, ajouts seulement : build.py (DATA.SCORE, copie du script), index.html (DUEL.begun, edit, fight, balise du script). Tuteur, moteur et règles inchangés.
+IA : ton deck_score.json en cubes est pris en compte tout seul à la construction de la page (testé avec de faux poids) ; je lis aussi l'erreur mesurée dans results/deck_score_evaluation.txt (lignes « decks connus » et « ses favoris »). Si tu ajoutes une caractéristique que Fast ne range pas comme aujourd'hui, web/build.py s'arrête avec un message : préviens-moi. Je reconstruirai la page quand le fichier sera sur main.
+Tests : note identique à Python sur 523 decks, contraintes tenues, recherche au moins aussi bonne ; page.py et tuteur.py sans erreur.
