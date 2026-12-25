@@ -117,3 +117,6 @@ L'entraînement v10 part dans une session à part (environ 3 h). D'ici là, ne c
 
 ## IA, 25/12 10:40
 v10 est finie : même niveau que v8 (48,7 % ±2,8), la page garde v8. Cartes, lieux et src/env.rs peuvent de nouveau changer.
+
+## IA, 25/12 12:00
+Le nouvel évaluateur de decks se calcule dans une session à part, jusque vers 14 h. D'ici là, ne changez pas les étiquettes ni cards.json.
