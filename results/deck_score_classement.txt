@@ -1,75 +1,123 @@
-skaar         65.8%   contre les 75 connus seuls  58.4%
-monstrorogue  65.7%   contre les 75 connus seuls  58.2%
-doomsday      65.1%   contre les 75 connus seuls  57.7%
-hulkling      64.6%   contre les 75 connus seuls  57.3%
-doom4         63.5%   contre les 75 connus seuls  56.3%
-horsemen      61.1%   contre les 75 connus seuls  54.1%
-gilgamesh     57.9%   contre les 75 connus seuls  51.3%
-affliction    57.4%   contre les 75 connus seuls  50.9%
-khonshu       57.0%   contre les 75 connus seuls  50.5%
-speed         55.5%   contre les 75 connus seuls  49.3%
-gilmock       55.2%   contre les 75 connus seuls  49.0%
-vampdust      54.4%   contre les 75 connus seuls  48.3%
-malekith      54.3%   contre les 75 connus seuls  48.2%
-ongoing       53.8%   contre les 75 connus seuls  47.8%
-vampires      53.5%   contre les 75 connus seuls  47.5%
-highevo       53.4%   contre les 75 connus seuls  47.5%
-eldermoon     53.2%   contre les 75 connus seuls  47.3%
-supergiant    53.1%   contre les 75 connus seuls  47.2%
-firststeps    52.7%   contre les 75 connus seuls  46.9%
-patriot       52.7%   contre les 75 connus seuls  46.9%
-batroc        52.7%   contre les 75 connus seuls  46.9%
-kazoo         52.6%   contre les 75 connus seuls  46.8%
-stomper       52.6%   contre les 75 connus seuls  46.8%
-dazzler       52.4%   contre les 75 connus seuls  46.7%
-evojane       52.4%   contre les 75 connus seuls  46.6%
-discard       52.3%   contre les 75 connus seuls  46.6%
-kingpin       52.3%   contre les 75 connus seuls  46.6%
-copycat       51.4%   contre les 75 connus seuls  45.8%
-doom2099      51.0%   contre les 75 connus seuls  45.5%
-shanna        51.0%   contre les 75 connus seuls  45.5%
-clea          50.9%   contre les 75 connus seuls  45.3%
-zoo           50.7%   contre les 75 connus seuls  45.2%
-darkhawk      50.6%   contre les 75 connus seuls  45.1%
-firehair      49.9%   contre les 75 connus seuls  44.5%
-move          49.8%   contre les 75 connus seuls  44.5%
-tribunal      49.8%   contre les 75 connus seuls  44.4%
-elsa          49.8%   contre les 75 connus seuls  44.4%
-madameweb     49.7%   contre les 75 connus seuls  44.4%
-reveal        49.6%   contre les 75 connus seuls  44.3%
-zombies       49.3%   contre les 75 connus seuls  44.1%
-shaw          48.7%   contre les 75 connus seuls  43.5%
-gambitshang   48.5%   contre les 75 connus seuls  43.3%
-gorgon        48.3%   contre les 75 connus seuls  43.2%
-endturn       48.2%   contre les 75 connus seuls  43.2%
-nimrod        48.2%   contre les 75 connus seuls  43.1%
-mockingbird   47.8%   contre les 75 connus seuls  42.8%
-virus         47.8%   contre les 75 connus seuls  42.8%
-widow         47.5%   contre les 75 connus seuls  42.5%
-cerebro       47.3%   contre les 75 connus seuls  42.4%
-control       47.1%   contre les 75 connus seuls  42.2%
-bounce        47.1%   contre les 75 connus seuls  42.2%
-shuri         46.8%   contre les 75 connus seuls  42.0%
-serasurfer    46.8%   contre les 75 connus seuls  41.9%
-thanos        46.7%   contre les 75 connus seuls  41.9%
-surfer        46.5%   contre les 75 connus seuls  41.7%
-frigga        46.5%   contre les 75 connus seuls  41.7%
-sinistersix   46.3%   contre les 75 connus seuls  41.6%
-hela          46.1%   contre les 75 connus seuls  41.4%
-deadpool      45.9%   contre les 75 connus seuls  41.2%
-destroy       45.9%   contre les 75 connus seuls  41.2%
-hawkbeast     45.7%   contre les 75 connus seuls  41.1%
-negative      45.6%   contre les 75 connus seuls  41.0%
-modok         45.6%   contre les 75 connus seuls  40.9%
-activate      45.5%   contre les 75 connus seuls  40.9%
-scorpion      45.4%   contre les 75 connus seuls  40.8%
-fantomex      44.9%   contre les 75 connus seuls  40.4%
-merlin        44.5%   contre les 75 connus seuls  40.1%
-electro       43.5%   contre les 75 connus seuls  39.2%
-moongirl      43.2%   contre les 75 connus seuls  39.0%
-agony         43.2%   contre les 75 connus seuls  39.0%
-sparky        42.2%   contre les 75 connus seuls  38.2%
-galacti       39.6%   contre les 75 connus seuls  36.0%
-galactivow    37.4%   contre les 75 connus seuls  34.2%
-chord         37.3%   contre les 75 connus seuls  34.2%
-bullseye      33.1%   contre les 75 connus seuls  30.8%
+skaar         66.0%   contre les connus seuls  57.9%
+hulkling      64.3%   contre les connus seuls  56.4%
+doomsday      64.3%   contre les connus seuls  56.3%
+monstrorogue  63.0%   contre les connus seuls  55.2%
+doom4         61.4%   contre les connus seuls  53.8%
+horsemen      59.5%   contre les connus seuls  52.1%
+fallenone     55.1%   contre les connus seuls  48.3%
+zombiecat     54.9%   contre les connus seuls  48.2%
+affliction    54.7%   contre les connus seuls  48.0%
+weaponh       54.3%   contre les connus seuls  47.7%
+superioriron  54.1%   contre les connus seuls  47.5%
+highevo       53.6%   contre les connus seuls  47.1%
+tarantula     53.6%   contre les connus seuls  47.1%
+speed         53.5%   contre les connus seuls  47.0%
+vampdust      53.4%   contre les connus seuls  46.9%
+ajax          53.3%   contre les connus seuls  46.8%
+khonshu       53.2%   contre les connus seuls  46.8%
+gilgamesh     53.2%   contre les connus seuls  46.7%
+evojane       53.1%   contre les connus seuls  46.7%
+redonslaught  52.7%   contre les connus seuls  46.4%
+maryjane      52.7%   contre les connus seuls  46.3%
+vampires      52.5%   contre les connus seuls  46.2%
+supergiant    52.3%   contre les connus seuls  46.1%
+rossares      52.3%   contre les connus seuls  46.0%
+patriot       51.9%   contre les connus seuls  45.7%
+gilmock       51.7%   contre les connus seuls  45.5%
+firststeps    51.5%   contre les connus seuls  45.4%
+diamondevo    51.4%   contre les connus seuls  45.3%
+malekith      51.3%   contre les connus seuls  45.2%
+kingpin       51.2%   contre les connus seuls  45.1%
+kazoo         51.1%   contre les connus seuls  45.0%
+eldermoon     51.0%   contre les connus seuls  44.9%
+batroc        51.0%   contre les connus seuls  44.9%
+ongoing       50.9%   contre les connus seuls  44.8%
+surturwar     50.9%   contre les connus seuls  44.8%
+shanna        50.7%   contre les connus seuls  44.6%
+victoria      50.5%   contre les connus seuls  44.5%
+diamondback   50.4%   contre les connus seuls  44.5%
+stomper       50.4%   contre les connus seuls  44.4%
+discard       50.4%   contre les connus seuls  44.4%
+copycat       50.4%   contre les connus seuls  44.4%
+mercury       50.3%   contre les connus seuls  44.4%
+tribunal      50.3%   contre les connus seuls  44.3%
+dazzler       50.2%   contre les connus seuls  44.3%
+doom2099      50.1%   contre les connus seuls  44.2%
+clea          50.0%   contre les connus seuls  44.1%
+majorvictory  50.0%   contre les connus seuls  44.1%
+doomwitch     50.0%   contre les connus seuls  44.1%
+nickfury      50.0%   contre les connus seuls  44.1%
+hercmove      50.0%   contre les connus seuls  44.1%
+helicarrier   49.9%   contre les connus seuls  44.0%
+stryfe        49.8%   contre les connus seuls  43.9%
+kang          49.8%   contre les connus seuls  43.9%
+ramadoom      49.6%   contre les connus seuls  43.8%
+bastion       49.4%   contre les connus seuls  43.6%
+dormadestroy  49.2%   contre les connus seuls  43.4%
+lokithanos    49.1%   contre les connus seuls  43.4%
+mockingbird   49.0%   contre les connus seuls  43.3%
+endturn       49.0%   contre les connus seuls  43.3%
+shaw          48.9%   contre les connus seuls  43.2%
+captaincarter  48.8%   contre les connus seuls  43.1%
+virus         48.7%   contre les connus seuls  43.1%
+zombies       48.7%   contre les connus seuls  43.1%
+morgan        48.7%   contre les connus seuls  43.0%
+zoo           48.6%   contre les connus seuls  43.0%
+venomsix      48.5%   contre les connus seuls  42.9%
+dormammu      48.5%   contre les connus seuls  42.9%
+destroy       48.5%   contre les connus seuls  42.9%
+shuri         48.5%   contre les connus seuls  42.9%
+deathff       48.4%   contre les connus seuls  42.8%
+loki          48.4%   contre les connus seuls  42.8%
+elsa          48.4%   contre les connus seuls  42.8%
+madameweb     48.3%   contre les connus seuls  42.7%
+cerebro       48.2%   contre les connus seuls  42.6%
+darkhawk      48.1%   contre les connus seuls  42.5%
+surtur        48.1%   contre les connus seuls  42.5%
+deadpool      48.0%   contre les connus seuls  42.4%
+gorgon        47.9%   contre les connus seuls  42.4%
+thanos        47.9%   contre les connus seuls  42.3%
+move          47.7%   contre les connus seuls  42.2%
+hela          47.6%   contre les connus seuls  42.1%
+firehair      47.5%   contre les connus seuls  42.1%
+submariner    47.5%   contre les connus seuls  42.0%
+weaponx       47.2%   contre les connus seuls  41.8%
+gambitshang   47.1%   contre les connus seuls  41.8%
+nimrod        47.0%   contre les connus seuls  41.7%
+jackflag      47.0%   contre les connus seuls  41.6%
+scorpion      46.8%   contre les connus seuls  41.5%
+sinistersix   46.8%   contre les connus seuls  41.5%
+morgandiscard  46.7%   contre les connus seuls  41.4%
+modok         46.7%   contre les connus seuls  41.4%
+widow         46.7%   contre les connus seuls  41.4%
+bounce        46.6%   contre les connus seuls  41.3%
+warmachine    46.6%   contre les connus seuls  41.3%
+frigga        46.6%   contre les connus seuls  41.3%
+reveal        46.4%   contre les connus seuls  41.1%
+ramatut       46.4%   contre les connus seuls  41.1%
+negative      46.3%   contre les connus seuls  41.1%
+fantomex      46.1%   contre les connus seuls  40.9%
+serasurfer    45.8%   contre les connus seuls  40.6%
+surfer        45.7%   contre les connus seuls  40.6%
+merlin        45.7%   contre les connus seuls  40.6%
+activate      45.7%   contre les connus seuls  40.5%
+ramawong      45.6%   contre les connus seuls  40.5%
+hawkbeast     45.5%   contre les connus seuls  40.4%
+askani        45.1%   contre les connus seuls  40.1%
+invisible     45.0%   contre les connus seuls  40.0%
+rosshela      45.0%   contre les connus seuls  40.0%
+stormhof      44.9%   contre les connus seuls  39.9%
+invishela     44.8%   contre les connus seuls  39.8%
+hercules      44.8%   contre les connus seuls  39.8%
+moongirl      44.7%   contre les connus seuls  39.7%
+control       44.5%   contre les connus seuls  39.6%
+spiderpunk    44.5%   contre les connus seuls  39.6%
+xorn          44.5%   contre les connus seuls  39.6%
+galacti       44.4%   contre les connus seuls  39.5%
+sparky        44.3%   contre les connus seuls  39.4%
+agony         43.7%   contre les connus seuls  39.0%
+miracle       43.3%   contre les connus seuls  38.6%
+electro       42.3%   contre les connus seuls  37.8%
+galactivow    42.1%   contre les connus seuls  37.7%
+chord         41.8%   contre les connus seuls  37.4%
+bullseye      37.8%   contre les connus seuls  34.2%
