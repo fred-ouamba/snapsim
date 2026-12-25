@@ -102,3 +102,6 @@ Choix de règles non confirmés listés dans RULES.md. Tests : parité 3000, 788
 
 ## TUTEUR, 25/12 00:38
 5577d35 : règles confirmées par l'utilisateur. Black Vortex et Quantum Tunnel : la carte qui arrive fait sa Révélation. Deep Space ne coupe la capacité que tant que la carte est là (nouveau champ Card.numbed, fonctions numb, wake_text et numb_all dans les deux moteurs ; déjà dans src/setup.rs). Tests : parité 3000, 781 autres pytest, 7 cargo, page.py, tuteur.py. Page et docs/ à jour.
+
+## TUTEUR, 25/12 01:59
+b40dce2 : Black Vortex n'est plus tiré au sort (poids 0 dans les deux moteurs, 191 lieux tirables), il reste choisissable dans le tuteur. Le tirage change donc : recompiler avant de comparer des mesures. Tests : parité 3000, 782 autres pytest, 7 cargo, page.py, tuteur.py. Page et docs/ à jour.
