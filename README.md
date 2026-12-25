@@ -128,6 +128,12 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
   que ses 3 decks les plus probables 50,2 % ; le faire répondre par son meilleur tour parmi 5 plans 48,2 % ; les deux ensemble 49,4 %.
   Aucun n'est gardé. Plafond, en trichant : connaître sa liste exacte 51,9 % ; voir aussi sa main et ses pioches 53,8 % ±3,5 (800 parties).
 
+- Imaginer le deck adverse avec l'évaluateur (les 3 meilleurs decks qui contiennent les cartes vues, `deck_score.json`), v8 des deux côtés,
+  decks réels absents de la liste de l'IA, 1 200 parties, ±2,8 : 50,0 % ; mélangé aux decks connus 49,7 %. Contre des decks construits par
+  l'évaluateur : 48,5 % ±3,5, et 51,9 % ±3,4 sans. Pas gardé.
+- Deux derniers tours avec 2 fois plus de plans et 3 fois plus de mondes : 53,7 % ±3,3 en partant de 16 plans et 16 mondes, mais 50,3 % ±3,7
+  en partant des réglages de la page (32 et 48). Pas gardé.
+
 - Un réseau 3 fois plus large au centre (`widen`) prévoit à peine mieux le gagnant (0,186 contre 0,183 après 3 M de situations nouvelles, v9
   partait de 0,164) et rend l'IA 2,6 fois plus lente. Entraîner v9 seulement à mieux prévoir (`foresee.py`, 8 M de situations) : prévision de 0,167
   à 0,179, mais 49,9 % ±2,0 en 2 400 parties contre v9, avec réflexion des deux côtés. Aucun des deux n'est gardé.
@@ -175,6 +181,15 @@ plans avec leurs chances de gagner, puis on note ce qui s'est joué et le moteur
   25 %, 37,5 % après un snap, 43,8 % après deux. Avant, sous 10 %, ou 30 % si un snap attend. Avec réflexion des deux côtés, contre « snap à 70 %,
   fuite à 25 % » : +0,02 ±0,19 cube par partie (2 000 parties), donc même niveau. Snapper plus tôt (62 %, 55 % à la fin) : −0,06 ±0,20.
 
+## Mise de l'IA sur la page
+Réglée sur 3 400 parties de v8 contre elle-même, avec réflexion et sans mise, où l'on note à chaque tour les chances qu'elle se donne. On rejoue
+ensuite les mises sur ces parties. Au dernier tour elle se croit trop forte : 45 % annoncés valent 30 % en vrai, 73 % valent 52 %, 95 % valent 78 %.
+
+- Snap : au-dessus de 82 % au dernier tour, 85 % au tour d'avant, 75 % plus tôt.
+- Fuite : sous 45 % au dernier tour, 58 % si un snap attend. Avant, seulement si un snap attend : sous 45 % à l'avant-dernier tour, 30 % plus tôt.
+- Contre « snap à 70 %, fuite à 25 % » : +0,20 ±0,04 cube par partie. Contre la règle du tuteur : +0,15 ±0,04. Des seuils appris sur une moitié
+  des parties et mesurés sur l'autre donnaient +0,10 à +0,16 contre la première.
+
 ## Mesure réaliste
 `realistic.py` : contre le bot le plus fort (finisher), avec 3 cartes changées au hasard dans chaque deck adverse, donc
 jamais dans la liste de l'IA. Modèle v2, 16 plans, 16 mondes, 800 parties par ligne (marge ±3,4), mêmes parties partout.
@@ -204,7 +219,7 @@ Ces améliorations sont dans la réflexion en Rust (`src/search.rs`), pas encore
 
 ## Score d'un deck
 `deck_score.py` estime le taux de victoire moyen d'un deck, IA contre IA avec réflexion. Le champ de référence : un adversaire sur deux
-est un des 75 decks connus, l'autre un deck varié (modifié, cohérent, au hasard).
+est un des 123 decks connus, l'autre un deck varié (modifié, cohérent, au hasard).
 
     python deck_score.py score destroy          # ou 12 cartes : le score, et ce qui le tire vers le haut ou le bas
     python deck_score.py classement             # les decks connus
@@ -213,16 +228,16 @@ est un des 75 decks connus, l'autre un deck varié (modifié, cohérent, au hasa
 
 Aucun paramètre par carte : 98 poids sur la courbe de coût, la puissance, les étiquettes portées par 3 cartes ou plus et 14 synergies.
 Appris en deux étapes (`run_deck_score.py`, 1 h) : des parties rapides, puis 17 400 parties avec réflexion où il fait jouer ses decks
-favoris et se corrige. Écart entre le score de ses favoris et leur vrai taux, tour après tour : 13,9 points, 7,8, puis 7,4.
+favoris et se corrige. Écart entre le score de ses favoris et leur vrai taux, tour après tour : 20,8 points, 8,7, puis 8,7.
 
 | Decks que le score n'avait pas appris | erreur moyenne | dont hasard des parties | biais |
 |---|---|---|---|
-| 75 decks connus | 9,2 points | 3,6 | −6,5 |
-| 225 decks variés | 9,0 points | 6,3 | +1,5 |
-| 180 decks favoris du score | 7,3 points | 5,4 | +1,1 |
+| 123 decks connus | 11,1 points | 4,6 | −8,2 |
+| 277 decks variés | 10,4 points | 7,7 | +2,9 |
+| 180 decks favoris du score | 8,3 points | 5,5 | +2,1 |
 
-- Son top 10 final : 73,6 % annoncés, 69,7 % en jouant (400 parties par deck, `results/deck_score_top.txt`).
-- Il sous-estime encore les vrais decks de 6,5 points. Pour un verdict, il faut faire jouer des parties.
+- Son top 10 final : 73,2 % annoncés, 72,0 % en jouant (400 parties par deck, `results/deck_score_top.txt`).
+- Il sous-estime encore les vrais decks de 8 points. Pour un verdict, il faut faire jouer des parties.
 - C'est la force du deck entre les mains de cette IA et avec les règles de ce simulateur, pas son taux dans le vrai jeu.
 
 ## Étiquettes d'effet

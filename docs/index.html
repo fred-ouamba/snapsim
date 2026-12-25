@@ -361,7 +361,10 @@ function next(v){                          // ce que devient la mise
   if(v.done)return '';
   const last=v.turn>=v.last,n=v.cubes*2**(v.pending+(last?1:0));
   return n===v.cubes?'':`<em>${n} ${last?'à la fin':'au prochain tour'}</em>`}
-const SNAP_AT=.4,FLEE_AT=-.5;               // l'IA snappe au-dessus de 70 % de chances de gagner, fuit sous 25 %
+/* mise de l'IA, réglée sur 3 400 parties : elle se croit trop forte à la fin (73 % annoncés, 52 % en vrai au dernier tour) */
+const left=()=>view.last-view.turn;
+const snapAt=()=>left()<1?.82:left()<2?.85:.75;                                     // snappe au-dessus de ces chances de gagner
+const fleeAt=()=>view.pending?(left()<1?.58:left()<2?.45:.3):left()<1?.45:0;         // fuit en dessous ; sans snap en attente, jamais avant la fin
 const pct=q=>Math.round((q+1)*50)+' %';
 function drawMind(){if(mind?.length)$('mind').innerHTML=mind.map(([t,l])=>(t?`<h3>${t}</h3>`:'')+'<ol>'+l.map(p=>`<li><b>${pct(p.q)}</b><span>${esc(locName(p.x))}</span></li>`).join('')+'</ol>').join('')}
 
@@ -390,7 +393,7 @@ async function flee(){                    // deux clics, pour éviter une fuite 
   busy=true;await bet('flee 0');busy=false;count();sel=null;draw();info();turnText()}
 async function botSnap(){                 // au début du tour, avant que tu joues
   if(!betting()||view.done||view.snapped[1])return;
-  const t=await cmd('think 16 24 1');if(t.plans[0].q>SNAP_AT)await bet('snap 1')}
+  const t=await cmd('think 16 24 1');if((t.plans[0].q+1)/2>snapAt())await bet('snap 1')}
 async function play(a){
   busy=true;const r=await cmd('act '+a);hist.push('act '+a);view=r.view;busy=false;sel=null;mark();keep();draw();info()}
 async function undo(){
@@ -406,7 +409,7 @@ async function endTurn(){
   const id=run;busy=true;sel=null;skip=false;mark();draw();info();say(N(1)+' réfléchit…');
   if(who[1]!=='ia'){const t=await cmd(`bot ${who[1]} 1`);if(id===run)await finish('end '+t.plan.join(','),[],id);return}
   const th=await cmd('think 32 48 1');if(id!==run)return;
-  if(th.plans[0].q<FLEE_AT&&!view.stay){mind=[['',th.plans]];drawMind();await bet('flee 1');busy=false;count();draw();info();turnText();return}
+  if((th.plans[0].q+1)/2<fleeAt()&&!view.stay){mind=[['',th.plans]];drawMind();await bet('flee 1');busy=false;count();draw();info();turnText();return}
   await finish('end '+th.plans[0].plan.join(','),[['',th.plans]],id)}
 async function finish(c,m,id){            // résout le tour et le montre étape par étape ; s'arrête si une autre partie commence
   const n=view.turn,r=await cmd(c);if(id!==run)return;hist.push(c);keep();
