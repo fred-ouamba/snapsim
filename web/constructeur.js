@@ -239,8 +239,9 @@ function mine(){
   $('cmine').innerHTML=`<div class="chead"><h3>Je veux</h3><b>${want.length} / ${LIMIT}</b></div>${want.length?`<div class="ctags yes">${want.map(k=>`<button data-w="${k}" aria-label="Ne plus vouloir ${esc(name(k))}">${esc(name(k))}</button>`).join('')}</div>`:'<p>Aucune carte imposée.</p>'}
   <div class="chead" style="margin-top:12px"><h3>Exclues</h3><b>${ban.length}</b></div>${ban.length?`<div class="ctags">${few.map(k=>`<button data-x="${k}" aria-label="Ne plus exclure ${esc(name(k))}">${esc(name(k))}</button>`).join('')}${ban.length>6?`<button class="lk" data-wide>${wide?'Réduire':`Voir les ${ban.length-6} autres`}</button>`:''}</div>`:'<p>Aucune carte exclue.</p>'}
   <div class="chead" style="margin-top:6px"><button class="lk" data-undo ${back.length?'':'disabled'}>Annuler le dernier geste</button><button class="lk" data-wipe ${want.length+ban.length?'':'disabled'}>Tout effacer</button></div>`}
-const grade=d=>CUBES?`${signed(d.cubes,1)} cube`:pct(d.p);
-const gap=(a,b)=>{const x=CUBES?a.cubes-b.cubes:100*(a.p-b.p);return CUBES?(Math.abs(x)<.05?'presque pareil':`${signed(x,1)} cube`):Math.abs(x)<.5?'presque pareil':`${signed(x,0)} point${Math.abs(x)>=1.5?'s':''}`};
+/* le score affiché : les cubes attendus par partie, fois 10 */
+const grade=d=>CUBES?`score ${signed(10*d.cubes,0)}`:pct(d.p);
+const gap=(a,b)=>{const x=CUBES?10*(a.cubes-b.cubes):100*(a.p-b.p);return Math.abs(x)<.5?'presque pareil':`${signed(x,0)} point${Math.abs(x)>=1.5?'s':''}`};
 function title(d){                                                // deux cartes pour le nommer : les tiennes, sinon les plus chères
   const l=d.d.map(key),a=[...l.filter(k=>want.includes(k)).slice(0,2),...l.filter(k=>!want.includes(k)).sort((a,b)=>CARDS[byKey[b]][2]-CARDS[byKey[a]][2])];
   return `${name(a[0])} et ${name(a[1])}`}
@@ -255,7 +256,7 @@ function result(){
   if(!d){$('ctitle').textContent='Pas assez de cartes';$('cscore').innerHTML='';$('cdeck').innerHTML='';others();
     jump();$('csay').textContent=`Il ne reste que ${plural(found.left,'carte')} : il en faut 12. Réautorise au moins ${plural(12-found.left,'carte')}.`;return}
   $('ctitle').textContent=at?`Proposition ${at+1}`:want.length+ban.length?'Le meilleur deck avec tes choix':'Le meilleur deck';
-  $('cscore').innerHTML=CUBES?`<b>${signed(d.cubes,1)}</b><span>cube par partie et ${pct(d.p)} de victoires, d'après l'évaluateur</span>`:`<b>${pct(d.p)}</b><span>de victoires, d'après l'évaluateur</span>`;
+  $('cscore').innerHTML=CUBES?`<b>${signed(10*d.cubes,0)}</b><span>de score, soit ${signed(d.cubes,1)} cube par partie et ${pct(d.p)} de victoires, d'après l'évaluateur</span>`:`<b>${pct(d.p)}</b><span>de victoires, d'après l'évaluateur</span>`;
   const fresh=before&&!at&&said?d.d.filter(k=>!before.d.includes(k)&&!want.includes(key(k))):[],same=fresh.length>8;
   $('csay').textContent=at||!said?(!at&&free&&want.length+ban.length?`Sans tes choix, le meilleur deck a ${grade(free)}.`:''):`${said}${before?` : ${gap(d,before)}${same?', un deck très différent.':fresh.length?`. Nouveau : ${list(fresh,5)}.`:'.'}`:'.'}`;
   $('cdeck').innerHTML=d.d.map(k=>{const q=key(k),m=want.includes(q);return `<div class="kc${m?' mine':''}">${tile(T.ids[k],CARDS[T.ids[k]][0].length>18?'long':'').replace('</button>',fresh.includes(k)&&!same?'<span class="tag">nouvelle</span></button>':'</button>')}${yn(q,'Garder','Exclure')}</div>`}).join('');
@@ -268,8 +269,8 @@ let away=false;
 function jump(){const d=found?.decks[at];$('cjump').hidden=!(open&&away&&found);$('cjump').textContent=d?`Voir le deck : ${grade(d)}`:'Pas assez de cartes'}
 new IntersectionObserver(([e])=>{away=!e.isIntersecting&&e.boundingClientRect.top>0;jump()}).observe($('cscore'));
 { /* ce que vaut la note, en peu de mots */
-  const e=T.erreurs,f=CUBES?e.favoris[1]!=null&&`${dec(e.favoris[1],1)} cube par partie`:e.favoris[0]!=null&&`${Math.round(e.favoris[0])} points`;
-  $('cnote').textContent=`C'est une estimation, pas une garantie. Elle est apprise sur des parties IA contre IA avec réflexion, contre des decks variés. ${f?`Elle se trompe en moyenne de ${f} sur les decks qu'elle préfère : un écart plus petit entre deux decks ne veut pas dire grand-chose. `:''}Comme on garde les decks les mieux notés, la vraie valeur est souvent un peu plus basse. Les points de victoire comparent à un deck connu moyen.`}
+  const e=T.erreurs,f=CUBES?e.favoris[1]!=null&&`${Math.round(10*e.favoris[1])} points de score`:e.favoris[0]!=null&&`${Math.round(e.favoris[0])} points`;
+  $('cnote').textContent=`${CUBES?'Le score, ce sont les cubes attendus par partie, multipliés par 10. ':''}C'est une estimation, pas une garantie. Elle est apprise sur des parties IA contre IA avec réflexion, contre des decks variés. ${f?`Elle se trompe en moyenne de ${f} sur les decks qu'elle préfère : un écart plus petit entre deux decks ne veut pas dire grand-chose. `:''}Comme on garde les decks les mieux notés, la vraie valeur est souvent un peu plus basse. Les points de victoire comparent à un deck connu moyen.`}
 
 /* ---- gestes ---- */
 const read=i=>{const [n,t,c,p]=CARDS[i];toast(`${n}, coût ${c}, puissance ${p}. ${t||'Sans capacité'}`)};
