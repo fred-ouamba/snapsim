@@ -71,3 +71,34 @@ def test_games_against_other_decks():
     B, r = Brain(list(export(Net(8, 16, look=0), None))), [(9.0, -9.0)] * 2
     x = B.cubes(B, r[0], B, B, r[1], [DECKS["zoo"]], [DECKS["destroy"]], 4, plans=1, worlds=1, changed=0, foes=[DECKS["ongoing"]])
     assert len(x) == 4 and set(np.abs(x)) <= {0.0, 2.0}
+
+
+def test_bets_replayed():
+    """Quatre parties écrites à la main : fuite, snap refusé, snap tenu, dernier tour sans mise."""
+    import bets
+    n, T = np.nan, bets.T
+    def game(a, b):
+        P = np.full((1, T, 2), n); P[0, :len(a), 0], P[0, :len(b), 1] = a, b
+        return P
+    win = np.array([[1.0, 0.0]])
+    assert bets.cubes(game([.5, .5], [.5, .5]), win)[0] == 2                    # la mise double à la fin
+    assert bets.cubes(game([.9, .5], [.1, .5]), win)[0] == 1                    # snap au dernier tour, l'autre fuit
+    assert bets.cubes(game([.5, .9], [.5, .5]), win)[0] == 4                    # snap à l'avant-dernier tour, tenu
+    assert bets.cubes(game([.2, .5], [.5, .5]), 1 - win)[0] == -1               # fuite au dernier tour
+    assert bets.cubes(game([.9, .9], [.9, .9]), win)[0] == 8
+
+def test_cube_score():
+    s = D.Score()
+    if "gain" not in s.m:
+        pytest.skip("évaluateur en cubes pas encore appris")
+    from snapsim import POOL
+    r = np.random.default_rng(0)
+    idx = np.array([r.choice(len(POOL), 12, False) for _ in range(50)])
+    assert np.allclose(D.Fast(s, "cubes")(idx), [s.cubes([POOL[i] for i in d]) for d in idx], atol=1e-4)
+
+def test_traces_match_the_draws():
+    from snapsim import Brain
+    from snapsim.model import Net, export
+    B = Brain(list(export(Net(8, 16, look=0), None)))
+    r = D.think(B, [DECKS["zoo"], DECKS["destroy"]], [DECKS["ongoing"]], [DECKS["zoo"]], 4, 3)
+    assert r.shape[0] == 4 and set(r[:, 1]) == {0} and set(r[:, 2]) <= {0, 1, 2} and (~np.isnan(r[:, 3:])).any()

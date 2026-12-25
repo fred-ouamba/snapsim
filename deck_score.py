@@ -1,4 +1,5 @@
-"""Score d'un deck : son taux de victoire moyen attendu contre un champ de référence, quand la meilleure IA joue des deux côtés.
+"""Score d'un deck contre un champ de référence, quand la meilleure IA joue des deux côtés : cubes attendus par partie (`Score.cubes`), à partir
+de ses chances de gagner, de ce qu'il gagne quand il gagne et de ce qu'il perd quand il perd.
 
     python deck_score.py score destroy                 # un deck de decks.py, ou 12 cartes séparées par des espaces
     python deck_score.py classement                    # les decks connus
@@ -18,6 +19,7 @@ Champ de référence : un adversaire sur deux est un des decks connus, l'autre u
 import argparse, json, os, sys, time
 from pathlib import Path
 import numpy as np
+import bets
 from snapsim import CARDS, DECKS, POOL, TAGS
 
 HERE = Path(__file__).parent
@@ -386,7 +388,7 @@ def study(extra=True):
 # ================= deuxième étape : parties avec réflexion =================
 # Les parties rapides (IA sans réflexion) donnent un premier score. Il se trompe là où la réflexion change tout, et surtout sur les
 # decks qu'il préfère. On le corrige donc sur des parties IA contre IA avec réflexion, en lui faisant jouer ses decks favoris.
-LIGHT = dict(plans=6, worlds=4)                 # réflexion allégée : 10 parties par seconde, classement proche de la réflexion complète
+LIGHT = dict(plans=6, worlds=6)                 # réflexion allégée. Les mises se rejouent ensuite (bets.py), chances recalées
 
 
 def drawn(seed, i, n, m=0):
@@ -403,14 +405,41 @@ def drawn(seed, i, n, m=0):
 
 def think(B, decks, foes, known, n, seed):
     """n parties avec réflexion des deux côtés. foes None : tous contre tous ; sinon `decks` contre `foes`.
-    Renvoie (deck, adversaire, résultat du premier : 0, 1 ou 2)."""
-    no = (9.0, -9.0)                            # ni snap ni fuite
-    r = B.cubes(B, no, B, B, no, decks, known, n, changed=0, seed=seed, foes=foes, **LIGHT)
-    out = []
-    for i, x in enumerate(r):
+    Renvoie une ligne par partie : deck, adversaire, résultat du premier (0, 1 ou 2), puis les chances que chacun s'est données, tour par tour."""
+    g = B.tracks(decks, known, n, changed=0, seed=seed, foes=foes, **LIGHT)
+    P, R = bets.grid(g)
+    out = np.zeros((n, 3 + 2 * bets.T), np.float32)
+    for i in range(n):
         d, me = drawn(seed, i, len(decks), len(foes or ())), i % 2
-        out.append((d[me], d[2] if foes else d[1 - me], 1 + int(np.sign(x))))
-    return np.array(out, np.int32)
+        out[i] = np.r_[d[me], d[2] if foes else d[1 - me], 2 * R[i, me], P[i][:, [me, 1 - me]].ravel()]
+    return out
+
+
+def money(r, cal=None):
+    """Cubes gagnés par le premier deck de chaque ligne de `think`, mises rejouées, et le recalage des chances utilisé."""
+    P, R = r[:, 3:].reshape(len(r), bets.T, 2), np.column_stack([r[:, 2] / 2, 1 - r[:, 2] / 2])
+    cal = cal or bets.Calib(P, R)
+    return bets.cubes(cal(P), R), cal
+
+
+def stakes(me, c, X, fam):
+    """Ce qu'un deck gagne quand il gagne et perd quand il perd, en cubes, d'après ses caractéristiques (`me` : le deck, `c` : ses cubes).
+    Renvoie les deux modèles et leurs prédictions pour des decks jamais appris."""
+    out, pred = [], []
+    for k, x in ((c > 0, c), (c < 0, -c)):
+        n = np.bincount(me[k], minlength=len(X))
+        m = np.bincount(me[k], x[k], len(X)) / np.maximum(n, 1)
+        ok = n >= 5
+        w = 1 / (0.35 ** 2 + x[k].var() / np.maximum(n, 1))
+        d, q = folds(fam[ok], 5, 7), np.full(len(X), np.nan)
+        f = np.array([d.get(v, -1) for v in fam])
+        for j in range(5):
+            tr, te = ok & (f != j), ok & (f == j)
+            a, b, _ = fit(X[tr], m[tr], w[tr], fam[tr])
+            q[te] = a + X[te] @ b
+        h = fit(X[ok], m[ok], w[ok], fam[ok])
+        out.append(h); pred.append(np.where(np.isnan(q), h[0] + X @ h[1], q))      # trop peu de parties pour l'apprendre : prédit par le modèle entier
+    return out, pred
 
 
 def field(P, varied=3 * K):
@@ -422,7 +451,7 @@ def field(P, varied=3 * K):
 def favorites(s, n, seed, common=8):
     """Les decks que le score préfère, en partant de decks connus et de decks au hasard, sur 2 à 8 échanges : de vrais candidats, pas
     seulement les 10 premiers. Deux d'entre eux ont au plus `common` cartes en commun."""
-    f, rng, M = Fast(s), np.random.default_rng(seed), len(POOL)
+    f, rng, M = Fast(s, "cubes"), np.random.default_rng(seed), len(POOL)
     at = {k: i for i, k in enumerate(POOL)}
     out = []
     while len(out) < n:
@@ -489,17 +518,25 @@ def correct(base, X, W, N, Wk, Nk, fam):
     return (a, b, lam), (c + s * a, s * b, lam), out
 
 
-def write(names, champ, connus, n_games, n_think, X, model):
+def write(names, champ, connus, gain, loss, n_games, n_think, X, model):
     out = dict(modele=LABEL[model], noms=[list(k) for k in names], parties=int(n_games), parties_reflexion=int(n_think), decks=len(X))
-    for key, (a, b, lam) in (("champ", champ), ("connus", connus)):
+    for key, (a, b, lam) in (("champ", champ), ("connus", connus), ("gain", gain), ("perte", loss)):
         out[key] = dict(constante=round(float(a), 5), poids=[round(float(v), 5) for v in b], ridge=int(lam))
     out["base"] = [round(float(v), 4) for v in X[:K].mean(0)]
     z = np.sort(sigm(out["champ"]["constante"] + X @ np.array(out["champ"]["poids"])))
     out["centiles"] = [round(float(v), 4) for v in np.quantile(z, np.linspace(0, 1, 101))]
+    line = lambda k: out[k]["constante"] + X @ np.array(out[k]["poids"])
+    p = sigm(line("champ"))
+    out["centiles_cubes"] = [round(float(v), 4) for v in np.quantile(worth(p, line("gain"), line("perte")), np.linspace(0, 1, 101))]
     MODEL.write_text(json.dumps(out, ensure_ascii=False, indent=0))
 
 
-def reflect(first=8400, each=3000, rounds=3, n_fav=60, chunk=600):
+def worth(p, gain, loss):
+    """Cubes attendus par partie : chances de gagner, cubes par victoire, cubes par défaite."""
+    return p * np.clip(gain, 1, 8) - (1 - p) * np.clip(loss, 1, 8)
+
+
+def reflect(first=8400, each=3600, rounds=3, n_fav=60, chunk=600):
     """Deuxième étape, reprenable : `first` parties entre decks connus et variés, puis `rounds` tours où le score propose ses decks
     favoris, les voit jouer (`each` parties) et se corrige."""
     from snapsim import Brain
@@ -535,10 +572,14 @@ def reflect(first=8400, each=3000, rounds=3, n_fav=60, chunk=600):
             rows.append(np.load(g))
         return np.concatenate(rows)
 
-    F = np.array(F)
+    F, whole = np.array(F), lambda r: r[:, :3].astype(int)
     r = play_all("pense", seats, None, first, 40000)
+    c0, cal = money(r)                                              # recalage appris une fois pour toutes sur ces parties
+    (DATA / "calib.json").write_text(json.dumps(cal.at))
+    r = whole(r)
     rows = np.column_stack([F[r[:, 0]], F[r[:, 1]], r[:, 2]])
     fav, fav_rows, log = [], [], []
+    seat, cube = [rows[:, 0], rows[:, 1]], [c0, -c0]                # un deck et ses cubes, pour chaque siège
 
     def refit():
         decks = P["decks"] + fav
@@ -550,27 +591,31 @@ def reflect(first=8400, each=3000, rounds=3, n_fav=60, chunk=600):
             w, m = tally(x, n); W += w; N += m
             w, m = tally(x, n, True); Wk += w; Nk += m
         champ, connus, q = correct(base, X, W, N, Wk, Nk, fam)
-        write(names, champ, connus, games0, len(rows) + sum(map(len, fav_rows)), X, model)
-        return W, N, q
+        me, c = np.concatenate(seat), np.concatenate(cube)
+        (gain, loss), (g, l) = stakes(me, c, X, fam)
+        write(names, champ, connus, gain, loss, games0, len(rows) + sum(map(len, fav_rows)), X, model)
+        m = np.bincount(me, minlength=n)
+        return W, N, q, np.bincount(me, c, n) / np.maximum(m, 1), worth(q, g, l), c.std() / np.maximum(m, 1) ** 0.5
 
-    W, N, q = refit()
+    W, N, q, C, qc, sd = refit()
     for t in range(rounds):
         g = DATA / f"favoris_{t}.json"
         if not g.exists():
             s = Score()
             new = favorites(s, n_fav, 100 + t)
-            g.write_text(json.dumps([[d, s(d)] for d in new]))
+            g.write_text(json.dumps([[d, s(d), s.cubes(d)] for d in new]))
         new = json.loads(g.read_text())
         at = n0 + len(fav)
-        r = play_all(f"favoris{t}", [d for d, _ in new], seats, each, 50000 + 1000 * t)
-        fav += [d for d, _ in new]
+        r = play_all(f"favoris{t}", [d for d, *_ in new], seats, each, 50000 + 1000 * t)
+        fav += [d for d, *_ in new]
+        c, r = money(r, cal)[0], whole(r)
         x = np.column_stack([at + r[:, 0], F[r[:, 1]], r[:, 2]])
-        fav_rows.append(x)
+        fav_rows.append(x); seat.append(x[:, 0]); cube.append(c)
         w, m = tally(x, n0 + len(fav))
-        p, z = w[at:] / np.maximum(m[at:], 1), np.array([v for _, v in new])
+        p, z = w[at:] / np.maximum(m[at:], 1), np.array([v for _, v, _ in new])
         log.append((100 * z.mean(), 100 * p.mean(), 100 * np.abs(p - z).mean()))
-        print(f"tour {t + 1} : ses {len(new)} favoris notés {log[-1][0]:.1f} % en moyenne, {log[-1][1]:.1f} % en jouant (écart moyen {log[-1][2]:.1f} points)", flush=True)
-        W, N, q = refit()
+        print(f"tour {t + 1} : ses {len(new)} favoris notés {log[-1][0]:.1f} % en moyenne, {log[-1][1]:.1f} % en jouant (écart moyen {log[-1][2]:.1f} points) ; {np.mean([v for *_, v in new]):+.2f} cube annoncé, {c.mean():+.2f} en jouant", flush=True)
+        W, N, q, C, qc, sd = refit()
     # bilan sur des decks que le score n'avait pas appris (validation par famille)
     p, kind = W / np.maximum(N, 1), np.r_[np.array(P["kind"]), ["favori"] * len(fav)]
     p0 = np.r_[T["p"], np.full(len(fav), np.nan)]
@@ -578,10 +623,11 @@ def reflect(first=8400, each=3000, rounds=3, n_fav=60, chunk=600):
     for name, k in (("decks connus", kind == "connu"), ("decks variés", (kind != "connu") & (kind != "favori")), ("ses favoris", kind == "favori")):
         k = k & (N >= 20)
         noise = 100 * np.sqrt(2 / np.pi) * np.sqrt((p * (1 - p) / np.maximum(N, 1))[k]).mean()
-        print(f"  {name:13s} n={k.sum():3d}  erreur {100 * np.abs(p - q)[k].mean():.1f} points (dont hasard des parties : {noise:.1f})  biais {100 * (q - p)[k].mean():+.1f}  r={np.corrcoef(p[k], q[k])[0, 1]:.2f}", flush=True)
+        print(f"  {name:13s} n={k.sum():3d}  erreur {100 * np.abs(p - q)[k].mean():.1f} points (dont hasard des parties : {noise:.1f})  biais {100 * (q - p)[k].mean():+.1f}  r={np.corrcoef(p[k], q[k])[0, 1]:.2f}"
+              f"  | cubes : erreur {np.abs(C - qc)[k].mean():.2f} (dont hasard : {np.sqrt(2 / np.pi) * sd[k].mean():.2f})  biais {(qc - C)[k].mean():+.2f}  r={np.corrcoef(C[k], qc[k])[0, 1]:.2f}", flush=True)
     k = (kind == "connu") & (N >= 20)
     print(f"  repère : taux sans réflexion des decks connus  r={np.corrcoef(p[k], p0[k])[0, 1]:.2f}")
-    return {name: [round(100 * float(p[i]), 1), round(196 * float((p[i] * (1 - p[i]) / N[i]) ** 0.5), 1)] for i, name in enumerate(KNOWN)}
+    return {name: [round(100 * float(p[i]), 1), round(196 * float((p[i] * (1 - p[i]) / N[i]) ** 0.5), 1), round(float(C[i]), 2), round(1.96 * float(sd[i]), 2)] for i, name in enumerate(KNOWN)}
 
 
 # ================= utilisation =================
@@ -603,6 +649,16 @@ class Score:
         h = self.m[field]
         return float(sigm(h["constante"] + self.x(deck) @ np.array(h["poids"])))
 
+    def parts(self, deck):
+        """(chances de gagner, cubes par victoire, cubes par défaite) contre le champ."""
+        x = self.x(deck)
+        v = lambda k: float(self.m[k]["constante"] + x @ np.array(self.m[k]["poids"]))
+        return float(sigm(v("champ"))), min(8.0, max(1.0, v("gain"))), min(8.0, max(1.0, v("perte")))
+
+    def cubes(self, deck):
+        """Cubes attendus par partie."""
+        return float(worth(*self.parts(deck)))
+
     def why(self, deck, field="champ"):
         """Points de victoire gagnés ou perdus par rapport au deck connu moyen : [(points, groupe, nom, valeur, moyenne)]."""
         h, x, base = self.m[field], self.x(deck), np.array(self.m["base"])
@@ -618,14 +674,17 @@ class Score:
 
 
 def swaps(s, deck, top=5):
-    """Les meilleurs échanges d'une carte selon le score : [(taux attendu, carte retirée, carte ajoutée)]."""
-    out = [(s([new if c == old else c for c in deck]), old, new) for old in deck for new in POOL if new not in deck]
+    """Les meilleurs échanges d'une carte selon le score : [(cubes attendus, carte retirée, carte ajoutée)]."""
+    out = [(s.cubes([new if c == old else c for c in deck]), old, new) for old in deck for new in POOL if new not in deck]
     return sorted(out, reverse=True)[:top]
 
 
 class Fast:
-    """Le même score que Score, calculé d'un coup pour des milliers de decks."""
+    """Le même score que Score, calculé d'un coup pour des milliers de decks : logit du taux de victoire, ou cubes par partie."""
     def __init__(self, s, field="champ"):
+        self.three = field == "cubes" and [Fast(s, k) for k in ("champ", "gain", "perte")]
+        if self.three:
+            return
         cs = [CARDS[k] for k in POOL]
         slot = np.array([max(1, min(6, c["cost"])) - 1 for c in cs])
         cols = [*CURVE, *TAGS]
@@ -647,7 +706,10 @@ class Fast:
         self.pairs = [([(side(u), side(v)) for u, v in zip(a.split("|"), b.split("|"))], w.get(("synergie", k), 0), w.get(("synergie (racine)", k), 0), w.get(("manque", k), 0)) for k, a, b in PAIRS]
 
     def __call__(self, idx):
-        """idx : (n, 12) numéros dans POOL ; renvoie les logits."""
+        """idx : (n, 12) numéros dans POOL ; renvoie les logits, ou les cubes."""
+        if self.three:
+            z, g, l = (f(idx) for f in self.three)
+            return worth(sigm(z), g, l)
         n, p = self.n[idx].sum(1), self.p[idx].sum(1)
         z = self.c + n @ self.lin + self.sq * (n[:, :6] ** 2).sum(1) + p @ self.pw
         for uv, a, b, c in self.pairs:
@@ -662,7 +724,7 @@ class Fast:
 def top_decks(s, n=10, common=6, seed=1, chance=300):
     """Les n meilleurs decks selon le score seul, sans aucune partie, avec toutes les cartes codées. Deux decks de la liste ont au plus
     `common` cartes en commun. Départs : les decks connus et `chance` decks au hasard ; on échange une carte tant que le score monte."""
-    f, rng, M = Fast(s), np.random.default_rng(seed), len(POOL)
+    f, rng, M = Fast(s, "cubes"), np.random.default_rng(seed), len(POOL)
     at = {k: i for i, k in enumerate(POOL)}
     starts = [np.array([at[k] for k in d]) for d in DECKS.values()] + [rng.choice(M, 12, False) for _ in range(chance)]
     out, taken = [], np.zeros((0, M))
@@ -687,7 +749,7 @@ def top_decks(s, n=10, common=6, seed=1, chance=300):
                 d, z = C[i], q[i]
             if z > best[0]:
                 best = (float(z), d)
-        out.append((float(sigm(best[0])), sorted((POOL[i] for i in best[1]), key=lambda k: (CARDS[k]["cost"], k))))
+        out.append((best[0], sorted((POOL[i] for i in best[1]), key=lambda k: (CARDS[k]["cost"], k))))
         taken = np.vstack([taken, np.isin(np.arange(M), best[1])])
     return out
 
@@ -704,21 +766,25 @@ def ai_games(decks, n=200, seed=5):
         yield float(r.mean()), float(1.96 * r.std() / n ** 0.5)
 
 
-def top_games(n=10, each=400, chance=40):
+def top_games(n=10, each=600, chance=40):
     """Le classement des meilleurs decks d'après le score seul, puis leur vrai taux : IA contre IA avec réflexion, contre le champ
     et contre sa moitié de decks connus."""
     from snapsim import Brain
     from snapsim.model import export, load
     s, P = Score(), pool()
     B, F = Brain(list(export(load(HERE / BEST)[0], None))), np.array(field(P))
-    seats, real = [P["decks"][i] for i in F], []
+    seats, real, cal = [P["decks"][i] for i in F], [], bets.Calib.__new__(bets.Calib)
+    cal.at = json.loads((DATA / "calib.json").read_text())
+    pm = lambda v: 1.96 * v.std() / max(1, len(v)) ** 0.5
     for i, (q, d) in enumerate(top_decks(s, n, chance=chance)):
         r = think(B, [d], seats, list(DECKS.values()), each, 90000 + i)
-        x, known = r[:, 2] / 2, F[r[:, 1]] < K
-        real.append((q, x.mean()))
-        print(f"{i + 1:2d}. score {q:.1%}  en jouant {x.mean():.1%} ±{196 * x.std() / len(x) ** 0.5:.1f}  contre les decks connus {x[known].mean():.1%} ±{196 * x[known].std() / known.sum() ** 0.5:.1f}  {' '.join(d)}", flush=True)
+        c, x, known = money(r, cal)[0], r[:, 2] / 2, F[r[:, 1].astype(int)] < K
+        real.append((q, c.mean()))
+        print(f"{i + 1:2d}. {q:+.2f} cube annoncé, {c.mean():+.2f} ±{pm(c):.2f} en jouant ({c[known].mean():+.2f} ±{pm(c[known]):.2f} contre les decks connus)  "
+              f"victoires : {s(d):.1%} annoncées, {x.mean():.1%} ±{100 * pm(x):.1f} en jouant ({x[known].mean():.1%} ±{100 * pm(x[known]):.1f})  "
+              f"{c[c > 0].mean():.1f} cubes par victoire, {-c[c < 0].mean():.1f} par défaite  {' '.join(d)}", flush=True)
     q, x = np.array(real).T
-    print(f"moyenne : score {q.mean():.1%}, en jouant {x.mean():.1%}")
+    print(f"moyenne : {q.mean():+.2f} cube annoncé, {x.mean():+.2f} en jouant")
 
 
 def read_deck(words):
@@ -738,7 +804,7 @@ def main():
     if a.quoi == "parties":
         return games(a.minutes)
     if a.quoi == "corriger":
-        real = reflect(120, 120, 2, 12, 60) if a.essai else reflect()
+        real = reflect(240, 120, 2, 12, 60) if a.essai else reflect()
         (DATA / "mesures.json").write_text(json.dumps(dict(sorted(real.items(), key=lambda x: -x[1][0])), indent=0))
         return
     if a.quoi == "tester":
@@ -751,21 +817,23 @@ def main():
     s = Score()
     if a.quoi == "top":
         for q, d in top_decks(s):
-            print(f"{q:6.1%}  {' '.join(d)}")
+            print(f"{q:+.2f} cube  {' '.join(d)}")
         return
     if a.quoi == "classement":
-        for k in sorted(DECKS, key=lambda k: -s(DECKS[k])):
-            print(f"{k:12s} {s(DECKS[k]):6.1%}   contre les connus seuls {s(DECKS[k], 'connus'):6.1%}")
+        for k in sorted(DECKS, key=lambda k: -s.cubes(DECKS[k])):
+            p, g, l = s.parts(DECKS[k])
+            print(f"{k:12s} {s.cubes(DECKS[k]):+.2f} cube par partie  victoires {p:6.1%} (contre les connus seuls {s(DECKS[k], 'connus'):6.1%})  {g:.1f} cubes par victoire, {l:.1f} par défaite")
         return
     try:
         deck = read_deck(a.deck)
         p = s(deck)
     except ValueError as e:
         sys.exit(str(e))
+    print("Cubes attendus par partie : {:+.2f} ({:.1f} par victoire, {:.1f} par défaite)".format(s.cubes(deck), *s.parts(deck)[1:]))
     print(f"Taux de victoire moyen attendu : {p:.1%} contre le champ de référence, {s(deck, 'connus'):.1%} contre les {K} decks connus du calcul")
     if a.quoi == "ameliorer":
         for q, old, new in swaps(s, deck):
-            print(f"  {q:6.1%}  {CARDS[old]['name']} -> {CARDS[new]['name']}")
+            print(f"  {q:+.2f} cube  {CARDS[old]['name']} -> {CARDS[new]['name']}")
         return
     print(f"Meilleur que {np.searchsorted(s.m['centiles'], p, side='right') - 1:.0f} % des {s.m['decks']} decks de l'étude")
     print("Prudence : l'erreur moyenne sur un deck nouveau est dans results/deck_score_evaluation.txt.")

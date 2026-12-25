@@ -535,6 +535,41 @@ impl Brain {
             match g.winner { Some(w) if w == me => g.cubes as f32, Some(_) => -g.cubes as f32, None => 0.0 }
         }).collect()))
     }
+    /// n parties de l'IA contre elle-même, avec réflexion et sans mise, decks tirés comme dans `cubes`. Pour chacune : le siège du premier deck, le
+    /// gagnant (-1 si nul) et, à chaque tour, (tours restants, note du siège 0, note du siège 1). Les mises se rejouent ensuite (`bets.py`).
+    #[pyo3(signature = (decks, known, n, plans=8, worlds=12, changed=0, seed=0, foes=None))]
+    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    fn tracks(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, changed: usize, seed: u64, foes: Option<Vec<Vec<String>>>) -> PyResult<Vec<(usize, i64, Vec<(i32, f64, f64)>)>> {
+        let index = |v: Vec<Vec<String>>| v.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>();
+        let (pool, known, field) = (index(decks)?, index(known)?, index(foes.unwrap_or_default())?);
+        if pool.is_empty() || plans == 0 || worlds == 0 || changed > 12 {
+            return Err(PyValueError::new_err("réglages invalides"));
+        }
+        let b = crate::search::Budget { plans, worlds, rollouts: 1, temp: 1.3, beam: 6 };
+        Ok(py.detach(|| (0..n).into_par_iter().map(|i| {
+            let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
+            let me = (i % 2) as usize;
+            let mut d = [pool[r.below(pool.len())].clone(), pool[r.below(pool.len())].clone()];
+            if !field.is_empty() {
+                d[1 - me] = field[r.below(field.len())].clone()
+            }
+            for (q, x) in d.iter_mut().enumerate() {
+                for _ in 0..if !field.is_empty() && q == me { 0 } else { changed } {
+                    let k = r.below(12);
+                    let c = r.choice(&crate::cards::POOL);
+                    if !x.contains(&c) { x[k] = c }
+                }
+            }
+            let mut g = Game::new([&d[0], &d[1]], r.next(), None).unwrap();
+            let mut t = vec![];
+            while !g.done {
+                let v: Vec<_> = (0..2).map(|p| crate::search::think(&self.net, &g, p, b, Some(&known[..]), r.next()).plans[0].clone()).collect();
+                t.push((g.last_turn() - g.turn, v[0].1, v[1].1));
+                for p in 0..2 { for &a in &v[p].0 { g.act(p, a) } }
+            }
+            (me, g.winner.map_or(-1, |w| w as i64), t)
+        }).collect()))
+    }
     /// Leçons tirées de la réflexion : n parties de l'IA contre elle-même, une ligne par décision du plan joué. En plus de
     /// l'observation : `pi` = part de chaque action parmi les plans retenus par la réflexion (note / tau), `note` = ce qu'elle
     /// en attend, `result` = l'issue de la partie pour ce joueur, `game` = le numéro de la partie. Le plan joué est tiré selon ces parts.

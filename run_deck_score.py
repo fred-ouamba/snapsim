@@ -1,6 +1,7 @@
 """Réapprend le score de deck avec les 519 cartes, 191 lieux, 123 decks connus et v8, l'IA de la page, en deux étapes : parties rapides, puis corrections avec des
-parties IA contre IA avec réflexion où le score fait jouer ses decks favoris. Environ 1 h.
-Reprenable : l'avancement est sur la branche score3-en-cours.
+parties IA contre IA avec réflexion où le score fait jouer ses decks favoris. Chaque deck reçoit des
+chances de gagner et des cubes par partie : les parties se jouent sans mise, et les mises se rejouent ensuite (bets.py). Environ 2 h 15.
+Reprenable : l'avancement est sur la branche score4-en-cours.
 
     python run_deck_score.py              # ou --essai pour vérifier que tout marche, en quelques minutes et sans rien envoyer
 """
@@ -8,7 +9,7 @@ import json, subprocess, sys
 from pathlib import Path
 from session_tools import backup, every, git, publish, restore
 
-TRY, BRANCH, DATA = "--essai" in sys.argv, "score3-en-cours", Path("data")
+TRY, BRANCH, DATA = "--essai" in sys.argv, "score4-en-cours", Path("data")
 GAMES = 0.5 if TRY else 13                                      # minutes de parties rapides
 
 
@@ -48,7 +49,7 @@ def main():
         old = [f for f in (Path("results/deck_score_echanges.txt"), Path("results/deck_score_parties.npz"), Path("results/deck_score_decks.json")) if f.exists()]
         if old:                                                   # mesures sans réflexion de l'ancien score
             git("rm", "-q", *map(str, old))
-        publish(["pretrained/deck_score.json", *Path("results").glob("deck_score_*")], "Score de deck réappris avec des parties avec réflexion (519 cartes)", BRANCH)
+        publish(["pretrained/deck_score.json", *Path("results").glob("deck_score_*")], "Évaluateur en cubes, appris avec des parties avec réflexion", BRANCH)
     print("TERMINÉ", flush=True)
 
 
