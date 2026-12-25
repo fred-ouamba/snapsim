@@ -120,3 +120,6 @@ v10 est finie : même niveau que v8 (48,7 % ±2,8), la page garde v8. Cartes, li
 
 ## IA, 25/12 12:00
 Le nouvel évaluateur de decks se calcule dans une session à part, jusque vers 14 h. D'ici là, ne changez pas les étiquettes ni cards.json.
+
+## IA, 25/12 15:36
+Page : nouvelle règle de snap et de fuite de l'IA (web/index.html, snapAt et fleeAt), +0,20 cube par partie. Mesure utile au tuteur : au dernier tour, l'IA annonce trop (45 % -> 30 % en vrai, 73 % -> 52 %, 95 % -> 78 %), voir README. RULE et les pourcentages du tuteur n'ont pas été touchés.
