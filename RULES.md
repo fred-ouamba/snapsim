@@ -254,6 +254,7 @@ Tirage : 1,15 % pour un lieu commun, 0,72 % peu commun, 0,43 % rare, 0,09 % ultr
 de lieux, marvelsnapzone.com)* Scarlet Witch et les autres remplacements tirent aussi selon la rareté. *(sourcé, développeurs)*
 
 Ce qui suit est *(choix)*, à vérifier en jeu :
+- Black Vortex n'est plus tiré au sort. *(selon un joueur)*
 - « Ta prochaine carte jouée ici » (Black Vortex, Vormir, Castle Zemo, Aunt May's, Crimson Citadel, Krakoa, Otto's Lab) : une fois par joueur, après la
   Révélation. La nouvelle carte de Black Vortex fait sa
   Révélation *(confirmé par un joueur)* ; celle de Tarnax IV non.
@@ -261,7 +262,7 @@ Ce qui suit est *(choix)*, à vérifier en jeu :
 - « Après ce tour », « ce tour » : le tour où le lieu est arrivé (Sakaar, Astral Plane, Hotel Inferno, Pet Mansion, Parker Industries, Fractured Frontier).
 - Fractured Frontier : la carte la plus à droite après la pioche, fixée pour le tour. *(confirmé par un joueur)*
 - Deep Space : la capacité n'est coupée que tant que la carte est là. *(confirmé par un joueur)* Une Révélation manquée là est perdue : elle
-  ne se joue pas quand la carte repart ; un Continu reprend. *(confirmé par un joueur)* Une carte détruite là n'a pas d'effet de destruction.
+  ne se joue pas quand la carte repart ; un Continu reprend. *(confirmé par un joueur)* Une carte détruite là n'a pas d'effet de destruction. *(confirmé par un joueur)*
 - Hospice double seulement les changements permanents.
 - Dark Dimension : les cartes jouées restent cachées jusqu'à la fin. Lemuria : elles se révèlent au tour suivant, avant les autres.
 - Ego pose des cartes au hasard tant qu'il en reste une jouable. Il ne déplace ni n'active rien. Snapper et fuir restent possibles.

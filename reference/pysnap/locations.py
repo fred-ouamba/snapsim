@@ -871,7 +871,7 @@ _LIST = [
     L("yggdrasil", "Yggdrasil", "Chaque tour, +1 aux cartes d'un autre lieu", end_turn=_ygg),
     L("zenn_la", "Zenn-La", "Une carte à 3 de chaque deck arrive ici", on_open=_both(_zenn)),
 ]
-# Rareté de chaque lieu (snap.fan, 24 déc. 2026). Un lieu absent d'ici n'est jamais tiré : Plunder Castle est retiré du jeu.
+# Rareté de chaque lieu (snap.fan, 24 déc. 2026). Un lieu absent d'ici n'est jamais tiré : Plunder Castle est retiré du jeu, Black Vortex ne se voit plus (selon un joueur).
 RARITY = {
     "commun": """
         ruins xandar nidavellir central_park elysium dream citadel big_house kamar_taj wakanda atlantis necrosha sewer lake_hellas
@@ -890,7 +890,7 @@ RARITY = {
         taco_truck abbey deadlands ice_box nexus throne_of_doom throne_room thunderbolts_tower time_theater vormir x_mansion_ruins
         zenn_la""",
     "rare": """
-        altar olympia bar_no_name warrior_falls rickety_bridge lukes_bar subterranea asgard_besieged astral_plane black_vortex
+        altar olympia bar_no_name warrior_falls rickety_bridge lukes_bar subterranea asgard_besieged astral_plane
         brooklyn_bridge castle_zemo cave_dragon burial_ground celestial_circuit clubhouse collapsed_mine crimson_citadel
         crown_city deep_space district_x essex_lab eternals_ark fractured_outpost great_web island_prison kvch milano morag
         mount_vesuvius niamhs_lake noor_dimension ottos_lab lady_of_saints quantum_tunnel round_table sacred_timeline sanctuary

@@ -36,7 +36,7 @@ locs! {
     TINKERER "tinkerer" 115, SUPERFLOW "superflow" 72, TITAN "titan" 115, DESTROYED "destroyed" 0,
     // ajoutés le 24 déc. 2026
     ASGARD_BESIEGED "asgard_besieged" 43, ASTEROID_M "asteroid_m" 115, ASTRAL_PLANE "astral_plane" 43,
-    ATTILAN "attilan" 72, AUNT_MAYS "aunt_mays" 115, AVENGERS_COMPOUND "avengers_compound" 115, BLACK_VORTEX "black_vortex" 43,
+    ATTILAN "attilan" 72, AUNT_MAYS "aunt_mays" 115, AVENGERS_COMPOUND "avengers_compound" 115, BLACK_VORTEX "black_vortex" 0,
     BOARDWALK "boardwalk" 72, BROOKLYN_BRIDGE "brooklyn_bridge" 43, CAMELOT "camelot" 72, CANCUN "cancun" 9,
     CASTLE_BLACKSTONE "castle_blackstone" 115, CASTLE_ZEMO "castle_zemo" 43, CAVE_DRAGON "cave_dragon" 43, BURIAL_GROUND "burial_ground" 43,
     CELESTIAL_CIRCUIT "celestial_circuit" 43, SPHINX "sphinx" 72, CLUBHOUSE "clubhouse" 43, COLLAPSED_MINE "collapsed_mine" 43,

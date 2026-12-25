@@ -24,7 +24,7 @@ def test_odds_follow_rarity():
         ks = RARITY[r].split()
         want = 18000 * len(ks) * share / sum(WEIGHT.values())
         assert abs(sum(n[k] for k in ks) - want) < 5 * want ** 0.5 + 0.03 * want, r
-    assert "plunder" not in DRAFT and len(DRAFT) == 192
+    assert not {"plunder", "black_vortex"} & set(DRAFT) and len(DRAFT) == 191
 
 def test_next_card_here(g):
     at(g, "black_vortex"); c = play(g, ("wasp", 0, 0)); assert c.d.cost == 6 and play(g, ("wasp", 0, 0)).d.key == "wasp" and play(g, ("wasp", 1, 0)).d.cost == 6
