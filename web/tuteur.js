@@ -120,13 +120,13 @@ function likely(){
 /* ---- dessin ---- */
 function face(c,i,live){
   if(c.hid)return `<button class="c back" data-do="card:${i}" aria-label="Carte cachée de l'adversaire"></button>`;
-  const k=cardOf(c),[n,t,cost,pw]=CARDS[k],cls=['c'];cls.push(size(n));if(c.sil||c._nb)cls.push('hush');if(c._ch)cls.push('ill');if(c._ev)cls.push('evil');if(c.db)cls.push('db');if(c._wait||c.zz)cls.push('wait');
+  const k=cardOf(c),[n,t,cost,pw]=CARDS[k],cls=['c'];cls.push(size(n));if(c.sil||c._nb)cls.push('hush');if(c._ch)cls.push('ill');if(c._ev)cls.push('evil');if(c.ar)cls.push('star');if(c.db)cls.push('db');if(c._wait||c.zz)cls.push('wait');
   if(lift===i)cls.push('sel');
   const step=advice?.plans[show]?.moves.map((m,j)=>[m,j]).filter(([m])=>m.i===i)||[];
   if(step.length)cls.push('aim');
   const tag=c._tag||(step.length?step.map(([m,j])=>`${j+1}. ${m.k==='act'?'active':'→ '+place(m.l)}`).join(', '):'')||(c.zz?'cachée':c._act?'à activer':c._mv?.length?'déplaçable':c.used&&T(c.t||c.d).startsWith('Activation')?'déjà activée':c.t&&c.t!==c.d?(CARDS[byKey[c.t]][0]==='Evolved '+n?'évoluée':'= '+CARDS[byKey[c.t]][0]):c.sp&&c.d==='nicominoru'?`sort : ${SPELL[c.sp-1]}`:c._ob?`objectif ${c._ob[0]}/${c._ob[1]}`:'');
   const fig=(id,cl,v,l)=>live&&(id==='p'||c.z==='h')?pen?.i===i&&pen.id===id?`<input class="${cl} pen" id="pen" inputmode="numeric" value="${v}" aria-label="${l} de ${esc(n)}">`:`<button class="${cl}" data-do="pen:${i}:${id}" title="Changer ${id==='p'?'la puissance':'le coût'}" aria-label="Changer ${id==='p'?'la puissance':'le coût'} de ${esc(n)} : ${v}">${v}</button>`:`<span class="${cl}">${v}</span>`;
-  return `<div class="${cls.join(' ')}" style="--n:${longest(n)};--k:${KIND(CARDS[byKey[c.t]||k][1])}"><button class="hit" data-do="card:${i}" aria-label="${esc(n)}, coût ${c._c}, puissance ${c._p}${tag?', '+esc(tag):''}${omen(c._ch,c._ev)}"></button>${burst(k)}${signs(c._ch,c._ev)}${fig('c',`q ${c._c>cost?'down':c._c<cost?'up':''}`,c._c,'Coût')}${fig('p',`p ${c._p>pw?'up':c._p<pw?'down':''}`,c._p,'Puissance')}${tag?`<span class="tag">${esc(tag)}</span>`:''}<span class="n">${esc(n)}</span></div>`}
+  return `<div class="${cls.join(' ')}" style="--n:${longest(n)};--k:${KIND(CARDS[byKey[c.t]||k][1])}"><button class="hit" data-do="card:${i}" aria-label="${esc(n)}, coût ${c._c}, puissance ${c._p}${tag?', '+esc(tag):''}${omen(c._ch,c._ev,c.ar)}"></button>${burst(k)}${signs(c._ch,c._ev,c.ar)}${fig('c',`q ${c._c>cost?'down':c._c<cost?'up':''}`,c._c,'Coût')}${fig('p',`p ${c._p>pw?'up':c._p<pw?'down':''}`,c._p,'Puissance')}${tag?`<span class="tag">${esc(tag)}</span>`:''}<span class="n">${esc(n)}</span></div>`}
 /* le chiffre en cours de saisie : Entrée valide, Tab passe à la carte suivante, Échap annule */
 let pen=null;
 async function ink(next){
@@ -324,6 +324,7 @@ function sheet(i){
     plus.push(b('zz',mine?'Cachée jusqu\'à la fin (Supergiant)':'Cachée jusqu\'à la fin, je ne la connais pas',c.zz));
   }else if(tx)plus.push(b('sil','Capacité retirée',c.sil));
   if(mine&&D.deck.includes('zombiegalacti')&&!c.cr)o.push(b('ch','Choisie par Zombie Galacti',c.ch||c._ch));
+  if(mine&&D.deck.includes('arishem')&&c.cr)o.push(b('ar','Créée par Arishem',c.ar));
   if(mine&&D.deck.includes('sinistersix')&&!c.cr)plus.push(b('evil','Carte EVIL de Sinister Six',c._ev));
   if(c.z==='h'&&mine&&/ondée ce tour|Quickdraw|pioch/.test(tx)||c.d==='thanosff')plus.push(b('quick','Piochée ce tour-ci',c.quick===turn));
   if(mine&&has('victoriahand'))o.push(b('gift','Créée dans ma main (Victoria Hand)',c.gift));
@@ -457,7 +458,7 @@ const DO={
   edit(){S={...S,phase:'edit',moves:[]};lift=null;save();draw()},
   drew:i=>change(d=>{const c=d.cards[+i];d.cards.splice(+i,1);c.z='h';c.quick=d.g.turn;d.cards.push(c)},{s:{drawn:S.drawn-1}}),
   drewfog(){picker({title:'Quelle carte as-tu piochée ?',sub:()=>'Une carte au hasard ajoutée à ton deck, par Arishem par exemple.',groups:()=>[],
-    pick:async k=>{if(await change(d=>{d.g.fog0=Math.max(0,D._.fog-1);d.cards.push({s:0,z:'h',d:k,cr:1,quick:d.g.turn})},{s:{drawn:S.drawn-1}}))close()}})},
+    pick:async k=>{if(await change(d=>{d.g.fog0=Math.max(0,D._.fog-1);d.cards.push({s:0,z:'h',d:k,cr:1,quick:d.g.turn,...d.deck.includes('arishem')&&{ar:1}})},{s:{drawn:S.drawn-1}}))close()}})},
   nodraw(){S.drawn=0;save();draw()},
   skip(j){S.todo=S.todo.filter((_,i)=>i!==+j);save();draw()},
   name(j){const t=S.todo[+j];picker({title:'Quelle carte ?',sub:()=>WHAT(t),groups:()=>[['Probables, d\'après ce qu\'il a montré',likely()]],

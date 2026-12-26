@@ -65,7 +65,7 @@ def test_random_cards_stay_hidden():
     name = lambda v: [CARD_KEYS[int(x)] for x in v[0::14]]
     g = Game(DECKS["arishem"], DECKS["arishemdoom"], 11)
     hidden = [set(name(g.state()[3 + p])) - set(DECKS[k]) for p, k in ((0, "arishem"), (1, "arishemdoom"))]
-    assert min(map(len, hidden)) >= 8
+    assert min(map(len, hidden)) >= 6
     same = [0, 0]
     for s in range(200):
         st = g.determinize(0, s).state()

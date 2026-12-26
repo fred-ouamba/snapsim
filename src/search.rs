@@ -108,6 +108,9 @@ pub fn view(g: &mut Game) -> String {
         if x.evil > 0 && (p0(&x) || g.cast == WATCHED) {
             let _ = write!(extra, ",\"ev\":{}", x.evil);
         }
+        if x.judged && (p0(&x) || g.cast == WATCHED) {
+            extra.push_str(",\"ar\":1")
+        }
         if x.chosen && c < 24 && (p0(&x) || g.cast == WATCHED) {
             extra.push_str(",\"zo\":1"); // choisie par Zombie Galacti : son joueur le sait, pas l'autre
         }

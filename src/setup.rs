@@ -16,8 +16,8 @@ use std::fmt::Write;
 
 type Fields = Vec<(String, String)>;
 /// Champs d'une carte qui passent tels quels de la description au moteur.
-const F: [&str; 32] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
-    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "ban", "nb", "died", "seq"];
+const F: [&str; 33] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
+    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "ban", "nb", "died", "ar", "seq"];
 /// Zones, dans l'ordre d'écriture.
 const ZONES: [char; 8] = ['h', '0', '1', '2', 'x', 'g', 'b', 'k'];
 /// Un héraut de Galactus First Steps qui n'est plus en jeu.
@@ -30,7 +30,7 @@ const RUNS: u64 = 32;
 fn read(x: &Card) -> [i64; F.len()] {
     [x.perm, x.base, x.cost_mod, x.root, x.times, x.cut, x.silenced as i64, x.created as i64, x.moved as i64, x.used as i64, x.displaced as i64,
         x.mordo as i64, x.chosen as i64, x.n as i64, x.mark as i64, x.quick as i64, x.surged as i64, x.roam as i64, x.cheap as i64, x.less as i64,
-        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.ban as i64, x.numbed as i64, x.died as i64, x.seq as i64]
+        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.ban as i64, x.numbed as i64, x.died as i64, (x.judged && x.owner == 0) as i64, x.seq as i64]
 }
 fn write(x: &mut Card, key: &str, v: i64) {
     let small = v.clamp(-100, 100) as i8;
@@ -68,6 +68,7 @@ fn write(x: &mut Card, key: &str, v: i64) {
         "trio" => x.trio = [1, 1000, 1_000_000].map(|k| (v.max(0) / k % 1000).min(DEFS.len() as i64 - 1) as u16),
         "ban" => x.ban = small,
         "died" => x.died = small,
+        "ar" => x.judged = b,
         "seq" => x.seq = v.clamp(0, 1 << 20) as u32,
         _ => {}
     }

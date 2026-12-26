@@ -26,5 +26,9 @@ with sync_playwright() as p:
     says = pg.evaluate("""async()=>{const d=DUEL.DECKS.ongoing.filter(k=>k!=='iceman').slice(0,11).concat('iceman').join(','),out=[];for(let s=1;s<13;s++){let v=await DUEL.cmd(`new ${d} ${d} ${s} moi finisher`);
       for(let t=0;t<9;t++){const w=v.view||v;if(w.done)break;const c=w.hand.find(c=>DUEL.CARDS[c.d][4]==='iceman'&&c.to.length);if(c)await DUEL.cmd('act '+c.to[0]);v=await DUEL.cmd('end '+(await DUEL.cmd('bot finisher 1')).plan.join(','));out.push(...JSON.stringify(v).match(/Iceman dévoile [^"]*/g)||[])}}return out}""")
     assert any("la main adverse" in x for x in says) and any("ta main" in x for x in says), says
+    star = """async mine=>{const out=[];for(let s=1;s<7;s++){let v=await DUEL.cmd(`new ${DUEL.DECKS[mine?'arishem':'ongoing']} ${DUEL.DECKS[mine?'ongoing':'arishem']} ${s} moi finisher`);
+      for(let t=0;t<9;t++){v=v.view||v;out.push(v.hand.filter(c=>c.ar).length,v.locs.flatMap(l=>l.b[1]).filter(c=>c.ar).length);if(v.done)break;v=await DUEL.cmd('end '+(await DUEL.cmd('bot finisher 1')).plan.join(','))}}return out}"""
+    a, b_ = pg.evaluate(star, 1), pg.evaluate(star, 0)
+    assert max(a[::2]) >= 2 and not any(a[1::2]) and not any(b_), "Arishem : mes cartes créées sont marquées, jamais les siennes"
     print(len(me), "situations | erreurs :", err)
     print(says[:3])

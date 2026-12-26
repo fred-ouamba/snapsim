@@ -129,12 +129,11 @@ class Game:
                 for k in ("temporal", "winds", "bolts", "images"):
                     d.append(self.new_card(k, d[0].owner))
                     d[-1].created = True
-            if "arishem" in keys:                           # 12 cartes nouvelles : différentes entre elles et de celles du deck
+            if "arishem" in keys:                           # 12 cartes différentes entre elles, parfois identiques à une carte du deck
                 from .carddefs import POOL
                 o = d[0].owner
                 self.judge[o] = True
-                have = [c.d.key for c in d]
-                for k in self.rng.sample([k for k in POOL if k not in have], 12):
+                for k in self.rng.sample(POOL, 12):
                     d.append(self.new_card(k, o))
                     d[-1].created = d[-1].fog = True
             if "kang" in keys:                              # il sort du jeu, ses 4 versions le remplacent

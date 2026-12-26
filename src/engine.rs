@@ -66,6 +66,8 @@ pub struct Card {
     pub seen: bool,
     /// Tirée au hasard dans un deck (Arishem, District X) et jamais piochée : même son joueur ne sait pas ce que c'est.
     pub fog: bool,
+    /// Ajoutée au deck par Arishem (seulement pour l'affichage).
+    pub judged: bool,
     /// Tour où son Quickdraw est actif.
     pub quick: i32,
     /// Renforcée par Surge : l'effet recommence quand elle est jouée.
@@ -105,7 +107,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, fog: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], numbed: false, ban: 0, died: 0, went: 0,
+            displaced: false, mordo: false, chosen: false, seen: false, fog: false, judged: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], numbed: false, ban: 0, died: 0, went: 0,
         }
     }
     #[inline]
@@ -328,13 +330,13 @@ impl Game {
                 }
             }
             if d.iter().any(|&c| g.c(c).d == k::ARISHEM) {
-                // 12 cartes nouvelles : différentes entre elles et de celles du deck
+                // 12 cartes différentes entre elles, parfois identiques à une carte du deck
                 g.judge[p] = true;
-                let mut v: Vec<u16> = POOL.iter().copied().filter(|&t| !d.iter().any(|&c| g.c(c).d == t)).collect();
+                let mut v = POOL.clone();
                 g.rng.sample(&mut v, 12);
                 for &t in &v[..12] {
                     let y = g.created(t, p);
-                    g.m(y).fog = true;
+                    (g.m(y).fog, g.m(y).judged) = (true, true);
                     d.push(y)
                 }
             }
@@ -463,7 +465,7 @@ impl Game {
     }
     /// Copie avec sa puissance et son coût actuels.
     pub fn copy_card(&mut self, c: Id, owner: usize) -> Id {
-        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, evil: 0, gift: false, fog: false, ..*self.c(c) };
+        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, evil: 0, gift: false, fog: false, judged: false, ..*self.c(c) };
         self.cards.push(x);
         let y = (self.cards.len() - 1) as Id;
         self.wake_text(y);
@@ -2345,7 +2347,7 @@ impl Game {
         let x = *self.c(c);
         let y = Card::new(d, x.p());
         let gain = if x.times == 1 { x.perm - x.root } else { 0 };
-        *self.m(c) = Card { created: true, fog: x.fog, gift: x.gift, loc: x.loc, perm: y.perm + gain, cost_mod: x.cost_mod, silenced: x.silenced, ..y }
+        *self.m(c) = Card { created: true, fog: x.fog, judged: x.judged, gift: x.gift, loc: x.loc, perm: y.perm + gain, cost_mod: x.cost_mod, silenced: x.silenced, ..y }
     }
     /// Un monde possible pour p. `known` : None = il connaît la liste du deck adverse ; sinon il la devine parmi ces decks.
     pub fn imagine(&self, p: usize, seed: u64, known: Option<&[Vec<u16>]>) -> Game {
