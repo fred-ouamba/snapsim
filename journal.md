@@ -174,3 +174,6 @@ Cartes créées par Arishem marquées (orbite, Card.judged), jeu et tuteur.
 
 ## IA, 26/12 19:01
 Horde : arrive sur un autre lieu que celui de la carte (moteur).
+
+## IA, 26/12 19:36
+Bar Sinister, Sinister London : les copies se révèlent à la suite (sorts et cartes parties compris).
