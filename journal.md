@@ -159,3 +159,6 @@ Page : marques pour les cartes infectées et EVIL (signs/omen dans index.html, a
 
 ## IA, 26/12 15:54
 Nouvel évaluateur sur la page ; constructeur.js : heads() ne recalcule que les synergies touchées.
+
+## IA, 26/12 16:40
+Iceman dévoile la carte touchée (journal, et vue par l'IA). v11 = niveau de v8, la page garde v8.
