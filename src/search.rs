@@ -111,7 +111,7 @@ pub fn view(g: &mut Game) -> String {
         if x.loc >= 0 && x.revealed || g.hand[0].contains(&c) || g.cast == WATCHED {
             let [had, now] = g.parts(c);
             let text = |v: &[(From, i64, usize)]| v.iter().filter(|x| x.1 != 0 || x.2 > 1).map(|&(from, v, n)| {
-                let (k, i) = match from { From::Card(d) => (0, d as usize), From::Loc(l) => (1, l as usize), From::Itself => (2, 0), From::Hidden => (3, 0), From::Else => (4, 0) };
+                let (k, i) = from.code();
                 format!("[{k},{i},{v},{n}]")
             }).collect::<Vec<_>>().join(",");
             for (k, v) in [("w", &had), ("o", &now)] {
@@ -192,15 +192,30 @@ pub fn view(g: &mut Game) -> String {
                 });
                 let act = if can && legal[ACTIVATE0 + k] { ACTIVATE0 + k } else { 0 };
                 let at = if (0..3).contains(&plan) { plan as usize } else { l };
-                let s = card(g, c, x.cost(), format!(",\"mv\":{},\"act\":{act},\"plan\":{plan}", list(mv)));
+                let from = if at != l { format!(",\"at\":{l}") } else { String::new() }; // elle compte encore ici
+                let s = card(g, c, x.cost(), format!(",\"mv\":{},\"act\":{act},\"plan\":{plan}{from}", list(mv)));
                 rows[at][p].push(s)
             }
         }
     }
+    let (extra, split) = g.extras();
+    // [de quoi, son numéro, ajouté, multiplié par, combien de fois] pour chaque joueur ; `raw` : le total avant le partage de The Living Tribunal
+    let more = |g: &mut Game, l: usize| {
+        let mut t = String::new();
+        if extra.iter().any(|x| x.0 == l) {
+            let v = [0, 1].map(|p| extra.iter().filter(|x| (x.0, x.1) == (l, p)).map(|x| { let (k, i) = x.2.code(); format!("[{k},{i},{},{},{}]", x.3, x.4, x.5) }).collect::<Vec<_>>().join(","));
+            let _ = write!(t, ",\"m\":[[{}],[{}]]", v[0], v[1]);
+        }
+        if (split[0] || split[1]) && !g.gone(l) {
+            let v = [0, 1].map(|p| if split[p] { g.raw_total(l, p).to_string() } else { "null".into() });
+            let _ = write!(t, ",\"raw\":[{},{}]", v[0], v[1]);
+        }
+        t
+    };
     for l in 0..3 {
         let m = if g.at(l, crate::locations::CANCUN) { 0 } else { g.margin(l, 0).signum() }; // ne compte pas pour gagner
-        let _ = write!(s, "{}{{\"k\":{},\"s\":{},\"pw\":[{},{}],\"lead\":{m},\"b\":[", if l > 0 { "," } else { "" },
-            if g.open[l] { g.locs[l] } else { 0 }, if !g.open[l] && g.sees_locs(0) { g.locs[l] } else { 0 }, g.loc_power(l, 0), g.loc_power(l, 1));
+        let _ = write!(s, "{}{{\"k\":{},\"s\":{},\"pw\":[{},{}],\"lead\":{m}{},\"b\":[", if l > 0 { "," } else { "" },
+            if g.open[l] { g.locs[l] } else { 0 }, if !g.open[l] && g.sees_locs(0) { g.locs[l] } else { 0 }, g.loc_power(l, 0), g.loc_power(l, 1), more(g, l));
         for p in 0..2 {
             let _ = write!(s, "{}{}", list(std::mem::take(&mut rows[l][p])), if p == 0 { "," } else { "]}" });
         }

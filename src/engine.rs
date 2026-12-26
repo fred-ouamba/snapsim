@@ -151,6 +151,13 @@ pub enum By {
     /// Un effet qui attendait la carte suivante (Forge, Shuri…).
     Text(u16),
 }
+/// Les effets continus, notés un par un le temps d'un calcul : sur les cartes, puis sur les lieux (lieu, joueur, de quoi, ajouté, multiplié par).
+#[derive(Clone)]
+pub struct Probe {
+    cards: Vec<(Id, From, i64)>,
+    sides: Vec<(usize, usize, From, i64, i64)>,
+    was: ([[i64; 2]; 3], [[i64; 2]; 3]),
+}
 /// D'où vient un changement de puissance, pour la page : une carte (son nom), un lieu, la carte elle-même, une carte cachée ou rien de précis.
 #[derive(Clone, Copy, PartialEq)]
 pub enum From {
@@ -159,6 +166,18 @@ pub enum From {
     Itself,
     Hidden,
     Else,
+}
+impl From {
+    /// (sorte, numéro) pour la page.
+    pub fn code(self) -> (usize, usize) {
+        match self {
+            From::Card(d) => (0, d as usize),
+            From::Loc(l) => (1, l as usize),
+            From::Itself => (2, 0),
+            From::Hidden => (3, 0),
+            From::Else => (4, 0),
+        }
+    }
 }
 
 /// Une étape du journal : une phrase (@3@ = nom du lieu 3) et, aux moments clés, le plateau vu par le joueur 0.
@@ -284,7 +303,7 @@ pub struct Game {
     pub ledger: Vec<(Id, From, i64)>,
     last: Vec<(u16, i64)>,
     /// Bonus continus notés par `parts`, le temps d'un calcul.
-    probe: Option<Vec<(Id, From, i64)>>,
+    probe: Option<Probe>,
     /// Pour le journal : la carte ou le lieu dont l'effet est en cours.
     by: By,
     /// Pour la page seulement : ligne de `WHO`.
@@ -1013,7 +1032,7 @@ impl Game {
         for l in 0..3 {
             if self.live(l) {
                 if self.probe.is_some() {
-                    self.by = By::Loc(l)
+                    self.sense(By::Loc(l))
                 }
                 self.loc_ongoing(l)
             }
@@ -1025,7 +1044,7 @@ impl Game {
                         continue;
                     }
                     if self.probe.is_some() {
-                        self.by = By::Card(c)
+                        self.sense(By::Card(c))
                     }
                     let n = self.ongoing_times(c);
                     let mut texts = List::<36>::default();
@@ -1090,7 +1109,7 @@ impl Game {
         }
         for &(c, t, n) in &late[..n_late] {
             if self.probe.is_some() {
-                self.by = By::Card(c)
+                self.sense(By::Card(c))
             }
             if t == k::SCORPIONBND {
                 // les Scorpion s'additionnent : x2 seul, x3 à deux, le tout fois n avec Onslaught (x4, x6)
@@ -1107,7 +1126,7 @@ impl Game {
         for l in 0..3 {
             if self.live(l) {
                 if self.probe.is_some() {
-                    self.by = By::Loc(l)
+                    self.sense(By::Loc(l))
                 }
                 self.loc_ongoing_late(l)
             }
@@ -1123,7 +1142,7 @@ impl Game {
         self.m(c).add += v;
         if self.probe.is_some() {
             let from = self.from(c);
-            self.probe.as_mut().unwrap().push((c, from, v))
+            self.probe.as_mut().unwrap().cards.push((c, from, v))
         }
         self.m(c).neg += (-v).max(0)
     }
@@ -2243,14 +2262,47 @@ impl Game {
             self.last[c] = (d, perm)
         }
     }
+    /// Au tour d'un autre effet : note ce que le précédent a changé aux totaux des lieux.
+    fn sense(&mut self, next: By) {
+        let from = self.from(Id::MAX);
+        let (side, mult) = (self.side, self.mult);
+        let x = self.probe.as_mut().unwrap();
+        for l in 0..3 {
+            for p in 0..2 {
+                let (a, m) = (side[l][p] - x.was.0[l][p], mult[l][p] / x.was.1[l][p]);
+                if a != 0 || m != 1 {
+                    x.sides.push((l, p, from, a, m))
+                }
+            }
+        }
+        x.was = (side, mult);
+        self.by = next
+    }
+    /// Refait le calcul des effets continus en notant qui fait quoi.
+    fn probe(&mut self) -> Probe {
+        let by = self.by;
+        (self.probe, self.dirty) = (Some(Probe { cards: vec![], sides: vec![], was: ([[0; 2]; 3], [[1; 2]; 3]) }), true);
+        self.ensure();
+        self.sense(by);
+        self.probe.take().unwrap()
+    }
+    /// Ce qui s'ajoute au total d'un lieu, en plus de ses cartes : (lieu, joueur, de quoi, ajouté, multiplié par, combien de fois), même source réunie.
+    /// Et pour chaque joueur, si The Living Tribunal partage ses totaux.
+    #[allow(clippy::type_complexity)]
+    pub fn extras(&mut self) -> (Vec<(usize, usize, From, i64, i64, usize)>, [bool; 2]) {
+        let mut out: Vec<(usize, usize, From, i64, i64, usize)> = vec![];
+        for (l, p, from, a, m) in self.probe().sides {
+            match out.iter_mut().find(|x| (x.0, x.1, x.2) == (l, p, from)) {
+                Some(x) => (x.3, x.4, x.5) = (x.3 + a, x.4 * m, x.5 + 1),
+                None => out.push((l, p, from, a, m, 1)),
+            }
+        }
+        (out, self.split)
+    }
     /// Le détail de la puissance d'une carte en jeu : ce qu'elle a reçu pour de bon, puis ce qui dure tant que l'effet est là. Même source, même ligne.
     pub fn parts(&mut self, c: Id) -> [Vec<(From, i64, usize)>; 2] {
         self.note();
-        let by = self.by;
-        (self.probe, self.dirty) = (Some(vec![]), true);
-        self.ensure();
-        self.by = by;
-        let now = self.probe.take().unwrap();
+        let now = self.probe().cards;
         [&self.ledger, &now].map(|v| {
             let mut out: Vec<(From, i64, usize)> = vec![];
             for &(_, from, v) in v.iter().filter(|x| x.0 == c) {

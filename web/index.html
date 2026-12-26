@@ -84,7 +84,7 @@ main{display:grid;gap:18px;padding-bottom:28px}.play{display:grid;gap:12px;align
 .c.long .n{font-size:clamp(12px,1.25vw,15px)}
 .c.back::before{content:"";background:radial-gradient(circle,var(--red) 32%,transparent 35%) 0 0/16px 16px var(--ink);grid-row:1/-1}
 .c.wait{background:var(--sun)}.c.wait .q,.c.wait .p:not(.up,.down){background:var(--sun)}
-.sums{margin-top:8px}.sums ul{list-style:none;margin:4px 0;padding:0;display:grid;gap:2px}.sums li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:baseline}.sums li b{font:900 21px/1.15 var(--thin);text-align:right}.sums .on b{text-decoration:underline dotted 2px;text-underline-offset:4px}.sums .tot{border-top:1px solid currentColor;padding-top:4px;margin-top:3px}.sums .dim{font-size:14px;opacity:.8}
+.sums{margin-top:8px}.sums ul{list-style:none;margin:4px 0;padding:0;display:grid;gap:2px}.sums li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:baseline}.sums li b{font:900 21px/1.15 var(--thin);text-align:right}.sums .on b{text-decoration:underline dotted 2px;text-underline-offset:4px}.sums .tot{border-top:1px solid currentColor;padding-top:4px;margin-top:3px}.sums .dim,.sums.dim{font-size:14px;opacity:.8}.sums.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 22px}.sums h3{font-size:19px;margin:0}#info .wide{grid-column:1/-1}
 #total{all:unset;cursor:pointer;padding:10px 6px;margin:-10px -6px;border-radius:8px;text-decoration:underline dotted 1px;text-underline-offset:5px}#total b{display:inline-block;text-decoration:none}#total:focus-visible{outline:3px solid var(--hot)}#total.sure{background:var(--red);color:#fff;text-decoration:none}
 .c.sel{outline:4px solid var(--hot);outline-offset:0;z-index:1}
 .slime{position:absolute;inset:0 0 25px;pointer-events:none;overflow:hidden;border-radius:inherit;filter:drop-shadow(0 2px 1px #12240499)}.c .slime svg{background:none;height:88%;filter:none}
@@ -417,9 +417,21 @@ function sums(c){
   const plus=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v),who=([k,i],on)=>[()=>CARDS[i][0],()=>LOCS[i][0],()=>on?'son propre effet Continu':'son propre effet',()=>'une carte cachée',()=>'un autre effet'][k]();
   const row=on=>x=>`<li${on?' class="on"':''}><b>${plus(x[2])}</b><span>${esc(who(x,on))}${x[3]>1?`, en ${x[3]} fois`:''}</span></li>`;
   return `<div class="sums"><p>Sa puissance :</p><ul><li><b>${base}</b><span>de base</span></li>${w.map(row(0)).join('')}${rest?`<li><b>${plus(rest)}</b><span>un autre effet</span></li>`:''}${o.map(row(1)).join('')}<li class="tot"><b>${c.p}</b><span>en tout</span></li></ul>${o.length?'<p class="dim">En pointillé : seulement tant que l\'effet est en jeu.</p>':''}</div>`}
+/* le total d'un lieu : ses cartes, ce que d'autres effets ajoutent, puis ce qui multiplie, et le partage de The Living Tribunal */
+function totals(y){
+  const here=view.locs.indexOf(y);
+  const plus=v=>(v>0?'+':'−')+Math.abs(v),who=([k,i])=>k===0?CARDS[i][0]:k===1?LOCS[i][0]:k===3?'une carte cachée':'un autre effet',times=x=>x[4]>1?`, en ${x[4]} fois`:'';
+  const li=(b,t,c='')=>`<li${c?` class="${c}"`:''}><b>${b}</b><span>${esc(t)}</span></li>`;
+  const one=p=>{
+    const cs=view.locs.flatMap((l,i)=>l.b[p].filter(c=>!c.h&&c.r&&(c.at??i)===here)),m=y.m?.[p]||[],raw=y.raw?.[p],split=raw!=null,add=m.filter(x=>x[2]),mul=m.filter(x=>x[3]!==1);
+    if(!cs.length&&!m.length&&!split)return `<div><h3>${N(p)}</h3><p>Aucune carte révélée : ${y.pw[p]}.</p></div>`;
+    const all=view.locs.map(l=>l.raw?.[p]).filter(v=>v!=null);
+    return `<div><h3>${N(p)}</h3><ul>${cs.map(c=>li(c.p,CARDS[c.d][0]+(c.at!=null?', avant son départ':''))).join('')}${add.map(x=>li(plus(x[2]),who(x)+times(x),'on')).join('')}${mul.map(x=>li('×'+x[3],who(x)+times(x),'on')).join('')}${split?li(raw,'avant le partage','tot')+li(y.pw[p],`après The Living Tribunal : ${all.join(' + ')}, partagé entre les ${all.length} lieux`,'on'):li(y.pw[p],'en tout','tot')}</ul></div>`};
+  const on=y.m?.some(v=>v.length)||y.raw;
+  return `<div class="sums duo">${[0,1].map(one).join('')}</div>${on?'<p class="sums dim">En pointillé : seulement tant que l\'effet est en jeu.</p>':''}`}
 function info(c,l){
   let h='';
-  if(l!=null){const y=view.locs[l],[n,t]=LOCS[y.s||y.k];h=`<div><h2>${esc(n)}</h2><p>${esc(t)}</p></div>`}
+  if(l!=null){const y=view.locs[l],[n,t]=LOCS[y.s||y.k];h=`<div class="wide"><h2>${esc(n)}</h2><p>${esc(t)}</p>${y.k?totals(y):''}</div>`}
   else if(c){const [n,t,cost,pw]=CARDS[c.d],x=[];
     if(c.t!==c.d)x.push((CARDS[c.t][0]==='Evolved '+n?'Capacité débloquée : ':'Texte copié de '+CARDS[c.t][0]+' : ')+CARDS[c.t][1]);
     if(c.tr)x.push('Ses 3 capacités : '+c.tr.map(i=>CARDS[i][0]+' ('+CARDS[i][1].replace(/^Continu : /,'')+')').join(' ; ')+'.');
