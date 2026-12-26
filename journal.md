@@ -180,3 +180,6 @@ Bar Sinister, Sinister London : les copies se révèlent à la suite (sorts et c
 
 ## IA, 26/12 20:52
 Great Web choisit parmi les cartes des deux joueurs qui n'y sont pas.
+
+## IA, 26/12 23:06
+Règle de fuite de l'IA revue (snap tout frais), page et tuteur.
