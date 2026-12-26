@@ -177,3 +177,6 @@ Horde : arrive sur un autre lieu que celui de la carte (moteur).
 
 ## IA, 26/12 19:36
 Bar Sinister, Sinister London : les copies se révèlent à la suite (sorts et cartes parties compris).
+
+## IA, 26/12 20:52
+Great Web choisit parmi les cartes des deux joueurs qui n'y sont pas.
