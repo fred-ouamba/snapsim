@@ -6010,7 +6010,7 @@ window.DATA={
 ],
 [
 "Great Web",
-"Chaque tour, une carte d'un joueur au hasard se déplace ici",
+"Chaque tour, une carte au hasard d'un autre lieu se déplace ici",
 "great_web"
 ],
 [

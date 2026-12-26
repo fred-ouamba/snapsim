@@ -398,8 +398,7 @@ def _genosha(g, l):
     g.destroy(v)
 
 def _web(g, l):
-    p = g.rng.randrange(2)
-    pool = [c for c in g.allies(p) if c.loc != l]
+    pool = [c for p in (0, 1) for c in g.allies(p) if c.loc != l]
     if pool:
         g.move(g.rng.choice(pool), l)
 
@@ -785,7 +784,7 @@ _LIST = [
     L("genosha", "Genosha", "Fin du tour 5 : seule ta carte la plus chère ici survit", end_turn=_at(5, _genosha)),
     L("grand_central", "Grand Central", "Fin du tour 5 : une carte de chaque main arrive ici", end_turn=_at(5, _both(_from_hand))),
     L("great_portal", "Great Portal", "Chacun reçoit une carte à 10 de puissance ou plus", on_open=_open_random(_portal)),
-    L("great_web", "Great Web", "Chaque tour, une carte d'un joueur au hasard se déplace ici", end_turn=_web),
+    L("great_web", "Great Web", "Chaque tour, une carte au hasard d'un autre lieu se déplace ici", end_turn=_web),
     L("hospice", "Hospice", "Les gains et pertes de puissance sont doublés ici"),
     L("hotel_inferno", "Hotel Inferno", "Ce tour, jouer ici bannit la carte du dessus du deck adverse", after_play=_inferno),
     L("island_prison", "Island Prison", "Les cartes ici ne peuvent pas se déplacer"),

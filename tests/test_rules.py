@@ -1979,3 +1979,8 @@ def test_copying_locations(g):
     g.board[1] = [[], []]; g.dirty = True; play(g, ("greengoblin", 0, 1)); assert keys(g, 1, 1) == ["greengoblin"] * 4 and keys(g, 1) == ["greengoblin"]     # la 4e copie n'a plus de place en face
     g.board = [[[], []] for _ in range(3)]; g.dirty = True; g.set_location(1, "sinister_london")
     play(g, ("thehunger", 0, 1)); assert horde() == 6
+
+def test_great_web(g):
+    """Une carte au hasard parmi celles qui ne sont pas dessus, des deux joueurs : il s'en déplace une dès qu'il y en a une ailleurs."""
+    g.set_location(1, "great_web"); put(g, "wasp", 0, 1); put(g, "thing", 1, 0)
+    g.resolve(); assert keys(g, 1, 1) == ["thing"] and keys(g, 1) == ["wasp"]

@@ -379,7 +379,7 @@ impl Game {
         Ok(g)
     }
 
-    fn sample_locs(&mut self, mut pool: Vec<u8>) -> [u8; 3] {
+    pub(crate) fn sample_locs(&mut self, mut pool: Vec<u8>) -> [u8; 3] {
         [0; 3].map(|_| {
             let k = self.pick_loc(&pool);
             pool.retain(|&x| x != k);

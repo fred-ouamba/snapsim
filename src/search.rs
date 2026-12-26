@@ -265,6 +265,44 @@ mod tests {
         }
     }
 
+    /// Le hasard à venir et les lieux cachés : deux parties qui ne diffèrent que par là donnent les mêmes mondes imaginés, donc le même coup,
+    /// alors que la suite réelle n'est pas la même.
+    #[test]
+    fn luck_to_come_stays_unknown() {
+        let mut rng = Rng(8);
+        let mut split = 0;
+        for seed in 0..300 {
+            let d = [0, 1].map(|_| {
+                let mut v = crate::cards::POOL.clone();
+                rng.sample(&mut v, 12);
+                v[..12].to_vec()
+            });
+            let mut a = Game::new([&d[0], &d[1]], seed, None).unwrap();
+            while !a.done {
+                let mut b = a.clone();
+                b.rng = Rng(rng.next()); // un autre avenir
+                if !a.sees_locs(0) {
+                    let hidden = b.sample_locs(crate::locations::DRAFT.iter().copied().filter(|x| !a.locs.contains(x)).collect());
+                    (0..3).filter(|&l| !a.open[l]).for_each(|l| b.locs[l] = hidden[l])
+                }
+                for s in 0..4 {
+                    assert_eq!(a.guess(0, s, &d).state(), b.guess(0, s, &d).state(), "graine {seed} tour {}", a.turn)
+                }
+                for p in 0..2 {
+                    let m = a.legal(p, false);
+                    let v: Vec<usize> = (0..21).filter(|&x| m[x]).collect();
+                    let plan = if v.is_empty() { vec![END_TURN] } else { vec![rng.choice(&v), END_TURN] };
+                    for x in plan {
+                        a.act(p, x);
+                        b.act(p, x)
+                    }
+                }
+                split += (a.state() != b.state()) as usize
+            }
+        }
+        assert!(split > 1000, "{split}")
+    }
+
     /// Même chose avec des cartes endormies : Supergiant au tour 1, puis une carte cachée différente de chaque côté.
     #[test]
     fn sleeping_cards_stay_hidden() {

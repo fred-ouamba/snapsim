@@ -965,8 +965,7 @@ impl Game {
             (GRAND_CENTRAL, 5) => (0..2).for_each(|p| self.hand_here(l, p)),
             (SAKAAR, _) if new => (0..2).for_each(|p| self.hand_here(l, p)),
             (GREAT_WEB, _) => {
-                let p = self.rng.below(2);
-                let pool: Vec<Id> = self.allies(p).iter().copied().filter(|&c| self.c(c).l() != l).collect();
+                let pool: Vec<Id> = (0..2).flat_map(|p| self.allies(p).to_vec()).filter(|&c| self.c(c).l() != l).collect();
                 if let Some(c) = self.any(&pool) {
                     self.move_to(c, l);
                 }
