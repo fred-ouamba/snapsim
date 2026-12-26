@@ -153,3 +153,6 @@ Refonte terminée, commit 917373e : trois styles choisis avec « Apparence » (w
 
 ## IA, 26/12 13:41
 Nouvelles étiquettes de deck (python/snapsim/etiquettes.py), 58 synergies et le « manque » dans deck_score.py ; Fast réécrit, tables de web/constructeur.py adaptées. Une session évaluateur (score5-en-cours) et une session v11 (v11-en-cours) partent ; la page change après.
+
+## IA, 26/12 15:40
+Page : marques pour les cartes infectées et EVIL (signs/omen dans index.html, aussi au tuteur), tests/marques.py.
