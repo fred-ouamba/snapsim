@@ -106,7 +106,10 @@ pub fn view(g: &mut Game) -> String {
             let _ = write!(extra, ",\"ab\":[{}]", v.join(","));
         }
         if x.evil > 0 && (p0(&x) || g.cast == WATCHED) {
-            extra.push_str(",\"ev\":1");
+            let _ = write!(extra, ",\"ev\":{}", x.evil);
+        }
+        if x.chosen && c < 24 && (p0(&x) || g.cast == WATCHED) {
+            extra.push_str(",\"zo\":1"); // choisie par Zombie Galacti : son joueur le sait, pas l'autre
         }
         if x.loc >= 0 && !x.revealed && g.asleep.iter().any(|y| y.0 == c) {
             extra.push_str(",\"zz\":1");
@@ -150,6 +153,8 @@ pub fn view(g: &mut Game) -> String {
     if let (true, Some(&c)) = (g.sees_top(0), g.deck[0].last()) {
         let _ = write!(s, ",\"top\":{}", g.c(c).d); // Howard the Duck
     }
+    let left = (0..12).filter(|&c| g.c(c).chosen && g.deck[0].contains(&c)).count();
+    let _ = write!(s, ",\"evil\":{},\"ill\":{left}", (0..12).filter(|&c| g.c(c).evil == 2).count());
     s.push_str(",\"locs\":[");
     // une carte dont le départ est prévu s'affiche déjà à l'arrivée
     let mut rows: [[Vec<String>; 2]; 3] = Default::default();

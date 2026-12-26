@@ -2,7 +2,7 @@
    Toute la situation tient dans une description (D) que le moteur relit à chaque changement (src/setup.rs) : il la complète, calcule les
    puissances, ou explique ce qui est impossible. Les champs qui commencent par « _ » sont calculés et ne lui sont jamais renvoyés. */
 {
-const {side:side_,size,longest,$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own}=window.DUEL;
+const {side:side_,size,longest,$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,burst,signs,omen,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own}=window.DUEL;
 document.head.insertAdjacentHTML('beforeend',`<style>
 #modes{max-width:1280px;margin:0 auto;padding:12px 16px 0;display:flex;gap:6px}
 #modes button{flex:1 1 0;max-width:260px;min-height:48px;border:0;border-radius:10px;background:var(--deep);font:900 22px/1 var(--thin)}#modes [aria-pressed=true]{background:var(--btn);color:var(--btnt)}
@@ -120,13 +120,13 @@ function likely(){
 /* ---- dessin ---- */
 function face(c,i,live){
   if(c.hid)return `<button class="c back" data-do="card:${i}" aria-label="Carte cachée de l'adversaire"></button>`;
-  const k=cardOf(c),[n,t,cost,pw]=CARDS[k],cls=['c'];cls.push(size(n));if(c.sil||c._nb)cls.push('hush');if(c.db)cls.push('db');if(c._wait||c.zz)cls.push('wait');
+  const k=cardOf(c),[n,t,cost,pw]=CARDS[k],cls=['c'];cls.push(size(n));if(c.sil||c._nb)cls.push('hush');if(c._ch)cls.push('ill');if(c._ev)cls.push('evil');if(c.db)cls.push('db');if(c._wait||c.zz)cls.push('wait');
   if(lift===i)cls.push('sel');
   const step=advice?.plans[show]?.moves.map((m,j)=>[m,j]).filter(([m])=>m.i===i)||[];
   if(step.length)cls.push('aim');
-  const tag=c._tag||(step.length?step.map(([m,j])=>`${j+1}. ${m.k==='act'?'active':'→ '+place(m.l)}`).join(', '):'')||(c.zz?'cachée':c._act?'à activer':c._mv?.length?'déplaçable':c.used&&T(c.t||c.d).startsWith('Activation')?'déjà activée':c.t&&c.t!==c.d?(CARDS[byKey[c.t]][0]==='Evolved '+n?'évoluée':'= '+CARDS[byKey[c.t]][0]):c.sp&&c.d==='nicominoru'?`sort : ${SPELL[c.sp-1]}`:c._ob?`objectif ${c._ob[0]}/${c._ob[1]}`:c._ch?'choisie':'');
+  const tag=c._tag||(step.length?step.map(([m,j])=>`${j+1}. ${m.k==='act'?'active':'→ '+place(m.l)}`).join(', '):'')||(c.zz?'cachée':c._act?'à activer':c._mv?.length?'déplaçable':c.used&&T(c.t||c.d).startsWith('Activation')?'déjà activée':c.t&&c.t!==c.d?(CARDS[byKey[c.t]][0]==='Evolved '+n?'évoluée':'= '+CARDS[byKey[c.t]][0]):c.sp&&c.d==='nicominoru'?`sort : ${SPELL[c.sp-1]}`:c._ob?`objectif ${c._ob[0]}/${c._ob[1]}`:'');
   const fig=(id,cl,v,l)=>live&&(id==='p'||c.z==='h')?pen?.i===i&&pen.id===id?`<input class="${cl} pen" id="pen" inputmode="numeric" value="${v}" aria-label="${l} de ${esc(n)}">`:`<button class="${cl}" data-do="pen:${i}:${id}" title="Changer ${id==='p'?'la puissance':'le coût'}" aria-label="Changer ${id==='p'?'la puissance':'le coût'} de ${esc(n)} : ${v}">${v}</button>`:`<span class="${cl}">${v}</span>`;
-  return `<div class="${cls.join(' ')}" style="--n:${longest(n)};--k:${KIND(CARDS[byKey[c.t]||k][1])}"><button class="hit" data-do="card:${i}" aria-label="${esc(n)}, coût ${c._c}, puissance ${c._p}${tag?', '+esc(tag):''}"></button>${burst(k)}${fig('c',`q ${c._c>cost?'down':c._c<cost?'up':''}`,c._c,'Coût')}${fig('p',`p ${c._p>pw?'up':c._p<pw?'down':''}`,c._p,'Puissance')}${tag?`<span class="tag">${esc(tag)}</span>`:''}<span class="n">${esc(n)}</span></div>`}
+  return `<div class="${cls.join(' ')}" style="--n:${longest(n)};--k:${KIND(CARDS[byKey[c.t]||k][1])}"><button class="hit" data-do="card:${i}" aria-label="${esc(n)}, coût ${c._c}, puissance ${c._p}${tag?', '+esc(tag):''}${omen(c._ch,c._ev)}"></button>${burst(k)}${signs(c._ch,c._ev)}${fig('c',`q ${c._c>cost?'down':c._c<cost?'up':''}`,c._c,'Coût')}${fig('p',`p ${c._p>pw?'up':c._p<pw?'down':''}`,c._p,'Puissance')}${tag?`<span class="tag">${esc(tag)}</span>`:''}<span class="n">${esc(n)}</span></div>`}
 /* le chiffre en cours de saisie : Entrée valide, Tab passe à la carte suivante, Échap annule */
 let pen=null;
 async function ink(next){

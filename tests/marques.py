@@ -1,0 +1,25 @@
+"""Cartes infectées par Zombie Galacti et cartes EVIL de Sinister Six : marquées pour leur joueur, jamais montrées à l'adversaire.
+
+    python3 tests/marques.py
+"""
+import functools, http.server, shutil, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(Path(__file__).parents[1] / "web/dist"))
+H.func.log_message = lambda *a: None
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+DECK = "zombiegalacti,sinistersix,nova,deadpool,angela,bishop,squirrelgirl,ironheart,wolverine,venom,mistyknight,elektra"
+PLAY = """async ([d,mine])=>{const seen=[];for(let s=1;s<13;s++){let v=await DUEL.cmd(`new ${mine?d:DUEL.DECKS.ongoing.join(',')} ${mine?DUEL.DECKS.ongoing.join(','):d} ${s} moi finisher`);
+ for(let t=0;t<9;t++){v=v.view||v;seen.push([v.hand.filter(c=>c.ev).length,v.hand.filter(c=>c.zo).length+v.ill,v.locs.flatMap(l=>l.b[1]).filter(c=>c.ev||c.zo).length,v.ill,v.evil]);if(v.done)break;v=await DUEL.cmd('end '+(await DUEL.cmd('bot finisher 1')).plan.join(','))}}return seen}"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"), args=["--no-sandbox"])
+    pg, err = b.new_page(), []
+    pg.on("pageerror", lambda e: err.append(str(e)))
+    pg.goto(f"http://127.0.0.1:{server.server_address[1]}/index.html")
+    pg.wait_for_function("document.querySelector('#end').textContent=='Fin du tour'&&!document.querySelector('#end').disabled", timeout=120000)
+    me, foe = pg.evaluate(PLAY, [DECK, 1]), pg.evaluate(PLAY, [DECK, 0])
+    assert max(x[0] for x in me) >= 3 and max(x[1] for x in me) >= 5, "les miennes sont marquées"
+    assert not any(x[2] for x in me + foe) and not any(sum(x[:2]) for x in foe) , "rien ne trahit l'adversaire"
+    print(len(me), "situations | erreurs :", err)

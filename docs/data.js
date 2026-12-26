@@ -14,7 +14,7 @@ window.DATA={
 1,
 "deadpool",
 0,
-"quand_detruite puissance_soi aime_etre_detruit"
+"quand_detruite puissance_soi aime_etre_detruit reprend_en_main revient_souvent puissance_1_ou_moins"
 ],
 [
 "Nova",
@@ -23,7 +23,7 @@ window.DATA={
 1,
 "nova",
 0,
-"quand_detruite puissance_allies aime_etre_detruit"
+"quand_detruite puissance_allies aime_etre_detruit renforce_durable puissance_1_ou_moins"
 ],
 [
 "X-23",
@@ -32,7 +32,7 @@ window.DATA={
 1,
 "x23",
 0,
-"quand_detruite quand_defaussee aime_etre_detruit aime_etre_defausse donne_energie"
+"quand_detruite quand_defaussee aime_etre_detruit aime_etre_defausse donne_energie garde_de_l_energie revient_souvent puissance_1_ou_moins"
 ],
 [
 "Carnage",
@@ -41,7 +41,7 @@ window.DATA={
 2,
 "carnage",
 0,
-"quand_revelee puissance_soi detruit_allies profite_des_destructions"
+"quand_revelee puissance_soi detruit_allies profite_des_destructions belle_revelation detruit_plusieurs"
 ],
 [
 "Wolverine",
@@ -50,7 +50,7 @@ window.DATA={
 3,
 "wolverine",
 0,
-"quand_detruite quand_defaussee puissance_soi aime_etre_detruit aime_etre_defausse"
+"quand_detruite quand_defaussee puissance_soi aime_etre_detruit aime_etre_defausse revient_souvent"
 ],
 [
 "Bucky Barnes",
@@ -59,7 +59,7 @@ window.DATA={
 2,
 "bucky",
 0,
-"quand_detruite aime_etre_detruit ajoute_plateau"
+"quand_detruite aime_etre_detruit ajoute_plateau cree_en_jeu"
 ],
 [
 "Venom",
@@ -68,7 +68,7 @@ window.DATA={
 3,
 "venom",
 0,
-"quand_revelee puissance_soi detruit_allies profite_des_destructions"
+"quand_revelee puissance_soi detruit_allies profite_des_destructions belle_revelation detruit_plusieurs"
 ],
 [
 "Deathlok",
@@ -77,7 +77,7 @@ window.DATA={
 6,
 "deathlok",
 0,
-"quand_revelee detruit_allies"
+"quand_revelee detruit_allies detruit_plusieurs forte_tot"
 ],
 [
 "Killmonger",
@@ -86,7 +86,7 @@ window.DATA={
 3,
 "killmonger",
 0,
-"quand_revelee detruit_allies detruit_adverses punit_les_petits"
+"quand_revelee detruit_allies detruit_adverses punit_les_petits detruit_plusieurs"
 ],
 [
 "Arnim Zola",
@@ -95,7 +95,7 @@ window.DATA={
 0,
 "zola",
 0,
-"quand_revelee detruit_allies ajoute_plateau"
+"quand_revelee detruit_allies ajoute_plateau besoin_cartes_a_6 besoin_grosses_puissances cree_en_jeu belle_revelation surprise_finale puissance_1_ou_moins"
 ],
 [
 "Knull",
@@ -104,7 +104,7 @@ window.DATA={
 0,
 "knull",
 0,
-"en_continu puissance_soi profite_des_destructions"
+"en_continu puissance_soi profite_des_destructions besoin_cartes_detruites beau_continu surprise_finale puissance_1_ou_moins"
 ],
 [
 "Death",
@@ -113,7 +113,7 @@ window.DATA={
 12,
 "death",
 0,
-"profite_des_destructions cout_variable"
+"profite_des_destructions cout_variable besoin_cartes_detruites surprise_finale puissance_10_ou_plus"
 ],
 [
 "Ant-Man",
@@ -122,7 +122,7 @@ window.DATA={
 1,
 "antman",
 0,
-"en_continu puissance_soi depend_du_placement"
+"en_continu puissance_soi depend_du_placement besoin_cote_plein beau_continu se_voit_venir puissance_1_ou_moins"
 ],
 [
 "Armor",
@@ -131,7 +131,7 @@ window.DATA={
 3,
 "armor",
 0,
-"en_continu protege"
+"en_continu protege bloque_mes_effets tient_un_lieu"
 ],
 [
 "Lizard",
@@ -140,7 +140,7 @@ window.DATA={
 6,
 "lizard",
 0,
-"en_continu malus_pour_soi"
+"en_continu malus_pour_soi malus_a_enlever forte_tot"
 ],
 [
 "Colossus",
@@ -149,7 +149,7 @@ window.DATA={
 4,
 "colossus",
 0,
-"en_continu protege"
+"en_continu protege protege_du_malus se_voit_venir forte_tot"
 ],
 [
 "Mister Fantastic",
@@ -158,7 +158,7 @@ window.DATA={
 1,
 "mrfantastic",
 0,
-"en_continu puissance_lieu depend_du_placement"
+"en_continu puissance_lieu depend_du_placement beau_continu puissance_1_ou_moins"
 ],
 [
 "Captain America",
@@ -167,7 +167,7 @@ window.DATA={
 3,
 "captain",
 0,
-"en_continu puissance_allies depend_du_placement aime_les_continus"
+"en_continu puissance_allies depend_du_placement aime_les_continus besoin_cote_plein besoin_beau_continu"
 ],
 [
 "Cosmo",
@@ -176,7 +176,7 @@ window.DATA={
 3,
 "cosmo",
 0,
-"en_continu bloque_revelations"
+"en_continu bloque_revelations bloque_mes_effets tient_un_lieu"
 ],
 [
 "Warpath",
@@ -185,7 +185,7 @@ window.DATA={
 5,
 "warpath",
 0,
-"en_continu puissance_soi depend_du_placement"
+"en_continu puissance_soi depend_du_placement besoin_etre_seul beau_continu"
 ],
 [
 "Iron Man",
@@ -194,7 +194,7 @@ window.DATA={
 0,
 "ironman",
 0,
-"en_continu puissance_lieu"
+"en_continu puissance_lieu besoin_grosses_puissances beau_continu puissance_1_ou_moins"
 ],
 [
 "Klaw",
@@ -203,7 +203,7 @@ window.DATA={
 3,
 "klaw",
 0,
-"en_continu puissance_lieu depend_du_placement"
+"en_continu puissance_lieu depend_du_placement beau_continu"
 ],
 [
 "Onslaught",
@@ -212,7 +212,7 @@ window.DATA={
 9,
 "onslaught",
 0,
-"en_continu puissance_lieu repete_effets aime_les_continus"
+"en_continu puissance_lieu repete_effets aime_les_continus besoin_beau_continu"
 ],
 [
 "Spectrum",
@@ -221,7 +221,7 @@ window.DATA={
 7,
 "spectrum",
 0,
-"quand_revelee puissance_allies aime_les_continus"
+"quand_revelee puissance_allies aime_les_continus besoin_beau_continu renforce_durable belle_revelation"
 ],
 [
 "Yondu",
@@ -266,7 +266,7 @@ window.DATA={
 3,
 "sentinel",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main belle_revelation"
 ],
 [
 "Ironheart",
@@ -275,7 +275,7 @@ window.DATA={
 0,
 "ironheart",
 0,
-"quand_revelee puissance_allies"
+"quand_revelee puissance_allies renforce_durable belle_revelation puissance_1_ou_moins"
 ],
 [
 "Enchantress",
@@ -284,7 +284,7 @@ window.DATA={
 8,
 "enchantress",
 0,
-"quand_revelee retire_capacites"
+"quand_revelee retire_capacites enleve_mon_texte"
 ],
 [
 "Wong",
@@ -293,7 +293,7 @@ window.DATA={
 2,
 "wong",
 0,
-"en_continu repete_effets aime_les_revelations"
+"en_continu repete_effets aime_les_revelations besoin_belle_revelation se_voit_venir"
 ],
 [
 "White Tiger",
@@ -302,7 +302,7 @@ window.DATA={
 1,
 "whitetiger",
 0,
-"quand_revelee ajoute_plateau"
+"quand_revelee ajoute_plateau cree_en_jeu belle_revelation puissance_1_ou_moins"
 ],
 [
 "Gamora",
@@ -320,7 +320,7 @@ window.DATA={
 10,
 "odin",
 0,
-"quand_revelee repete_effets aime_les_revelations"
+"quand_revelee repete_effets aime_les_revelations besoin_belle_revelation surprise_finale puissance_10_ou_plus"
 ],
 [
 "Squirrel Girl",
@@ -329,7 +329,7 @@ window.DATA={
 2,
 "squirrelgirl",
 0,
-"quand_revelee ajoute_plateau"
+"quand_revelee ajoute_plateau cree_en_jeu belle_revelation"
 ],
 [
 "Punisher",
@@ -347,7 +347,7 @@ window.DATA={
 6,
 "kazar",
 0,
-"en_continu puissance_allies aime_les_cartes_a_1"
+"en_continu puissance_allies aime_les_cartes_a_1 beau_continu"
 ],
 [
 "Namor",
@@ -356,7 +356,7 @@ window.DATA={
 6,
 "namor",
 0,
-"en_continu puissance_soi depend_du_placement"
+"en_continu puissance_soi depend_du_placement besoin_etre_seul beau_continu"
 ],
 [
 "Shang-Chi",
@@ -365,7 +365,7 @@ window.DATA={
 3,
 "shangchi",
 0,
-"quand_revelee detruit_adverses punit_les_gros"
+"quand_revelee detruit_adverses punit_les_gros surprise_finale"
 ],
 [
 "Blue Marvel",
@@ -374,7 +374,7 @@ window.DATA={
 4,
 "bluemarvel",
 0,
-"en_continu puissance_allies"
+"en_continu puissance_allies besoin_cote_plein beau_continu"
 ],
 [
 "Sabretooth",
@@ -383,7 +383,7 @@ window.DATA={
 5,
 "sabretooth",
 0,
-"quand_detruite aime_etre_detruit cout_variable"
+"quand_detruite aime_etre_detruit cout_variable reprend_en_main revient_souvent forte_tot"
 ],
 [
 "Attuma",
@@ -392,7 +392,7 @@ window.DATA={
 10,
 "attuma",
 0,
-"fin_de_tour malus_pour_soi detruit_allies"
+"fin_de_tour malus_pour_soi detruit_allies malus_a_enlever puissance_10_ou_plus"
 ],
 [
 "Misty Knight",
@@ -410,7 +410,7 @@ window.DATA={
 4,
 "shocker",
 0,
-"sans_capacite"
+"sans_capacite forte_tot"
 ],
 [
 "Cyclops",
@@ -419,7 +419,7 @@ window.DATA={
 5,
 "cyclops",
 0,
-"sans_capacite"
+"sans_capacite forte_tot"
 ],
 [
 "The Thing",
@@ -446,7 +446,7 @@ window.DATA={
 14,
 "hulk",
 0,
-"sans_capacite"
+"sans_capacite puissance_10_ou_plus"
 ],
 [
 "Winter Soldier",
@@ -482,7 +482,7 @@ window.DATA={
 3,
 "agent13",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main belle_revelation"
 ],
 [
 "Adam Warlock",
@@ -491,7 +491,7 @@ window.DATA={
 0,
 "adamwarlock",
 0,
-"fin_de_tour puissance_soi pioche"
+"fin_de_tour puissance_soi pioche besoin_mener puissance_1_ou_moins"
 ],
 [
 "Aero",
@@ -500,7 +500,7 @@ window.DATA={
 9,
 "aero",
 0,
-"quand_revelee deplace_adverses"
+"quand_revelee deplace_adverses surprise_finale"
 ],
 [
 "America Chavez",
@@ -509,7 +509,7 @@ window.DATA={
 2,
 "americachavez",
 0,
-"quand_revelee puissance_main_deck"
+"quand_revelee puissance_main_deck renforce_durable"
 ],
 [
 "Angela",
@@ -518,7 +518,7 @@ window.DATA={
 3,
 "angela",
 0,
-"quand_carte_jouee puissance_soi aime_jouer_beaucoup"
+"quand_carte_jouee puissance_soi aime_jouer_beaucoup se_voit_venir"
 ],
 [
 "Apocalypse",
@@ -527,7 +527,7 @@ window.DATA={
 10,
 "apocalypse",
 0,
-"quand_defaussee puissance_soi aime_etre_defausse"
+"quand_defaussee puissance_soi aime_etre_defausse revient_souvent puissance_10_ou_plus"
 ],
 [
 "Baron Mordo",
@@ -545,7 +545,7 @@ window.DATA={
 2,
 "bishop",
 0,
-"quand_carte_jouee puissance_soi aime_jouer_beaucoup"
+"quand_carte_jouee puissance_soi aime_jouer_beaucoup se_voit_venir"
 ],
 [
 "Blade",
@@ -554,7 +554,7 @@ window.DATA={
 3,
 "blade",
 0,
-"quand_revelee defausse_soi"
+"quand_revelee defausse_soi defausse_ciblee"
 ],
 [
 "Black Bolt",
@@ -563,7 +563,7 @@ window.DATA={
 8,
 "blackbolt",
 0,
-"quand_revelee defausse_adverse"
+"quand_revelee defausse_adverse vise_la_main_adverse"
 ],
 [
 "Brood",
@@ -572,7 +572,7 @@ window.DATA={
 2,
 "brood",
 0,
-"quand_revelee ajoute_plateau"
+"quand_revelee ajoute_plateau cree_en_jeu belle_revelation"
 ],
 [
 "Cable",
@@ -581,7 +581,7 @@ window.DATA={
 4,
 "cable",
 0,
-"quand_revelee ajoute_main depend_du_deck_adverse retire_du_deck"
+"quand_revelee ajoute_main depend_du_deck_adverse retire_du_deck cree_en_main forte_tot"
 ],
 [
 "Captain Marvel",
@@ -590,7 +590,7 @@ window.DATA={
 6,
 "captainmarvel",
 0,
-"fin_de_partie se_deplace"
+"fin_de_partie se_deplace besoin_perdre surprise_finale"
 ],
 [
 "Cerebro",
@@ -599,7 +599,7 @@ window.DATA={
 0,
 "cerebro",
 0,
-"en_continu puissance_allies"
+"en_continu puissance_allies beau_continu puissance_1_ou_moins"
 ],
 [
 "Cloak",
@@ -608,7 +608,7 @@ window.DATA={
 4,
 "cloak",
 0,
-"quand_revelee deplace_allies depend_du_tour_suivant"
+"quand_revelee deplace_allies depend_du_tour_suivant forte_tot"
 ],
 [
 "Colleen Wing",
@@ -617,7 +617,7 @@ window.DATA={
 5,
 "colleenwing",
 0,
-"quand_revelee defausse_soi"
+"quand_revelee defausse_soi defausse_ciblee forte_tot"
 ],
 [
 "Dagger",
@@ -635,7 +635,7 @@ window.DATA={
 7,
 "debrii",
 0,
-"quand_revelee ajoute_plateau"
+"quand_revelee ajoute_plateau cree_en_jeu pose_des_rochers puissance_negative forte_tot"
 ],
 [
 "Devil Dinosaur",
@@ -644,7 +644,7 @@ window.DATA={
 5,
 "devildino",
 0,
-"en_continu puissance_soi depend_de_sa_main"
+"en_continu puissance_soi depend_de_sa_main besoin_grande_main beau_continu"
 ],
 [
 "Doctor Doom",
@@ -653,7 +653,7 @@ window.DATA={
 5,
 "doctordoom",
 0,
-"quand_revelee ajoute_plateau"
+"quand_revelee ajoute_plateau cree_en_jeu belle_revelation"
 ],
 [
 "Doctor Strange",
@@ -662,7 +662,7 @@ window.DATA={
 4,
 "drstrange",
 0,
-"quand_revelee deplace_allies"
+"quand_revelee deplace_allies forte_tot"
 ],
 [
 "Domino",
@@ -680,7 +680,7 @@ window.DATA={
 2,
 "dracula",
 0,
-"fin_de_partie puissance_soi defausse_soi profite_des_defausses"
+"fin_de_partie puissance_soi defausse_soi profite_des_defausses besoin_cartes_defaussees surprise_finale"
 ],
 [
 "Forge",
@@ -689,7 +689,7 @@ window.DATA={
 2,
 "forge",
 0,
-"quand_revelee puissance_allies prochaine_carte"
+"quand_revelee puissance_allies prochaine_carte renforce_durable"
 ],
 [
 "Ghost Rider",
@@ -698,7 +698,7 @@ window.DATA={
 6,
 "ghostrider",
 0,
-"quand_revelee profite_des_defausses ressuscite"
+"quand_revelee profite_des_defausses ressuscite besoin_cartes_defaussees"
 ],
 [
 "Ghost-Spider",
@@ -707,7 +707,7 @@ window.DATA={
 3,
 "ghostspider",
 0,
-"quand_revelee deplace_allies"
+"quand_revelee deplace_allies utilise_ma_derniere_carte"
 ],
 [
 "Green Goblin",
@@ -716,7 +716,7 @@ window.DATA={
 -4,
 "greengoblin",
 0,
-"quand_revelee encombre_adverse change_de_camp"
+"quand_revelee encombre_adverse change_de_camp puissance_negative puissance_1_ou_moins"
 ],
 [
 "Groot",
@@ -725,7 +725,7 @@ window.DATA={
 5,
 "groot",
 0,
-"quand_revelee puissance_soi si_adversaire_joue_ici"
+"quand_revelee puissance_soi si_adversaire_joue_ici forte_tot"
 ],
 [
 "Hawkeye",
@@ -734,7 +734,7 @@ window.DATA={
 1,
 "hawkeye",
 0,
-"quand_revelee quand_carte_jouee puissance_soi depend_du_tour_suivant"
+"quand_revelee quand_carte_jouee puissance_soi depend_du_tour_suivant puissance_1_ou_moins"
 ],
 [
 "Hazmat",
@@ -743,7 +743,7 @@ window.DATA={
 3,
 "hazmat",
 0,
-"quand_revelee affaiblit_adverse malus_pour_soi"
+"quand_revelee affaiblit_adverse malus_pour_soi affaiblit_en_jeu belle_revelation malus_a_enlever affaiblit_aussi_les_miens"
 ],
 [
 "Heimdall",
@@ -752,7 +752,7 @@ window.DATA={
 10,
 "heimdall",
 0,
-"quand_revelee deplace_allies depend_du_placement"
+"quand_revelee deplace_allies depend_du_placement surprise_finale puissance_10_ou_plus"
 ],
 [
 "Hela",
@@ -761,7 +761,7 @@ window.DATA={
 6,
 "hela",
 0,
-"quand_revelee profite_des_defausses ressuscite"
+"quand_revelee profite_des_defausses ressuscite besoin_cartes_defaussees belle_revelation surprise_finale"
 ],
 [
 "Hobgoblin",
@@ -770,7 +770,7 @@ window.DATA={
 -8,
 "hobgoblin",
 0,
-"quand_revelee encombre_adverse change_de_camp"
+"quand_revelee encombre_adverse change_de_camp puissance_negative surprise_finale puissance_1_ou_moins"
 ],
 [
 "Hope Summers",
@@ -779,7 +779,7 @@ window.DATA={
 4,
 "hopesummers",
 0,
-"quand_carte_jouee donne_energie aime_jouer_beaucoup"
+"quand_carte_jouee donne_energie aime_jouer_beaucoup garde_de_l_energie"
 ],
 [
 "Hulkbuster",
@@ -788,7 +788,7 @@ window.DATA={
 3,
 "hulkbuster",
 0,
-"quand_revelee puissance_allies fusionne"
+"quand_revelee puissance_allies fusionne renforce_durable"
 ],
 [
 "Human Torch",
@@ -806,7 +806,7 @@ window.DATA={
 2,
 "iceman",
 0,
-"quand_revelee augmente_couts_adverses"
+"quand_revelee augmente_couts_adverses vise_la_main_adverse"
 ],
 [
 "Iron Fist",
@@ -824,7 +824,7 @@ window.DATA={
 4,
 "jeff",
 0,
-"se_deplace"
+"se_deplace forte_tot"
 ],
 [
 "Jessica Jones",
@@ -842,7 +842,7 @@ window.DATA={
 1,
 "jubilee",
 0,
-"quand_revelee ajoute_plateau fouille_deck"
+"quand_revelee ajoute_plateau fouille_deck besoin_cartes_a_6 belle_revelation triche_sur_le_cout puissance_1_ou_moins"
 ],
 [
 "Juggernaut",
@@ -860,7 +860,7 @@ window.DATA={
 2,
 "korg",
 0,
-"quand_revelee encombre_adverse"
+"quand_revelee encombre_adverse pose_des_rochers charge_adversaire"
 ],
 [
 "Kraven",
@@ -869,7 +869,7 @@ window.DATA={
 3,
 "kraven",
 0,
-"quand_autre_deplacee puissance_soi aime_bouger"
+"quand_autre_deplacee puissance_soi aime_bouger besoin_deplacer_adverse"
 ],
 [
 "Lady Sif",
@@ -878,7 +878,7 @@ window.DATA={
 6,
 "ladysif",
 0,
-"quand_revelee defausse_soi"
+"quand_revelee defausse_soi defausse_ciblee forte_tot"
 ],
 [
 "Leech",
@@ -887,7 +887,7 @@ window.DATA={
 5,
 "leech",
 0,
-"quand_revelee retire_capacites punit_les_gros"
+"quand_revelee retire_capacites punit_les_gros vise_la_main_adverse"
 ],
 [
 "Magneto",
@@ -896,7 +896,7 @@ window.DATA={
 12,
 "magneto",
 0,
-"quand_revelee deplace_adverses grosse_carte_nue"
+"quand_revelee deplace_adverses grosse_carte_nue surprise_finale puissance_10_ou_plus"
 ],
 [
 "Mantis",
@@ -905,7 +905,7 @@ window.DATA={
 3,
 "mantis",
 0,
-"quand_revelee ajoute_main si_adversaire_joue_ici"
+"quand_revelee ajoute_main si_adversaire_joue_ici cree_en_main"
 ],
 [
 "Miles Morales",
@@ -914,7 +914,7 @@ window.DATA={
 6,
 "miles",
 0,
-"aime_bouger cout_variable"
+"aime_bouger cout_variable besoin_deplacables"
 ],
 [
 "Mister Negative",
@@ -923,7 +923,7 @@ window.DATA={
 -1,
 "mrnegative",
 0,
-"quand_revelee puissance_main_deck reduit_ses_couts retire_du_deck"
+"quand_revelee puissance_main_deck reduit_ses_couts retire_du_deck besoin_petites_puissances puissance_negative puissance_1_ou_moins"
 ],
 [
 "Mister Sinister",
@@ -932,7 +932,7 @@ window.DATA={
 3,
 "mrsinister",
 0,
-"quand_revelee ajoute_plateau"
+"quand_revelee ajoute_plateau cree_en_jeu belle_revelation"
 ],
 [
 "M.O.D.O.K.",
@@ -941,7 +941,7 @@ window.DATA={
 7,
 "modok",
 0,
-"quand_revelee defausse_soi"
+"quand_revelee defausse_soi besoin_petite_main defausse_beaucoup"
 ],
 [
 "Moon Girl",
@@ -950,7 +950,7 @@ window.DATA={
 5,
 "moongirl",
 0,
-"quand_revelee ajoute_main depend_de_sa_main"
+"quand_revelee ajoute_main depend_de_sa_main besoin_grande_main cree_en_main"
 ],
 [
 "Moon Knight",
@@ -959,7 +959,7 @@ window.DATA={
 3,
 "moonknight",
 0,
-"quand_revelee defausse_soi defausse_adverse"
+"quand_revelee defausse_soi defausse_adverse defausse_beaucoup"
 ],
 [
 "Morbius",
@@ -968,7 +968,7 @@ window.DATA={
 0,
 "morbius",
 0,
-"en_continu puissance_soi profite_des_defausses"
+"en_continu puissance_soi profite_des_defausses besoin_cartes_defaussees beau_continu se_voit_venir puissance_1_ou_moins"
 ],
 [
 "Multiple Man",
@@ -977,7 +977,7 @@ window.DATA={
 4,
 "multipleman",
 0,
-"quand_deplacee puissance_allies aime_bouger ajoute_plateau"
+"quand_deplacee puissance_allies aime_bouger ajoute_plateau cree_en_jeu forte_tot"
 ],
 [
 "Mystique",
@@ -986,7 +986,7 @@ window.DATA={
 1,
 "mystique",
 0,
-"quand_revelee copie_texte aime_les_continus"
+"quand_revelee copie_texte aime_les_continus besoin_beau_continu utilise_ma_derniere_carte puissance_1_ou_moins"
 ],
 [
 "Nakia",
@@ -995,7 +995,7 @@ window.DATA={
 4,
 "nakia",
 0,
-"quand_revelee puissance_main_deck depend_de_sa_main"
+"quand_revelee puissance_main_deck depend_de_sa_main besoin_grande_main renforce_durable belle_revelation"
 ],
 [
 "Nightcrawler",
@@ -1013,7 +1013,7 @@ window.DATA={
 3,
 "okoye",
 0,
-"quand_revelee puissance_main_deck"
+"quand_revelee puissance_main_deck renforce_durable belle_revelation"
 ],
 [
 "Patriot",
@@ -1022,7 +1022,7 @@ window.DATA={
 2,
 "patriot",
 0,
-"en_continu puissance_allies aime_les_sans_capacite"
+"en_continu puissance_allies aime_les_sans_capacite beau_continu"
 ],
 [
 "Polaris",
@@ -1031,7 +1031,7 @@ window.DATA={
 5,
 "polaris",
 0,
-"quand_revelee deplace_adverses punit_les_petits"
+"quand_revelee deplace_adverses punit_les_petits forte_tot"
 ],
 [
 "Professor X",
@@ -1040,7 +1040,7 @@ window.DATA={
 2,
 "professorx",
 0,
-"en_continu bloque_un_lieu protege"
+"en_continu bloque_un_lieu protege bloque_mes_effets tient_un_lieu"
 ],
 [
 "Psylocke",
@@ -1049,7 +1049,7 @@ window.DATA={
 2,
 "psylocke",
 0,
-"quand_revelee donne_energie depend_du_tour_suivant"
+"quand_revelee donne_energie depend_du_tour_suivant garde_de_l_energie belle_revelation"
 ],
 [
 "Quicksilver",
@@ -1067,7 +1067,7 @@ window.DATA={
 1,
 "quinjet",
 0,
-"en_continu reduit_ses_couts"
+"en_continu reduit_ses_couts besoin_cree_en_main puissance_1_ou_moins"
 ],
 [
 "Rockslide",
@@ -1076,7 +1076,7 @@ window.DATA={
 5,
 "rockslide",
 0,
-"quand_revelee encombre_adverse"
+"quand_revelee encombre_adverse pose_des_rochers charge_adversaire"
 ],
 [
 "Rocket Raccoon",
@@ -1085,7 +1085,7 @@ window.DATA={
 1,
 "rocket",
 0,
-"quand_revelee puissance_soi si_adversaire_joue_ici"
+"quand_revelee puissance_soi si_adversaire_joue_ici puissance_1_ou_moins"
 ],
 [
 "Rogue",
@@ -1121,7 +1121,7 @@ window.DATA={
 3,
 "scorpion",
 0,
-"quand_revelee affaiblit_adverse"
+"quand_revelee affaiblit_adverse affaiblit_en_jeu belle_revelation vise_la_main_adverse"
 ],
 [
 "Sera",
@@ -1139,7 +1139,7 @@ window.DATA={
 3,
 "shuri",
 0,
-"quand_revelee puissance_allies prochaine_carte"
+"quand_revelee puissance_allies prochaine_carte renforce_durable belle_revelation"
 ],
 [
 "Silver Surfer",
@@ -1148,7 +1148,7 @@ window.DATA={
 2,
 "silversurfer",
 0,
-"quand_revelee puissance_allies aime_les_cartes_a_3"
+"quand_revelee puissance_allies aime_les_cartes_a_3 renforce_durable belle_revelation"
 ],
 [
 "Spider-Woman",
@@ -1157,7 +1157,7 @@ window.DATA={
 8,
 "spiderwoman",
 0,
-"quand_revelee affaiblit_adverse"
+"quand_revelee affaiblit_adverse affaiblit_en_jeu"
 ],
 [
 "Storm",
@@ -1166,7 +1166,7 @@ window.DATA={
 1,
 "storm",
 0,
-"quand_revelee bloque_un_lieu change_de_lieu depend_du_tour_suivant"
+"quand_revelee bloque_un_lieu change_de_lieu depend_du_tour_suivant tient_un_lieu puissance_1_ou_moins"
 ],
 [
 "Strong Guy",
@@ -1175,7 +1175,7 @@ window.DATA={
 4,
 "strongguy",
 0,
-"en_continu puissance_soi depend_de_sa_main"
+"en_continu puissance_soi depend_de_sa_main besoin_petite_main"
 ],
 [
 "Sunspot",
@@ -1184,7 +1184,7 @@ window.DATA={
 0,
 "sunspot",
 0,
-"fin_de_tour puissance_soi"
+"fin_de_tour puissance_soi besoin_energie_en_trop se_voit_venir puissance_1_ou_moins"
 ],
 [
 "Swarm",
@@ -1193,7 +1193,7 @@ window.DATA={
 3,
 "swarm",
 0,
-"quand_defaussee aime_etre_defausse ajoute_main"
+"quand_defaussee aime_etre_defausse ajoute_main cree_en_main revient_souvent"
 ],
 [
 "Sword Master",
@@ -1202,7 +1202,7 @@ window.DATA={
 5,
 "swordmaster",
 0,
-"quand_revelee defausse_soi"
+"quand_revelee defausse_soi defausse_ciblee forte_tot"
 ],
 [
 "Taskmaster",
@@ -1211,7 +1211,7 @@ window.DATA={
 0,
 "taskmaster",
 0,
-"quand_revelee puissance_soi"
+"quand_revelee puissance_soi besoin_grosses_puissances surprise_finale utilise_ma_derniere_carte puissance_1_ou_moins"
 ],
 [
 "The Collector",
@@ -1220,7 +1220,7 @@ window.DATA={
 3,
 "collector",
 0,
-"quand_main_recoit puissance_soi aime_jouer_beaucoup"
+"quand_main_recoit puissance_soi aime_jouer_beaucoup besoin_cree_en_main"
 ],
 [
 "Titania",
@@ -1229,7 +1229,7 @@ window.DATA={
 5,
 "titania",
 0,
-"quand_carte_jouee encombre_adverse change_de_camp"
+"quand_carte_jouee encombre_adverse change_de_camp forte_tot"
 ],
 [
 "Ultron",
@@ -1238,7 +1238,7 @@ window.DATA={
 8,
 "ultron",
 0,
-"quand_revelee ajoute_plateau"
+"quand_revelee ajoute_plateau cree_en_jeu belle_revelation"
 ],
 [
 "Viper",
@@ -1247,7 +1247,7 @@ window.DATA={
 4,
 "viper",
 0,
-"quand_revelee encombre_adverse change_de_camp"
+"quand_revelee encombre_adverse change_de_camp besoin_puissance_negative"
 ],
 [
 "Vision",
@@ -1274,7 +1274,7 @@ window.DATA={
 1,
 "wasp",
 0,
-"sans_capacite"
+"sans_capacite puissance_1_ou_moins"
 ],
 [
 "Wave",
@@ -1283,7 +1283,7 @@ window.DATA={
 6,
 "wave",
 0,
-"quand_revelee reduit_ses_couts augmente_couts_adverses depend_du_tour_suivant"
+"quand_revelee reduit_ses_couts augmente_couts_adverses depend_du_tour_suivant forte_tot"
 ],
 [
 "White Queen",
@@ -1292,7 +1292,7 @@ window.DATA={
 5,
 "whitequeen",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main belle_revelation vise_la_main_adverse forte_tot"
 ],
 [
 "Wolfsbane",
@@ -1301,7 +1301,7 @@ window.DATA={
 2,
 "wolfsbane",
 0,
-"quand_revelee puissance_soi depend_du_placement"
+"quand_revelee puissance_soi depend_du_placement besoin_cote_plein belle_revelation"
 ],
 [
 "Zabu",
@@ -1310,7 +1310,7 @@ window.DATA={
 1,
 "zabu",
 0,
-"quand_revelee reduit_ses_couts"
+"quand_revelee reduit_ses_couts besoin_cartes_a_4 puissance_1_ou_moins"
 ],
 [
 "Zero",
@@ -1319,7 +1319,7 @@ window.DATA={
 4,
 "zero",
 0,
-"quand_revelee retire_capacites prochaine_carte"
+"quand_revelee retire_capacites prochaine_carte besoin_malus_a_enlever enleve_mon_texte forte_tot"
 ],
 [
 "Black Panther",
@@ -1328,7 +1328,7 @@ window.DATA={
 5,
 "blackpanther",
 0,
-"quand_revelee puissance_soi"
+"quand_revelee puissance_soi belle_revelation surprise_finale"
 ],
 [
 "Absorbing Man",
@@ -1337,7 +1337,7 @@ window.DATA={
 5,
 "absorbingman",
 0,
-"quand_revelee copie_texte aime_les_revelations"
+"quand_revelee copie_texte aime_les_revelations besoin_belle_revelation utilise_ma_derniere_carte"
 ],
 [
 "Lady Deathstrike",
@@ -1346,7 +1346,7 @@ window.DATA={
 7,
 "deathstrike",
 0,
-"quand_revelee detruit_allies detruit_adverses punit_les_petits"
+"quand_revelee detruit_allies detruit_adverses punit_les_petits detruit_plusieurs"
 ],
 [
 "Gambit",
@@ -1355,7 +1355,7 @@ window.DATA={
 3,
 "gambit",
 0,
-"quand_revelee detruit_adverses defausse_soi"
+"quand_revelee detruit_adverses defausse_soi defausse_beaucoup"
 ],
 [
 "Silk",
@@ -1364,7 +1364,7 @@ window.DATA={
 5,
 "silk",
 0,
-"quand_carte_jouee se_deplace"
+"quand_carte_jouee se_deplace forte_tot"
 ],
 [
 "Bast",
@@ -1373,7 +1373,7 @@ window.DATA={
 1,
 "bast",
 0,
-"quand_revelee puissance_main_deck depend_de_sa_main"
+"quand_revelee puissance_main_deck depend_de_sa_main besoin_petites_puissances besoin_grande_main puissance_1_ou_moins"
 ],
 [
 "The Infinaut",
@@ -1382,7 +1382,7 @@ window.DATA={
 22,
 "infinaut",
 0,
-"malus_pour_soi grosse_carte_nue"
+"malus_pour_soi grosse_carte_nue besoin_energie_en_trop dure_a_jouer malus_a_enlever surprise_finale puissance_10_ou_plus"
 ],
 [
 "Crystal",
@@ -1391,7 +1391,7 @@ window.DATA={
 6,
 "crystal",
 0,
-"quand_revelee pioche"
+"quand_revelee pioche charge_adversaire forte_tot"
 ],
 [
 "Goose",
@@ -1400,7 +1400,7 @@ window.DATA={
 2,
 "goose",
 0,
-"en_continu malus_pour_soi bloque_un_lieu"
+"en_continu malus_pour_soi bloque_un_lieu malus_a_enlever bloque_mes_effets tient_un_lieu"
 ],
 [
 "Sauron",
@@ -1409,7 +1409,7 @@ window.DATA={
 2,
 "sauron",
 0,
-"quand_revelee retire_capacites"
+"quand_revelee retire_capacites besoin_malus_a_enlever enleve_mon_texte"
 ],
 [
 "Ebony Maw",
@@ -1418,7 +1418,7 @@ window.DATA={
 7,
 "ebonymaw",
 0,
-"en_continu malus_pour_soi bloque_un_lieu"
+"en_continu malus_pour_soi bloque_un_lieu dure_a_jouer malus_a_enlever tient_un_lieu forte_tot"
 ],
 [
 "Red Skull",
@@ -1427,7 +1427,7 @@ window.DATA={
 14,
 "redskull",
 0,
-"en_continu malus_pour_soi grosse_carte_nue"
+"en_continu malus_pour_soi grosse_carte_nue malus_a_enlever puissance_10_ou_plus"
 ],
 [
 "Typhoid Mary",
@@ -1436,7 +1436,7 @@ window.DATA={
 10,
 "typhoidmary",
 0,
-"en_continu malus_pour_soi grosse_carte_nue"
+"en_continu malus_pour_soi grosse_carte_nue malus_a_enlever affaiblit_aussi_les_miens puissance_10_ou_plus"
 ],
 [
 "Magik",
@@ -1517,7 +1517,7 @@ window.DATA={
 2,
 "arana",
 0,
-"quand_activee puissance_allies deplace_allies prochaine_carte"
+"quand_activee puissance_allies deplace_allies prochaine_carte renforce_durable"
 ],
 [
 "Scarlet Spider",
@@ -1526,7 +1526,7 @@ window.DATA={
 5,
 "scarletspider",
 0,
-"quand_activee ajoute_plateau"
+"quand_activee ajoute_plateau cree_en_jeu"
 ],
 [
 "Symbiote Spider-Man",
@@ -1544,7 +1544,7 @@ window.DATA={
 5,
 "hellcow",
 0,
-"quand_activee defausse_soi"
+"quand_activee defausse_soi defausse_beaucoup forte_tot"
 ],
 [
 "Maverick",
@@ -1553,7 +1553,7 @@ window.DATA={
 2,
 "maverick",
 0,
-"quand_activee puissance_allies prochaine_carte"
+"quand_activee puissance_allies prochaine_carte besoin_etre_renforce renforce_durable"
 ],
 [
 "Lockjaw",
@@ -1562,7 +1562,7 @@ window.DATA={
 3,
 "lockjaw",
 0,
-"quand_activee fouille_deck prochaine_carte"
+"quand_activee fouille_deck prochaine_carte besoin_cartes_a_6 triche_sur_le_cout"
 ],
 [
 "Scarlet Spider Clone",
@@ -1589,7 +1589,7 @@ window.DATA={
 2,
 "lukecage",
 0,
-"en_continu protege"
+"en_continu protege besoin_malus_a_enlever protege_du_malus"
 ],
 [
 "Cassandra Nova",
@@ -1598,7 +1598,7 @@ window.DATA={
 0,
 "cassandranova",
 0,
-"quand_revelee puissance_soi affaiblit_adverse depend_du_deck_adverse"
+"quand_revelee puissance_soi affaiblit_adverse depend_du_deck_adverse vole_puissance puissance_1_ou_moins"
 ],
 [
 "Gorr the God Butcher",
@@ -1607,7 +1607,7 @@ window.DATA={
 1,
 "gorr",
 0,
-"en_continu puissance_soi aime_les_revelations"
+"en_continu puissance_soi aime_les_revelations beau_continu surprise_finale puissance_1_ou_moins"
 ],
 [
 "Jane Foster Mighty Thor",
@@ -1625,7 +1625,7 @@ window.DATA={
 2,
 "ravonna",
 0,
-"en_continu reduit_ses_couts"
+"en_continu reduit_ses_couts besoin_petites_puissances"
 ],
 [
 "She-Hulk",
@@ -1634,7 +1634,7 @@ window.DATA={
 10,
 "shehulk",
 0,
-"cout_variable grosse_carte_nue"
+"cout_variable grosse_carte_nue besoin_energie_en_trop surprise_finale puissance_10_ou_plus"
 ],
 [
 "Demon",
@@ -1652,7 +1652,7 @@ window.DATA={
 7,
 "doctordoomdoomsday",
 0,
-"quand_revelee copie_texte aime_les_revelations aime_les_continus"
+"quand_revelee copie_texte aime_les_revelations aime_les_continus besoin_belle_revelation besoin_beau_continu surprise_finale"
 ],
 [
 "Iron Lad",
@@ -1670,7 +1670,7 @@ window.DATA={
 1,
 "surge",
 0,
-"quand_revelee puissance_main_deck reduit_ses_couts"
+"quand_revelee puissance_main_deck reduit_ses_couts renforce_durable puissance_1_ou_moins"
 ],
 [
 "Arthur Pendragon",
@@ -1679,7 +1679,7 @@ window.DATA={
 4,
 "arthurpendragon",
 0,
-"quand_revelee ajoute_plateau puissance_allies aime_les_cartes_cheres"
+"quand_revelee ajoute_plateau puissance_allies aime_les_cartes_cheres besoin_cartes_a_4 cree_en_jeu renforce_durable belle_revelation"
 ],
 [
 "Anti-Polar Magneto",
@@ -1688,7 +1688,7 @@ window.DATA={
 6,
 "antipolarmagneto",
 0,
-"quand_revelee pose_depuis_main"
+"quand_revelee pose_depuis_main besoin_cartes_a_4 besoin_carte_3_ou_4_en_main belle_revelation triche_sur_le_cout"
 ],
 [
 "Captain Britain",
@@ -1697,7 +1697,7 @@ window.DATA={
 3,
 "captainbritain",
 0,
-"quand_carte_jouee puissance_allies reduit_ses_couts aime_les_cartes_cheres"
+"quand_carte_jouee puissance_allies reduit_ses_couts aime_les_cartes_cheres besoin_cartes_a_4 renforce_durable"
 ],
 [
 "Doctor Doom 2099",
@@ -1706,7 +1706,7 @@ window.DATA={
 6,
 "doctordoom2099",
 0,
-"fin_de_tour ajoute_plateau"
+"fin_de_tour ajoute_plateau besoin_jouer_une_carte cree_en_jeu"
 ],
 [
 "Dragon Lord",
@@ -1715,7 +1715,7 @@ window.DATA={
 5,
 "dragonlord",
 0,
-"quand_revelee pose_depuis_main"
+"quand_revelee pose_depuis_main besoin_carte_chere_en_main belle_revelation triche_sur_le_cout"
 ],
 [
 "Shadow King",
@@ -1724,7 +1724,7 @@ window.DATA={
 4,
 "shadowking",
 0,
-"quand_revelee remet_puissance affaiblit_adverse"
+"quand_revelee remet_puissance affaiblit_adverse besoin_puissance_negative affaiblit_en_jeu"
 ],
 [
 "Mordred",
@@ -1742,7 +1742,7 @@ window.DATA={
 9,
 "sirpercy",
 0,
-"cout_variable depend_de_sa_main aime_les_cartes_cheres"
+"cout_variable depend_de_sa_main aime_les_cartes_cheres besoin_grande_main"
 ],
 [
 "Grand Master",
@@ -1751,7 +1751,7 @@ window.DATA={
 3,
 "grandmaster",
 0,
-"quand_revelee deplace_allies repete_effets aime_les_revelations"
+"quand_revelee deplace_allies repete_effets aime_les_revelations besoin_belle_revelation"
 ],
 [
 "Psylocke Fractured Frontier",
@@ -1760,7 +1760,7 @@ window.DATA={
 4,
 "psylockeff",
 0,
-"quand_revelee reduit_ses_couts depend_de_sa_main quickdraw"
+"quand_revelee reduit_ses_couts depend_de_sa_main quickdraw besoin_grande_main besoin_carte_chere_en_main"
 ],
 [
 "Cosmic Ghost Rider",
@@ -1778,7 +1778,7 @@ window.DATA={
 11,
 "galactusfs",
 0,
-"fin_de_tour puissance_soi"
+"fin_de_tour puissance_soi besoin_mener se_voit_venir puissance_10_ou_plus"
 ],
 [
 "Fin Fang Foom",
@@ -1787,7 +1787,7 @@ window.DATA={
 14,
 "finfangfoom",
 0,
-"quand_revelee puissance_soi"
+"quand_revelee puissance_soi belle_revelation surprise_finale puissance_10_ou_plus"
 ],
 [
 "Monstro",
@@ -1796,7 +1796,7 @@ window.DATA={
 8,
 "monstro",
 0,
-"cout_variable aime_les_cartes_cheres"
+"cout_variable aime_les_cartes_cheres surprise_finale"
 ],
 [
 "Jane Foster Fractured Frontier",
@@ -1805,7 +1805,7 @@ window.DATA={
 3,
 "janefosterff",
 0,
-"quand_revelee puissance_allies affaiblit_adverse quickdraw"
+"quand_revelee puissance_allies affaiblit_adverse quickdraw affaiblit_en_jeu renforce_durable belle_revelation"
 ],
 [
 "Red Wolf Fractured Frontier",
@@ -1814,7 +1814,7 @@ window.DATA={
 1,
 "redwolfff",
 0,
-"quand_revelee puissance_soi puissance_main_deck depend_de_sa_main quickdraw"
+"quand_revelee puissance_soi puissance_main_deck depend_de_sa_main quickdraw besoin_grande_main renforce_durable puissance_1_ou_moins"
 ],
 [
 "Excalibur",
@@ -1841,7 +1841,7 @@ window.DATA={
 0,
 "sage",
 0,
-"quand_revelee puissance_soi depend_du_placement"
+"quand_revelee puissance_soi depend_du_placement besoin_cote_plein puissance_1_ou_moins"
 ],
 [
 "Gwenpool",
@@ -1850,7 +1850,7 @@ window.DATA={
 5,
 "gwenpool",
 0,
-"quand_revelee puissance_main_deck depend_de_sa_main"
+"quand_revelee puissance_main_deck depend_de_sa_main besoin_grande_main renforce_durable belle_revelation"
 ],
 [
 "Galacta",
@@ -1859,7 +1859,7 @@ window.DATA={
 6,
 "galacta",
 0,
-"quand_carte_jouee puissance_allies"
+"quand_carte_jouee puissance_allies renforce_durable"
 ],
 [
 "Galactus",
@@ -1868,7 +1868,7 @@ window.DATA={
 6,
 "galactus",
 0,
-"quand_revelee detruit_lieux detruit_adverses detruit_allies depend_du_placement"
+"quand_revelee detruit_lieux detruit_adverses detruit_allies depend_du_placement besoin_etre_seul besoin_mener surprise_finale"
 ],
 [
 "Spider-Man",
@@ -1877,7 +1877,7 @@ window.DATA={
 4,
 "spiderman",
 0,
-"quand_revelee se_deplace deplace_adverses"
+"quand_revelee se_deplace deplace_adverses forte_tot"
 ],
 [
 "Red Guardian",
@@ -1886,7 +1886,7 @@ window.DATA={
 2,
 "redguardian",
 0,
-"quand_revelee affaiblit_adverse retire_capacites"
+"quand_revelee affaiblit_adverse retire_capacites affaiblit_en_jeu"
 ],
 [
 "Baron Zemo",
@@ -1895,7 +1895,7 @@ window.DATA={
 5,
 "baronzemo",
 0,
-"quand_revelee ajoute_plateau retire_du_deck depend_du_deck_adverse"
+"quand_revelee ajoute_plateau retire_du_deck depend_du_deck_adverse triche_sur_le_cout forte_tot"
 ],
 [
 "Red Hulk",
@@ -1904,7 +1904,7 @@ window.DATA={
 10,
 "redhulk",
 0,
-"fin_de_tour puissance_soi"
+"fin_de_tour puissance_soi puissance_10_ou_plus"
 ],
 [
 "Moonstone",
@@ -1913,7 +1913,7 @@ window.DATA={
 6,
 "moonstone",
 0,
-"en_continu copie_texte aime_les_continus depend_du_placement"
+"en_continu copie_texte aime_les_continus depend_du_placement besoin_beau_continu beau_continu"
 ],
 [
 "Werewolf By Night",
@@ -1931,7 +1931,7 @@ window.DATA={
 10,
 "sasquatch",
 0,
-"cout_variable aime_jouer_beaucoup"
+"cout_variable aime_jouer_beaucoup surprise_finale puissance_10_ou_plus"
 ],
 [
 "Ozymandias",
@@ -1940,7 +1940,7 @@ window.DATA={
 9,
 "ozymandias",
 0,
-"en_continu puissance_allies"
+"en_continu puissance_allies besoin_rochers"
 ],
 [
 "Merlin",
@@ -1949,7 +1949,7 @@ window.DATA={
 2,
 "merlin",
 0,
-"debut_de_tour ajoute_main"
+"debut_de_tour ajoute_main cree_en_main fait_des_sorts"
 ],
 [
 "Sebastian Shaw",
@@ -1958,7 +1958,7 @@ window.DATA={
 5,
 "sebastianshaw",
 0,
-"quand_renforcee puissance_soi"
+"quand_renforcee puissance_soi besoin_etre_renforce forte_tot"
 ],
 [
 "Scorn",
@@ -1967,7 +1967,7 @@ window.DATA={
 2,
 "scorn",
 0,
-"quand_defaussee aime_etre_defausse puissance_soi puissance_allies"
+"quand_defaussee aime_etre_defausse puissance_soi puissance_allies renforce_durable revient_souvent"
 ],
 [
 "Proxima Midnight",
@@ -1976,7 +1976,7 @@ window.DATA={
 7,
 "proximamidnight",
 0,
-"quand_defaussee aime_etre_defausse"
+"quand_defaussee aime_etre_defausse revient_souvent"
 ],
 [
 "Scream",
@@ -1985,7 +1985,7 @@ window.DATA={
 1,
 "scream",
 0,
-"quand_autre_deplacee puissance_soi affaiblit_adverse"
+"quand_autre_deplacee puissance_soi affaiblit_adverse besoin_deplacer_adverse affaiblit_en_jeu vole_puissance puissance_1_ou_moins"
 ],
 [
 "Terrax",
@@ -1994,7 +1994,7 @@ window.DATA={
 4,
 "terrax",
 0,
-"quand_revelee encombre_adverse"
+"quand_revelee encombre_adverse pose_des_rochers charge_adversaire"
 ],
 [
 "Black Widow",
@@ -2003,7 +2003,7 @@ window.DATA={
 3,
 "blackwidow",
 0,
-"quand_activee encombre_adverse"
+"quand_activee encombre_adverse charge_adversaire"
 ],
 [
 "Prowler",
@@ -2012,7 +2012,7 @@ window.DATA={
 4,
 "prowler",
 0,
-"quand_revelee ajoute_main aime_bouger"
+"quand_revelee ajoute_main aime_bouger besoin_deplacables cree_en_main"
 ],
 [
 "Batroc the Leaper",
@@ -2021,7 +2021,7 @@ window.DATA={
 2,
 "batroc",
 0,
-"quand_autre_deplacee se_deplace puissance_soi aime_bouger"
+"quand_autre_deplacee se_deplace puissance_soi aime_bouger besoin_deplacer_adverse"
 ],
 [
 "Hydra Stomper",
@@ -2030,7 +2030,7 @@ window.DATA={
 3,
 "hydrastomper",
 0,
-"en_continu puissance_soi aime_bouger"
+"en_continu puissance_soi aime_bouger besoin_deplacables beau_continu se_voit_venir"
 ],
 [
 "Omniversal Presence",
@@ -2102,7 +2102,7 @@ window.DATA={
 6,
 "nimrod",
 0,
-"quand_detruite aime_etre_detruit ajoute_plateau"
+"quand_detruite aime_etre_detruit ajoute_plateau cree_en_jeu"
 ],
 [
 "Fastball Special",
@@ -2111,7 +2111,7 @@ window.DATA={
 0,
 "fastball",
 0,
-"quand_revelee detruit_allies affaiblit_adverse sort"
+"quand_revelee detruit_allies affaiblit_adverse sort besoin_grosses_puissances affaiblit_en_jeu fait_des_sorts puissance_1_ou_moins"
 ],
 [
 "Adamantium Infusion",
@@ -2120,7 +2120,7 @@ window.DATA={
 0,
 "adamantium",
 0,
-"quand_revelee ressuscite profite_des_destructions sort"
+"quand_revelee ressuscite profite_des_destructions sort besoin_cartes_detruites besoin_grosses_puissances fait_des_sorts puissance_1_ou_moins"
 ],
 [
 "Majestic Wingbeat",
@@ -2129,7 +2129,7 @@ window.DATA={
 0,
 "wingbeat",
 0,
-"quand_revelee puissance_main_deck reduit_ses_couts aime_les_cartes_cheres sort"
+"quand_revelee puissance_main_deck reduit_ses_couts aime_les_cartes_cheres sort besoin_carte_chere_en_main renforce_durable fait_des_sorts puissance_1_ou_moins"
 ],
 [
 "Echo",
@@ -2147,7 +2147,7 @@ window.DATA={
 5,
 "mffs",
 0,
-"fin_de_tour puissance_main_deck reduit_ses_couts depend_de_sa_main"
+"fin_de_tour puissance_main_deck reduit_ses_couts depend_de_sa_main besoin_grande_main renforce_durable forte_tot"
 ],
 [
 "Zombie Galacti",
@@ -2156,7 +2156,7 @@ window.DATA={
 4,
 "zombiegalacti",
 0,
-"quand_revelee copie_texte puissance_allies puissance_main_deck"
+"quand_revelee copie_texte puissance_allies puissance_main_deck cree_en_jeu cree_dans_deck surprise_finale"
 ],
 [
 "Corvus Glaive",
@@ -2165,7 +2165,7 @@ window.DATA={
 5,
 "corvusglaive",
 0,
-"quand_revelee defausse_soi donne_energie"
+"quand_revelee defausse_soi donne_energie garde_de_l_energie defausse_beaucoup forte_tot"
 ],
 [
 "Khonshu",
@@ -2174,7 +2174,7 @@ window.DATA={
 5,
 "khonshu",
 0,
-"quand_revelee quand_defaussee aime_etre_defausse ressuscite profite_des_defausses"
+"quand_revelee quand_defaussee aime_etre_defausse ressuscite profite_des_defausses besoin_cartes_defaussees revient_souvent"
 ],
 [
 "Phastos",
@@ -2183,7 +2183,7 @@ window.DATA={
 4,
 "phastos",
 0,
-"quand_revelee puissance_main_deck reduit_ses_couts"
+"quand_revelee puissance_main_deck reduit_ses_couts renforce_durable belle_revelation"
 ],
 [
 "Master Mold",
@@ -2192,7 +2192,7 @@ window.DATA={
 3,
 "mastermold",
 0,
-"quand_revelee encombre_adverse"
+"quand_revelee encombre_adverse charge_adversaire"
 ],
 [
 "Darkhawk",
@@ -2201,7 +2201,7 @@ window.DATA={
 3,
 "darkhawk",
 0,
-"en_continu puissance_soi depend_du_deck_adverse"
+"en_continu puissance_soi depend_du_deck_adverse besoin_adversaire_charge beau_continu se_voit_venir"
 ],
 [
 "Ronan the Accuser",
@@ -2210,7 +2210,7 @@ window.DATA={
 5,
 "ronan",
 0,
-"en_continu puissance_soi"
+"en_continu puissance_soi besoin_adversaire_charge beau_continu se_voit_venir"
 ],
 [
 "Nebula",
@@ -2219,7 +2219,7 @@ window.DATA={
 1,
 "nebula",
 0,
-"fin_de_tour puissance_soi"
+"fin_de_tour puissance_soi se_voit_venir puissance_1_ou_moins"
 ],
 [
 "Sam Wilson Captain America",
@@ -2228,7 +2228,7 @@ window.DATA={
 2,
 "samwilson",
 0,
-"quand_revelee ajoute_plateau deplace_allies puissance_soi"
+"quand_revelee ajoute_plateau deplace_allies puissance_soi cree_en_jeu"
 ],
 [
 "Stegron",
@@ -2246,7 +2246,7 @@ window.DATA={
 2,
 "spidermanbnd",
 0,
-"quand_deplacee se_deplace aime_bouger puissance_allies"
+"quand_deplacee se_deplace aime_bouger puissance_allies renforce_durable"
 ],
 [
 "Superior Spider-Man",
@@ -2255,7 +2255,7 @@ window.DATA={
 4,
 "superior",
 0,
-"debut_de_tour donne_energie"
+"debut_de_tour donne_energie besoin_allies_renforces garde_de_l_energie"
 ],
 [
 "Friendly Neighborhood Carnage",
@@ -2273,7 +2273,7 @@ window.DATA={
 2,
 "nicholasscratch",
 0,
-"quand_carte_jouee puissance_soi"
+"quand_carte_jouee puissance_soi besoin_sorts"
 ],
 [
 "Cap's Shield",
@@ -2309,7 +2309,7 @@ window.DATA={
 2,
 "bullseye",
 0,
-"quand_activee defausse_soi affaiblit_adverse depend_de_sa_main"
+"quand_activee defausse_soi affaiblit_adverse depend_de_sa_main affaiblit_en_jeu defausse_ciblee defausse_beaucoup"
 ],
 [
 "Miek",
@@ -2318,7 +2318,7 @@ window.DATA={
 1,
 "miek",
 0,
-"puissance_soi profite_des_defausses se_deplace"
+"puissance_soi profite_des_defausses se_deplace besoin_cartes_defaussees puissance_1_ou_moins"
 ],
 [
 "Prodigy",
@@ -2336,7 +2336,7 @@ window.DATA={
 3,
 "jocasta",
 0,
-"quand_activee repete_effets depend_du_placement"
+"quand_activee repete_effets depend_du_placement besoin_activations"
 ],
 [
 "Lady Bullseye",
@@ -2345,7 +2345,7 @@ window.DATA={
 3,
 "ladybullseye",
 0,
-"quand_revelee affaiblit_adverse"
+"quand_revelee affaiblit_adverse besoin_energie_en_trop affaiblit_en_jeu belle_revelation"
 ],
 [
 "Hellcow Fractured Frontier",
@@ -2354,7 +2354,7 @@ window.DATA={
 3,
 "hellcowff",
 0,
-"fin_de_tour affaiblit_adverse detruit_allies malus_pour_soi"
+"fin_de_tour affaiblit_adverse detruit_allies malus_pour_soi affaiblit_en_jeu affaiblit_aussi_les_miens detruit_plusieurs"
 ],
 [
 "Luna Snow",
@@ -2363,7 +2363,7 @@ window.DATA={
 6,
 "lunasnow",
 0,
-"quand_revelee ajoute_plateau donne_energie"
+"quand_revelee ajoute_plateau donne_energie cree_en_jeu garde_de_l_energie forte_tot"
 ],
 [
 "Scorpion Brand New Day",
@@ -2372,7 +2372,7 @@ window.DATA={
 6,
 "scorpionbnd",
 0,
-"en_continu affaiblit_adverse"
+"en_continu affaiblit_adverse besoin_adverse_affaibli"
 ],
 [
 "Ice Cube",
@@ -2399,7 +2399,7 @@ window.DATA={
 2,
 "dazzler",
 0,
-"en_continu puissance_soi aime_jouer_beaucoup depend_du_placement"
+"en_continu puissance_soi aime_jouer_beaucoup depend_du_placement besoin_cote_plein beau_continu"
 ],
 [
 "Legion",
@@ -2417,7 +2417,7 @@ window.DATA={
 6,
 "lancelot",
 0,
-"en_continu puissance_allies"
+"en_continu puissance_allies besoin_allies_renforces beau_continu"
 ],
 [
 "The Living Tribunal",
@@ -2426,7 +2426,7 @@ window.DATA={
 9,
 "tribunal",
 0,
-"en_continu puissance_lieu"
+"en_continu puissance_lieu besoin_grosses_puissances beau_continu surprise_finale"
 ],
 [
 "Super-Skrull",
@@ -2435,7 +2435,7 @@ window.DATA={
 2,
 "superskrull",
 0,
-"en_continu copie_texte depend_du_deck_adverse"
+"en_continu copie_texte depend_du_deck_adverse beau_continu"
 ],
 [
 "Howard the Duck",
@@ -2453,7 +2453,7 @@ window.DATA={
 5,
 "elsa",
 0,
-"quand_carte_jouee puissance_allies aime_jouer_beaucoup"
+"quand_carte_jouee puissance_allies aime_jouer_beaucoup besoin_cote_plein renforce_durable forte_tot"
 ],
 [
 "Stardust",
@@ -2462,7 +2462,7 @@ window.DATA={
 5,
 "stardust",
 0,
-"en_continu bloque_un_lieu"
+"en_continu bloque_un_lieu bloque_mes_effets tient_un_lieu"
 ],
 [
 "Thanos Fractured Frontier",
@@ -2480,7 +2480,7 @@ window.DATA={
 2,
 "marvelboy",
 0,
-"fin_de_tour puissance_allies aime_les_cartes_a_1"
+"fin_de_tour puissance_allies aime_les_cartes_a_1 renforce_durable"
 ],
 [
 "Venus",
@@ -2489,7 +2489,7 @@ window.DATA={
 2,
 "venus",
 0,
-"quand_renforcee puissance_allies"
+"quand_renforcee puissance_allies besoin_allies_renforces renforce_durable"
 ],
 [
 "Spider-Ham",
@@ -2498,7 +2498,7 @@ window.DATA={
 1,
 "spiderham",
 0,
-"quand_activee retire_capacites"
+"quand_activee retire_capacites vise_la_main_adverse puissance_1_ou_moins"
 ],
 [
 "Gambit & Shang-Chi Doomsday",
@@ -2516,7 +2516,7 @@ window.DATA={
 2,
 "htfs",
 0,
-"fin_de_tour puissance_soi depend_du_placement"
+"fin_de_tour puissance_soi depend_du_placement besoin_cote_plein"
 ],
 [
 "Invisible Woman First Steps",
@@ -2525,7 +2525,7 @@ window.DATA={
 3,
 "iwfs",
 0,
-"quand_activee repete_effets"
+"quand_activee repete_effets besoin_fins_de_tour"
 ],
 [
 "Silver Surfer First Steps",
@@ -2534,7 +2534,7 @@ window.DATA={
 5,
 "ssfs",
 0,
-"fin_de_tour copie_texte aime_les_revelations"
+"fin_de_tour copie_texte aime_les_revelations besoin_mener besoin_belle_revelation forte_tot"
 ],
 [
 "The Thing First Steps",
@@ -2543,7 +2543,7 @@ window.DATA={
 6,
 "thingfs",
 0,
-"fin_de_tour puissance_soi detruit_adverses depend_du_placement"
+"fin_de_tour puissance_soi detruit_adverses depend_du_placement besoin_cote_plein"
 ],
 [
 "Evolved Wasp",
@@ -2615,7 +2615,7 @@ window.DATA={
 12,
 "thanos",
 0,
-"ajoute_main aime_les_cartes_a_1 grosse_carte_nue"
+"ajoute_main aime_les_cartes_a_1 grosse_carte_nue cree_dans_deck puissance_10_ou_plus"
 ],
 [
 "Blob",
@@ -2624,7 +2624,7 @@ window.DATA={
 0,
 "blob",
 0,
-"quand_revelee puissance_soi fusionne retire_du_deck"
+"quand_revelee puissance_soi fusionne retire_du_deck puissance_1_ou_moins"
 ],
 [
 "Clea",
@@ -2633,7 +2633,7 @@ window.DATA={
 3,
 "clea",
 0,
-"quand_renforcee ajoute_main affaiblit_adverse"
+"quand_renforcee ajoute_main affaiblit_adverse besoin_etre_renforce affaiblit_en_jeu cree_en_main"
 ],
 [
 "Askani'son",
@@ -2642,7 +2642,7 @@ window.DATA={
 3,
 "askanison",
 0,
-"quand_activee ajoute_plateau debut_de_tour"
+"quand_activee ajoute_plateau debut_de_tour besoin_mener cree_en_jeu"
 ],
 [
 "Copycat",
@@ -2651,7 +2651,7 @@ window.DATA={
 5,
 "copycat",
 0,
-"copie_texte depend_du_deck_adverse"
+"copie_texte depend_du_deck_adverse forte_tot"
 ],
 [
 "Firehair",
@@ -2660,7 +2660,7 @@ window.DATA={
 4,
 "firehair",
 0,
-"profite_des_destructions repete_effets aime_les_revelations"
+"profite_des_destructions repete_effets aime_les_revelations besoin_cartes_detruites besoin_belle_revelation forte_tot"
 ],
 [
 "Kahhori",
@@ -2669,7 +2669,7 @@ window.DATA={
 7,
 "kahhori",
 0,
-"quand_revelee puissance_allies depend_de_sa_main"
+"quand_revelee puissance_allies depend_de_sa_main besoin_grande_main renforce_durable belle_revelation"
 ],
 [
 "Kingpin",
@@ -2678,7 +2678,7 @@ window.DATA={
 3,
 "kingpin",
 0,
-"quand_autre_deplacee affaiblit_adverse"
+"quand_autre_deplacee affaiblit_adverse besoin_deplacer_adverse affaiblit_en_jeu"
 ],
 [
 "Havok",
@@ -2687,7 +2687,7 @@ window.DATA={
 1,
 "havok",
 0,
-"fin_de_tour puissance_soi malus_pour_soi"
+"fin_de_tour puissance_soi malus_pour_soi besoin_jouer_une_carte se_voit_venir puissance_1_ou_moins"
 ],
 [
 "Thena",
@@ -2696,7 +2696,7 @@ window.DATA={
 0,
 "thena",
 0,
-"fin_de_tour puissance_soi aime_jouer_beaucoup"
+"fin_de_tour puissance_soi aime_jouer_beaucoup se_voit_venir puissance_1_ou_moins"
 ],
 [
 "Isca the Unbeaten",
@@ -2705,7 +2705,7 @@ window.DATA={
 2,
 "isca",
 0,
-"fin_de_tour puissance_soi"
+"fin_de_tour puissance_soi besoin_perdre se_voit_venir"
 ],
 [
 "Yelena Belova Doomsday",
@@ -2714,7 +2714,7 @@ window.DATA={
 3,
 "yelena",
 0,
-"fin_de_tour puissance_allies aime_jouer_beaucoup"
+"fin_de_tour puissance_allies aime_jouer_beaucoup renforce_durable"
 ],
 [
 "Hydra Bob",
@@ -2723,7 +2723,7 @@ window.DATA={
 4,
 "hydrabob",
 0,
-"fin_de_tour se_deplace"
+"fin_de_tour se_deplace forte_tot"
 ],
 [
 "Fantasticar",
@@ -2732,7 +2732,7 @@ window.DATA={
 5,
 "fantasticar",
 0,
-"quand_activee puissance_allies"
+"quand_activee puissance_allies besoin_fins_de_tour renforce_durable"
 ],
 [
 "Space Stone",
@@ -2804,7 +2804,7 @@ window.DATA={
 4,
 "caliban",
 0,
-"fin_de_tour affaiblit_adverse aime_les_cartes_cheres"
+"fin_de_tour affaiblit_adverse aime_les_cartes_cheres besoin_cartes_a_4 affaiblit_en_jeu"
 ],
 [
 "En Sabah Nur",
@@ -2813,7 +2813,7 @@ window.DATA={
 5,
 "ensabahnur",
 0,
-"fin_de_tour fouille_deck aime_jouer_beaucoup depend_du_placement"
+"fin_de_tour fouille_deck aime_jouer_beaucoup depend_du_placement besoin_cote_plein"
 ],
 [
 "Gambit Horseman of Death",
@@ -2822,7 +2822,7 @@ window.DATA={
 6,
 "gambithod",
 0,
-"fin_de_tour detruit_adverses"
+"fin_de_tour detruit_adverses besoin_cree_en_main besoin_cree_en_jeu"
 ],
 [
 "Polaris Horseman of Pestilence",
@@ -2831,7 +2831,7 @@ window.DATA={
 2,
 "polarishop",
 0,
-"fin_de_tour pose_depuis_main"
+"fin_de_tour pose_depuis_main besoin_adverse_affaibli besoin_carte_chere_en_main triche_sur_le_cout"
 ],
 [
 "Vampire Deacon Frost",
@@ -2840,7 +2840,7 @@ window.DATA={
 5,
 "deaconfrost",
 0,
-"fin_de_tour affaiblit_adverse puissance_soi"
+"fin_de_tour affaiblit_adverse puissance_soi besoin_vol vole_puissance"
 ],
 [
 "Selene Horseman of Famine",
@@ -2849,7 +2849,7 @@ window.DATA={
 4,
 "selenehof",
 0,
-"fin_de_tour affaiblit_adverse puissance_soi aime_les_sans_capacite"
+"fin_de_tour affaiblit_adverse puissance_soi aime_les_sans_capacite affaiblit_en_jeu vole_puissance"
 ],
 [
 "Silver Sable",
@@ -2858,7 +2858,7 @@ window.DATA={
 0,
 "silversable",
 0,
-"quand_revelee puissance_soi affaiblit_adverse"
+"quand_revelee puissance_soi affaiblit_adverse vole_puissance puissance_1_ou_moins"
 ],
 [
 "Laufey",
@@ -2867,7 +2867,7 @@ window.DATA={
 5,
 "laufey",
 0,
-"quand_revelee puissance_soi affaiblit_adverse malus_pour_soi"
+"quand_revelee puissance_soi affaiblit_adverse malus_pour_soi affaiblit_en_jeu vole_puissance belle_revelation affaiblit_aussi_les_miens"
 ],
 [
 "Dragon of the Moon",
@@ -2876,7 +2876,7 @@ window.DATA={
 4,
 "dragonmoon",
 0,
-"quand_revelee puissance_soi affaiblit_adverse"
+"quand_revelee puissance_soi affaiblit_adverse affaiblit_en_jeu vole_puissance vise_la_main_adverse"
 ],
 [
 "Vampire Enchantress",
@@ -2885,7 +2885,7 @@ window.DATA={
 7,
 "vampenchantress",
 0,
-"quand_revelee puissance_soi affaiblit_adverse aime_jouer_beaucoup"
+"quand_revelee puissance_soi affaiblit_adverse aime_jouer_beaucoup besoin_cote_plein affaiblit_en_jeu vole_puissance belle_revelation"
 ],
 [
 "Vampire Killmonger",
@@ -2894,7 +2894,7 @@ window.DATA={
 1,
 "vampkillmonger",
 0,
-"fin_de_tour ajoute_main puissance_soi affaiblit_adverse"
+"fin_de_tour ajoute_main puissance_soi affaiblit_adverse besoin_tout_depenser cree_en_main vole_puissance puissance_1_ou_moins"
 ],
 [
 "Zombie Blade",
@@ -2903,7 +2903,7 @@ window.DATA={
 3,
 "zombieblade",
 0,
-"fin_de_tour ajoute_plateau affaiblit_adverse aime_les_revelations"
+"fin_de_tour ajoute_plateau affaiblit_adverse aime_les_revelations besoin_horde affaiblit_en_jeu cree_en_jeu vole_puissance horde vise_la_main_adverse"
 ],
 [
 "Strange Supreme",
@@ -2912,7 +2912,7 @@ window.DATA={
 2,
 "strangesupreme",
 0,
-"fin_de_tour fusionne puissance_soi"
+"fin_de_tour fusionne puissance_soi besoin_cree_en_jeu"
 ],
 [
 "Man-Spider",
@@ -2921,7 +2921,7 @@ window.DATA={
 1,
 "manspider",
 0,
-"quand_revelee fusionne puissance_soi"
+"quand_revelee fusionne puissance_soi besoin_grosses_puissances utilise_ma_derniere_carte puissance_1_ou_moins"
 ],
 [
 "Agony",
@@ -2930,7 +2930,7 @@ window.DATA={
 2,
 "agony",
 0,
-"quand_carte_jouee fusionne puissance_allies"
+"quand_carte_jouee fusionne puissance_allies renforce_durable"
 ],
 [
 "Peni Parker",
@@ -2939,7 +2939,7 @@ window.DATA={
 3,
 "peniparker",
 0,
-"quand_revelee ajoute_main fusionne donne_energie"
+"quand_revelee ajoute_main fusionne donne_energie cree_en_main garde_de_l_energie"
 ],
 [
 "Phoenix Force",
@@ -2948,7 +2948,7 @@ window.DATA={
 5,
 "phoenixforce",
 0,
-"quand_revelee ressuscite fusionne aime_bouger profite_des_destructions"
+"quand_revelee ressuscite fusionne aime_bouger profite_des_destructions besoin_cartes_detruites"
 ],
 [
 "King Eitri",
@@ -2957,7 +2957,7 @@ window.DATA={
 2,
 "kingeitri",
 0,
-"quand_activee fouille_deck pioche"
+"quand_activee fouille_deck pioche besoin_cree_dans_deck"
 ],
 [
 "Mockingbird",
@@ -2966,7 +2966,7 @@ window.DATA={
 9,
 "mockingbird",
 0,
-"cout_variable"
+"cout_variable besoin_cree_en_jeu surprise_finale"
 ],
 [
 "Scarlet Witch Queen of Chaos",
@@ -2975,7 +2975,7 @@ window.DATA={
 3,
 "scarletqueen",
 0,
-"debut_de_tour ajoute_main"
+"debut_de_tour ajoute_main cree_en_main fait_des_sorts"
 ],
 [
 "Mobius M. Mobius",
@@ -2993,7 +2993,7 @@ window.DATA={
 5,
 "thor",
 0,
-"quand_revelee puissance_soi depend_du_tour_suivant"
+"quand_revelee puissance_soi depend_du_tour_suivant cree_dans_deck forte_tot"
 ],
 [
 "Beta Ray Bill",
@@ -3002,7 +3002,7 @@ window.DATA={
 6,
 "betaray",
 0,
-"quand_revelee puissance_soi depend_du_tour_suivant"
+"quand_revelee puissance_soi depend_du_tour_suivant cree_dans_deck"
 ],
 [
 "Elder Dragon of the Moon",
@@ -3011,7 +3011,7 @@ window.DATA={
 12,
 "elderdragon",
 0,
-"cout_variable grosse_carte_nue"
+"cout_variable grosse_carte_nue besoin_allies_renforces surprise_finale puissance_10_ou_plus"
 ],
 [
 "Skaar",
@@ -3020,7 +3020,7 @@ window.DATA={
 12,
 "skaar",
 0,
-"cout_variable grosse_carte_nue"
+"cout_variable grosse_carte_nue besoin_grosses_puissances surprise_finale puissance_10_ou_plus"
 ],
 [
 "Chamber",
@@ -3029,7 +3029,7 @@ window.DATA={
 1,
 "chamber",
 0,
-"quand_activee puissance_soi aime_les_cartes_cheres depend_de_sa_main"
+"quand_activee puissance_soi aime_les_cartes_cheres depend_de_sa_main besoin_grande_main puissance_1_ou_moins"
 ],
 [
 "Emperor Hulkling",
@@ -3038,7 +3038,7 @@ window.DATA={
 12,
 "hulkling",
 0,
-"copie_texte grosse_carte_nue"
+"copie_texte grosse_carte_nue besoin_cartes_a_6 surprise_finale puissance_10_ou_plus"
 ],
 [
 "Karen Page",
@@ -3047,7 +3047,7 @@ window.DATA={
 5,
 "karenpage",
 0,
-"quand_revelee puissance_allies"
+"quand_revelee puissance_allies besoin_petites_puissances renforce_durable"
 ],
 [
 "Speed",
@@ -3056,7 +3056,7 @@ window.DATA={
 3,
 "speed",
 0,
-"en_continu puissance_soi"
+"en_continu puissance_soi besoin_tout_depenser"
 ],
 [
 "Rogue Scion of Division",
@@ -3065,7 +3065,7 @@ window.DATA={
 5,
 "roguescion",
 0,
-"quand_revelee copie_texte retire_capacites"
+"quand_revelee copie_texte retire_capacites vise_la_main_adverse"
 ],
 [
 "Omega Sentinel",
@@ -3074,7 +3074,7 @@ window.DATA={
 3,
 "omegasentinel",
 0,
-"quand_activee affaiblit_adverse punit_les_gros"
+"quand_activee affaiblit_adverse punit_les_gros affaiblit_en_jeu"
 ],
 [
 "Ikari",
@@ -3083,7 +3083,7 @@ window.DATA={
 12,
 "ikari",
 0,
-"depend_du_placement grosse_carte_nue"
+"depend_du_placement grosse_carte_nue besoin_adverse_affaibli dure_a_jouer puissance_10_ou_plus"
 ],
 [
 "Knight's Vow",
@@ -3092,7 +3092,7 @@ window.DATA={
 0,
 "knightsvow",
 0,
-"quand_revelee reduit_ses_couts puissance_main_deck depend_de_sa_main sort"
+"quand_revelee reduit_ses_couts puissance_main_deck depend_de_sa_main sort besoin_cartes_a_4 besoin_grande_main renforce_durable fait_des_sorts puissance_1_ou_moins"
 ],
 [
 "Martyr",
@@ -3101,7 +3101,7 @@ window.DATA={
 5,
 "martyr",
 0,
-"fin_de_partie se_deplace malus_pour_soi"
+"fin_de_partie se_deplace malus_pour_soi besoin_perdre surprise_finale forte_tot"
 ],
 [
 "Sinister Six",
@@ -3110,7 +3110,7 @@ window.DATA={
 12,
 "sinistersix",
 0,
-"fusionne ajoute_plateau aime_jouer_beaucoup"
+"fusionne ajoute_plateau aime_jouer_beaucoup puissance_10_ou_plus"
 ],
 [
 "Incursion Event",
@@ -3119,7 +3119,7 @@ window.DATA={
 0,
 "incursion",
 0,
-"quand_revelee change_de_lieu deplace_allies sort"
+"quand_revelee change_de_lieu deplace_allies sort fait_des_sorts puissance_1_ou_moins"
 ],
 [
 "Madame Web",
@@ -3128,7 +3128,7 @@ window.DATA={
 1,
 "madameweb",
 0,
-"en_continu deplace_allies"
+"en_continu deplace_allies puissance_1_ou_moins"
 ],
 [
 "Electro",
@@ -3137,7 +3137,7 @@ window.DATA={
 5,
 "electro",
 0,
-"quand_revelee en_continu donne_energie malus_pour_soi"
+"quand_revelee en_continu donne_energie malus_pour_soi besoin_jouer_une_carte garde_de_l_energie malus_a_enlever se_voit_venir forte_tot"
 ],
 [
 "Destroyer",
@@ -3146,7 +3146,7 @@ window.DATA={
 20,
 "destroyer",
 0,
-"quand_revelee detruit_allies malus_pour_soi"
+"quand_revelee detruit_allies malus_pour_soi detruit_plusieurs surprise_finale puissance_10_ou_plus"
 ],
 [
 "Selene",
@@ -3155,7 +3155,7 @@ window.DATA={
 2,
 "selene",
 0,
-"quand_revelee affaiblit_adverse malus_pour_soi"
+"quand_revelee affaiblit_adverse malus_pour_soi affaiblit_en_jeu affaiblit_aussi_les_miens vise_la_main_adverse"
 ],
 [
 "Negasonic Teenage Warhead",
@@ -3164,7 +3164,7 @@ window.DATA={
 4,
 "negasonic",
 0,
-"quand_carte_jouee detruit_adverses si_adversaire_joue_ici"
+"quand_carte_jouee detruit_adverses si_adversaire_joue_ici tient_un_lieu"
 ],
 [
 "M'Baku",
@@ -3173,7 +3173,7 @@ window.DATA={
 3,
 "mbaku",
 0,
-"fin_de_partie ajoute_plateau"
+"fin_de_partie ajoute_plateau surprise_finale"
 ],
 [
 "Valkyrie",
@@ -3182,7 +3182,7 @@ window.DATA={
 3,
 "valkyrie",
 0,
-"quand_revelee remet_puissance affaiblit_adverse punit_les_gros"
+"quand_revelee remet_puissance affaiblit_adverse punit_les_gros besoin_petites_puissances besoin_puissance_negative affaiblit_en_jeu affaiblit_aussi_les_miens surprise_finale"
 ],
 [
 "Ms. Marvel",
@@ -3191,7 +3191,7 @@ window.DATA={
 5,
 "msmarvel",
 0,
-"en_continu puissance_lieu depend_du_placement"
+"en_continu puissance_lieu depend_du_placement besoin_cote_plein beau_continu"
 ],
 [
 "Omega Red",
@@ -3200,7 +3200,7 @@ window.DATA={
 6,
 "omegared",
 0,
-"en_continu puissance_lieu"
+"en_continu puissance_lieu besoin_mener beau_continu"
 ],
 [
 "Rescue",
@@ -3218,7 +3218,7 @@ window.DATA={
 10,
 "crossbones",
 0,
-"depend_du_placement grosse_carte_nue"
+"depend_du_placement grosse_carte_nue besoin_mener dure_a_jouer puissance_10_ou_plus"
 ],
 [
 "Beast",
@@ -3227,7 +3227,7 @@ window.DATA={
 5,
 "beast",
 0,
-"quand_revelee ajoute_main reduit_ses_couts"
+"quand_revelee ajoute_main reduit_ses_couts reprend_en_main forte_tot"
 ],
 [
 "Falcon",
@@ -3236,7 +3236,7 @@ window.DATA={
 3,
 "falcon",
 0,
-"quand_revelee ajoute_main aime_les_cartes_a_1"
+"quand_revelee ajoute_main aime_les_cartes_a_1 reprend_en_main"
 ],
 [
 "Kitty Pryde",
@@ -3245,7 +3245,7 @@ window.DATA={
 1,
 "kittypryde",
 0,
-"debut_de_tour ajoute_main puissance_soi"
+"debut_de_tour ajoute_main puissance_soi reprend_en_main puissance_1_ou_moins"
 ],
 [
 "Hit-Monkey",
@@ -3263,7 +3263,7 @@ window.DATA={
 -3,
 "hood",
 0,
-"quand_revelee ajoute_main malus_pour_soi"
+"quand_revelee ajoute_main malus_pour_soi cree_en_main puissance_negative puissance_1_ou_moins"
 ],
 [
 "Annihilus",
@@ -3272,7 +3272,7 @@ window.DATA={
 8,
 "annihilus",
 0,
-"quand_revelee change_de_camp detruit_allies encombre_adverse"
+"quand_revelee change_de_camp detruit_allies encombre_adverse besoin_puissance_negative surprise_finale"
 ],
 [
 "Sentry",
@@ -3281,7 +3281,7 @@ window.DATA={
 9,
 "sentry",
 0,
-"quand_revelee ajoute_plateau malus_pour_soi depend_du_placement"
+"quand_revelee ajoute_plateau malus_pour_soi depend_du_placement dure_a_jouer cree_en_jeu puissance_negative"
 ],
 [
 "Gladiator",
@@ -3290,7 +3290,7 @@ window.DATA={
 8,
 "gladiator",
 0,
-"quand_revelee detruit_adverses retire_du_deck"
+"quand_revelee detruit_adverses retire_du_deck forte_tot"
 ],
 [
 "Misery",
@@ -3299,7 +3299,7 @@ window.DATA={
 8,
 "misery",
 0,
-"quand_revelee repete_effets detruit_allies aime_les_revelations"
+"quand_revelee repete_effets detruit_allies aime_les_revelations besoin_belle_revelation detruit_plusieurs"
 ],
 [
 "Maximus",
@@ -3308,7 +3308,7 @@ window.DATA={
 6,
 "maximus",
 0,
-"quand_revelee pioche malus_pour_soi"
+"quand_revelee pioche malus_pour_soi charge_adversaire forte_tot"
 ],
 [
 "Jean Grey",
@@ -3317,7 +3317,7 @@ window.DATA={
 4,
 "jeangrey",
 0,
-"en_continu bloque_un_lieu"
+"en_continu bloque_un_lieu tient_un_lieu"
 ],
 [
 "Alioth",
@@ -3326,7 +3326,7 @@ window.DATA={
 7,
 "alioth",
 0,
-"quand_revelee retire_capacites"
+"quand_revelee retire_capacites surprise_finale"
 ],
 [
 "Apocalypse, Celestials' Chosen",
@@ -3407,7 +3407,7 @@ window.DATA={
 5,
 "supergiant",
 0,
-"quand_revelee bloque_revelations depend_du_tour_suivant"
+"quand_revelee bloque_revelations depend_du_tour_suivant bloque_mes_effets"
 ],
 [
 "Iron Patriot",
@@ -3416,7 +3416,7 @@ window.DATA={
 3,
 "ironpatriot",
 0,
-"quand_revelee ajoute_main reduit_ses_couts depend_du_tour_suivant"
+"quand_revelee ajoute_main reduit_ses_couts depend_du_tour_suivant besoin_mener cree_en_main"
 ],
 [
 "Maria Hill",
@@ -3425,7 +3425,7 @@ window.DATA={
 3,
 "mariahill",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main"
 ],
 [
 "Wilson Fisk",
@@ -3434,7 +3434,7 @@ window.DATA={
 8,
 "wilsonfisk",
 0,
-"cout_variable grosse_carte_nue"
+"cout_variable grosse_carte_nue besoin_grosses_puissances besoin_mener"
 ],
 [
 "Gorgon",
@@ -3452,7 +3452,7 @@ window.DATA={
 6,
 "malekith",
 0,
-"quand_revelee fouille_deck ajoute_plateau"
+"quand_revelee fouille_deck ajoute_plateau triche_sur_le_cout"
 ],
 [
 "Joaquin Torres Falcon II",
@@ -3461,7 +3461,7 @@ window.DATA={
 2,
 "joaquin",
 0,
-"en_continu repete_effets aime_les_cartes_a_1 aime_les_revelations"
+"en_continu repete_effets aime_les_cartes_a_1 aime_les_revelations besoin_belle_revelation"
 ],
 [
 "The Hunger",
@@ -3470,7 +3470,7 @@ window.DATA={
 0,
 "thehunger",
 0,
-"quand_revelee ajoute_plateau puissance_allies sort"
+"quand_revelee ajoute_plateau puissance_allies sort cree_en_jeu fait_des_sorts horde puissance_1_ou_moins"
 ],
 [
 "Zombie Giant-Man",
@@ -3479,7 +3479,7 @@ window.DATA={
 4,
 "zombiegiant",
 0,
-"quand_revelee ajoute_plateau puissance_soi puissance_allies"
+"quand_revelee ajoute_plateau puissance_soi puissance_allies besoin_horde cree_en_jeu horde"
 ],
 [
 "Zombie Mister Fantastic",
@@ -3488,7 +3488,7 @@ window.DATA={
 2,
 "zombiereed",
 0,
-"quand_revelee quand_activee ajoute_plateau puissance_allies"
+"quand_revelee quand_activee ajoute_plateau puissance_allies besoin_cree_en_jeu cree_en_jeu horde"
 ],
 [
 "Zombie Scarlet Witch",
@@ -3497,7 +3497,7 @@ window.DATA={
 3,
 "zombiewanda",
 0,
-"quand_carte_jouee ajoute_plateau puissance_allies aime_jouer_beaucoup"
+"quand_carte_jouee ajoute_plateau puissance_allies aime_jouer_beaucoup cree_en_jeu horde"
 ],
 [
 "Fantomex",
@@ -3506,7 +3506,7 @@ window.DATA={
 7,
 "fantomex",
 0,
-"quand_activee affaiblit_adverse profite_des_defausses profite_des_destructions"
+"quand_activee affaiblit_adverse profite_des_defausses profite_des_destructions besoin_cartes_detruites besoin_cartes_defaussees affaiblit_en_jeu"
 ],
 [
 "Marrow",
@@ -3515,7 +3515,7 @@ window.DATA={
 3,
 "marrow",
 0,
-"quand_defaussee quand_detruite aime_etre_defausse aime_etre_detruit affaiblit_adverse"
+"quand_defaussee quand_detruite aime_etre_defausse aime_etre_detruit affaiblit_adverse affaiblit_en_jeu"
 ],
 [
 "Wild Child",
@@ -3524,7 +3524,7 @@ window.DATA={
 1,
 "wildchild",
 0,
-"en_continu puissance_soi profite_des_defausses profite_des_destructions"
+"en_continu puissance_soi profite_des_defausses profite_des_destructions besoin_cartes_detruites besoin_cartes_defaussees puissance_1_ou_moins"
 ],
 [
 "Zombie Captain Marvel",
@@ -3533,7 +3533,7 @@ window.DATA={
 6,
 "zombiecarol",
 0,
-"quand_activee detruit_allies puissance_soi se_deplace"
+"quand_activee detruit_allies puissance_soi se_deplace besoin_perdre detruit_plusieurs"
 ],
 [
 "Blink",
@@ -3542,7 +3542,7 @@ window.DATA={
 8,
 "blink",
 0,
-"quand_revelee fouille_deck ajoute_plateau"
+"quand_revelee fouille_deck ajoute_plateau besoin_cartes_a_6 triche_sur_le_cout utilise_ma_derniere_carte"
 ],
 [
 "Daken",
@@ -3551,7 +3551,7 @@ window.DATA={
 4,
 "daken",
 0,
-"quand_revelee ajoute_main puissance_soi profite_des_defausses"
+"quand_revelee ajoute_main puissance_soi profite_des_defausses cree_en_main"
 ],
 [
 "Toxin",
@@ -3560,7 +3560,7 @@ window.DATA={
 2,
 "toxin",
 0,
-"quand_revelee ajoute_main puissance_soi"
+"quand_revelee ajoute_main puissance_soi reprend_en_main"
 ],
 [
 "Frigga",
@@ -3569,7 +3569,7 @@ window.DATA={
 3,
 "frigga",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main utilise_ma_derniere_carte"
 ],
 [
 "Sparky",
@@ -3578,7 +3578,7 @@ window.DATA={
 2,
 "sparky",
 0,
-"quand_activee deplace_allies puissance_allies aime_bouger"
+"quand_activee deplace_allies puissance_allies aime_bouger besoin_deplacables renforce_durable utilise_ma_derniere_carte"
 ],
 [
 "Lin Lie Iron Fist",
@@ -3587,7 +3587,7 @@ window.DATA={
 3,
 "linlie",
 0,
-"quand_revelee ajoute_plateau aime_bouger puissance_soi"
+"quand_revelee ajoute_plateau aime_bouger puissance_soi cree_en_jeu"
 ],
 [
 "Shanna",
@@ -3596,7 +3596,7 @@ window.DATA={
 5,
 "shanna",
 0,
-"quand_revelee ajoute_plateau"
+"quand_revelee ajoute_plateau cree_en_jeu belle_revelation forte_tot"
 ],
 [
 "Gilgamesh",
@@ -3605,7 +3605,7 @@ window.DATA={
 9,
 "gilgamesh",
 0,
-"quand_revelee puissance_soi quand_renforcee"
+"quand_revelee puissance_soi quand_renforcee besoin_allies_renforces belle_revelation surprise_finale"
 ],
 [
 "Techno-Organic Virus",
@@ -3614,7 +3614,7 @@ window.DATA={
 0,
 "virus",
 0,
-"quand_revelee copie_texte puissance_allies ajoute_main sort"
+"quand_revelee copie_texte puissance_allies ajoute_main sort cree_en_main renforce_durable fait_des_sorts enleve_mon_texte puissance_1_ou_moins"
 ],
 [
 "Shadowlands Daredevil",
@@ -3623,7 +3623,7 @@ window.DATA={
 3,
 "shadowdd",
 0,
-"quand_revelee puissance_soi pioche"
+"quand_revelee puissance_soi pioche cree_dans_deck"
 ],
 [
 "Deafening Chord",
@@ -3632,7 +3632,7 @@ window.DATA={
 0,
 "deafening",
 0,
-"quand_revelee retire_capacites sort"
+"quand_revelee retire_capacites sort fait_des_sorts puissance_1_ou_moins"
 ],
 [
 "Muramasa Shard",
@@ -3668,7 +3668,7 @@ window.DATA={
 4,
 "angel",
 0,
-"profite_des_destructions"
+"profite_des_destructions besoin_cartes_detruites forte_tot"
 ],
 [
 "Black Cat",
@@ -3677,7 +3677,7 @@ window.DATA={
 4,
 "blackcat",
 0,
-"fin_de_tour defausse_soi"
+"fin_de_tour defausse_soi defausse_ciblee forte_tot"
 ],
 [
 "Giganto",
@@ -3686,7 +3686,7 @@ window.DATA={
 16,
 "giganto",
 0,
-"depend_du_placement"
+"depend_du_placement dure_a_jouer puissance_10_ou_plus"
 ],
 [
 "Invisible Woman",
@@ -3695,7 +3695,7 @@ window.DATA={
 4,
 "invisiblewoman",
 0,
-"en_continu depend_du_placement"
+"en_continu depend_du_placement se_voit_venir tient_un_lieu forte_tot"
 ],
 [
 "Leader",
@@ -3704,7 +3704,7 @@ window.DATA={
 5,
 "leader",
 0,
-"quand_revelee ajoute_plateau"
+"quand_revelee ajoute_plateau cree_en_jeu surprise_finale"
 ],
 [
 "Mojo",
@@ -3713,7 +3713,7 @@ window.DATA={
 2,
 "mojo",
 0,
-"en_continu puissance_soi depend_du_placement"
+"en_continu puissance_soi depend_du_placement besoin_cote_plein beau_continu"
 ],
 [
 "Morph",
@@ -3722,7 +3722,7 @@ window.DATA={
 0,
 "morph",
 0,
-"quand_revelee copie_texte"
+"quand_revelee copie_texte vise_la_main_adverse puissance_1_ou_moins"
 ],
 [
 "Mysterio",
@@ -3731,7 +3731,7 @@ window.DATA={
 5,
 "mysterio",
 0,
-"quand_revelee quand_activee ajoute_plateau"
+"quand_revelee quand_activee ajoute_plateau cree_en_jeu forte_tot"
 ],
 [
 "Nick Fury",
@@ -3740,7 +3740,7 @@ window.DATA={
 6,
 "nickfury",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main"
 ],
 [
 "Orka",
@@ -3749,7 +3749,7 @@ window.DATA={
 11,
 "orka",
 0,
-"en_continu puissance_soi depend_du_placement"
+"en_continu puissance_soi depend_du_placement besoin_etre_seul beau_continu puissance_10_ou_plus"
 ],
 [
 "Quake",
@@ -3767,7 +3767,7 @@ window.DATA={
 5,
 "rhino",
 0,
-"quand_revelee ajoute_plateau malus_pour_soi"
+"quand_revelee ajoute_plateau malus_pour_soi cree_en_jeu pose_des_rochers puissance_negative forte_tot"
 ],
 [
 "Silver Samurai",
@@ -3776,7 +3776,7 @@ window.DATA={
 6,
 "silversamurai",
 0,
-"quand_revelee defausse_soi defausse_adverse"
+"quand_revelee defausse_soi defausse_adverse defausse_beaucoup vise_la_main_adverse"
 ],
 [
 "Stature",
@@ -3785,7 +3785,7 @@ window.DATA={
 7,
 "stature",
 0,
-"cout_variable"
+"cout_variable besoin_adverse_detruit"
 ],
 [
 "Uatu the Watcher",
@@ -3803,7 +3803,7 @@ window.DATA={
 2,
 "yellowjacket",
 0,
-"quand_revelee malus_pour_soi"
+"quand_revelee malus_pour_soi malus_a_enlever affaiblit_aussi_les_miens"
 ],
 [
 "Ares",
@@ -3812,7 +3812,7 @@ window.DATA={
 7,
 "ares",
 0,
-"quand_revelee puissance_soi"
+"quand_revelee puissance_soi besoin_grosses_puissances"
 ],
 [
 "Black Knight",
@@ -3821,7 +3821,7 @@ window.DATA={
 2,
 "blackknight",
 0,
-"profite_des_defausses ajoute_main"
+"profite_des_defausses ajoute_main besoin_cartes_defaussees cree_en_main"
 ],
 [
 "Bruce Banner",
@@ -3830,7 +3830,7 @@ window.DATA={
 1,
 "brucebanner",
 0,
-"fin_de_tour puissance_soi"
+"fin_de_tour puissance_soi besoin_energie_en_trop puissance_1_ou_moins"
 ],
 [
 "Cull Obsidian",
@@ -3839,7 +3839,7 @@ window.DATA={
 10,
 "cullobsidian",
 0,
-"aime_les_cartes_a_1 depend_du_placement"
+"aime_les_cartes_a_1 depend_du_placement dure_a_jouer puissance_10_ou_plus"
 ],
 [
 "Makkari",
@@ -3848,7 +3848,7 @@ window.DATA={
 3,
 "makkari",
 0,
-"fin_de_tour pose_depuis_main"
+"fin_de_tour pose_depuis_main triche_sur_le_cout"
 ],
 [
 "Namora",
@@ -3857,7 +3857,7 @@ window.DATA={
 7,
 "namora",
 0,
-"quand_revelee puissance_allies"
+"quand_revelee puissance_allies besoin_etre_seul"
 ],
 [
 "Surtur",
@@ -3866,7 +3866,7 @@ window.DATA={
 5,
 "surtur",
 0,
-"quand_carte_jouee puissance_soi"
+"quand_carte_jouee puissance_soi besoin_grosses_puissances forte_tot"
 ],
 [
 "War Machine",
@@ -3884,7 +3884,7 @@ window.DATA={
 6,
 "wiccan",
 0,
-"quand_revelee donne_energie"
+"quand_revelee donne_energie besoin_tout_depenser garde_de_l_energie"
 ],
 [
 "Agent Coulson",
@@ -3893,7 +3893,7 @@ window.DATA={
 5,
 "coulson",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main forte_tot"
 ],
 [
 "Hawkeye Kate Bishop",
@@ -3902,7 +3902,7 @@ window.DATA={
 3,
 "katebishop",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main"
 ],
 [
 "Loki",
@@ -3920,7 +3920,7 @@ window.DATA={
 3,
 "mirage",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main belle_revelation vise_la_main_adverse"
 ],
 [
 "Pixie",
@@ -3947,7 +3947,7 @@ window.DATA={
 3,
 "valentina",
 0,
-"quand_revelee ajoute_main reduit_ses_couts"
+"quand_revelee ajoute_main reduit_ses_couts besoin_carte_chere_en_main cree_en_main"
 ],
 [
 "Victoria Hand",
@@ -3956,7 +3956,7 @@ window.DATA={
 3,
 "victoriahand",
 0,
-"en_continu puissance_allies"
+"en_continu puissance_allies besoin_cree_en_main"
 ],
 [
 "Ajax",
@@ -3965,7 +3965,7 @@ window.DATA={
 7,
 "ajax",
 0,
-"en_continu puissance_soi"
+"en_continu puissance_soi besoin_adverse_affaibli"
 ],
 [
 "Anti-Venom",
@@ -3974,7 +3974,7 @@ window.DATA={
 6,
 "antivenom",
 0,
-"quand_revelee reduit_ses_couts"
+"quand_revelee reduit_ses_couts besoin_carte_chere_en_main"
 ],
 [
 "Cannonball",
@@ -3983,7 +3983,7 @@ window.DATA={
 5,
 "cannonball",
 0,
-"ajoute_plateau quand_revelee deplace_adverses detruit_adverses punit_les_gros"
+"ajoute_plateau quand_revelee deplace_adverses detruit_adverses punit_les_gros pose_des_rochers"
 ],
 [
 "Man-Thing",
@@ -3992,7 +3992,7 @@ window.DATA={
 7,
 "manthing",
 0,
-"en_continu affaiblit_adverse punit_les_petits"
+"en_continu affaiblit_adverse punit_les_petits affaiblit_en_jeu affaiblit_aussi_les_miens"
 ],
 [
 "Nocturne",
@@ -4001,7 +4001,7 @@ window.DATA={
 5,
 "nocturne",
 0,
-"se_deplace quand_deplacee change_de_lieu"
+"se_deplace quand_deplacee change_de_lieu forte_tot"
 ],
 [
 "Snowguard",
@@ -4010,7 +4010,7 @@ window.DATA={
 2,
 "snowguard",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main"
 ],
 [
 "U.S. Agent",
@@ -4019,7 +4019,7 @@ window.DATA={
 3,
 "usagent",
 0,
-"en_continu affaiblit_adverse punit_les_gros"
+"en_continu affaiblit_adverse punit_les_gros affaiblit_en_jeu affaiblit_aussi_les_miens"
 ],
 [
 "White Widow",
@@ -4028,7 +4028,7 @@ window.DATA={
 2,
 "whitewidow",
 0,
-"ajoute_plateau quand_revelee encombre_adverse affaiblit_adverse"
+"ajoute_plateau quand_revelee encombre_adverse affaiblit_adverse affaiblit_en_jeu charge_adversaire"
 ],
 [
 "Hercules",
@@ -4037,7 +4037,7 @@ window.DATA={
 5,
 "hercules",
 0,
-"quand_autre_deplacee deplace_allies"
+"quand_autre_deplacee deplace_allies forte_tot"
 ],
 [
 "Spider-Man 2099",
@@ -4046,7 +4046,7 @@ window.DATA={
 5,
 "spiderman2099",
 0,
-"se_deplace quand_deplacee affaiblit_adverse"
+"se_deplace quand_deplacee affaiblit_adverse affaiblit_en_jeu"
 ],
 [
 "Merlin of Avalon",
@@ -4055,7 +4055,7 @@ window.DATA={
 2,
 "merlinavalon",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main"
 ],
 [
 "Mister Fantastic & Beast Doomsday",
@@ -4064,7 +4064,7 @@ window.DATA={
 3,
 "reedbeast",
 0,
-"quand_revelee en_continu ajoute_main puissance_soi depend_du_placement"
+"quand_revelee en_continu ajoute_main puissance_soi depend_du_placement besoin_cree_en_jeu cree_en_main"
 ],
 [
 "Professor X Doomsday",
@@ -4073,7 +4073,7 @@ window.DATA={
 5,
 "profxdoomsday",
 0,
-"debut_de_tour puissance_main_deck"
+"debut_de_tour puissance_main_deck besoin_etre_renforce besoin_grande_main renforce_durable forte_tot"
 ],
 [
 "Red Onslaught",
@@ -4091,7 +4091,7 @@ window.DATA={
 8,
 "superiorironman",
 0,
-"en_continu puissance_soi"
+"en_continu puissance_soi besoin_etre_renforce"
 ],
 [
 "Vampire America Chavez",
@@ -4100,7 +4100,7 @@ window.DATA={
 4,
 "vampchavez",
 0,
-"quand_revelee puissance_soi"
+"quand_revelee puissance_soi besoin_mener vole_puissance"
 ],
 [
 "Zombie Nova",
@@ -4109,7 +4109,7 @@ window.DATA={
 0,
 "zombienova",
 0,
-"quand_revelee quand_detruite aime_etre_detruit ajoute_plateau puissance_allies"
+"quand_revelee quand_detruite aime_etre_detruit ajoute_plateau puissance_allies cree_en_jeu horde puissance_1_ou_moins"
 ],
 [
 "Zombie Venom",
@@ -4118,7 +4118,7 @@ window.DATA={
 3,
 "zombievenom",
 0,
-"quand_revelee detruit_allies profite_des_destructions ajoute_plateau puissance_allies"
+"quand_revelee detruit_allies profite_des_destructions ajoute_plateau puissance_allies besoin_cartes_detruites cree_en_jeu horde"
 ],
 [
 "Invisible Woman & Namor Doomsday",
@@ -4127,7 +4127,7 @@ window.DATA={
 4,
 "iwnamor",
 0,
-"en_continu puissance_soi depend_du_placement"
+"en_continu puissance_soi depend_du_placement tient_un_lieu"
 ],
 [
 "Kluh",
@@ -4136,7 +4136,7 @@ window.DATA={
 11,
 "kluh",
 0,
-"quand_revelee reduit_ses_couts"
+"quand_revelee reduit_ses_couts besoin_cote_plein puissance_10_ou_plus"
 ],
 [
 "Illusion!",
@@ -4235,7 +4235,7 @@ window.DATA={
 5,
 "tombstone",
 0,
-"quand_revelee detruit_allies"
+"quand_revelee detruit_allies detruit_plusieurs forte_tot"
 ],
 [
 "Weapon X Wolverine",
@@ -4244,7 +4244,7 @@ window.DATA={
 3,
 "weaponx",
 0,
-"profite_des_destructions puissance_soi"
+"profite_des_destructions puissance_soi besoin_cartes_detruites"
 ],
 [
 "Uncle Ben",
@@ -4253,7 +4253,7 @@ window.DATA={
 2,
 "uncleben",
 0,
-"quand_detruite aime_etre_detruit ajoute_plateau"
+"quand_detruite aime_etre_detruit ajoute_plateau cree_en_jeu"
 ],
 [
 "Dormammu",
@@ -4262,7 +4262,7 @@ window.DATA={
 13,
 "dormammu",
 0,
-"ajoute_main aime_etre_detruit grosse_carte_nue"
+"ajoute_main aime_etre_detruit grosse_carte_nue cree_en_main puissance_10_ou_plus"
 ],
 [
 "Morgan le Fay",
@@ -4271,7 +4271,7 @@ window.DATA={
 7,
 "morganlefay",
 0,
-"quand_revelee ajoute_main ressuscite puissance_main_deck"
+"quand_revelee ajoute_main ressuscite puissance_main_deck besoin_cartes_detruites besoin_cartes_defaussees belle_revelation reprend_en_main"
 ],
 [
 "Death Fractured Frontier",
@@ -4280,7 +4280,7 @@ window.DATA={
 9,
 "deathff",
 0,
-"quand_revelee ressuscite"
+"quand_revelee ressuscite besoin_cartes_detruites belle_revelation surprise_finale"
 ],
 [
 "Archangel Horseman of Death",
@@ -4289,7 +4289,7 @@ window.DATA={
 4,
 "archangel",
 0,
-"ressuscite profite_des_destructions"
+"ressuscite profite_des_destructions besoin_cartes_detruites forte_tot"
 ],
 [
 "Juggernaut Horseman of War",
@@ -4298,7 +4298,7 @@ window.DATA={
 2,
 "juggernauthow",
 0,
-"puissance_soi"
+"puissance_soi besoin_cote_plein"
 ],
 [
 "Wolverine Horseman of War",
@@ -4307,7 +4307,7 @@ window.DATA={
 4,
 "wolverinehow",
 0,
-"puissance_allies"
+"puissance_allies besoin_allies_renforces besoin_etre_renforce renforce_durable"
 ],
 [
 "Storm Horseman of Famine",
@@ -4316,7 +4316,7 @@ window.DATA={
 1,
 "stormhof",
 0,
-"puissance_allies puissance_main_deck"
+"puissance_allies puissance_main_deck besoin_energie_en_trop renforce_durable puissance_1_ou_moins"
 ],
 [
 "Stick",
@@ -4325,7 +4325,7 @@ window.DATA={
 3,
 "stick",
 0,
-"quand_revelee prochaine_carte puissance_allies"
+"quand_revelee prochaine_carte puissance_allies besoin_etre_renforce renforce_durable"
 ],
 [
 "Jubilee Silver Surfer",
@@ -4334,7 +4334,7 @@ window.DATA={
 3,
 "jubileess",
 0,
-"puissance_main_deck"
+"puissance_main_deck besoin_etre_renforce renforce_durable"
 ],
 [
 "Captain Carter",
@@ -4343,7 +4343,7 @@ window.DATA={
 2,
 "captaincarter",
 0,
-"en_continu puissance_allies depend_du_placement"
+"en_continu puissance_allies depend_du_placement besoin_etre_renforce besoin_cote_plein beau_continu"
 ],
 [
 "Jeff the Baby Dolphin!?",
@@ -4352,7 +4352,7 @@ window.DATA={
 2,
 "dolphin",
 0,
-"puissance_allies se_deplace"
+"puissance_allies se_deplace renforce_durable"
 ],
 [
 "Jack Flag",
@@ -4361,7 +4361,7 @@ window.DATA={
 3,
 "jackflag",
 0,
-"en_continu puissance_allies"
+"en_continu puissance_allies besoin_allies_renforces beau_continu"
 ],
 [
 "Sub-Mariner",
@@ -4370,7 +4370,7 @@ window.DATA={
 2,
 "submariner",
 0,
-"quand_renforcee ajoute_main"
+"quand_renforcee ajoute_main besoin_etre_renforce cree_en_main"
 ],
 [
 "Helicarrier",
@@ -4379,7 +4379,7 @@ window.DATA={
 12,
 "helicarrier",
 0,
-"quand_defaussee aime_etre_defausse ajoute_main reduit_ses_couts"
+"quand_defaussee aime_etre_defausse ajoute_main reduit_ses_couts cree_en_main puissance_10_ou_plus"
 ],
 [
 "Bastion",
@@ -4388,7 +4388,7 @@ window.DATA={
 3,
 "bastion",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main reprend_en_main"
 ],
 [
 "Mother Askani",
@@ -4397,7 +4397,7 @@ window.DATA={
 4,
 "motheraskani",
 0,
-"quand_revelee ajoute_main reduit_ses_couts"
+"quand_revelee ajoute_main reduit_ses_couts cree_en_main"
 ],
 [
 "Major Victory",
@@ -4406,7 +4406,7 @@ window.DATA={
 5,
 "majorvictory",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main forte_tot"
 ],
 [
 "Drax",
@@ -4424,7 +4424,7 @@ window.DATA={
 8,
 "shoulao",
 0,
-"quand_revelee puissance_allies aime_jouer_beaucoup"
+"quand_revelee puissance_allies aime_jouer_beaucoup renforce_durable utilise_ma_derniere_carte"
 ],
 [
 "Diamondback",
@@ -4433,7 +4433,7 @@ window.DATA={
 3,
 "diamondback",
 0,
-"en_continu affaiblit_adverse"
+"en_continu affaiblit_adverse besoin_adverse_affaibli"
 ],
 [
 "Stryfe",
@@ -4442,7 +4442,7 @@ window.DATA={
 6,
 "stryfe",
 0,
-"aime_les_revelations copie_texte"
+"aime_les_revelations copie_texte besoin_grande_main besoin_belle_revelation"
 ],
 [
 "The First Ghost Rider",
@@ -4451,7 +4451,7 @@ window.DATA={
 8,
 "firstghostrider",
 0,
-"quand_revelee defausse_soi"
+"quand_revelee defausse_soi defausse_ciblee forte_tot"
 ],
 [
 "Doom Witch",
@@ -4460,7 +4460,7 @@ window.DATA={
 1,
 "doomwitch",
 0,
-"en_continu affaiblit_adverse puissance_lieu"
+"en_continu affaiblit_adverse puissance_lieu beau_continu puissance_1_ou_moins"
 ],
 [
 "Tarantula",
@@ -4469,7 +4469,7 @@ window.DATA={
 2,
 "tarantula",
 0,
-"fin_de_tour puissance_soi puissance_main_deck"
+"fin_de_tour puissance_soi puissance_main_deck besoin_mener renforce_durable"
 ],
 [
 "Lasher",
@@ -4478,7 +4478,7 @@ window.DATA={
 2,
 "lasher",
 0,
-"quand_activee affaiblit_adverse"
+"quand_activee affaiblit_adverse besoin_etre_renforce affaiblit_en_jeu"
 ],
 [
 "Xorn",
@@ -4496,7 +4496,7 @@ window.DATA={
 4,
 "moleman",
 0,
-"quand_revelee ajoute_main retire_du_deck"
+"quand_revelee ajoute_main retire_du_deck cree_en_main pose_des_rochers"
 ],
 [
 "Viv Vision",
@@ -4505,7 +4505,7 @@ window.DATA={
 4,
 "vivvision",
 0,
-"debut_de_tour puissance_main_deck se_deplace"
+"debut_de_tour puissance_main_deck se_deplace besoin_mener renforce_durable"
 ],
 [
 "Sandstorm",
@@ -4514,7 +4514,7 @@ window.DATA={
 0,
 "sandstorm",
 0,
-"quand_revelee ajoute_main sort"
+"quand_revelee ajoute_main sort cree_en_main fait_des_sorts pose_des_rochers puissance_1_ou_moins"
 ],
 [
 "Toxie Doxie",
@@ -4523,7 +4523,7 @@ window.DATA={
 2,
 "toxiedoxie",
 0,
-"quand_revelee puissance_main_deck"
+"quand_revelee puissance_main_deck renforce_durable"
 ],
 [
 "Jennifer Kale",
@@ -4532,7 +4532,7 @@ window.DATA={
 3,
 "jenniferkale",
 0,
-"quand_activee donne_energie"
+"quand_activee donne_energie garde_de_l_energie"
 ],
 [
 "Air-Walker",
@@ -4541,7 +4541,7 @@ window.DATA={
 4,
 "airwalker",
 0,
-"quand_detruite aime_etre_detruit pose_depuis_main"
+"quand_detruite aime_etre_detruit pose_depuis_main besoin_cartes_a_4 besoin_carte_3_ou_4_en_main triche_sur_le_cout"
 ],
 [
 "Thaddeus Ross",
@@ -4550,7 +4550,7 @@ window.DATA={
 2,
 "ross",
 0,
-"fin_de_tour pioche"
+"fin_de_tour pioche besoin_cree_dans_deck besoin_grosses_puissances"
 ],
 [
 "Agamotto",
@@ -4559,7 +4559,7 @@ window.DATA={
 10,
 "agamotto",
 0,
-"ajoute_main"
+"ajoute_main cree_dans_deck fait_des_sorts puissance_10_ou_plus"
 ],
 [
 "Eson",
@@ -4568,7 +4568,7 @@ window.DATA={
 10,
 "eson",
 0,
-"fin_de_tour pose_depuis_main"
+"fin_de_tour pose_depuis_main besoin_cree_en_main triche_sur_le_cout puissance_10_ou_plus"
 ],
 [
 "Summoning Ritual 1",
@@ -4694,7 +4694,7 @@ window.DATA={
 3,
 "herbie",
 0,
-"debut_de_tour quand_activee puissance_soi puissance_allies donne_energie ajoute_plateau"
+"debut_de_tour quand_activee puissance_soi puissance_allies donne_energie ajoute_plateau besoin_activations"
 ],
 [
 "Kang",
@@ -4703,7 +4703,7 @@ window.DATA={
 5,
 "kang",
 0,
-"copie_texte ajoute_main"
+"copie_texte ajoute_main forte_tot"
 ],
 [
 "Rama-Tut",
@@ -4712,7 +4712,7 @@ window.DATA={
 5,
 "ramatut",
 0,
-"quand_revelee aime_les_revelations copie_texte"
+"quand_revelee aime_les_revelations copie_texte cree_en_main"
 ],
 [
 "Magus",
@@ -4721,7 +4721,7 @@ window.DATA={
 4,
 "magus",
 0,
-"quand_activee copie_texte"
+"quand_activee copie_texte besoin_energie_en_trop besoin_beau_continu forte_tot"
 ],
 [
 "Doom Guard",
@@ -4730,7 +4730,7 @@ window.DATA={
 3,
 "doomguard",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main"
 ],
 [
 "Fan Fei",
@@ -4739,7 +4739,7 @@ window.DATA={
 5,
 "fanfei",
 0,
-"quand_activee puissance_allies deplace_allies"
+"quand_activee puissance_allies deplace_allies renforce_durable"
 ],
 [
 "Agent Venom",
@@ -4748,7 +4748,7 @@ window.DATA={
 5,
 "agentvenom",
 0,
-"quand_revelee puissance_main_deck"
+"quand_revelee puissance_main_deck besoin_petites_puissances forte_tot"
 ],
 [
 "Astral Projection",
@@ -4757,7 +4757,7 @@ window.DATA={
 0,
 "astral",
 0,
-"quand_revelee copie_texte aime_les_revelations sort"
+"quand_revelee copie_texte aime_les_revelations sort besoin_grande_main besoin_belle_revelation fait_des_sorts puissance_1_ou_moins"
 ],
 [
 "Aunt May",
@@ -4766,7 +4766,7 @@ window.DATA={
 4,
 "auntmay",
 0,
-"fin_de_tour aime_bouger reduit_ses_couts puissance_main_deck"
+"fin_de_tour aime_bouger reduit_ses_couts puissance_main_deck besoin_deplacables forte_tot"
 ],
 [
 "Aurora",
@@ -4775,7 +4775,7 @@ window.DATA={
 5,
 "aurora",
 0,
-"quand_revelee puissance_allies aime_les_revelations aime_les_continus"
+"quand_revelee puissance_allies aime_les_revelations aime_les_continus besoin_fins_de_tour besoin_activations renforce_durable"
 ],
 [
 "Awesome Andy",
@@ -4784,7 +4784,7 @@ window.DATA={
 3,
 "awesomeandy",
 0,
-"quand_activee puissance_allies"
+"quand_activee puissance_allies renforce_durable"
 ],
 [
 "Black Swan",
@@ -4802,7 +4802,7 @@ window.DATA={
 2,
 "boomerang",
 0,
-"quand_activee puissance_soi affaiblit_adverse ajoute_main"
+"quand_activee puissance_soi affaiblit_adverse ajoute_main affaiblit_en_jeu vole_puissance reprend_en_main vise_la_main_adverse"
 ],
 [
 "Caiera",
@@ -4811,7 +4811,7 @@ window.DATA={
 5,
 "caiera",
 0,
-"en_continu protege aime_les_cartes_a_1"
+"en_continu protege aime_les_cartes_a_1 besoin_cartes_a_6 bloque_mes_effets tient_un_lieu forte_tot"
 ],
 [
 "Chameleon",
@@ -4820,7 +4820,7 @@ window.DATA={
 3,
 "chameleon",
 0,
-"quand_revelee copie_texte"
+"quand_revelee copie_texte besoin_belle_revelation"
 ],
 [
 "Cobra",
@@ -4838,7 +4838,7 @@ window.DATA={
 4,
 "colonelamerica",
 0,
-"en_continu puissance_allies profite_des_defausses"
+"en_continu puissance_allies profite_des_defausses besoin_cartes_defaussees"
 ],
 [
 "Danger",
@@ -4847,7 +4847,7 @@ window.DATA={
 6,
 "danger",
 0,
-"quand_activee detruit_adverses"
+"quand_activee detruit_adverses besoin_etre_renforce"
 ],
 [
 "Doctor Octopus",
@@ -4856,7 +4856,7 @@ window.DATA={
 8,
 "docock",
 0,
-"quand_revelee malus_pour_soi encombre_adverse"
+"quand_revelee malus_pour_soi encombre_adverse vise_la_main_adverse"
 ],
 [
 "Doctor Octopus Fractured Frontier",
@@ -4865,7 +4865,7 @@ window.DATA={
 2,
 "docockff",
 0,
-"quand_revelee ajoute_main puissance_main_deck"
+"quand_revelee ajoute_main puissance_main_deck cree_en_main renforce_durable"
 ],
 [
 "Drax Avatar of Life",
@@ -4883,7 +4883,7 @@ window.DATA={
 3,
 "elixir",
 0,
-"quand_revelee ressuscite"
+"quand_revelee ressuscite besoin_cartes_detruites"
 ],
 [
 "Entropic Havok",
@@ -4892,7 +4892,7 @@ window.DATA={
 4,
 "entropichavok",
 0,
-"debut_de_tour donne_energie"
+"debut_de_tour donne_energie besoin_etre_renforce garde_de_l_energie"
 ],
 [
 "Esme Cuckoo",
@@ -4901,7 +4901,7 @@ window.DATA={
 4,
 "esme",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main"
 ],
 [
 "Ezekiel Sims",
@@ -4919,7 +4919,7 @@ window.DATA={
 4,
 "fenris",
 0,
-"quand_activee ressuscite"
+"quand_activee ressuscite besoin_adverse_detruit"
 ],
 [
 "Firelord",
@@ -4928,7 +4928,7 @@ window.DATA={
 7,
 "firelord",
 0,
-"quand_revelee ressuscite aime_les_cartes_a_3"
+"quand_revelee ressuscite aime_les_cartes_a_3 besoin_cartes_detruites besoin_cartes_defaussees"
 ],
 [
 "Ghost",
@@ -4937,7 +4937,7 @@ window.DATA={
 5,
 "ghost",
 0,
-"quand_revelee retire_capacites"
+"quand_revelee retire_capacites forte_tot"
 ],
 [
 "Goliath",
@@ -4946,7 +4946,7 @@ window.DATA={
 1,
 "goliath",
 0,
-"en_continu puissance_soi aime_les_continus"
+"en_continu puissance_soi aime_les_continus besoin_beau_continu beau_continu se_voit_venir puissance_1_ou_moins"
 ],
 [
 "Headpool",
@@ -4955,7 +4955,7 @@ window.DATA={
 1,
 "headpool",
 0,
-"quand_detruite aime_etre_detruit puissance_main_deck"
+"quand_detruite aime_etre_detruit puissance_main_deck besoin_grande_main renforce_durable revient_souvent puissance_1_ou_moins"
 ],
 [
 "Hellion",
@@ -4973,7 +4973,7 @@ window.DATA={
 10,
 "hydroman",
 0,
-"quand_revelee reduit_ses_couts malus_pour_soi"
+"quand_revelee reduit_ses_couts malus_pour_soi besoin_carte_chere_en_main puissance_10_ou_plus"
 ],
 [
 "Infinity Ultron",
@@ -4982,7 +4982,7 @@ window.DATA={
 6,
 "infinityultron",
 0,
-"quand_revelee ajoute_main"
+"quand_revelee ajoute_main cree_en_main belle_revelation"
 ],
 [
 "J. Jonah Jameson",
@@ -5009,7 +5009,7 @@ window.DATA={
 1,
 "kidomega",
 0,
-"quand_activee prochaine_carte detruit_allies puissance_soi"
+"quand_activee prochaine_carte detruit_allies puissance_soi puissance_1_ou_moins"
 ],
 [
 "Kraglin",
@@ -5018,7 +5018,7 @@ window.DATA={
 5,
 "kraglin",
 0,
-"quand_revelee retire_du_deck donne_energie puissance_soi"
+"quand_revelee retire_du_deck donne_energie puissance_soi garde_de_l_energie forte_tot"
 ],
 [
 "Lockheed",
@@ -5027,7 +5027,7 @@ window.DATA={
 3,
 "lockheed",
 0,
-"fin_de_tour affaiblit_adverse aime_les_cartes_a_1"
+"fin_de_tour affaiblit_adverse aime_les_cartes_a_1 affaiblit_en_jeu"
 ],
 [
 "Mad Thinker",
@@ -5036,7 +5036,7 @@ window.DATA={
 3,
 "madthinker",
 0,
-"debut_de_tour puissance_soi depend_de_sa_main"
+"debut_de_tour puissance_soi depend_de_sa_main besoin_grande_main"
 ],
 [
 "Mary Jane",
@@ -5045,7 +5045,7 @@ window.DATA={
 3,
 "maryjane",
 0,
-"fin_de_tour puissance_allies aime_bouger"
+"fin_de_tour puissance_allies aime_bouger besoin_deplacables renforce_durable"
 ],
 [
 "Mercury",
@@ -5054,7 +5054,7 @@ window.DATA={
 4,
 "mercury",
 0,
-"en_continu se_deplace bloque_un_lieu"
+"en_continu se_deplace bloque_un_lieu tient_un_lieu"
 ],
 [
 "Moira X",
@@ -5063,7 +5063,7 @@ window.DATA={
 2,
 "moirax",
 0,
-"quand_detruite aime_etre_detruit ajoute_main"
+"quand_detruite aime_etre_detruit ajoute_main cree_en_main"
 ],
 [
 "Moondragon",
@@ -5072,7 +5072,7 @@ window.DATA={
 1,
 "moondragon",
 0,
-"fin_de_tour puissance_soi"
+"fin_de_tour puissance_soi besoin_tout_depenser besoin_jouer_une_carte puissance_1_ou_moins"
 ],
 [
 "Muse",
@@ -5081,7 +5081,7 @@ window.DATA={
 3,
 "muse",
 0,
-"en_continu puissance_soi profite_des_destructions"
+"en_continu puissance_soi profite_des_destructions besoin_cartes_detruites beau_continu"
 ],
 [
 "Namorita",
@@ -5090,7 +5090,7 @@ window.DATA={
 5,
 "namorita",
 0,
-"reduit_ses_couts depend_du_placement"
+"reduit_ses_couts depend_du_placement besoin_etre_seul forte_tot"
 ],
 [
 "Nightmare",
@@ -5099,7 +5099,7 @@ window.DATA={
 1,
 "nightmare",
 0,
-"quand_revelee copie_texte"
+"quand_revelee copie_texte besoin_grande_main puissance_1_ou_moins"
 ],
 [
 "Nova Frankie Raye",
@@ -5108,7 +5108,7 @@ window.DATA={
 3,
 "novafrankie",
 0,
-"quand_carte_jouee puissance_soi aime_les_cartes_cheres"
+"quand_carte_jouee puissance_soi aime_les_cartes_cheres besoin_cartes_a_6"
 ],
 [
 "Punisher War Machine",
@@ -5117,7 +5117,7 @@ window.DATA={
 2,
 "punisherwm",
 0,
-"donne_energie depend_du_placement"
+"donne_energie depend_du_placement besoin_mener garde_de_l_energie"
 ],
 [
 "Quicksand",
@@ -5126,7 +5126,7 @@ window.DATA={
 4,
 "quicksand",
 0,
-"debut_de_tour augmente_couts_adverses"
+"debut_de_tour augmente_couts_adverses forte_tot"
 ],
 [
 "Red Hulk Fractured Frontier",
@@ -5135,7 +5135,7 @@ window.DATA={
 8,
 "redhulkff",
 0,
-"quand_revelee puissance_soi malus_pour_soi quickdraw"
+"quand_revelee puissance_soi malus_pour_soi quickdraw forte_tot"
 ],
 [
 "Redwing",
@@ -5144,7 +5144,7 @@ window.DATA={
 5,
 "redwing",
 0,
-"quand_deplacee aime_bouger pose_depuis_main"
+"quand_deplacee aime_bouger pose_depuis_main besoin_carte_chere_en_main triche_sur_le_cout forte_tot"
 ],
 [
 "Rocket and Groot",
@@ -5153,7 +5153,7 @@ window.DATA={
 3,
 "rocketgroot",
 0,
-"se_deplace quand_carte_jouee si_adversaire_joue_ici affaiblit_adverse puissance_soi"
+"se_deplace quand_carte_jouee si_adversaire_joue_ici affaiblit_adverse puissance_soi affaiblit_en_jeu vole_puissance"
 ],
 [
 "Shang-Chi Master of the Rings",
@@ -5162,7 +5162,7 @@ window.DATA={
 5,
 "shangchirings",
 0,
-"quand_revelee ajoute_main puissance_allies"
+"quand_revelee ajoute_main puissance_allies cree_en_main renforce_durable forte_tot"
 ],
 [
 "Spider Sense",
@@ -5171,7 +5171,7 @@ window.DATA={
 0,
 "spidersense",
 0,
-"quand_revelee puissance_allies cout_variable aime_bouger sort"
+"quand_revelee puissance_allies cout_variable aime_bouger sort besoin_deplacables fait_des_sorts surprise_finale puissance_1_ou_moins"
 ],
 [
 "Spider-Man Noir",
@@ -5180,7 +5180,7 @@ window.DATA={
 6,
 "spidernoir",
 0,
-"quand_revelee puissance_main_deck ajoute_plateau fouille_deck"
+"quand_revelee puissance_main_deck ajoute_plateau fouille_deck triche_sur_le_cout"
 ],
 [
 "Spider-Punk",
@@ -5189,7 +5189,7 @@ window.DATA={
 3,
 "spiderpunk",
 0,
-"se_deplace quand_deplacee aime_bouger affaiblit_adverse puissance_soi"
+"se_deplace quand_deplacee aime_bouger affaiblit_adverse puissance_soi affaiblit_en_jeu vole_puissance"
 ],
 [
 "Star-Lord Master of the Sun",
@@ -5198,7 +5198,7 @@ window.DATA={
 8,
 "starlordsun",
 0,
-"quand_revelee donne_energie"
+"quand_revelee donne_energie besoin_energie_en_trop garde_de_l_energie"
 ],
 [
 "Starbrand",
@@ -5207,7 +5207,7 @@ window.DATA={
 10,
 "starbrand",
 0,
-"en_continu malus_pour_soi"
+"en_continu malus_pour_soi malus_a_enlever puissance_10_ou_plus forte_tot"
 ],
 [
 "Starhawk",
@@ -5216,7 +5216,7 @@ window.DATA={
 3,
 "starhawk",
 0,
-"quand_revelee puissance_allies"
+"quand_revelee puissance_allies renforce_durable"
 ],
 [
 "Super-Adaptoid",
@@ -5225,7 +5225,7 @@ window.DATA={
 5,
 "superadaptoid",
 0,
-"quand_revelee copie_texte retire_capacites"
+"quand_revelee copie_texte retire_capacites forte_tot"
 ],
 [
 "The Ancient One",
@@ -5234,7 +5234,7 @@ window.DATA={
 5,
 "ancientone",
 0,
-"quand_revelee ajoute_main aime_les_continus"
+"quand_revelee ajoute_main aime_les_continus cree_en_main forte_tot"
 ],
 [
 "The Fallen One",
@@ -5243,7 +5243,7 @@ window.DATA={
 5,
 "fallenone",
 0,
-"quand_revelee donne_energie"
+"quand_revelee donne_energie besoin_etre_renforce garde_de_l_energie"
 ],
 [
 "The Inversion",
@@ -5252,7 +5252,7 @@ window.DATA={
 0,
 "inversion",
 0,
-"quand_revelee affaiblit_adverse puissance_allies sort"
+"quand_revelee affaiblit_adverse puissance_allies sort besoin_puissance_negative affaiblit_en_jeu renforce_durable fait_des_sorts puissance_1_ou_moins"
 ],
 [
 "Topaz",
@@ -5261,7 +5261,7 @@ window.DATA={
 4,
 "topaz",
 0,
-"quand_carte_jouee deplace_allies"
+"quand_carte_jouee deplace_allies forte_tot"
 ],
 [
 "Triton",
@@ -5270,7 +5270,7 @@ window.DATA={
 6,
 "triton",
 0,
-"quand_revelee puissance_allies malus_pour_soi"
+"quand_revelee puissance_allies malus_pour_soi renforce_durable utilise_ma_derniere_carte forte_tot"
 ],
 [
 "Wade Wilson",
@@ -5279,7 +5279,7 @@ window.DATA={
 2,
 "wadewilson",
 0,
-"quand_detruite aime_etre_detruit pose_depuis_main aime_les_cartes_a_1"
+"quand_detruite aime_etre_detruit pose_depuis_main aime_les_cartes_a_1 triche_sur_le_cout"
 ],
 [
 "Warlock",
@@ -5288,7 +5288,7 @@ window.DATA={
 4,
 "warlock",
 0,
-"quand_activee reduit_ses_couts"
+"quand_activee reduit_ses_couts besoin_energie_en_trop"
 ],
 [
 "Weapon H",
@@ -5297,7 +5297,7 @@ window.DATA={
 14,
 "weaponh",
 0,
-"quand_defaussee aime_etre_defausse reduit_ses_couts"
+"quand_defaussee aime_etre_defausse reduit_ses_couts revient_souvent puissance_10_ou_plus"
 ],
 [
 "Web Sling",
@@ -5306,7 +5306,7 @@ window.DATA={
 0,
 "websling",
 0,
-"quand_revelee deplace_allies puissance_allies depend_du_tour_suivant sort"
+"quand_revelee deplace_allies puissance_allies depend_du_tour_suivant sort renforce_durable fait_des_sorts puissance_1_ou_moins"
 ],
 [
 "Zombie Black Cat",
@@ -5315,7 +5315,7 @@ window.DATA={
 5,
 "zombieblackcat",
 0,
-"quand_defaussee aime_etre_defausse defausse_soi profite_des_defausses"
+"quand_defaussee aime_etre_defausse defausse_soi profite_des_defausses defausse_ciblee forte_tot"
 ],
 [
 "Zombie Power Man",
@@ -5324,7 +5324,7 @@ window.DATA={
 4,
 "zombiepowerman",
 0,
-"fin_de_tour defausse_soi"
+"fin_de_tour defausse_soi besoin_mener defausse_ciblee forte_tot"
 ],
 [
 "Zombie Sentry",
@@ -5333,7 +5333,7 @@ window.DATA={
 1,
 "zombiesentry",
 0,
-"quand_revelee ajoute_plateau puissance_allies"
+"quand_revelee ajoute_plateau puissance_allies cree_en_jeu horde puissance_1_ou_moins"
 ],
 [
 "H.E.R.B.I.E. (énergie)",
@@ -10472,7 +10472,78 @@ window.DATA={
 "000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000100000000000000000000000010000000001000000000000000000000000000000100000000001000000000000000000001000000000000000000000000000000000001000000000000000000000000000000000000000000000000100000000000000000000000000001000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000001000000000000",
 "000000000000001000000000000000000000000000100000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000001010111000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000010000000000001000000000000000000000000010001110000000000010100100000000000000000000000000000000000000010001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000010000000000000000010000000100000010000000",
 "000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000001000000010100000000000000000000000000000000000000010000000000000000000000010000000000000001010000000000000000000000010110010000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000001000010100000000000000100010100000000000101000000000010000000001000000000000000000000000100000000000000000",
-"000000000000000000000000000010000000000000000000010000000000100000010000000000000000000000000000100002000010000000000000000000101000000000010000000010000000000000010000000000000000101000001010000000000100000010000000100000000000000100000000000000000000000001010001000000000000000001000010001000001000000100000000000000111010000000011000000000000011100001000000000010000000010000000110100100000010000110000000000011000000000011111000000000101000010010010000000100000010001000000001000001001000000000010000000100000000000"
+"000000000000000000000000000010000000000000000000010000000000100000010000000000000000000000000000100002000010000000000000000000101000000000010000000010000000000000010000000000000000101000001010000000000100000010000000100000000000000100000000000000000000000001010001000000000000000001000010001000001000000100000000000000111010000000011000000000000011100001000000000010000000010000000110100100000010000110000000000011000000000011111000000000101000010010010000000100000010001000000001000001001000000000010000000100000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000100010000000000000000000000000000000000000000000000000000010000000010000001000000000010000001000000000000000000100011000000000000000000000010000100000010000101110100000000000000000010000000010010000000000000000000000000001100000000000000000000000000000000000000000000000001001101000000000000000000000000000000000000010000000000000000000000100000000000000000000000010000000000000100010000001000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000010000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000010000000000000000000010000000000100000000000000000000000000000000000100001000000000000000000000000001000000000010000000000000000000000000000000000000000000000000000000000000100000010000000000000000000000000000000000000000000000000010000000000000000000001000010001000000000000000000000000000000010000000011000000000000010100001000000000010000000010000000110100100000010000110000000000010000000000011111000000000101000000001010000000000000010001000000001000000001000000000010000000100000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000",
+"000001000100000000000000000000001001000000000000000000000001000000101000000000000000000000000000000100001000000000000000000000000000010000000000000000000000001000000000000001001000000000000000000000000000000000010000010000000100000000000100000000000000000000001000000000000000000000100000000000000000000000000000000000000000100000000000011110000000001100000000100100010000000000000000000000000000000000000110000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000010000010000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000001000000000000000000000000000000000011000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000010000000000000000000000001000000000000000000000000000000000000000000000000000001010000000000001000000000000000000000000000000000000000000000000010001001110000000000000000000000000000000000000000000000000000100001000000000000000010000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000001010000001000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001010000000000000000000000000000010000000000000000000000000000000000000001000000000000000000000000000000000000000000000000010000000001000000000000000000000000000000000000000000000",
+"000000001000000000000000010000000000000100000000000000000010000000000000000000000000000000000000000000100000000000000000000000000000000000000000011000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000001000000010000000000000000100000000000000000000000000000000000001000000000000010000000000000000000000000000000000000000001000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000101000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000",
+"010000000000000000000001000001000000000000000000000010000000000000000000100000000001000000000000000000000010100000000000001100000000000000000000000000000000010001000000000011010000000000011011000000000001000000000010100010000001000000000000000000100110000000000001000010100000000000000100000000000010000100000000000000000000000000000000000000000000010001000000000000000000000000000000000000000000000001000000000000000111101000000010000100010100000000001000110000000010000000001000000000100000000000010000010001010001000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000001000000010000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000100000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001010000000000000101110010000000000010000000000000000000000000001000010000000000000000000000000000000000000010000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000001111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000100010000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000001110000000000000000000000000000000000000000000000000000000000000000000000000001000000000000100100000000000000000000000000000010000000000000001010000000000000000000000000000000000000000000000000000000000000000000000000000000000001000010000000010000000000000000000000000000000000000000000001000000001000001000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"001000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000001000000000000010100000010000000000000000100100000000000000000000000000100010010000001000000000000000000000000000000010101010000000100000000100000000001000100000000000000000000000000000000010000000000000000100001000000000100000000000010000000000000000000000000000000000000000000000001001010100100000000000000000100000000000000001010000000000000010000000000001001000000000010000000010000100000001001000000001000010000110000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000001000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000001000000000100000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000",
+"111112000100111100000000111110001002000000011000011011010101100111101110101001000001011100011000100200012001100011101001100000011101110011000110000110011100011000111000100011011000010000001000010000000101010001011011010001001201001010010100100001000001000000012010111011000010010001210110100000001000000110110010100000011010100100011010121210110001012101111101110200120011011000000011110110000011100110000210011200011000001010000000010111001110100100100101011100100010100100011000111011001100011100000000010000101001012",
+"000000000000100001000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000100000100000010010000000000000001000000010000000000000000000000000000000001000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000100000001000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000010000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111100000000000000000000000000000000000000000000100000000000000000000000100100000000000000001001000001000000000100000000000000000100000001000010000000000000000000000000000000000000101001000010000000000000100000000000000000000000000000000000000000000000000000000000000000000000010000010000100101000011100101000000010000000001000000000000000000000000000000100000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000100000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000010100000000010000011100100010000000000000010000000001010000000000000011100010011001000000000000010000001000000000000000000000100000000001001100000000000101001000000000000011000001000000100000000100000000000010000000000001001010010000000000000001000100101101101000000001000001000010011000000001001111000000101000100001000001001000000000000000000010001000100100001000000000101000001000100000000001000101100000110100101000000000000001011000000000001100000001000000000000000000000000000100000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000001110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000111000000000011000000000010000000000000100000100000000000001000000000011000000000000001000000000000000000000000000000000010010000000000000001000000000000000010011000100000100011100000100010010000000000000000010100000000000000000010000100000000000001100000000000000000000010000000010000110100000001000100000000000000000001000000000000000000000000000010100001000000000000000000000000000000000000000000000010000000000001000000000000000000001000000000100000000000000000000000000000000000000000000000000000000010000",
+"000000000100000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000010000000000000000000000000",
+"000000000000000000001000000000101100000010000001000100000010000000010000000000000100000000000000000010000000000100000010010010000000000100000001010000000010000000000001000000000100000100000000000000001000000000010000000000110000000000000000010000001000000010000000000000000000000000001000000000000000100000000000010000000001000000000100001000000100000010000000000000000100000001010000001001010000000000010000100000100000000000000010000000000000010000000000000000000000000000000111000000000000000000001001000010000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100001000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100100000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000001000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000",
+"111000000110100010001000000001001000000000000000001000000000001000000000000101000100000001000000001000010100000000101000000001010010000001000100000010000000000000000110000010000000000000001100000000000000010000001110000000001000000010000000000000000001000000100000011000000000010001001000000000001000000100110000000000001010000000000000010000010000000001010000001000000000001000000000000000000000000000000100000000000010000000000000001000001000000000000010000000000000000000011000001000000100100000001000000001000001001",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000010000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000",
+"000000000001000000000000000000000010000000100000100000100000000000000000000000010000000000000001000000000000000000000000000000000000000000000000000001000011000000000000010000000000000011000000000010010000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000110100001001000100000001000000000000000000000000000000000000000010000001000000000100000000000000000000000000000000100010000000000001000000000000000000011000000000000000000000000000000010000000000000000000000000100000000010000",
+"000000000100000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000001100000000000000000000000000000100000000000000000000000000000000000000001000000000010000000000000000000000000000000000000100000000000000000000000000000000000000100000100000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000100000000100000100000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000",
+"000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000010000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000010000000000000000000000000000000000000000000000101000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000100001000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010001000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000010100000100001000010000001100000000000000000001000000000000000000000000000100000000000100000000010000010000000000000000010000000000010000100000000001000000000000000101010010000000000000000000000000000000000001000000000000000000000000000000000010110000000000000000000000000000000000001000010000000000000000000000000000000000000000000100011000000000000000000000001000000000000001010000000000001000000000000001000100000100000000010000000000100010000000100001000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000100000000000001000000000000000000",
+"000000010000001100000000000000000000000001001100000000000000100110100100000010000000000100000100000000001000001000000000000000000100100000110010000100100100000010000000000000000000000000000000010100000010000000000000101000000000000000000100000000100000000100000110000001000000000000000000000010000000000010001000000000100000010100000000000000000000000100001101000100010000000000100100000000000100010001000000010000010000000000001000010000000000000010100101000010000000000000100000000100000001000111010000101100110000110",
+"000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000100000000000000000000000000000000000000000000000000000000000000100001000000000000000000000000000000000000000000000000000000101000000000000010100000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000100010000000000000000000000000000000000000000000000000000001000000000000000000000010",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000010000000000000000000000000000000000100000000000000000000000000000000000000000000000000000001100000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000010000000000000000000011000000000100000000000000000000000000000000000100001000000000000000000000000001000000000010000000000100000000000020001000000000000000000000000000000000100000010000000000000000000000000000000000000001000000001010000000000000000000001000010101000000000000000000000000000111010000100011000000000000011100001100000000010000000010000000110100100000010000110000000000011000000000011111000000000101000110010010000000100000010001000000001000000001000000000010000000100000000000",
+"000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000001000010000000000000000000000000000000000000000010000000000000000000000000000000101000001010000000000000000000000000100000000000000000000000000000000000000000000001000000000000000000000000000000001000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000100000000000000000000010000000000000000000001000000001000000100000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000100000010000001000000000000000000000100000010100000000000000000000000000100000000000000001000000000000010000000000000100100000000000000000000000000000000000000001000000000000100000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000001000000010000000000000000000000000000000000000000000000000000000010000000001001000000000000000000000000000000000000000000000000001000000000000001000110",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000100100100000000000001000011001001000000000000010000000001000000001000000000101000000001000000000100000010100010000000101100000000010000011001000000000000000000000000000001100100000001010010000000000000000000000000000010000000000000010000000000000000000000000001000000000000001010000000000000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000000100000000000000000000000000001100000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000",
+"000000000000000000000000000000010010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000001000000000010000000000000000000000000000000000000000000000000000000000000000000000000100000010000000000000000000000000000000000000000000000000000000000000001000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000010000001000000000000000000000000000000000000000000000000000000000",
+"000000000010100010011100000000000000011010000000000000000000001000010000000000000000000000000000000000010000010000000000000000000000000000000000000000000000000000000010000000000000000000000000000001000000000000100000000000110000000000000000101110000000000000000000000000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000010001000000000000000000000000000000000000000000000000000000010100000000001000000000000000000000000000000000000000010000000000000010000000000000000000000000000",
+"000000000000000001000011000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000001000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000010000000000000000000000000000000000000000000",
+"000000000000001000000000000000000000000000100000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000001010111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000",
+"000000000000000100000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000001000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000100000000000100100000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000001000000000100000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000000001000100000000001000000",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000011110000000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000",
+"000000000000010000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000",
+"000101111200000000000010000000011011000000100000000000000001000000101000000000000000000000000000000100001000000000000000000000000000010000000000010000000000001000010000000001001000010000000000100000000000000000011000010000000100000000101100000000000000001000001010000000000000000000100000000000000000000000000100000000000001102000000000111110001000001100000000100100010000000000000000000000000000000000000120010100000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000001",
+"000000000000000000000000000000000000000000000000000000000100000010000000000000000000000000000100000010100000000000000000000000000100000000000000001000000000000010000000000000000000000000000000000000000000000000000000001000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000001000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000110",
+"000100111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000100000000000000001000000000000000001000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"212021000000000000000000000000000000000002000000000000100000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000001100000010000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000100000110000000000000000000000000000001000000000000000000000000000000002000000000001000000000000000000000001010000",
+"100000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000100000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000",
+"000000000000000000000000000000000000000000000000000000010010000000000000000000000000020000000010000000000000000000000010100000000000000000110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000100100000000100000000100000000010000000000000000000000010000000000000000000000000001000001000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000100000100000000000000000000000000000100000000000000000000000"
 ],
 "paires": [
 [
@@ -10485,19 +10556,19 @@ window.DATA={
 ],
 [
 [
-0.00892,
--0.00429,
-0.00195
+0.008919999934732914,
+-0.004290000069886446,
+0.0019499999471008778
 ],
 [
-0.02667,
--0.00547,
--8e-05
+0.026669999584555626,
+-0.005470000207424164,
+-7.999999797903001e-05
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10511,19 +10582,19 @@ window.DATA={
 ],
 [
 [
-0.01282,
-0.00068,
-0.00053
+0.01281999982893467,
+0.0006799999973736703,
+0.0005300000193528831
 ],
 [
--0.00738,
-0.00016,
--0.00116
+-0.007379999849945307,
+0.00015999999595806003,
+-0.0011599999852478504
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10537,19 +10608,19 @@ window.DATA={
 ],
 [
 [
-0.01071,
--0.00241,
-0.00236
+0.010710000060498714,
+-0.002409999957308173,
+0.002360000042244792
 ],
 [
-0.02909,
-0.00721,
-0.00093
+0.029090000316500664,
+0.007209999952465296,
+0.0009299999801442027
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10563,19 +10634,19 @@ window.DATA={
 ],
 [
 [
-0.00646,
--0.00134,
-0.00246
+0.006459999829530716,
+-0.001339999958872795,
+0.002460000105202198
 ],
 [
-0.05807,
-0.00226,
-0.00168
+0.058070000261068344,
+0.002259999979287386,
+0.0016799999866634607
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10589,19 +10660,19 @@ window.DATA={
 ],
 [
 [
-0.00787,
-3e-05,
-0.00134
+0.00786999985575676,
+2.9999999242136255e-05,
+0.001339999958872795
 ],
 [
-0.01056,
-0.00109,
-0.00389
+0.01056000031530857,
+0.0010900000343099236,
+0.0038900000508874655
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10615,19 +10686,19 @@ window.DATA={
 ],
 [
 [
-0.00143,
-0.00187,
-0.00134
+0.0014299999456852674,
+0.0018700000364333391,
+0.001339999958872795
 ],
 [
-0.01786,
--0.00693,
-0.00024
+0.01785999909043312,
+-0.006930000148713589,
+0.00023999999393709004
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10641,19 +10712,19 @@ window.DATA={
 ],
 [
 [
-0.00221,
--0.00012,
--0.001
+0.0022100000642240047,
+-0.00011999999696854502,
+-0.0010000000474974513
 ],
 [
-0.00227,
--0.00182,
--0.00505
+0.0022700000554323196,
+-0.001820000004954636,
+-0.005049999803304672
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10675,19 +10746,19 @@ window.DATA={
 ],
 [
 [
-0.01253,
-0.00544,
-0.00267
+0.012529999949038029,
+0.005439999978989363,
+0.0026700000744313
 ],
 [
-0.0068,
-0.0143,
-0.00928
+0.006800000090152025,
+0.014299999922513962,
+0.009279999881982803
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10701,19 +10772,19 @@ window.DATA={
 ],
 [
 [
-0.01985,
--0.00041,
-0.00329
+0.019850000739097595,
+-0.00041000000783242285,
+0.003289999905973673
 ],
 [
--0.02801,
-0.00354,
-0.01577
+-0.02800999954342842,
+0.003539999946951866,
+0.015769999474287033
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10727,19 +10798,19 @@ window.DATA={
 ],
 [
 [
--0.00093,
-0.00295,
-0.00325
+-0.0009299999801442027,
+0.002950000111013651,
+0.0032500000670552254
 ],
 [
-0.01129,
-0.00622,
-0.01312
+0.011289999820291996,
+0.006219999864697456,
+0.013120000250637531
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10753,19 +10824,19 @@ window.DATA={
 ],
 [
 [
-0.00406,
--0.00539,
--0.00017
+0.00406000018119812,
+-0.0053900000639259815,
+-0.00016999999934341758
 ],
 [
-0.01161,
--0.01111,
--0.00066
+0.011610000394284725,
+-0.011110000312328339,
+-0.0006600000197067857
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10780,18 +10851,18 @@ window.DATA={
 [
 [
 0.0,
--0.00096,
-0.00165
+-0.0009599999757483602,
+0.0016499999910593033
 ],
 [
-0.0103,
--0.00431,
-0.00899
+0.010300000198185444,
+-0.004310000222176313,
+0.008990000002086163
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10805,19 +10876,19 @@ window.DATA={
 ],
 [
 [
-0.0081,
-0.00069,
-0.00205
+0.008100000210106373,
+0.0006900000153109431,
+0.002050000010058284
 ],
 [
--0.02292,
-0.00969,
-0.00481
+-0.022919999435544014,
+0.009689999744296074,
+0.004809999838471413
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10831,19 +10902,19 @@ window.DATA={
 ],
 [
 [
-0.0253,
-0.00202,
-0.00255
+0.025299999862909317,
+0.0020200000144541264,
+0.0025500000920146704
 ],
 [
--0.04819,
--0.01054,
--0.01675
+-0.048190001398324966,
+-0.010540000163018703,
+-0.016750000417232513
 ],
 [
-0,
-0,
-0
+0.0,
+0.0,
+0.0
 ]
 ]
 ],
@@ -10857,19 +10928,1149 @@ window.DATA={
 ],
 [
 [
--0.00072,
-0.00458,
-0.0003
+-0.0007200000109151006,
+0.004579999949783087,
+0.0003000000142492354
 ],
 [
-0.00909,
-0.02984,
-0.00205
+0.009089999832212925,
+0.029839999973773956,
+0.002050000010058284
 ],
 [
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"affaiblir l'adversaire × en avoir besoin",
+[
+[
+31,
+32
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"affaiblir × affaiblir encore",
+[
+[
+31,
+31
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"créer des cartes en main × en avoir besoin",
+[
+[
+33,
+34
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"créer des cartes en jeu × en avoir besoin",
+[
+[
+35,
+36
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"créer des cartes dans le deck × les piocher",
+[
+[
+37,
+38
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"détruire ses cartes × ressusciter ou compter les morts",
+[
+[
 0,
-0,
-0
+39
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"défausser × ressusciter ou compter les défausses",
+[
+[
+3,
+40
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"détruire ou défausser chez l'adversaire × en profiter",
+[
+[
+41,
+42
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"renforcer pour de bon × aimer les alliés renforcés",
+[
+[
+43,
+44
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"renforcer pour de bon × aimer être renforcé",
+[
+[
+43,
+45
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"voler de la puissance × en avoir besoin",
+[
+[
+46,
+47
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"jouer des sorts × les aimer",
+[
+[
+48,
+49
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"énergie en plus × vouloir de l'énergie en trop",
+[
+[
+50,
+51
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"petites cartes × tout dépenser",
+[
+[
+21,
+52
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"remplir ses lieux × vouloir un côté plein",
+[
+[
+53,
+54
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"remplir ses lieux × vouloir être seul (conflit)",
+[
+[
+35,
+55
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"fins de tour × en avoir besoin",
+[
+[
+25,
+56
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"activations × en avoir besoin",
+[
+[
+57,
+58
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"cartes à 4 × qui les veut",
+[
+[
+59,
+60
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"cartes à 6 × qui les veut",
+[
+[
+61,
+62
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"cartes chères × les vouloir en main",
+[
+[
+63,
+64
+],
+[
+61,
+64
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"cartes à 3 et 4 × les vouloir en main",
+[
+[
+14,
+65
+],
+[
+59,
+65
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"petites puissances × qui les veut",
+[
+[
+66,
+67
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"grosses puissances × qui les veut",
+[
+[
+68,
+69
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"puissance négative × s'en servir",
+[
+[
+70,
+71
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"rochers × les aimer",
+[
+[
+72,
+73
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"déplacer l'adversaire × en profiter",
+[
+[
+74,
+75
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"cartes mobiles × en profiter",
+[
+[
+76,
+77
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"cartes fortes tôt × devoir mener",
+[
+[
+78,
+79
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"charger l'adversaire × en profiter",
+[
+[
+80,
+81
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"remplir sa main × vouloir une grande main",
+[
+[
+82,
+83
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"vider sa main × vouloir une petite main",
+[
+[
+84,
+85
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"belles Révélations × les répéter ou les copier",
+[
+[
+86,
+87
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"beaux Continu × les copier ou les renforcer",
+[
+[
+88,
+89
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"malus Continu × les enlever",
+[
+[
+90,
+91
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"tricher sur le coût × grosses cartes",
+[
+[
+61,
+92
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"Zombie Horde × Zombie Horde",
+[
+[
+93,
+93
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"jouer une seule carte par tour × grosses cartes",
+[
+[
+63,
+94
+],
+[
+61,
+94
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"bloquer un effet × s'en servir soi-même (conflit)",
+[
+[
+95,
+96
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"défausse choisie × revenir de la défausse",
+[
+[
+97,
+4
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"grosses destructions × aimer être détruit",
+[
+[
+98,
+99
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"reprendre en main × jouer beaucoup",
+[
+[
+100,
+22
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+]
+]
+],
+[
+"gêner la main adverse × gêner encore",
+[
+[
+101,
+101
+]
+],
+[
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
+],
+[
+0.0,
+0.0,
+0.0
 ]
 ]
 ]

@@ -28,6 +28,7 @@ Prévenir **tout de suite** la session IA si un changement touche à ce que l'IA
 `index.html`), chacun avec ses couleurs, choisis avec le bouton « Apparence ». Le dessin des cartes change aussi (`FOND` et `burst` dans
 `index.html`). Un nouvel écran doit donc utiliser les variables (`--deep`, `--sheet`, `--field`, `--text`...) et `DUEL.side` pour un lieu : deux
 rangs par joueur, le premier contre le lieu, comme dans le moteur. Après un changement : `python3 tests/habits.py`.
+Cartes infectées (Zombie Galacti) et EVIL (Sinister Six) : bave et cornes, `signs()` dans index.html, communes au jeu et au tuteur ; `python3 tests/marques.py`.
 
 ## Installer (Ubuntu 24.04)
     pip install --break-system-packages torch numpy pytest maturin playwright        # ce qui manque seulement
