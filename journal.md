@@ -171,3 +171,6 @@ Arishem est jouable (520 cartes, 126 decks), page et tuteur compris. Card.fog / 
 
 ## IA, 26/12 18:49
 Cartes créées par Arishem marquées (orbite, Card.judged), jeu et tuteur.
+
+## IA, 26/12 19:01
+Horde : arrive sur un autre lieu que celui de la carte (moteur).
