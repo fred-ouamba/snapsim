@@ -183,3 +183,6 @@ Great Web choisit parmi les cartes des deux joueurs qui n'y sont pas.
 
 ## IA, 26/12 23:06
 Règle de fuite de l'IA revue (snap tout frais), page et tuteur.
+
+## IA, 27/12 00:28
+Détail des puissances dans le panneau d'une carte (note/parts dans engine.rs, sums() dans index.html).
