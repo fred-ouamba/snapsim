@@ -1,0 +1,14 @@
+{"it": 1, "decisions": 32768, "minutes": 0.0, "greedy": 0.544, "finisher": 0.409, "par_deck": {}, "activate": 0.299, "valeur_expliquee": 0.232, "entropie": 0.569, "kl": 0.1568}
+{"it": 63, "decisions": 2064384, "minutes": 6.7, "greedy": 0.564, "finisher": 0.42, "par_deck": {}, "activate": 0.222, "valeur_expliquee": 0.303, "entropie": 0.588, "kl": 0.0253}
+{"it": 108, "decisions": 3538944, "minutes": 13.4, "greedy": 0.547, "finisher": 0.431, "par_deck": {}, "activate": 0.265, "valeur_expliquee": 0.303, "entropie": 0.584, "kl": 0.0225}
+{"it": 149, "decisions": 4882432, "minutes": 20.2, "greedy": 0.547, "finisher": 0.396, "par_deck": {}, "activate": 0.301, "valeur_expliquee": 0.292, "entropie": 0.626, "kl": 0.0158}
+{"it": 185, "decisions": 6062080, "minutes": 26.9, "greedy": 0.539, "finisher": 0.417, "par_deck": {}, "activate": 0.336, "valeur_expliquee": 0.293, "entropie": 0.631, "kl": 0.0177}
+{"it": 223, "decisions": 7307264, "minutes": 33.7, "greedy": 0.56, "finisher": 0.421, "par_deck": {}, "activate": 0.297, "valeur_expliquee": 0.322, "entropie": 0.63, "kl": 0.0179}
+{"it": 266, "decisions": 8716288, "minutes": 40.5, "greedy": 0.538, "finisher": 0.418, "par_deck": {}, "activate": 0.291, "valeur_expliquee": 0.318, "entropie": 0.616, "kl": 0.0131}
+{"it": 306, "decisions": 10027008, "minutes": 47.2, "greedy": 0.554, "finisher": 0.399, "par_deck": {}, "activate": 0.243, "valeur_expliquee": 0.311, "entropie": 0.594, "kl": 0.0179}
+{"it": 347, "decisions": 11370496, "minutes": 53.9, "greedy": 0.567, "finisher": 0.419, "par_deck": {}, "activate": 0.275, "valeur_expliquee": 0.321, "entropie": 0.568, "kl": 0.0161}
+{"it": 390, "decisions": 12779520, "minutes": 60.7, "greedy": 0.561, "finisher": 0.421, "par_deck": {}, "activate": 0.293, "valeur_expliquee": 0.304, "entropie": 0.613, "kl": 0.0136}
+{"it": 424, "decisions": 13893632, "minutes": 67.5, "greedy": 0.551, "finisher": 0.424, "par_deck": {}, "activate": 0.351, "valeur_expliquee": 0.305, "entropie": 0.552, "kl": 0.0087}
+{"it": 466, "decisions": 15269888, "minutes": 74.2, "greedy": 0.562, "finisher": 0.424, "par_deck": {}, "activate": 0.337, "valeur_expliquee": 0.343, "entropie": 0.544, "kl": 0.0081}
+{"it": 507, "decisions": 16613376, "minutes": 81.0, "greedy": 0.554, "finisher": 0.412, "par_deck": {}, "activate": 0.333, "valeur_expliquee": 0.32, "entropie": 0.528, "kl": 0.0051}
+{"it": 550, "decisions": 18022400, "minutes": 87.6, "greedy": 0.557, "finisher": 0.419, "par_deck": {}, "activate": 0.357, "valeur_expliquee": 0.33, "entropie": 0.536, "kl": 0.0033}
