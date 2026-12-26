@@ -16,15 +16,20 @@ function deckSolver(T){
   const worth=(z,g,l)=>{const p=1/(1+Math.exp(-z));return p*clip(g)-(1-p)*clip(l)};
   const load=d=>{sum.fill(0);cur.fill(0);lin.fill(0);for(const k of d)put(k,1)};
   const put=(k,s)=>{for(let i=0,o=k*S;i<S;i++)sum[i]+=s*n[o+i];cur[slot[k]]+=s;for(let h=0;h<H;h++)lin[h]+=s*L[h][k]};
-  /* le logit, puis les cubes par victoire et par défaite, des cartes comptées dans sum, cur et lin (plus une carte du genre q) */
+  /* ce qu'une synergie ajoute au logit et aux cubes, avec la carte k en plus (ou aucune) */
+  function pair(q,k,out,at){
+    const {uv,a,b,c,miss}=pairs[q],o=k*S,add=k>=0;let v=0,m=0;
+    for(let i=0;i<uv.length;i+=2){const x=sum[uv[i]]+(add?n[o+uv[i]]:0),y=sum[uv[i+1]]+(add?n[o+uv[i+1]]:0);v+=x*y;if(miss&&y)m+=y/(1+x)}
+    const r=root[v];for(let h=0;h<H;h++)out[at+h]+=a[h]*v+b[h]*r+(miss?c[h]*m:0)}
+  /* le logit, puis les cubes par victoire et par défaite, des cartes comptées dans sum, cur et lin (plus une carte du genre q).
+     Une carte de plus ne change que les synergies où elle compte (touch) : le reste vient de ground(), à refaire quand sum change. */
+  const touch=model.map(k=>pairs.flatMap(({uv},q)=>uv.some(s=>n[k*S+s])?[q]:[])),each=new Float64Array(pairs.length*H),soil=new Float64Array(H);
+  function ground(){soil.fill(0);each.fill(0);for(let q=0;q<pairs.length;q++){pair(q,-1,each,q*H);for(let h=0;h<H;h++)soil[h]+=each[q*H+h]}}
   function heads(out,at,k){
-    const o=k*S,add=k>=0;let sq=0;
+    const add=k>=0;let sq=0;if(!add)ground();
     for(let i=0;i<6;i++){const v=cur[i]+(add&&slot[k]===i?1:0);sq+=v*v}
-    for(let h=0;h<H;h++)out[at+h]=T.c[h]+T.sq[h]*sq;
-    for(const {uv,a,b,c,miss} of pairs){
-      let v=0,m=0;
-      for(let i=0;i<uv.length;i+=2){const x=sum[uv[i]]+(add?n[o+uv[i]]:0),y=sum[uv[i+1]]+(add?n[o+uv[i+1]]:0);v+=x*y;if(miss&&y)m+=y/(1+x)}
-      const r=root[v];for(let h=0;h<H;h++)out[at+h]+=a[h]*v+b[h]*r+(miss?c[h]*m:0)}}
+    for(let h=0;h<H;h++)out[at+h]=T.c[h]+T.sq[h]*sq+soil[h];
+    if(add)for(const q of touch[kind[k]]){pair(q,k,out,at);for(let h=0;h<H;h++)out[at+h]-=each[q*H+h]}}
   const one=new Float64Array(H);
   const final=z=>cubes?worth(z[0],z[1],z[2]):z[0];
   function value(d){load(d);heads(one,0,-1);for(let h=0;h<H;h++)one[h]+=lin[h];return final(one)}
@@ -40,7 +45,7 @@ function deckSolver(T){
     while(calm<12-w){
       const old=d[i];put(old,-1);inside[old]=0;
       const shut=rivals.filter((t,j)=>over[j]-t[old]>=common);
-      stamp++;let best=old,top=-Infinity;
+      ground();stamp++;let best=old,top=-Infinity;
       for(let k=0;k<M;k++){
         if(!ok[k]||inside[k]||shut.length&&shut.some(t=>t[k]))continue;
         const q=kind[k]*H;if(fresh[kind[k]]!==stamp){fresh[kind[k]]=stamp;heads(zq,q,k)}

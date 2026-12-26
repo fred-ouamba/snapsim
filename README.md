@@ -269,6 +269,19 @@ en tire 58 synergies (15 avant), dont des conflits, et un « manque » : un beso
 répondent, demande / (1 + réponses). `themed_decks` construit des decks autour d'un besoin ; ils servent à l'évaluateur et à v11.
 Rejoué sur les mêmes parties, pour des decks jamais appris : 9,9 points d'erreur contre 10,7 avant.
 
+Évaluateur réappris avec elles (26 décembre 2026, 21 600 parties avec réflexion de plus). Erreur en points de victoire, decks jamais appris :
+
+| Decks | avant | maintenant | dont hasard des parties |
+|---|---|---|---|
+| 123 decks connus | 11,9 | 8,8 | 3,1 |
+| decks variés | 11,3 | 9,8 | 7,6 |
+| decks à thème | - | 10,3 | 7,7 |
+| 180 favoris du score | 8,0 | 6,4 | 5,0 |
+
+- Top 10 contre les seuls decks connus : +1,00 cube et 69,8 % de victoires (+0,87 et 64,5 % avant).
+- Il sous-note encore les decks connus, de 6,9 points (8,7 avant).
+- Dans ses 180 favoris : Firelord 5 fois (125 avant), Ikari 23 (96 avant), toujours avec au moins 2 cartes qui affaiblissent.
+
 ## Étiquettes d'effet
 Chaque carte de `cards.json` a des étiquettes (`tags`, 75 en tout ; l'IA lit aussi les étiquettes de deck à partir de v11, les versions
 d'avant les ignorent) : quand l'effet se produit et ce qu'il fait. Le vecteur
