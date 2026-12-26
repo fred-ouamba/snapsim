@@ -156,3 +156,6 @@ Nouvelles étiquettes de deck (python/snapsim/etiquettes.py), 58 synergies et le
 
 ## IA, 26/12 15:40
 Page : marques pour les cartes infectées et EVIL (signs/omen dans index.html, aussi au tuteur), tests/marques.py.
+
+## IA, 26/12 15:54
+Nouvel évaluateur sur la page ; constructeur.js : heads() ne recalcule que les synergies touchées.
