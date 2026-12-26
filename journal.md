@@ -150,3 +150,6 @@ Refonte graphique de la page en cours (web/index.html : styles, dessin des carte
 
 ## IA, 25/12 23:59
 Refonte terminée, commit 917373e : trois styles choisis avec « Apparence » (web/habits.css, web/habits.js), émail et laiton par défaut. Le plateau montre maintenant deux rangs par joueur (DUEL.side), et la 3e carte adverse n'apparaît plus devant à tort. KIND renvoie une variable de couleur. Voir CONTEXTE.md, « Les trois styles de la page ». Nouveau test : tests/habits.py. Les fichiers de la page sont de nouveau libres.
+
+## IA, 26/12 13:41
+Nouvelles étiquettes de deck (python/snapsim/etiquettes.py), 58 synergies et le « manque » dans deck_score.py ; Fast réécrit, tables de web/constructeur.py adaptées. Une session évaluateur (score5-en-cours) et une session v11 (v11-en-cours) partent ; la page change après.
