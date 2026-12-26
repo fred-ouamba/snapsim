@@ -1269,7 +1269,9 @@ class Game:
             for o in self.in_play():
                 if o is not c and o.t.after_play and not o.silenced and self.on_board(o):
                     o.t.after_play(self, o, c, p, where)
-            if self.on_board(c) and c.loc == where and self.live(where) and self.locs[where].after_play:
+            if self.live(where) and self.locs[where].clones:
+                self.locs[where].clones(self, where, c, p)
+            elif self.on_board(c) and c.loc == where and self.live(where) and self.locs[where].after_play:
                 self.locs[where].after_play(self, where, c)
             for l in range(3):                          # Asteroid M attire les cartes à 3 et 4
                 if self.at(l, "asteroid_m") and c.base in (3, 4) and self.on_board(c) and c.loc != l:

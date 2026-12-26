@@ -1999,7 +1999,9 @@ impl Game {
                     self.under(By::Card(o), |g| g.after_play(o, c, p, place))
                 }
             }
-            if self.live(place) && self.on_board(c) && self.c(c).l() == place {
+            if self.at(place, loc::BAR_SINISTER) || self.at(place, loc::SINISTER_LONDON) {
+                self.under(By::Loc(place), |g| g.clones(place, c, p))
+            } else if self.live(place) && self.on_board(c) && self.c(c).l() == place {
                 self.under(By::Loc(place), |g| g.loc_after_play(place, c))
             }
             for l in 0..3 {

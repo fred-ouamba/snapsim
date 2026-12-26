@@ -609,6 +609,29 @@ impl Game {
         std::mem::replace(&mut self.loc_used[l][p], 1) == 0
     }
 
+    /// Bar Sinister remplit le côté de p de copies, Sinister London en pose une ailleurs. Même si la carte a bougé, est détruite ou est un sort déjà
+    /// banni. Toutes les copies arrivent, puis se révèlent l'une après l'autre ; elles n'en créent pas d'autres.
+    pub fn clones(&mut self, l: usize, c: Id, p: usize) {
+        let mut new = vec![];
+        if self.locs[l] == BAR_SINISTER {
+            while self.can_add(l, p) {
+                let y = self.copy_card(c, p);
+                self.place(y, l);
+                new.push(y)
+            }
+        } else {
+            let ls: Vec<usize> = (0..3).filter(|&x| x != l && self.can_add(x, p)).collect();
+            if !ls.is_empty() {
+                let y = self.copy_card(c, p);
+                let x = self.rng.choice(&ls);
+                self.place(y, x);
+                new.push(y)
+            }
+        }
+        for y in new {
+            self.trigger_reveal(y)
+        }
+    }
     pub fn loc_after_play(&mut self, l: usize, c: Id) {
         let x = *self.c(c);
         match self.locs[l] {
@@ -639,12 +662,6 @@ impl Game {
                     self.set_root(c, 2)
                 }
                 self.dirty = true
-            }
-            BAR_SINISTER => {
-                while self.can_add(l, x.p()) {
-                    let y = self.copy_card(c, x.p());
-                    self.place(y, l);
-                }
             }
             key => self.loc_after_play_new(key, l, c, x.p()),
         }
@@ -716,14 +733,6 @@ impl Game {
                     self.deck[p].insert(i, c);
                     self.place(t, l);
                     self.trigger_reveal(t)
-                }
-            }
-            SINISTER_LONDON => {
-                let ls: Vec<usize> = (0..3).filter(|&x| x != l && self.can_add(x, p)).collect();
-                if !ls.is_empty() {
-                    let y = self.copy_card(c, p);
-                    let x = self.rng.choice(&ls);
-                    self.place(y, x);
                 }
             }
             SPIDER_ISLAND => {

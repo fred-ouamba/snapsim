@@ -1970,3 +1970,12 @@ def test_horde_arrives_elsewhere(g):
     play(g, ("thehunger", 0, z.loc)); assert z.perm == 6 and sum(c.d.key == "zombiehorde" for c in g.allies(0)) == 1
     for l in (0, 1): [put(g, "wasp", 1, l) for _ in range(4)]
     play(g, ("thehunger", 1, 2)); assert not any(c.d.key == "zombiehorde" for c in g.allies(1))            # pas d'autre place : pas de Horde
+
+def test_copying_locations(g):
+    """Bar Sinister et Sinister London : les copies se révèlent, une seule fois, même si la carte est un sort, a bougé ou est détruite."""
+    horde = lambda: next(c.perm for c in g.allies(0) if c.d.key == "zombiehorde")
+    g.set_location(1, "bar_sinister"); play(g, ("thehunger", 0, 1)); assert horde() == 15 and not keys(g, 1)          # le sort, puis 4 copies
+    play(g, ("venom", 0, 1)); assert keys(g, 1) == ["venom"] and g.board[1][0][0].perm == 4 * P("venom")              # 4 Venom, un seul reste
+    g.board[1] = [[], []]; g.dirty = True; play(g, ("greengoblin", 0, 1)); assert keys(g, 1, 1).count("greengoblin") == 4
+    g.board = [[[], []] for _ in range(3)]; g.dirty = True; g.set_location(1, "sinister_london")
+    play(g, ("thehunger", 0, 1)); assert horde() == 6

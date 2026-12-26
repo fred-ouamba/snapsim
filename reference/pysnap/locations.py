@@ -8,7 +8,7 @@ ongoing_mult             multiplicateur des Continu ici (0 = désactivés)
 rules                    mêmes règles passives que les cartes, pour les deux camps
 """
 
-LOC_HOOKS = ("on_open", "start_turn", "after_play", "end_turn", "on_arrival", "can_play", "ongoing",
+LOC_HOOKS = ("on_open", "start_turn", "after_play", "clones", "end_turn", "on_arrival", "can_play", "ongoing",
              "ongoing_late", "cost_mod")
 
 
@@ -188,9 +188,20 @@ def _flooding(g, l):
     if g.turn > g.loc_mark[l]:
         g.set_location(l, "flooded")
 
-def _sinister(g, l, c):
-    while g.can_add(l, c.owner):
-        g.place(g.copy_card(c, c.owner), l)
+def _clones(g, l, c, p):
+    """Même si la carte a bougé, est détruite ou est un sort déjà banni. Toutes les copies arrivent, puis se révèlent ; elles n'en créent pas d'autres."""
+    new = []
+    if g.locs[l].key == "bar_sinister":
+        while g.can_add(l, p):
+            new.append(g.copy_card(c, p))
+            g.place(new[-1], l)
+    else:
+        ls = [x for x in range(3) if x != l and g.can_add(x, p)]
+        if ls:
+            new.append(g.copy_card(c, p))
+            g.place(new[0], g.rng.choice(ls))
+    for y in new:
+        g.trigger_reveal(y)
 
 def _gamma(g, l):
     for p in (0, 1):
@@ -507,11 +518,6 @@ def _seventh(g, l):
     for x in [x for x in range(3) if g.open[x] and not g.gone(x)]:
         g.random_location(x)
 
-def _london(g, l, c):
-    ls = [x for x in range(3) if x != l and g.can_add(x, c.owner)]
-    if ls:
-        g.place(g.copy_card(c, c.owner), g.rng.choice(ls))
-
 def _museum(g, l, acc):
     for p in (0, 1):
         r = g.revealed(l, p)
@@ -725,7 +731,7 @@ _LIST = [
     L("lukes_bar", "Luke's Bar", "Carte jouée ici : revient en main", after_play=_lukes),
     L("cloning_vats", "Cloning Vats", "Carte jouée ici : copie en main", after_play=_vats),
     L("quantum_realm", "Quantum Realm", "Carte jouée ici : puissance de base à 2", after_play=_quantum),
-    L("bar_sinister", "Bar Sinister", "Carte jouée ici : remplit ton côté de copies", after_play=_sinister),
+    L("bar_sinister", "Bar Sinister", "Carte jouée ici : remplit ton côté de copies", clones=_clones),
     L("monster_island", "Monster Island", "Un monstre à 10 de chaque côté", on_open=_spawn("monster")),
     L("shadowland", "Shadowland", "Un ninja à -2 de chaque côté", on_open=_spawn("ninja")),
     L("sokovia", "Sokovia", "Chacun défausse une carte", on_open=_both(_sokovia)),
@@ -827,7 +833,7 @@ _LIST = [
     L("sanctum_infinitum", "Sanctum Infinitum", "Chacun défausse une carte. Remplir son côté la rend, avec +5", on_open=_both(_infinitum)),
     L("sandcastle", "Sandcastle", "La partie finit au tour 5"),
     L("savage_land", "Savage Land", "Deux Raptors de chaque côté", on_open=_spawn("raptor", 2)),
-    L("sinister_london", "Sinister London", "Carte jouée ici : copie sur un autre lieu", after_play=_london),
+    L("sinister_london", "Sinister London", "Carte jouée ici : copie sur un autre lieu", clones=_clones),
     L("smithsonian", "Smithsonian Museum", "+1 à tes cartes ici par carte Continu parmi elles", ongoing=_museum),
     L("spider_island", "Spider Island", "Carte jouée ici : elle se déplace", after_play=lambda g, l, c: g.move_random(c)),
     L("star_brand", "Star Brand Crater", "Avec 10 de puissance ou plus ici : +1 énergie par tour", start_turn=_crater),
