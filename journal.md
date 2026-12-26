@@ -168,3 +168,6 @@ Construire : liste « Style du deck » ; Arishem en préparation dans le moteur.
 
 ## IA, 26/12 18:12
 Arishem est jouable (520 cartes, 126 decks), page et tuteur compris. Card.fog / Game.judge ; les cartes créées au hasard ne sont plus connues de l'IA.
+
+## IA, 26/12 18:49
+Cartes créées par Arishem marquées (orbite, Card.judged), jeu et tuteur.
