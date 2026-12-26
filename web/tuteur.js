@@ -161,10 +161,11 @@ function snaps(){const [,n]=D._.cubes,s=D._.snap,both=s[0]&&s[1],now=D.g.now;
   return s.map((x,i)=>!x?0:n===0?2:n===2||!both||(now==null?1:now)===i?1:2)}
 function betting(){
   const b=advice.bet,q=(advice.plans[0].q+1)/2,[c,n]=D._.cubes,end=c*2**(n+1),last=D.g.turn>=D._.last,cu=x=>`${x} cube${x>1?'s':''}`,ev=(2*q-1)*end,f=x=>(x<0?'−':'+')+Math.abs(x).toFixed(1).replace('.',',');
-  const [t,x]=b.flee?['Fuis',last?`Fuir coûte ${cu(c)}. Rester coûterait ${f(ev).slice(1)} en moyenne, avec ${cu(end)} en jeu.`:n?`Fuir maintenant coûte ${cu(c)}. Au prochain tour, la mise passe à ${c*2**n}.`:`Fuir coûte ${cu(c)}, et la partie semble perdue.`]
+  const hot=snaps()[1]===1&&q<(last?.72:D.g.turn+1>=D._.last?.5:.33);                  // un snap tout frais dit qu'il se croit devant : seuils de mises_regle.py, un peu plus prudents
+  const [t,x]=hot?['Fuis',`Il vient de snapper : il se croit devant. Quand c'est le cas, tes vraies chances sont bien plus basses que ${Math.round(100*q)} %, d'après des parties IA contre IA. Fuir coûte ${cu(c)}, rester met ${cu(last?end:c*2**n)} en jeu${last?'':' dès le prochain tour'}. Reste seulement si tu penses qu'il bluffe.`]:b.flee?['Fuis',last?`Fuir coûte ${cu(c)}. Rester coûterait ${f(ev).slice(1)} en moyenne, avec ${cu(end)} en jeu.`:n?`Fuir maintenant coûte ${cu(c)}. Au prochain tour, la mise passe à ${c*2**n}.`:`Fuir coûte ${cu(c)}, et la partie semble perdue.`]
     :b.snap?['Snappe',last?`Tu gagnes en moyenne ${f(ev)} cubes sans snapper, et le double si l'adversaire reste.`:'Tu as assez d\'avance pour doubler la mise. S\'il fuit, tu gagnes la mise actuelle.']
     :['Reste, sans snapper',D._.snap[0]?'Tu as déjà snappé, et tes chances suffisent pour rester.':last?`Fuir coûterait ${cu(c)}. Rester vaut ${f(ev)} en moyenne.`:q<.3&&!n?'Tes chances sont faibles, mais fuir au prochain tour coûtera le même prix si personne ne snappe. Attends de voir.':'Tes chances suffisent pour rester, pas pour doubler la mise.'];
-  return `<div class="bet ${b.flee||b.snap?'':'calm'}"><h2>${t}</h2><p>${x}</p></div>`}
+  return `<div class="bet ${hot||b.flee||b.snap?'':'calm'}"><h2>${t}</h2><p>${x}</p></div>`}
 function hint(){
   if(S.phase==='play')return lift!=null?`Où as-tu posé ${nm(D.cards[lift])} ?`:'Indique ce qui a été joué ce tour, des deux côtés.';
   if(S.todo.length||S.drawn)return `Tour ${D.g.turn}. Complète ce que le moteur ne peut pas savoir.`;

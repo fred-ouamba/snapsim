@@ -146,6 +146,11 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
   partie. v11 snappe un peu moins (55 % des parties contre 59 %), gagne les mêmes 75 % de ses parties snappées, et ses chances annoncées sont
   aussi justes (écart de Brier de −0,003 à 0, dans la marge à chaque tour). Même niveau aussi pour les mises.
 
+- Règle de mise (`mises_regle.py`, sans entraînement) : un snap adverse en dit long. Au dernier tour, quand l'IA se donne 40 à 60 % de vraies chances,
+  elle gagne 65 % des parties si l'autre ne snappe pas, 22 % s'il snappe. Elle fuit donc plus après un snap tout frais (sous 60 % de vraies chances au
+  dernier tour, 40 % avant ; 38 % au lieu de 32 à l'avant-dernier). Sur 3 000 parties neuves : +0,029 ±0,018 cube par partie contre l'ancienne règle.
+  Les autres seuils étaient déjà bons. Se régler contre ses propres versions précédentes donnait des bluffs exploitables : pas gardé.
+
 - Ce que donne plus de réflexion (v8 des deux côtés, contre 16 plans et 16 mondes) : 6 plans et 4 mondes 44,0 % ±5,6 ; simuler 2 tours au
   lieu d'un 51,7 % ±4,0 ; 64 mondes, 4 fois plus long, 51,9 % ±4,4 ; creuser surtout les meilleurs plans 49,6 % ±3,3 (non gardé). Réfléchir
   plus longtemps ne rapporte presque plus rien.
