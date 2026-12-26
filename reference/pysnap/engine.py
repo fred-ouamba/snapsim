@@ -783,7 +783,7 @@ class Game:
         for c, l, p in was:
             for a in self.allies(p):
                 if a.t.key == "zombievenom" and a is not c and not a.silenced:
-                    self.horde(p, 3)
+                    self.horde(p, 3, a.loc)
                 elif a.t.key == "weaponx" and a is not c and not a.silenced:
                     a.n += 1
                     self.buff(a, 1 + (a.n - 1) // 3)
@@ -1214,11 +1214,11 @@ class Game:
             if not final:
                 break
 
-    def horde(self, p, v):
-        """Horde +v : la Zombie Horde de p, posée à 0 sur un lieu au hasard la première fois."""
+    def horde(self, p, v, at):
+        """Horde +v : la Zombie Horde de p, posée à 0 sur un autre lieu que `at` la première fois."""
         find = lambda: next((a for a in self.allies(p) if a.d.key == "zombiehorde"), None)
         if find() is None:
-            locs = [l for l in range(3) if self.can_add(l, p)]
+            locs = [l for l in range(3) if l != at and self.can_add(l, p)]
             if locs:
                 self.spawn("zombiehorde", p, self.rng.choice(locs))
         x = find()

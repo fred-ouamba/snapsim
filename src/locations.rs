@@ -738,7 +738,7 @@ impl Game {
                 }
             }
             UNDEAD_METROPOLIS => {
-                self.horde(p, 1);
+                self.horde(p, 1, l);
             }
             _ => {}
         }
@@ -856,7 +856,7 @@ impl Game {
                     if (if p == 0 { m } else { -m }) > 0 {
                         self.draw(p)
                     } else {
-                        self.horde(p, 2);
+                        self.horde(p, 2, l);
                     }
                 }
             }
@@ -1035,7 +1035,7 @@ impl Game {
             }
             (DEADLANDS, _) => {
                 for p in 0..2 {
-                    self.horde(p, 1);
+                    self.horde(p, 1, l);
                 }
             }
             (THUNDERBOLTS_TOWER, 5) => self.buff_all(l, -2),

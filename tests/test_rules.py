@@ -1963,3 +1963,10 @@ def test_cards_put_down_reveal(g):
     c = cable(0); c.died = g.turn - 1; g.grave[0] = [c]; ok(0, lambda: play(g, ("elixir", 0, 0)))
     g.grave[0] = [cable(0)]; ok(0, lambda: play(g, ("firelord", 0, 2)))
     g.discarded[1], g.grave[1] = [], [cable(1)]; f = put(g, "fenris", 0, 2); ok(0, lambda: f.t.on_activate(g, f))
+
+def test_horde_arrives_elsewhere(g):
+    """« If you don't have one, create one at another location first » : jamais sur le lieu de la carte ou du lieu qui la crée."""
+    play(g, ("thehunger", 0, 1)); z, = [c for c in g.allies(0) if c.d.key == "zombiehorde"]; assert z.loc != 1 and z.perm == 3
+    play(g, ("thehunger", 0, z.loc)); assert z.perm == 6 and sum(c.d.key == "zombiehorde" for c in g.allies(0)) == 1
+    for l in (0, 1): [put(g, "wasp", 1, l) for _ in range(4)]
+    play(g, ("thehunger", 1, 2)); assert not any(c.d.key == "zombiehorde" for c in g.allies(1))            # pas d'autre place : pas de Horde

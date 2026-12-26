@@ -1857,7 +1857,7 @@ def _(g, c):
 def _(g, c):
     p = c.owner
     if any(_prints_reveal(x) for x in g.played_cards(p)):
-        horde, pool = g.horde(p, 0), _people(g.hand[1 - p])
+        horde, pool = g.horde(p, 0, c.loc), _people(g.hand[1 - p])
         if horde is not None and pool:
             g.steal(horde, [g.rng.choice(pool)], 1)
 
@@ -2185,17 +2185,17 @@ def _(g, c):
 
 @hook("on_reveal", "thehunger")
 def _(g, c):
-    g.horde(c.owner, 3)
+    g.horde(c.owner, 3, c.loc)
 
 @hook("on_reveal", "zombiegiant")
 def _(g, c):
-    x = g.horde(c.owner, 2)
+    x = g.horde(c.owner, 2, c.loc)
     if x is not None:
         g.buff(c, max(0, g.power(x)))
 
 @hook("on_reveal", "zombiereed")
 def _(g, c):
-    g.horde(c.owner, 2)
+    g.horde(c.owner, 2, c.loc)
 
 @hook("on_activate", "zombiereed")
 def _(g, c):
@@ -2204,7 +2204,7 @@ def _(g, c):
 @hook("after_play", "zombiewanda")
 def _(g, c, x, p, l):
     if p == c.owner and l == c.loc:
-        g.horde(p, 2)
+        g.horde(p, 2, c.loc)
 
 @hook("on_activate", "fantomex")
 def _(g, c):
@@ -2632,7 +2632,7 @@ def _(g, c):
 @hook("on_destroy", "zombienova")
 @hook("on_reveal", "zombienova")
 def _(g, c):
-    g.horde(c.owner, 3)
+    g.horde(c.owner, 3, c.loc)
 
 @hook("on_reveal", "zombievenom")
 def _(g, c):
@@ -3487,7 +3487,7 @@ def _(g, c):
 def _(g, c):
     n = sum(x is not c for x in g.revealed(2, c.owner))
     if n:
-        g.horde(c.owner, n)
+        g.horde(c.owner, n, c.loc)
 
 
 POOL = [k for k, d in CARDS.items() if not d.token]

@@ -1355,7 +1355,10 @@ impl Game {
             let (l, p) = was[i];
             for &a in self.allies(p).iter() {
                 if a != c && self.c(a).t == k::ZOMBIEVENOM && !self.c(a).silenced {
-                    self.horde(p, 3);
+                    {
+                        let at = self.c(a).l();
+                        self.horde(p, 3, at)
+                    };
                 } else if a != c && self.c(a).t == k::WEAPONX && !self.c(a).silenced {
                     self.m(a).n += 1;
                     let v = 1 + (self.c(a).n as i64 - 1) / 3;
@@ -1922,11 +1925,11 @@ impl Game {
             }
         }
     }
-    /// Horde +v : la Zombie Horde de p, posée à 0 sur un lieu au hasard la première fois.
-    pub fn horde(&mut self, p: usize, v: i64) -> Option<Id> {
+    /// Horde +v : la Zombie Horde de p, posée à 0 sur un autre lieu que `from` la première fois.
+    pub fn horde(&mut self, p: usize, v: i64, from: usize) -> Option<Id> {
         let find = |g: &Game| g.allies(p).iter().copied().find(|&a| g.c(a).d == k::ZOMBIEHORDE);
         if find(self).is_none() {
-            let ls: Vec<usize> = (0..3).filter(|&l| self.can_add(l, p)).collect();
+            let ls: Vec<usize> = (0..3).filter(|&l| l != from && self.can_add(l, p)).collect();
             if !ls.is_empty() {
                 let l = self.rng.choice(&ls);
                 self.spawn(k::ZOMBIEHORDE, p, l, None)

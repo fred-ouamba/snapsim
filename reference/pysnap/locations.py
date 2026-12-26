@@ -559,7 +559,7 @@ def _camp(g, l):
         if (m if p == 0 else -m) > 0:
             g.draw(p)
         else:
-            g.horde(p, 2)
+            g.horde(p, 2, l)
 
 def _tarnax(g, l, c):
     pool = [] if c.skill else _people(lambda d: d.cost == c.base and d.key != c.d.key)
@@ -840,7 +840,7 @@ _LIST = [
     L("taco_truck", "Taco Truck", "Un Chimichanga dans ta main", on_open=_both(lambda g, l, p: g.create_in_hand("chimichanga", p))),
     L("tarnax", "Tarnax IV", "Personnage joué ici : devient un autre du même coût", after_play=_tarnax),
     L("abbey", "The Abbey", "Le premier à avoir exactement 2 cartes ici pioche une carte"),
-    L("deadlands", "The Deadlands", "Chaque tour, Horde +1", end_turn=_both(lambda g, l, p: g.horde(p, 1))),
+    L("deadlands", "The Deadlands", "Chaque tour, Horde +1", end_turn=_both(lambda g, l, p: g.horde(p, 1, l))),
     L("ice_box", "The Ice Box", "Une carte de chaque main coûte 1 de plus", on_open=_in_hand(_cost(1))),
     L("nexus", "The Nexus", "Ta puissance ici compte aussi sur les autres lieux", ongoing_late=_nexus),
     L("peak", "The Peak", "Chacun vole la carte la plus à gauche de la main adverse", on_open=_peak),
@@ -853,7 +853,7 @@ _LIST = [
     L("thunderbolts_tower", "Thunderbolts Tower", "Fin du tour 5 : -2 aux cartes ici", end_turn=_at(5, _buff_all(-2))),
     L("time_theater", "Time Theater", "Au lieu de ta prochaine pioche, copie la dernière carte piochée", on_open=_echo),
     L("tokyo", "Tokyo 2099", "Les cartes ne peuvent pas être défaussées"),
-    L("undead_metropolis", "Undead Metropolis", "Carte jouée ici : Horde +1", after_play=lambda g, l, c: g.horde(c.owner, 1)),
+    L("undead_metropolis", "Undead Metropolis", "Carte jouée ici : Horde +1", after_play=lambda g, l, c: g.horde(c.owner, 1, l)),
     L("utopia", "Utopia", "Les cartes à 3 et 4 coûtent 1 de moins", cost_mod=lambda g, c: -(c.base in (3, 4))),
     L("valhalla", "Valhalla", "Fin du tour 4 : les cartes ici refont leur Révélation", end_turn=_at(4, _valhalla)),
     L("valley_of_the_hand", "Valley Of The Hand", "Fin du tour 5 : tes cartes détruites reviennent ici", end_turn=_at(5, _both(_valley))),

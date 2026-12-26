@@ -1389,16 +1389,16 @@ impl Game {
                 }
             }
             k::THEHUNGER => {
-                self.horde(p, 3);
+                self.horde(p, 3, x.l());
             }
             k::ZOMBIEGIANT => {
-                if let Some(t) = self.horde(p, 2) {
+                if let Some(t) = self.horde(p, 2, x.l()) {
                     let v = self.power(t).max(0);
                     self.buff(c, v)
                 }
             }
             k::ZOMBIEREED => {
-                self.horde(p, 2);
+                self.horde(p, 2, x.l());
             }
             k::BLINK => {
                 if let Some(t) = self.last_in_play(p).filter(|&t| t != c && self.c(t).p() == p) {
@@ -1664,7 +1664,7 @@ impl Game {
                 }
             }
             k::ZOMBIENOVA => {
-                self.horde(p, 3);
+                self.horde(p, 3, x.l());
             }
             k::ZOMBIEVENOM => {
                 if let Some(&t) = self.others_here(c).first() {
@@ -2094,7 +2094,7 @@ impl Game {
             k::ZOMBIESENTRY => {
                 let n = self.revealed(2, p).iter().filter(|&&t| t != c).count() as i64;
                 if n > 0 {
-                    self.horde(p, n);
+                    self.horde(p, n, x.l());
                 }
             }
             _ => debug_assert!(false, "Révélation non codée : {}", DEFS[x.t as usize].key),
@@ -2621,7 +2621,7 @@ impl Game {
                 }
             }
             k::ZOMBIENOVA => {
-                self.horde(x.p(), 3);
+                self.horde(x.p(), 3, x.l());
             }
             k::UNCLEBEN => self.spawn(k::SPIDERMAN, x.p(), x.l(), None),
             k::HEADPOOL => {
@@ -3019,7 +3019,7 @@ impl Game {
                 self.move_random(c);
             }
             k::ZOMBIEWANDA if mine && here => {
-                self.horde(by, 2);
+                self.horde(by, 2, x.l());
             }
             k::AGONY if mine && here && self.on_board(played) && self.c(played).loc == x.loc => {
                 self.remove(c);
@@ -3145,7 +3145,7 @@ impl Game {
             k::ZOMBIEBLADE => {
                 let p = x.p();
                 if self.played_cards(p).iter().any(|&a| self.printed_reveal(a)) {
-                    let h = self.horde(p, 0);
+                    let h = self.horde(p, 0, x.l());
                     let pool = self.people(&self.hand[1 - p]);
                     if let (Some(h), false) = (h, pool.is_empty()) {
                         let t = self.rng.choice(&pool);
