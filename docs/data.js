@@ -801,7 +801,7 @@ window.DATA={
 ],
 [
 "Iceman",
-"Révélation : +1 au coût d'une carte de la main adverse (max 6)",
+"Révélation : dévoile une carte de la main adverse, +1 à son coût (max 6)",
 1,
 2,
 "iceman",

@@ -1,4 +1,5 @@
-"""Cartes infectées par Zombie Galacti et cartes EVIL de Sinister Six : marquées pour leur joueur, jamais montrées à l'adversaire.
+"""Cartes infectées par Zombie Galacti et cartes EVIL de Sinister Six : marquées pour leur joueur, jamais montrées à l'adversaire. Iceman nomme la
+carte qu'il touche dans le journal.
 
     python3 tests/marques.py
 """
@@ -22,4 +23,8 @@ with sync_playwright() as p:
     me, foe = pg.evaluate(PLAY, [DECK, 1]), pg.evaluate(PLAY, [DECK, 0])
     assert max(x[0] for x in me) >= 3 and max(x[1] for x in me) >= 5, "les miennes sont marquées"
     assert not any(x[2] for x in me + foe) and not any(sum(x[:2]) for x in foe) , "rien ne trahit l'adversaire"
+    says = pg.evaluate("""async()=>{const d=DUEL.DECKS.ongoing.filter(k=>k!=='iceman').slice(0,11).concat('iceman').join(','),out=[];for(let s=1;s<13;s++){let v=await DUEL.cmd(`new ${d} ${d} ${s} moi finisher`);
+      for(let t=0;t<9;t++){const w=v.view||v;if(w.done)break;const c=w.hand.find(c=>DUEL.CARDS[c.d][4]==='iceman'&&c.to.length);if(c)await DUEL.cmd('act '+c.to[0]);v=await DUEL.cmd('end '+(await DUEL.cmd('bot finisher 1')).plan.join(','));out.push(...JSON.stringify(v).match(/Iceman dévoile [^"]*/g)||[])}}return out}""")
+    assert any("la main adverse" in x for x in says) and any("ta main" in x for x in says), says
     print(len(me), "situations | erreurs :", err)
+    print(says[:3])

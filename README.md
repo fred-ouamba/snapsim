@@ -120,6 +120,19 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
 
   Même niveau, y compris avec les cartes que v8 n'a jamais apprises : la réflexion, qui simule leurs effets, suffit. La page garde v8.
 
+- `v11.pt` : v10 + 18 M de décisions, 145 étiquettes au lieu de 75, 600 decks à thème, une carte sur quatre réduite à ses étiquettes
+  (`run_v11.py`). Contre v8, avec réflexion des deux côtés :
+
+| Decks joués par les deux | v11 |
+|---|---|
+| tous (123) | 49,0 % ±2,0 |
+| 32 decks récents, appris par v11 seulement | 48,8 % ±4,0 |
+| 36 decks jamais vus par v11 | 49,1 % ±4,0 |
+| 55 decks plus anciens | 51,9 % ±4,0 |
+| 120 decks à thème jamais vus | 46,0 % ±4,0 |
+
+  Même niveau : la page garde v8.
+
 - Ce que donne plus de réflexion (v8 des deux côtés, contre 16 plans et 16 mondes) : 6 plans et 4 mondes 44,0 % ±5,6 ; simuler 2 tours au
   lieu d'un 51,7 % ±4,0 ; 64 mondes, 4 fois plus long, 51,9 % ±4,4 ; creuser surtout les meilleurs plans 49,6 % ±3,3 (non gardé). Réfléchir
   plus longtemps ne rapporte presque plus rien.

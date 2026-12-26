@@ -609,7 +609,9 @@ impl Game {
                 let t: List<7> = self.hand[o].iter().copied().filter(|&t| self.c(t).cost() < 6).collect();
                 if let Some(t) = self.any(&t) {
                     self.m(t).cost_mod += 1;
-                    self.say_hidden(t, "coûte 1 de plus")
+                    self.m(t).seen = true; // dévoilée : l'autre joueur, IA comprise, sait qu'elle est en main
+                    let hand = [["ta main", "la main adverse"], ["la main du joueur 1", "la main du joueur 2"]][(self.cast == crate::engine::WATCHED) as usize][o];
+                    self.say(format!("Iceman dévoile {} dans {hand} : +1 à son coût", self.name(t)))
                 }
             }
             k::LEECH => {
