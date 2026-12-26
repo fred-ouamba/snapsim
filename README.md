@@ -133,6 +133,15 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
 
   Même niveau : la page garde v8.
 
+- Parties aller-retour (`run_duel.py`) : chaque duel est joué deux fois avec les mêmes decks, mélanges et lieux, en échangeant les IA. Réflexion des
+  deux côtés, 123 decks :
+
+| Match | parties | victoires | gagne les deux | partagé | perd les deux |
+|---|---|---|---|---|---|
+| v11 contre v8 | 10000 | 50,3 % ±0,8 | 17,1 % | 66,4 % | 16,5 % |
+| v8 contre v8 | 3000 | 50,6 % ±1,4 | 15,4 % | 70,3 % | 14,3 % |
+| v3 contre v8 | 3000 | 43,4 % ±1,5 | 12,4 % | 61,9 % | 25,7 % |
+
 - Ce que donne plus de réflexion (v8 des deux côtés, contre 16 plans et 16 mondes) : 6 plans et 4 mondes 44,0 % ±5,6 ; simuler 2 tours au
   lieu d'un 51,7 % ±4,0 ; 64 mondes, 4 fois plus long, 51,9 % ±4,4 ; creuser surtout les meilleurs plans 49,6 % ±3,3 (non gardé). Réfléchir
   plus longtemps ne rapporte presque plus rien.
