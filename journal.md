@@ -162,3 +162,6 @@ Nouvel évaluateur sur la page ; constructeur.js : heads() ne recalcule que les 
 
 ## IA, 26/12 16:40
 Iceman dévoile la carte touchée (journal, et vue par l'IA). v11 = niveau de v8, la page garde v8.
+
+## IA, 26/12 17:34
+Construire : liste « Style du deck » ; Arishem en préparation dans le moteur.
