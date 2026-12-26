@@ -151,7 +151,7 @@ footer{padding-bottom:30px;font-size:15px}
   <div id="fams" role="group" aria-label="Filtrer par style"></div>
   <p id="found" role="status"></p>
   <div id="cols"><div id="shelf" tabindex="0" aria-label="Decks disponibles"></div>
-  <div id="open"><h3 id="cname"></h3><button class="big go" id="cok">Choisir ce deck</button><div id="in"></div><p id="read" role="status"></p><button class="big alt" id="cedit"></button></div></div>
+  <div id="open"><h3 id="cname"></h3><button class="big go" id="cok">Choisir ce deck</button><div id="in"></div><p id="read" role="status"></p><button class="big alt" id="cedit"></button><button class="big alt" id="cdel" style="display:none">Supprimer ce deck</button></div></div>
 </div></section>
 
 <section id="builder" aria-label="Créateur de deck"><div>
@@ -524,6 +524,7 @@ function inside(){
   $('cname').textContent=nameOf(v);$('in').innerHTML=d?[...d].map(k=>byKey[k]).sort((a,b)=>CARDS[a][2]-CARDS[b][2]).map(i=>tile(i)).join(''):'';
   $('read').textContent=d?'Touche une carte pour lire son effet.':v==='hasard'?'Douze cartes tirées parmi toutes les cartes du jeu, différentes à chaque partie.':'Un des decks proposés, différent à chaque partie.';
   $('cedit').style.display=d?'':'none';$('cedit').textContent=v.startsWith('perso-')?'Changer ses cartes':'Copier pour le modifier';
+  $('cdel').style.display=v.startsWith('perso-')?'':'none';rest($('cdel'),'Supprimer ce deck');
   for(const x of $('shelf').querySelectorAll('[data-deck]'))x.setAttribute('aria-pressed',x===b);
   if(narrow.matches&&b)b.after($('open'));else $('cols').append($('open'));
   $('open').style.display=narrow.matches&&!b?'none':''}
@@ -554,11 +555,19 @@ $('chooser').addEventListener('click',e=>{
   if(c){const [n,t,k,p]=CARDS[c.dataset.c];$('read').textContent=`${n}, coût ${k}, puissance ${p}. ${t||'Sans capacité'}`}
   if(d){shown=d.dataset.deck;inside();if(narrow.matches)d.scrollIntoView({block:'start'})}
   if(f){fam=f.dataset.fam;$('cfind').value='';shelf();inside();$('shelf').scrollTop=0;$('fams').querySelector('[aria-pressed=true]').focus()}});
+/* supprimer un deck enregistré : le premier appui demande confirmation, sur le bouton lui-même */
+const rest=(b,t)=>{b.dataset.sure='';b.textContent=t};
+const sure=b=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Supprimer pour de bon ?';return false};
+$('cdel').onblur=()=>rest($('cdel'),'Supprimer ce deck');$('ddel').onblur=()=>rest($('ddel'),'Supprimer');
+function drop(id){own=own.filter(d=>d.id!==id);store.set('own',own);listDecks($('mine').value)}
+$('cdel').onclick=()=>{
+  if(!sure($('cdel')))return;
+  const n=nameOf(shown);drop(shown);shown=$(seat).value;shelf();inside();$('found').textContent=`« ${n} » est supprimé.`;$('cfind').focus({preventScroll:true})};
 function drawPick(){
   const d=draft.cards.map(k=>byKey[k]).sort((a,b)=>CARDS[a][2]-CARDS[b][2]);
   $('count').textContent=`${d.length} / 12`;
   $('pick').innerHTML=d.map(i=>tile(i)).join('')+'<div class="slot"></div>'.repeat(12-d.length);
-  $('dsave').disabled=d.length!==12;$('ddel').style.display=draft.id?'':'none';
+  $('dsave').disabled=d.length!==12;$('ddel').style.display=draft.id?'':'none';rest($('ddel'),'Supprimer');
   for(const b of $('pool').children)b.classList.toggle('in',draft.cards.includes(CARDS[b.dataset.c][4]))}
 function drawPool(){
   const f=flat($('dfind').value.trim()),k=$('dkind').value;
@@ -590,7 +599,9 @@ $('dsave').onclick=()=>{
   if(i>=0)own[i]=d;else own.push(d);
   draft.id=id;store.set('own',own);listDecks(id);
   tell(store.get('own')?`« ${name} » est enregistré et sélectionné. Appuie sur Jouer.`:`« ${name} » est prêt, mais ton navigateur ne le gardera pas après fermeture.`);drawPick()};
-$('ddel').onclick=()=>{own=own.filter(d=>d.id!==draft.id);store.set('own',own);draft={id:null,cards:[]};$('dname').value='';listDecks('ongoing');tell('Deck supprimé.');drawPick()};
+$('ddel').onclick=()=>{
+  if(!sure($('ddel')))return;
+  const n=nameOf(draft.id);drop(draft.id);draft={id:null,cards:[]};$('dname').value='';tell(`« ${n} » est supprimé.`);drawPick()};
 $('make').onclick=()=>openBuilder(!$('builder').classList.contains('on'));
 $('mine').onchange=()=>{const p=$('mine').value.startsWith('perso-');$('make').textContent=p?'Modifier ce deck':'Créer un deck';
   if(!p&&draft.id)draft={id:null,cards:[]},$('dname').value='';if($('builder').classList.contains('on'))openBuilder(true)};
