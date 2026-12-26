@@ -262,8 +262,16 @@ Résultat (19 200 parties avec réflexion, 25 décembre 2026), sur des decks jam
   moyenne unique fait presque la même erreur. Le classement en cubes n'est donc pas meilleur que les victoires seules (lien avec les cubes réels :
   0,40 contre 0,42). Les étiquettes ne disent pas si un deck est lisible.
 
+### Étiquettes de deck
+`python/snapsim/etiquettes.py` ajoute aux étiquettes de `cards.json` ce qu'une carte demande au reste du deck (`besoin_…` : mener, un côté
+plein, des sorts…), ce qui y répond, et des faits de jeu (forte tôt, vole de la puissance…) : 145 étiquettes, 4,6 par carte. `deck_score.py`
+en tire 58 synergies (15 avant), dont des conflits, et un « manque » : un besoin compte d'autant plus contre le deck que peu de cartes y
+répondent, demande / (1 + réponses). `themed_decks` construit des decks autour d'un besoin ; ils servent à l'évaluateur et à v11.
+Rejoué sur les mêmes parties, pour des decks jamais appris : 9,9 points d'erreur contre 10,7 avant.
+
 ## Étiquettes d'effet
-Chaque carte de `cards.json` a des étiquettes (`tags`, 75 en tout) : quand l'effet se produit et ce qu'il fait. Le vecteur
+Chaque carte de `cards.json` a des étiquettes (`tags`, 75 en tout ; l'IA lit aussi les étiquettes de deck à partir de v11, les versions
+d'avant les ignorent) : quand l'effet se produit et ce qu'il fait. Le vecteur
 d'une carte = ce qui lui est propre + la somme de ses étiquettes, donc une carte nouvelle ne part pas de zéro.
 `tests/test_tags.py` vérifie que les étiquettes collent au code. À l'entraînement, `--hide-ids 0.15` cache l'identité de
 15 % des cartes à chaque collecte, pour forcer le modèle à apprendre ce que valent les étiquettes.
@@ -272,7 +280,7 @@ Effet pas encore prouvé : appliquées après coup à v2, elles ne font pas mieu
 38,7 % face au glouton sur HELD_OUT, 34,2 % sans rien, marge ±1,1). Il faut un entraînement complet avec pour juger.
 
 ## Ajouter une carte
-1. Une ligne **à la fin** de `cards.json`, avec ses étiquettes (l'ordre donne l'index appris par le modèle). Le début du texte dit au moteur
+1. Ses besoins et ses réponses dans `python/snapsim/etiquettes.py`, et une ligne **à la fin** de `cards.json`, avec ses étiquettes (l'ordre donne l'index appris par le modèle). Le début du texte dit au moteur
    quoi appeler : « Révélation », « Continu », « Activation ».
 2. L'effet dans `reference/pysnap/carddefs.py`, avec un test dans `tests/test_rules.py`.
 3. L'effet dans `src/cards.rs` : un bras `k::MA_CARTE => ...`.

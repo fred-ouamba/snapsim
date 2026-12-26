@@ -24,21 +24,22 @@ def errors():
 def tables(s=None):
     s, rank = s or D.Score(), {k: i + 1 for i, k in enumerate(CARDS)}      # rang dans DATA.CARDS (web/build.py)
     heads = ["champ", "gain", "perte"] if "gain" in s.m and "perte" in s.m else ["champ"]
-    F = [D.Fast(s, h) for h in heads]
-    f, cols = F[0], {i: k for k, i in F[0].at.items()}
-    n = f.n.astype(int)
+    f = D.Fast(s, "cubes" if len(heads) > 1 else "champ")
+    U, V = np.split(f.rows[:, 6 + f.f:].astype(int), 2, 1)
     sides, at = [], {}
 
     def side(v):                                    # un côté de synergie : combien chaque carte en porte
-        k = tuple(np.flatnonzero(v))
+        k = tuple(v)
         if k not in at:
-            at[k] = len(sides); sides.append(n @ v.astype(int))
+            at[k] = len(sides); sides.append(v)
         return at[k]
-    pairs = [[D.PAIRS[i][0], [[side(u), side(v)] for u, v in p[0]], [[g.pairs[i][j] for g in F] for j in (1, 2, 3)]] for i, p in enumerate(f.pairs)]
+    ends = [*f.first[1:], f.t]
+    pairs = [[name, [[side(U[:, t]), side(V[:, t])] for t in range(a, b)], [[float(x) for x in w[i]] for w in (f.ab, f.root, f.miss)]]
+             for i, ((name, *_), a, b) in enumerate(zip(D.PAIRS, f.first, ends))]
     assert max(int(v.max()) for v in sides) < 10
-    T = dict(tetes=heads, ids=[rank[k] for k in POOL], c=[float(g.c) for g in F], sq=[float(g.sq) for g in F],
-             lin=[[round(float(v), 9) for v in g.n @ g.lin + g.p @ g.pw] for g in F],
-             slot="".join(str(i) for i in n[:, :6].argmax(1)), cotes=["".join(map(str, v)) for v in sides], paires=pairs,
+    T = dict(tetes=heads, ids=[rank[k] for k in POOL], c=[float(x) for x in f.c], sq=[float(x) for x in f.sq],
+             lin=[[round(float(v), 9) for v in x] for x in f.flat.T],
+             slot="".join(str(i) for i in f.slot), cotes=["".join(map(str, v)) for v in sides], paires=pairs,
              courbe=D.CURVE, forces=[k for g, k in s.names if g == "puissance"], puissance=[[round(float(v), 9) for v in r] for r in f.p],
              noms=[list(k) for k in s.names], base=s.m["base"], poids=s.m["champ"]["poids"], erreurs=errors())
     check(T, s)
@@ -55,7 +56,7 @@ def check(T, s, n=30):
         z = np.array(T["c"]) + lin[:, d].sum(1) + np.array(T["sq"]) * (c ** 2).sum()
         for _, uv, w in T["paires"]:
             v = sum(x[a] * x[b] for a, b in uv)
-            z = z + np.array(w[0]) * v + np.array(w[1]) * v ** .5 + np.array(w[2]) * sum(max(0, x[b] - x[a]) for a, b in uv)
+            z = z + np.array(w[0]) * v + np.array(w[1]) * v ** .5 + np.array(w[2]) * sum(x[b] / (1 + x[a]) for a, b in uv)
         deck = [POOL[i] for i in d]
         want = [s.m[h]["constante"] + s.x(deck) @ np.array(s.m[h]["poids"]) for h in T["tetes"]]
         if not np.allclose(z, want, atol=1e-4):

@@ -5,13 +5,14 @@ R = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(R / "reference")]
 from pysnap.locations import LOCATIONS
 from snapsim import CARDS, DECKS, FAMILIES, FRESH, META, TRAIN
+from snapsim.etiquettes import DE_DECK
 from snapsim.model import export, load
 from constructeur import tables
 
 out = R / "web/dist"
 out.mkdir(exist_ok=True)
 data = dict(
-    CARDS=[["", "", 0, 0, ""]] + [[c["name"], c["text"], c["cost"], c["power"], k, int(c["token"]), " ".join(c["tags"])] for k, c in CARDS.items()],
+    CARDS=[["", "", 0, 0, ""]] + [[c["name"], c["text"], c["cost"], c["power"], k, int(c["token"]), " ".join(DE_DECK.get(k, c["tags"]))] for k, c in CARDS.items()],
     LOCS=[["?", "Pas encore révélé", "?"]] + [[l.name, l.text, k] for k, l in LOCATIONS.items()],
     DECKS=DECKS, FAMILIES=FAMILIES, TRAINED=[*TRAIN, *META, *FRESH], SCORE=tables())
 (out / "data.js").write_text("window.DATA=" + json.dumps(data, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")

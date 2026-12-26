@@ -28,7 +28,9 @@ from .decks import DECKS, STARTER, CLASSIC, TRAIN, HELD_OUT, META, FRESH, LOT, L
 CARDS = {c["key"]: c for c in json.loads((Path(__file__).parent / "cards.json").read_text(encoding="utf-8"))}
 POOL = [k for k, c in CARDS.items() if not c["token"]]
 N_CARD_IDS, N_LOC_IDS = len(CARD_KEYS), len(LOC_KEYS)
-# Étiquettes d'effet de chaque carte (cards.json), une ligne par index de carte.
-TAGS = sorted({t for c in CARDS.values() for t in c["tags"]})
-TAG_MATRIX = np.array([[False] * len(TAGS)] + [[t in c["tags"] for t in TAGS] for c in CARDS.values()], np.float32)
+from .etiquettes import DE_DECK
+# Étiquettes de chaque carte (cards.json et etiquettes.py), une ligne par index de carte. Le modèle les range par nom : un modèle qui n'a
+# pas appris une étiquette l'ignore (poids nul), donc en ajouter une ne change pas sa façon de jouer.
+TAGS = sorted({t for k, c in CARDS.items() for t in DE_DECK.get(k, c["tags"])})
+TAG_MATRIX = np.array([[False] * len(TAGS)] + [[t in DE_DECK.get(k, c["tags"]) for t in TAGS] for k, c in CARDS.items()], np.float32)
 END_TURN, SNAP, RETREAT = 21, 22, 23

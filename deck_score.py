@@ -20,7 +20,8 @@ import argparse, json, os, sys, time
 from pathlib import Path
 import numpy as np
 import bets
-from snapsim import CARDS, DECKS, POOL, TAGS
+from snapsim import CARDS, DECKS, POOL
+from snapsim.etiquettes import DE_DECK, TOUTES as TAGS
 
 HERE = Path(__file__).parent
 DATA, MODEL = HERE / "data", HERE / "pretrained/deck_score.json"
@@ -52,13 +53,13 @@ def make_decks(seed=2026, mutants=14, coherent=1300, chance=400, fresh=400, n_hi
     rng = np.random.default_rng(seed)
     cost = {k: CARDS[k]["cost"] for k in POOL}
     used = {c for d in DECKS.values() for c in d}
-    hidden, count = [], {t: sum(t in CARDS[k]["tags"] for k in POOL) for t in TAGS}
+    hidden, count = [], {t: sum(t in DE_DECK[k] for k in POOL) for t in TAGS}
     free = [k for k in POOL if k not in used]
     per_cost = {}
     for k in rng.permutation(free):                 # variées en coût, et sans faire disparaître une étiquette
-        if len(hidden) < n_hidden and per_cost.get(cost[k], 0) < 5 and all(count[t] > 2 for t in CARDS[k]["tags"]):
+        if len(hidden) < n_hidden and per_cost.get(cost[k], 0) < 5 and all(count[t] > 2 for t in DE_DECK[k]):
             hidden.append(str(k)); per_cost[cost[k]] = per_cost.get(cost[k], 0) + 1
-            for t in CARDS[k]["tags"]:
+            for t in DE_DECK[k]:
                 count[t] -= 1
     seen = [k for k in POOL if k not in hidden]
     decks, kind, family = [], [], []
@@ -77,7 +78,7 @@ def make_decks(seed=2026, mutants=14, coherent=1300, chance=400, fresh=400, n_hi
         pull, d = rng.uniform(0.5, 2.5), []
         for c in curve:
             c = max(0, c + rng.choice([-1, 0, 0, 0, 1]))
-            w = np.array([0 if k in d else np.exp(pull * len(want & set(CARDS[k]["tags"])) - 1.5 * abs(cost[k] - c)) for k in seen])
+            w = np.array([0 if k in d else np.exp(pull * len(want & set(DE_DECK[k])) - 1.5 * abs(cost[k] - c)) for k in seen])
             d.append(str(rng.choice(seen, p=w / w.sum())))
         return d
 
@@ -111,11 +112,71 @@ def make_decks(seed=2026, mutants=14, coherent=1300, chance=400, fresh=400, n_hi
     return dict(decks=decks, kind=kind, family=family, hidden=hidden)
 
 
+SOCLE = HERE / "pretrained/deck_socle.npz"     # decks et parties de l'évaluateur précédent : on repart de là au lieu de tout rejouer
+VARIED = 480                                    # decks à thème assis à la table de référence, à côté des decks connus
+
+
+def socle():
+    z = np.load(SOCLE)
+    return json.loads(str(z["decks"])), z
+
+
+def themed_decks(n, seed=77):
+    """Decks construits autour d'un besoin : 1 à 3 cartes qui attendent quelque chose, 0 à 5 qui y répondent, un deuxième thème qui partage des
+    cartes avec le premier, puis de quoi suivre la courbe d'un deck connu. Un sur quatre repart du noyau d'un deck connu, le mieux relié."""
+    rng, M = np.random.default_rng(seed), len(POOL)
+    cost, slot = np.array([CARDS[k]["cost"] for k in POOL]), np.array([max(1, min(6, CARDS[k]["cost"])) - 1 for k in POOL])
+    has = lambda side: np.array([any(p in DE_DECK[k] or p == CURVE[slot[i]] for p in parts(side)) for i, k in enumerate(POOL)])
+    P = [(has(u), has(v)) for _, a, b in PAIRS for u, v in zip(a.split("|"), b.split("|"))]
+    P = [(u, v) for u, v in P if v.sum() and u.sum()]
+    at = {k: i for i, k in enumerate(POOL)}
+    stat = np.array([CARDS[k]["power"] / (CARDS[k]["cost"] + 1) for k in POOL])
+    out = []
+
+    def take(d, ok, m, curve):
+        for _ in range(m):
+            if len(d) >= 12:
+                return
+            free = ok & ~np.isin(np.arange(M), d)
+            if not free.any():
+                return
+            left = np.array(curve) - np.bincount(slot[d], minlength=6) if d else np.array(curve)
+            w = free * np.exp(0.9 * np.clip(left[slot], -2, 1) + 0.4 * np.clip(stat, 0, 2))
+            d.append(int(rng.choice(M, p=w / w.sum())))
+
+    seen = set()
+    while len(out) < n:
+        base = [at[k] for k in DECKS[KNOWN[rng.integers(K)]]]
+        curve, d = np.bincount(slot[base], minlength=6), []
+        if rng.random() < 0.25:                                             # le noyau d'un deck connu : ses cartes les plus reliées
+            link = [sum((u[i] and v[base].sum()) + 2 * (v[i] and u[base].sum()) for u, v in P) + rng.normal(0, 3) for i in base]
+            d = [base[i] for i in np.argsort(link)[::-1][:rng.integers(5, 9)]]
+            on = [q for q in P if q[1][d].any()] or P
+        else:
+            u, v = P[rng.integers(len(P))]
+            take(d, v, rng.integers(1, 4), curve); take(d, u, rng.integers(0, 6), curve)
+            two = [P[i] for i in rng.integers(0, len(P), 12)]               # le deuxième thème : celui que les cartes déjà là servent le mieux
+            u2, v2 = max(two, key=lambda q: min(3, q[0][d].sum()) + min(2, q[1][d].sum()) + rng.random())
+            take(d, v2, rng.integers(1, 3), curve); take(d, u2, rng.integers(0, 4), curve)
+            on = [(u, v), (u2, v2)]
+        near = np.any([a | b for a, b in on], 0)
+        while len(d) < 12:                                                  # le reste : encore du thème une fois sur deux, sinon une carte à sa place dans la courbe
+            take(d, near if rng.random() < 0.5 else np.ones(M, bool), 1, curve)
+        t = tuple(sorted(d))
+        if len(set(d)) == 12 and t not in seen:
+            seen.add(t); out.append([POOL[i] for i in d])
+    return out
+
+
 def pool():
     f = DATA / "decks.json"
     if not f.exists():
         DATA.mkdir(exist_ok=True)
-        f.write_text(json.dumps(make_decks(), ensure_ascii=False))
+        P = socle()[0]
+        new = themed_decks(1400)
+        fam = relatives(new, np.array(P["family"]))
+        P = dict(decks=P["decks"] + new, kind=P["kind"] + ["thème"] * len(new), family=[*P["family"], *(int(x) if x < 10 ** 6 else 2 * 10 ** 6 + i for i, x in enumerate(fam))])
+        f.write_text(json.dumps(P, ensure_ascii=False))
     return json.loads(f.read_text())
 
 
@@ -138,8 +199,9 @@ def play(net, decks, seed, n=1024, per_env=16):
 def games(minutes, model=BEST):
     from snapsim.model import load
     net, P = load(HERE / model)[0], pool()
-    m = len(P["decks"]) - K
-    index = np.r_[np.arange(K, K + m), np.repeat(np.arange(K), m // K)]     # moitié connus, moitié variés
+    new = np.flatnonzero(np.array(P["kind"]) == "thème")
+    old = np.random.default_rng(4).choice(np.arange(K, new[0]), len(new) // 2, replace=False)
+    index = np.r_[new, old, np.repeat(np.arange(K), (len(new) + len(old)) // K)]     # moitié connus, moitié variés, surtout à thème
     decks, t = [P["decks"][i] for i in index], time.time()
     s = 0
     while time.time() - t < minutes * 60:
@@ -155,7 +217,7 @@ def games(minutes, model=BEST):
 
 # ================= ce que le score voit d'un deck =================
 # Une étiquette portée par une ou deux cartes serait un paramètre de carte déguisé : elle ne compte pas seule.
-COMMON = [t for t in TAGS if sum(t in CARDS[k]["tags"] for k in POOL) >= 3]
+COMMON = [t for t in TAGS if sum(t in DE_DECK[k] for k in POOL) >= 3]
 CURVE = ["coût 0-1", "coût 2", "coût 3", "coût 4", "coût 5", "coût 6+"]
 # Synergies choisies à la main : (nom, étiquettes ou coûts d'un côté, de l'autre). La valeur est le produit des deux comptes.
 PAIRS = [
@@ -175,6 +237,50 @@ PAIRS = [
     ("fins de tour × les répéter ou renforcer", "fin_de_tour", "repete_effets quand_renforcee puissance_allies"),
     ("capacités retirées × malus pour soi", "retire_capacites", "malus_pour_soi"),
     ("puissance en main × gros textes", "puissance_main_deck", "ajoute_main depend_de_sa_main"),
+    # besoins précis, depuis les étiquettes de etiquettes.py
+    ("affaiblir l'adversaire × en avoir besoin", "affaiblit_en_jeu", "besoin_adverse_affaibli"),
+    ("affaiblir × affaiblir encore", "affaiblit_en_jeu", "affaiblit_en_jeu"),
+    ("créer des cartes en main × en avoir besoin", "cree_en_main", "besoin_cree_en_main"),
+    ("créer des cartes en jeu × en avoir besoin", "cree_en_jeu", "besoin_cree_en_jeu"),
+    ("créer des cartes dans le deck × les piocher", "cree_dans_deck", "besoin_cree_dans_deck"),
+    ("détruire ses cartes × ressusciter ou compter les morts", "detruit_allies", "besoin_cartes_detruites"),
+    ("défausser × ressusciter ou compter les défausses", "defausse_soi", "besoin_cartes_defaussees"),
+    ("détruire ou défausser chez l'adversaire × en profiter", "detruit_adverses defausse_adverse", "besoin_adverse_detruit"),
+    ("renforcer pour de bon × aimer les alliés renforcés", "renforce_durable", "besoin_allies_renforces"),
+    ("renforcer pour de bon × aimer être renforcé", "renforce_durable", "besoin_etre_renforce"),
+    ("voler de la puissance × en avoir besoin", "vole_puissance", "besoin_vol"),
+    ("jouer des sorts × les aimer", "fait_des_sorts", "besoin_sorts"),
+    ("énergie en plus × vouloir de l'énergie en trop", "garde_de_l_energie reduit_ses_couts", "besoin_energie_en_trop"),
+    ("petites cartes × tout dépenser", "coût 0-1 coût 2", "besoin_tout_depenser"),
+    ("remplir ses lieux × vouloir un côté plein", "cree_en_jeu coût 0-1 coût 2", "besoin_cote_plein"),
+    ("remplir ses lieux × vouloir être seul (conflit)", "cree_en_jeu", "besoin_etre_seul"),
+    ("fins de tour × en avoir besoin", "fin_de_tour", "besoin_fins_de_tour"),
+    ("activations × en avoir besoin", "quand_activee", "besoin_activations"),
+    ("cartes à 4 × qui les veut", "coût 4", "besoin_cartes_a_4"),
+    ("cartes à 6 × qui les veut", "coût 6+", "besoin_cartes_a_6"),
+    ("cartes chères × les vouloir en main", "coût 5|coût 6+", "besoin_carte_chere_en_main|besoin_carte_chere_en_main"),
+    ("cartes à 3 et 4 × les vouloir en main", "coût 3|coût 4", "besoin_carte_3_ou_4_en_main|besoin_carte_3_ou_4_en_main"),
+    ("petites puissances × qui les veut", "puissance_1_ou_moins", "besoin_petites_puissances"),
+    ("grosses puissances × qui les veut", "puissance_10_ou_plus", "besoin_grosses_puissances"),
+    ("puissance négative × s'en servir", "puissance_negative", "besoin_puissance_negative"),
+    ("rochers × les aimer", "pose_des_rochers", "besoin_rochers"),
+    ("déplacer l'adversaire × en profiter", "deplace_adverses", "besoin_deplacer_adverse"),
+    ("cartes mobiles × en profiter", "se_deplace deplace_allies", "besoin_deplacables"),
+    ("cartes fortes tôt × devoir mener", "forte_tot", "besoin_mener"),
+    ("charger l'adversaire × en profiter", "charge_adversaire", "besoin_adversaire_charge"),
+    ("remplir sa main × vouloir une grande main", "ajoute_main pioche", "besoin_grande_main"),
+    ("vider sa main × vouloir une petite main", "defausse_soi pose_depuis_main", "besoin_petite_main"),
+    ("belles Révélations × les répéter ou les copier", "belle_revelation", "besoin_belle_revelation"),
+    ("beaux Continu × les copier ou les renforcer", "beau_continu", "besoin_beau_continu"),
+    ("malus Continu × les enlever", "malus_a_enlever", "enleve_mon_texte protege_du_malus"),
+    ("tricher sur le coût × grosses cartes", "coût 6+", "triche_sur_le_cout"),
+    ("Zombie Horde × Zombie Horde", "horde", "horde"),
+    ("jouer une seule carte par tour × grosses cartes", "coût 5|coût 6+", "besoin_jouer_une_carte|besoin_jouer_une_carte"),
+    ("bloquer un effet × s'en servir soi-même (conflit)", "bloque_mes_effets", "detruit_allies repete_effets cree_en_jeu"),
+    ("défausse choisie × revenir de la défausse", "defausse_ciblee defausse_beaucoup", "aime_etre_defausse"),
+    ("grosses destructions × aimer être détruit", "detruit_plusieurs", "aime_etre_detruit revient_souvent"),
+    ("reprendre en main × jouer beaucoup", "reprend_en_main", "aime_jouer_beaucoup"),
+    ("gêner la main adverse × gêner encore", "vise_la_main_adverse augmente_couts_adverses", "vise_la_main_adverse augmente_couts_adverses"),
 ]
 GROUPS = {"a": [], "b": ["coût", "puissance"], "c": ["coût", "étiquette"], "d": ["coût", "étiquette", "puissance"],
           "e": ["coût", "étiquette", "puissance", "synergie"],
@@ -183,11 +289,19 @@ GROUPS = {"a": [], "b": ["coût", "puissance"], "c": ["coût", "étiquette"], "d
 LABEL = {"a": "taux constant", "b": "coûts + puissance", "c": "étiquettes + coûts", "d": "c + puissance", "e": "d + synergies", "f": "e + racine des synergies", "g": "f + récompenses sans moteur"}
 
 
+def parts(s):
+    """« cree_en_jeu coût 0-1 coût 2 » : étiquettes et coûts d'un côté de synergie."""
+    w, out = s.split(), []
+    while w:
+        out.append(f"coût {w.pop(1)}" if w[0] == "coût" else w[0]); w.pop(0)
+    return out
+
+
 def features(deck):
     """{(groupe, nom): valeur}. L'ordre des cartes n'y change rien."""
-    cs = [CARDS[k] for k in deck]
+    cs, tg = [CARDS[k] for k in deck], [DE_DECK[k] for k in deck]
     slot = [max(1, min(6, c["cost"])) - 1 for c in cs]
-    n = {t: sum(t in c["tags"] for c in cs) for t in TAGS}
+    n = {t: sum(t in v for v in tg) for t in TAGS}
     n.update({k: slot.count(i) for i, k in enumerate(CURVE)})
     x = {("coût", k): n[k] for k in CURVE}
     x[("coût", "courbe déséquilibrée")] = sum(n[k] ** 2 for k in CURVE)
@@ -195,12 +309,12 @@ def features(deck):
         x[("puissance", "puissance des " + name)] = sum(c["power"] for c, s in zip(cs, slot) if lo <= s <= hi)
     x[("puissance", "puissance par énergie")] = round(sum(c["power"] / (c["cost"] + 1) for c in sorted(cs, key=lambda c: c["key"])), 6)
     x.update({("étiquette", t): n[t] for t in COMMON})
-    count = lambda s: sum(n[k] for k in n if k in s) if "coût" in s else sum(n[k] for k in s.split())
+    count = lambda s: sum(n[k] for k in parts(s))
     both = {name: sum(count(u) * count(v) for u, v in zip(a.split("|"), b.split("|"))) for name, a, b in PAIRS}
     x.update({("synergie", name): v for name, v in both.items()})
     x.update({("synergie (racine)", name): round(v ** 0.5, 6) for name, v in both.items()})
-    # cartes qui attendent une synergie que le deck ne fournit pas assez (Ozymandias sans rochers)
-    x.update({("manque", name): sum(max(0, count(v) - count(u)) for u, v in zip(a.split("|"), b.split("|"))) for name, a, b in PAIRS})
+    # cartes qui attendent une synergie que le deck ne fournit pas (Ikari sans carte qui affaiblit) : 1 sans aucun soutien, 1/2 avec un, 1/3 avec deux
+    x.update({("manque", name): round(sum(count(v) / (1 + count(u)) for u, v in zip(a.split("|"), b.split("|"))), 6) for name, a, b in PAIRS})
     return x
 
 
@@ -219,7 +333,23 @@ def rates(n_decks, known_only=False, half=None):
         for me, foe, r in ((g[:, 0], g[:, 1], g[:, 2] / 2), (g[:, 1], g[:, 0], 1 - g[:, 2] / 2)):
             ok = foe < K if known_only else np.ones(len(g), bool)
             W += np.bincount(me[ok], r[ok], n_decks); N += np.bincount(me[ok], minlength=n_decks)
-    return W / np.maximum(N, 1), N
+    z = socle()[1]
+    w0, n0 = (np.r_[z[k], np.zeros(n_decks - len(z[k]))] for k in (("Wk", "Nk") if known_only else ("W", "N")))
+    if N.sum():
+        W, N = aligned(W, N, w0, n0)
+    return (W + w0) / np.maximum(N + n0, 1), N + n0
+
+
+def aligned(W, N, W0, N0):
+    """Ramène des résultats obtenus contre une autre table à ceux qu'on aurait eus contre la table de (W0, N0). Les decks connus ont joué
+    aux deux : leur écart moyen donne la différence de niveau entre les tables."""
+    lo = lambda w, n: logit((w[:K] + 1) / (n[:K] + 2))
+    k = (N[:K] >= 5) & (N0[:K] >= 5)
+    if k.sum() < 10:
+        return W, N
+    g = 1 / (1 / N[:K][k] + 1 / N0[:K][k])
+    shift = (g * (lo(W0, N0) - lo(W, N))[k]).sum() / g.sum()
+    return N * sigm(logit((W + 0.5) / (N + 1)) + shift), N
 
 
 def ridge(X, y, w, lam):
@@ -267,7 +397,7 @@ def table():
     q, M = rates(n, known_only=True)
     lo = lambda p, N: (logit((p * N + 1) / (N + 2)), 1 / (0.2 ** 2 + 1 / (N * p * (1 - p) + 1)))
     (y, w), (yk, wk) = lo(p, N), lo(q, M)
-    return dict(P=P, names=names, X=X, p=p, N=N, y=y, w=w, pk=q, Nk=M, yk=yk, wk=wk, kind=np.array(P["kind"]), family=np.array(P["family"]))
+    return dict(P=P, names=names, X=X, p=p, N=N, y=y, w=w * (N > 0), pk=q, Nk=M, yk=yk, wk=wk * (M > 0), kind=np.array(P["kind"]), family=np.array(P["family"]))
 
 
 def columns(names, model):
@@ -442,20 +572,20 @@ def stakes(me, c, X, fam):
     return out, pred
 
 
-def field(P, varied=3 * K):
-    """Adversaires de référence : les decks connus trois fois, et autant de decks variés."""
-    ix = np.random.default_rng(3).choice(np.arange(K, len(P["decks"])), varied, replace=False)
-    return [*list(range(K)) * 3, *map(int, ix)]
+def field(P):
+    """La table de référence : les decks connus quatre fois, et presque autant de decks à thème."""
+    return [*list(range(K)) * 4, *map(int, np.flatnonzero(np.array(P["kind"]) == "thème")[:VARIED])]
 
 
-def favorites(s, n, seed, common=8):
-    """Les decks que le score préfère, en partant de decks connus et de decks au hasard, sur 2 à 8 échanges : de vrais candidats, pas
+def favorites(s, n, seed, common=8, themed=()):
+    """Les decks que le score préfère, en partant de decks connus, de decks à thème et de decks au hasard, sur 2 à 8 échanges : de vrais candidats, pas
     seulement les 10 premiers. Deux d'entre eux ont au plus `common` cartes en commun."""
     f, rng, M = Fast(s, "cubes"), np.random.default_rng(seed), len(POOL)
     at = {k: i for i, k in enumerate(POOL)}
     out = []
     while len(out) < n:
-        d = np.array([at[k] for k in DECKS[KNOWN[rng.integers(K)]]]) if rng.random() < 0.6 else rng.choice(M, 12, False)
+        u = rng.random()
+        d = np.array([at[k] for k in (DECKS[KNOWN[rng.integers(K)]] if u < 0.45 else themed[rng.integers(len(themed))])]) if u < 0.45 or (u < 0.8 and len(themed)) else rng.choice(M, 12, False)
         for _ in range(rng.integers(2, 9)):
             new = np.setdiff1d(np.arange(M), d)
             C = np.repeat(d[None], 12 * len(new), 0)
@@ -536,7 +666,7 @@ def worth(p, gain, loss):
     return p * np.clip(gain, 1, 8) - (1 - p) * np.clip(loss, 1, 8)
 
 
-def reflect(first=8400, each=3600, rounds=3, n_fav=60, chunk=600):
+def reflect(first=10800, each=3600, rounds=3, n_fav=60, chunk=600):
     """Deuxième étape, reprenable : `first` parties entre decks connus et variés, puis `rounds` tours où le score propose ses decks
     favoris, les voit jouer (`each` parties) et se corrige."""
     from snapsim import Brain
@@ -549,8 +679,8 @@ def reflect(first=8400, each=3600, rounds=3, n_fav=60, chunk=600):
     for m in ("f", "g"):
         Z, q = T["X"][:, columns(T["names"], m)], np.zeros(n0)
         for j in range(5):
-            q[f == j] = predict(Z, T, f != j, f == j)
-        e = 100 * np.abs(q - T["p"]).mean()
+            q[f == j] = predict(Z, T, (f != j) & (T["N"] > 0), f == j)
+        e = 100 * np.abs(q - T["p"])[T["N"] > 0].mean()
         print(f"premier score, {LABEL[m]} : erreur {e:.2f} points sans réflexion", flush=True)
         if best is None or e < best[0]:
             best = (e, m)
@@ -574,12 +704,17 @@ def reflect(first=8400, each=3600, rounds=3, n_fav=60, chunk=600):
 
     F, whole = np.array(F), lambda r: r[:, :3].astype(int)
     r = play_all("pense", seats, None, first, 40000)
-    c0, cal = money(r)                                              # recalage appris une fois pour toutes sur ces parties
+    z = socle()[1]
+    past = z["parties"].astype(int)                                 # les parties de l'évaluateur précédent, contre une autre table
+    r0 = np.column_stack([past, z["chances"].astype(np.float32)])
+    cal = money(np.r_[r, r0[z["seats"] > 0]])[1]                    # recalage appris une fois pour toutes sur ces parties
+    c0, c1 = money(r, cal)[0], money(r0, cal)[0]
     (DATA / "calib.json").write_text(json.dumps(cal.at))
     r = whole(r)
     rows = np.column_stack([F[r[:, 0]], F[r[:, 1]], r[:, 2]])
     fav, fav_rows, log = [], [], []
-    seat, cube = [rows[:, 0], rows[:, 1]], [c0, -c0]                # un deck et ses cubes, pour chaque siège
+    both = z["seats"] > 0
+    seat, cube = [rows[:, 0], rows[:, 1], past[:, 0], past[both, 1]], [c0, -c0, c1, -c1[both]]      # un deck et ses cubes, pour chaque siège
 
     def refit():
         decks = P["decks"] + fav
@@ -587,6 +722,14 @@ def reflect(first=8400, each=3600, rounds=3, n_fav=60, chunk=600):
         X = np.r_[X0, np.array([[features(d)[k] for k in names] for d in fav], float).reshape(-1, len(names))]
         fam = np.r_[fam0, relatives(fav, fam0)].astype(int)
         W, N = tally(rows, n, both=True); Wk, Nk = tally(rows, n, True, True)
+        for only in (False, True):                                  # les anciennes parties, ramenées à la table d'aujourd'hui
+            w, m = tally(past[both], n, only, True)
+            u, v = tally(past[~both], n, only)
+            w, m = w + u, m + v
+            if only:
+                Wk += w; Nk += m
+            else:
+                w, m = aligned(w, m, W, N); W += w; N += m
         for x in fav_rows:
             w, m = tally(x, n); W += w; N += m
             w, m = tally(x, n, True); Wk += w; Nk += m
@@ -602,7 +745,7 @@ def reflect(first=8400, each=3600, rounds=3, n_fav=60, chunk=600):
         g = DATA / f"favoris_{t}.json"
         if not g.exists():
             s = Score()
-            new = favorites(s, n_fav, 100 + t)
+            new = favorites(s, n_fav, 200 + t, themed=[d for d, k in zip(P["decks"], P["kind"]) if k == "thème"])
             g.write_text(json.dumps([[d, s(d), s.cubes(d)] for d in new]))
         new = json.loads(g.read_text())
         at = n0 + len(fav)
@@ -620,8 +763,10 @@ def reflect(first=8400, each=3600, rounds=3, n_fav=60, chunk=600):
     p, kind = W / np.maximum(N, 1), np.r_[np.array(P["kind"]), ["favori"] * len(fav)]
     p0 = np.r_[T["p"], np.full(len(fav), np.nan)]
     print(f"\n{len(rows) + sum(map(len, fav_rows))} parties avec réflexion. Score de decks jamais appris, comparé à leur taux avec réflexion :")
-    for name, k in (("decks connus", kind == "connu"), ("decks variés", (kind != "connu") & (kind != "favori")), ("ses favoris", kind == "favori")):
+    for name, k in (("decks connus", kind == "connu"), ("decks variés", (kind != "connu") & (kind != "favori") & (kind != "thème") & (kind != "ancien favori")), ("decks à thème", kind == "thème"), ("ses favoris", kind == "favori")):
         k = k & (N >= 20)
+        if not k.any():
+            continue
         noise = 100 * np.sqrt(2 / np.pi) * np.sqrt((p * (1 - p) / np.maximum(N, 1))[k]).mean()
         print(f"  {name:13s} n={k.sum():3d}  erreur {100 * np.abs(p - q)[k].mean():.1f} points (dont hasard des parties : {noise:.1f})  biais {100 * (q - p)[k].mean():+.1f}  r={np.corrcoef(p[k], q[k])[0, 1]:.2f}"
               f"  | cubes : erreur {np.abs(C - qc)[k].mean():.2f} (dont hasard : {np.sqrt(2 / np.pi) * sd[k].mean():.2f})  biais {(qc - C)[k].mean():+.2f}  r={np.corrcoef(C[k], qc[k])[0, 1]:.2f}", flush=True)
@@ -680,73 +825,75 @@ def swaps(s, deck, top=5):
 
 
 class Fast:
-    """Le même score que Score, calculé d'un coup pour des milliers de decks : logit du taux de victoire, ou cubes par partie."""
+    """Le même score que Score, calculé d'un coup pour des milliers de decks : logit du taux de victoire, ou cubes par partie.
+    Chaque carte a une ligne de nombres qui s'additionnent (courbe, poids simples, les deux côtés de chaque synergie) ; le reste se calcule sur la somme."""
     def __init__(self, s, field="champ"):
-        self.three = field == "cubes" and [Fast(s, k) for k in ("champ", "gain", "perte")]
-        if self.three:
-            return
+        self.fields = ("champ", "gain", "perte") if field == "cubes" else (field,)
         cs = [CARDS[k] for k in POOL]
         slot = np.array([max(1, min(6, c["cost"])) - 1 for c in cs])
         cols = [*CURVE, *TAGS]
-        self.at = {k: i for i, k in enumerate(cols)}
-        self.n = np.array([[i == sl for i in range(6)] + [t in c["tags"] for t in TAGS] for c, sl in zip(cs, slot)], float)
+        at = {k: i for i, k in enumerate(cols)}
+        n = np.array([[i == sl for i in range(6)] + [t in DE_DECK[k] for t in TAGS] for k, sl in zip(POOL, slot)], float)
         pw = np.array([c["power"] for c in cs], float)
-        self.p = np.stack([pw * (slot <= 1), pw * ((slot == 2) | (slot == 3)), pw * (slot >= 4), pw / np.array([c["cost"] + 1 for c in cs])], 1)
-        w = dict(zip(s.names, s.m[field]["poids"]))
-        self.c, self.lin = s.m[field]["constante"], np.zeros(len(cols))
-        for (g, k), v in w.items():
-            if g == "étiquette" or k in CURVE:
-                self.lin[self.at[k]] += v
-        self.sq = w.get(("coût", "courbe déséquilibrée"), 0)
-        self.pw = np.array([w.get(("puissance", k), 0) for k in ("puissance des petites cartes (0-2)", "puissance des moyennes (3-4)", "puissance des grosses (5+)", "puissance par énergie")])
-        def side(t):
-            v = np.zeros(len(cols))
-            v[[i for k, i in self.at.items() if (k in t if "coût" in t else k in t.split())]] = 1
-            return v
-        self.pairs = [([(side(u), side(v)) for u, v in zip(a.split("|"), b.split("|"))], w.get(("synergie", k), 0), w.get(("synergie (racine)", k), 0), w.get(("manque", k), 0)) for k, a, b in PAIRS]
+        p = np.stack([pw * (slot <= 1), pw * ((slot == 2) | (slot == 3)), pw * (slot >= 4), pw / np.array([c["cost"] + 1 for c in cs])], 1)
+        names = ("puissance des petites cartes (0-2)", "puissance des moyennes (3-4)", "puissance des grosses (5+)", "puissance par énergie")
+        W = [dict(zip(s.names, s.m[k]["poids"])) for k in self.fields]
+        self.c = np.array([s.m[k]["constante"] for k in self.fields])
+        lin = np.array([[w.get(("étiquette", k), 0) + sum(v for (g, a), v in w.items() if g != "étiquette" and a == k and k in CURVE) for k in cols] for w in W])
+        flat = n @ lin.T + p @ np.array([[w.get(("puissance", k), 0) for k in names] for w in W]).T
+        self.slot, self.p, self.flat = slot, p, flat
+        self.sq = np.array([w.get(("coût", "courbe déséquilibrée"), 0) for w in W])
+        side = lambda t: n[:, [at[k] for k in parts(t)]].sum(1)
+        U, V, self.first = [], [], []
+        for _, a, b in PAIRS:
+            self.first.append(len(U))
+            for u, v in zip(a.split("|"), b.split("|")):
+                U.append(side(u)); V.append(side(v))
+        self.ab, self.root, self.miss = (np.array([[w.get((g, k), 0) for k, *_ in PAIRS] for w in W], np.float32).T for g in ("synergie", "synergie (racine)", "manque"))
+        self.f, self.t = len(self.fields), len(U)
+        self.rows = np.column_stack([n[:, :6], flat, *U, *V]).astype(np.float32)
+
+    def total(self, S):
+        """S : (n, …) sommes des lignes des 12 cartes ; renvoie les logits, ou les cubes."""
+        a = 6 + self.f
+        U, V = S[:, a:a + self.t], S[:, a + self.t:]
+        v, m = np.add.reduceat(U * V, self.first, 1), np.add.reduceat(V / (1 + U), self.first, 1)
+        z = self.c + S[:, 6:a] + (S[:, :6] ** 2).sum(1)[:, None] * self.sq + v @ self.ab + np.sqrt(v) @ self.root + m @ self.miss
+        return worth(sigm(z[:, 0]), z[:, 1], z[:, 2]) if self.f == 3 else z[:, 0]
 
     def __call__(self, idx):
-        """idx : (n, 12) numéros dans POOL ; renvoie les logits, ou les cubes."""
-        if self.three:
-            z, g, l = (f(idx) for f in self.three)
-            return worth(sigm(z), g, l)
-        n, p = self.n[idx].sum(1), self.p[idx].sum(1)
-        z = self.c + n @ self.lin + self.sq * (n[:, :6] ** 2).sum(1) + p @ self.pw
-        for uv, a, b, c in self.pairs:
-            U, V = [n @ u for u, _ in uv], [n @ t for _, t in uv]
-            v = sum(x * y for x, y in zip(U, V))
-            z += a * v + b * np.sqrt(v)
-            if c:
-                z += c * sum(np.maximum(0, y - x) for x, y in zip(U, V))
-        return z
+        """idx : (n, 12) numéros dans POOL."""
+        return self.total(self.rows[idx].sum(1))
+
+    def swaps(self, d, new):
+        """Tous les échanges d'une carte de d contre une carte de new, comme un tableau (12, len(new))."""
+        S = self.rows[d].sum(0) - self.rows[d][:, None] + self.rows[new]
+        return self.total(S.reshape(-1, S.shape[-1])).reshape(12, len(new))
 
 
-def top_decks(s, n=10, common=6, seed=1, chance=300):
+def top_decks(s, n=10, common=6, seed=1, chance=300, more=()):
     """Les n meilleurs decks selon le score seul, sans aucune partie, avec toutes les cartes codées. Deux decks de la liste ont au plus
     `common` cartes en commun. Départs : les decks connus et `chance` decks au hasard ; on échange une carte tant que le score monte."""
     f, rng, M = Fast(s, "cubes"), np.random.default_rng(seed), len(POOL)
     at = {k: i for i, k in enumerate(POOL)}
-    starts = [np.array([at[k] for k in d]) for d in DECKS.values()] + [rng.choice(M, 12, False) for _ in range(chance)]
+    starts = [np.array([at[k] for k in d]) for d in [*DECKS.values(), *more]] + [rng.choice(M, 12, False) for _ in range(chance)]
     out, taken = [], np.zeros((0, M))
     for _ in range(n):
         best = (-9.0, None)
         for d in starts:
-            d, z = d.copy(), None
+            d = d.copy()
             if len(taken) and (taken[:, d].sum(1) > common).any():
                 continue
+            z = f(d[None])[0]
             while True:
                 new = np.setdiff1d(np.arange(M), d)
-                C = np.repeat(d[None], 12 * len(new), 0)
-                C[np.arange(len(C)), np.repeat(np.arange(12), len(new))] = np.tile(new, 12)
-                if len(taken):
-                    C = C[(taken[:, C].sum(2) <= common).all(0)]
-                q = f(C); i = int(q.argmax())
-                if z is not None and q[i] <= z + 1e-9:
+                q = f.swaps(d, new)
+                if len(taken):                                      # cartes en commun avec les decks déjà choisis, après l'échange
+                    q[((taken[:, d].sum(1)[:, None, None] - taken[:, d][:, :, None] + taken[:, None, new]) > common).any(0)] = -99
+                i, j = np.unravel_index(q.argmax(), q.shape)
+                if q[i, j] <= z + 1e-6:
                     break
-                if z is None and q[i] <= f(d[None])[0]:
-                    z = f(d[None])[0]
-                    break
-                d, z = C[i], q[i]
+                d[i], z = new[j], q[i, j]
             if z > best[0]:
                 best = (float(z), d)
         out.append((best[0], sorted((POOL[i] for i in best[1]), key=lambda k: (CARDS[k]["cost"], k))))
@@ -776,7 +923,7 @@ def top_games(n=10, each=600, chance=40):
     seats, real, cal = [P["decks"][i] for i in F], [], bets.Calib.__new__(bets.Calib)
     cal.at = json.loads((DATA / "calib.json").read_text())
     pm = lambda v: 1.96 * v.std() / max(1, len(v)) ** 0.5
-    for i, (q, d) in enumerate(top_decks(s, n, chance=chance)):
+    for i, (q, d) in enumerate(top_decks(s, n, chance=chance, more=[d for d, k in zip(P["decks"], P["kind"]) if k == "thème"][:chance])):
         r = think(B, [d], seats, list(DECKS.values()), each, 90000 + i)
         c, x, known = money(r, cal)[0], r[:, 2] / 2, F[r[:, 1].astype(int)] < K
         real.append((q, c.mean()))
@@ -804,7 +951,7 @@ def main():
     if a.quoi == "parties":
         return games(a.minutes)
     if a.quoi == "corriger":
-        real = reflect(240, 120, 2, 12, 60) if a.essai else reflect()
+        real = reflect(360, 120, 2, 12, 60) if a.essai else reflect()
         (DATA / "mesures.json").write_text(json.dumps(dict(sorted(real.items(), key=lambda x: -x[1][0])), indent=0))
         return
     if a.quoi == "tester":

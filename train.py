@@ -24,6 +24,12 @@ V9 = {**TRAIN, **META, **FRESH, **LATE, **{f"{k}_2": d for k, d in LATE.items()}
 V10 = {**TRAIN, **META, **FRESH, **LATE, **RECENT, **{f"{k}_2": d for k, d in RECENT.items()}}
 
 
+def v11():
+    """87 decks connus, comptés cinq fois, et 600 decks à thème, pour que les nouvelles étiquettes soient vues dans des decks qui s'en servent."""
+    from deck_score import themed_decks
+    return {**{f"{k}_{i}" if i else k: d for i in range(5) for k, d in {**TRAIN, **META, **FRESH, **LATE, **RECENT}.items()}, **{f"theme{i}": d for i, d in enumerate(themed_decks(600, 5050))}}
+
+
 def evaluate(net, decks, opponent, games=2000, seed=123, greedy=True, **kw):
     """Taux de victoire (nul = 0,5) contre un bot, global et par deck joué. Biais de durée évité : on compte
     la première partie de chaque environnement seulement."""
@@ -69,7 +75,7 @@ def main():
     ap.add_argument("--eval-every", type=float, default=150, help="secondes")
     ap.add_argument("--eval-only", action="store_true")
     a = ap.parse_args()
-    decks = STARTER if a.decks == "starter" else TRAIN if a.decks == "train" else {**TRAIN, **META} if a.decks == "train+meta" else V8 if a.decks == "v8" else V9 if a.decks == "v9" else V10 if a.decks == "v10" else DECKS if a.decks == "all" else {k: DECKS[k] for k in a.decks.split(",")}
+    decks = STARTER if a.decks == "starter" else TRAIN if a.decks == "train" else {**TRAIN, **META} if a.decks == "train+meta" else V8 if a.decks == "v8" else V9 if a.decks == "v9" else V10 if a.decks == "v10" else v11() if a.decks == "v11" else DECKS if a.decks == "all" else {k: DECKS[k] for k in a.decks.split(",")}
     d = Path(a.dir)
     d.mkdir(parents=True, exist_ok=True)
     path, st = d / "latest.pt", dict(it=0, decisions=0, seconds=0.0)
@@ -197,7 +203,7 @@ def main():
             vl, ent, kl = np.mean(S, 0)
             ev = 1 - vl / ret[idx].var().item()
             row = dict(it=st["it"], decisions=st["decisions"], minutes=round(st["seconds"] / 60, 1), greedy=round(wr, 3),
-                       finisher=round(fi, 3), par_deck=by, activate=round(use, 3), valeur_expliquee=round(ev, 3),
+                       finisher=round(fi, 3), par_deck=by if len(by) < 200 else {}, activate=round(use, 3), valeur_expliquee=round(ev, 3),
                        entropie=round(float(ent), 3), kl=round(float(kl), 4))
             print(json.dumps(row, ensure_ascii=False), flush=True)
             with open(d / "log.jsonl", "a") as f:

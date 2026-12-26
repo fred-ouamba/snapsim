@@ -26,6 +26,7 @@ def test_no_card_parameter(monkeypatch):
     s, d = D.Score(), DECKS["destroy"]
     before = s(d)
     monkeypatch.setitem(CARDS, "carte_de_demain", {**CARDS[d[0]], "key": "carte_de_demain", "name": "Carte de demain"})
+    monkeypatch.setitem(D.DE_DECK, "carte_de_demain", D.DE_DECK[d[0]])
     assert s(["carte_de_demain", *d[1:]]) == pytest.approx(before, abs=1e-6)
     assert not {n for _, n in s.names} & set(CARDS)
 
@@ -52,12 +53,12 @@ def test_drawn_matches_rust_generator():
 
 
 def test_every_input_covers_several_cards():
-    """Aucune entrée du score ne désigne une seule carte : au moins 3 cartes portent chaque étiquette ou côté de synergie."""
-    n = lambda tags: sum(bool(set(tags) & set(c["tags"])) for c in CARDS.values() if not c["token"])
+    """Aucune entrée du score ne désigne une seule carte : au moins 3 cartes portent chaque étiquette notée, et au moins un
+    côté de chaque synergie (l'autre peut être un besoin rare, comme « a besoin de sorts »)."""
+    n = lambda tags: sum(bool(set(tags) & set(t)) for t in D.DE_DECK.values())
     assert all(n([t]) >= 3 for t in D.COMMON)
     for name, a, b in D.PAIRS:
-        for side in (a, b):
-            assert "coût" in side or n(side.replace("|", " ").split()) >= 3, name
+        assert max(12 * ("coût" in side) + n(D.parts(side.replace("|", " "))) for side in (a, b)) >= 3, name
 
 def test_fast_score_is_the_same():
     from snapsim import POOL
@@ -102,3 +103,24 @@ def test_traces_match_the_draws():
     B = Brain(list(export(Net(8, 16, look=0), None)))
     r = D.think(B, [DECKS["zoo"], DECKS["destroy"]], [DECKS["ongoing"]], [DECKS["zoo"]], 4, 3)
     assert r.shape[0] == 4 and set(r[:, 1]) == {0} and set(r[:, 2]) <= {0, 1, 2} and (~np.isnan(r[:, 3:])).any()
+
+
+def test_deck_tags():
+    """Toutes les cartes jouables ont des étiquettes, chaque synergie cite des étiquettes qui existent, et les decks à thème sont de vrais decks."""
+    from snapsim import POOL
+    from snapsim.etiquettes import DE_DECK, TOUTES
+    assert set(DE_DECK) == set(POOL) and all(set(t) <= set(TOUTES) for t in DE_DECK.values())
+    for _, a, b in D.PAIRS:
+        assert len(a.split("|")) == len(b.split("|")) and all(t in TOUTES or t in D.CURVE for x in (*a.split("|"), *b.split("|")) for t in D.parts(x))
+    for d in D.themed_decks(20):
+        assert len(set(d)) == 12 and set(d) <= set(POOL)
+
+
+def test_fast_is_the_same_score():
+    """Le calcul en bloc, échanges compris, donne les mêmes cubes que le calcul deck par deck."""
+    import numpy as np
+    s, d = D.Score(), np.random.default_rng(4).choice(len(D.POOL), 12, False)
+    f, new = D.Fast(s, "cubes"), np.setdiff1d(np.arange(len(D.POOL)), d)
+    q, e = f.swaps(d, new), d.copy()
+    e[3] = new[7]
+    assert abs(q[3, 7] - s.cubes([D.POOL[i] for i in e])) < 1e-4
