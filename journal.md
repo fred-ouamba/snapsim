@@ -165,3 +165,6 @@ Iceman dévoile la carte touchée (journal, et vue par l'IA). v11 = niveau de v8
 
 ## IA, 26/12 17:34
 Construire : liste « Style du deck » ; Arishem en préparation dans le moteur.
+
+## IA, 26/12 18:12
+Arishem est jouable (520 cartes, 126 decks), page et tuteur compris. Card.fog / Game.judge ; les cartes créées au hasard ne sont plus connues de l'IA.
