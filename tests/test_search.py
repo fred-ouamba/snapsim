@@ -56,3 +56,20 @@ def test_bad_input():
             w.observe(np.array(ix), True)
     with pytest.raises(ValueError):
         w.play_plans(np.array([0]), np.array([[23, 21]]))
+
+
+def test_random_cards_stay_hidden():
+    """Arishem, District X, Agent 13… : les mondes imaginés ne suivent jamais la vraie carte. Ni celles de mon deck que je n'ai pas piochées,
+    ni celles créées dans la main d'en face."""
+    from snapsim import CARD_KEYS, DECKS, Game
+    name = lambda v: [CARD_KEYS[int(x)] for x in v[0::14]]
+    g = Game(DECKS["arishem"], DECKS["arishemdoom"], 11)
+    hidden = [set(name(g.state()[3 + p])) - set(DECKS[k]) for p, k in ((0, "arishem"), (1, "arishemdoom"))]
+    assert min(map(len, hidden)) >= 8
+    same = [0, 0]
+    for s in range(200):
+        st = g.determinize(0, s).state()
+        same[0] += len(hidden[0] & set(name(st[3])))
+        same[1] += len(hidden[1] & (set(name(st[2])) | set(name(st[4]))))
+        assert len(st[3]) == len(g.state()[3]) and set(name(g.state()[1])) == set(name(st[1]))
+    assert max(same) / 200 < 1, same                                             # environ 12 × 12 / 520 par hasard

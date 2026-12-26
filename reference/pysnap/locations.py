@@ -347,7 +347,7 @@ def _district(g, l):
         g.deck[p] = []
         for _ in range(10):
             c = g.new_card(g.rng.choice(_pool()), p)
-            c.created = True
+            c.created = c.fog = True
             g.deck[p].append(c)
     g.dirty = True
 
@@ -431,7 +431,7 @@ def _mindscape(g, l):
         g.hand = [g.hand[1], g.hand[0]]
         for p in (0, 1):
             for c in g.hand[p]:
-                c.owner = p
+                c.owner, c.seen = p, True
         g.dirty = True
 
 def _mirror(g, l):

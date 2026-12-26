@@ -391,7 +391,20 @@ fn build(mut d: Desc) -> Result<Built, String> {
         }
     }
     let hidden = pool.len() as i64;
-    let size = 9 + 6 * packs[0] as i64 + 4 * packs[1] as i64 - turn;
+    g.judge = [d.deck.contains(&k::ARISHEM), shown.contains(&k::ARISHEM) || val("judge1") == Some(1)];
+    // mes cartes au hasard, pas encore piochées (Arishem, District X) : on sait combien, pas lesquelles
+    let new = ids.iter().filter(|&&c| { let x = g.c(c); x.owner == 0 && x.created && !DEFS[x.d as usize].token && x.d != k::KANG }).count() as i64;
+    for _ in 0..val("fog0").unwrap_or(if g.judge[0] { 12 - new } else { 0 }).clamp(0, 30) {
+        let r = g.random_card(None);
+        let c = g.created(r, 0);
+        g.m(c).fog = true;
+        g.deck[0].insert(0, c)
+    }
+    if let (Some(v), Some(&c)) = (val("top"), g.deck[0].first()) {
+        g.deck[0].rotate_left(1);
+        g.m(c).cost_mod = v - g.c(c).cost() // Monstro en main : le coût de la carte du dessus se voit
+    }
+    let size = 9 + 6 * packs[0] as i64 + 4 * packs[1] as i64 + 12 * g.judge[1] as i64 - turn;
     let (h, k_) = match (val("hand1"), val("deck1")) {
         (Some(h), Some(k)) => (h, k),
         (Some(h), None) => (h, (hidden - h).max(0)),
@@ -450,7 +463,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
     for p in 0..2 {
         let v = |k: &str| val(&format!("{k}{p}"));
         let small = |k: &str| v(k).unwrap_or(0).clamp(-999, 999);
-        g.max_energy[p] = v("max").unwrap_or(0).clamp(-CAP, CAP);
+        g.max_energy[p] = v("max").unwrap_or((g.judge[p] && turn >= 3) as i64).clamp(-CAP, CAP);
         g.next_energy[p] = small("next");
         g.played_last_turn[p] = small("last").max(0) as i32;
         g.unspent[p] = small("unsp").max(0);
@@ -639,7 +652,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
         notes.push("Thanos First Family : les tirs déjà chargés ne se saisissent pas. Ils ne comptent que dans une partie suivie depuis le début.".into())
     }
     let mine = g.deck[0].iter().filter(|&&c| c < 12).count() as i64;
-    if mine > (9 - turn).max(0) {
+    if mine > (9 - turn).max(0) && !g.deck[0].iter().any(|&c| g.c(c).fog) {
         let n = mine - (9 - turn).max(0);
         notes.push(format!("Il reste {mine} cartes dans ton deck, c'est beaucoup au tour {turn}. As-tu oublié {n} carte{} (main, plateau, défausse, détruites) ?", if n > 1 { "s" } else { "" }))
     }
@@ -701,9 +714,9 @@ fn show(b: &mut Built, doubt: &[usize]) -> String {
     let pw: Vec<String> = (0..3).map(|l| pair([g.loc_power(l, 0), g.loc_power(l, 1)])).collect();
     let lead: Vec<String> = (0..3).map(|l| g.margin(l, 0).signum().to_string()).collect();
     let mut s = format!("\"g\":{{{}}},\"deck\":{},\"locs\":{},\"cards\":{}", fields_json(&b.d.g).join(","), list(&deck), list(&locs), list(&cards));
-    let _ = write!(s, ",\"_\":{{\"energy\":{},\"hand1\":{},\"deck1\":{},\"prio\":{},\"tie\":{},\"cubes\":[{},{}],\"snap\":[{},{}],\"last\":{},\"k\":[{},{},{}],\"pw\":{},\"lead\":{},\"lost\":{},\"disc\":{}}}",
+    let _ = write!(s, ",\"_\":{{\"energy\":{},\"hand1\":{},\"deck1\":{},\"prio\":{},\"tie\":{},\"cubes\":[{},{}],\"snap\":[{},{}],\"last\":{},\"k\":[{},{},{}],\"pw\":{},\"lead\":{},\"lost\":{},\"disc\":{},\"fog\":{}}}",
         g.energy[0], g.hand[1].len(), g.deck[1].len(), g.priority, b.tie, g.cubes, g.pending, g.snapped[0] as u8, g.snapped[1] as u8, g.last_turn(), b.d.locs[0], b.d.locs[1], b.d.locs[2], list(&pw), list(&lead),
-        pair(g.own_lost), pair(g.discard_count));
+        pair(g.own_lost), pair(g.discard_count), g.deck[0].iter().filter(|&&c| g.c(c).fog).count());
     let _ = write!(s, ",\"notes\":{}", list(&b.notes.iter().map(|x| js(x)).collect::<Vec<_>>()));
     s
 }
@@ -736,7 +749,14 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
     }
     // l'ordre de mon deck est inconnu, sauf la carte du dessus quand un effet la montre
     let mut pile: Vec<Id> = g.deck[0].iter().chain(back).copied().collect();
-    let top = g.deck[0].last().copied().filter(|_| back.is_empty());
+    let fog = |g: &Game, c: Id| {
+        let x = g.c(c);
+        x.fog || (back.contains(&c) && x.created && !DEFS[x.d as usize].token && x.d != k::KANG)
+    };
+    let foggy = pile.iter().filter(|&&c| fog(g, c)).count() as i64;
+    let top = g.deck[0].last().copied().filter(|_| back.is_empty() && (foggy == 0 || g.sees_top(0)));
+    let lid = g.deck[0].last().copied().filter(|_| back.is_empty() && foggy > 0 && !g.sees_top(0) && g.hand[0].iter().any(|&c| g.c(c).t == k::MONSTRO)).map_or(-1, |c| g.c(c).cost());
+    pile.retain(|&c| !fog(g, c) || (top == Some(c) && g.sees_top(0)));
     pile.sort_by_key(|&c| (g.c(c).d, c));
     if let Some(top) = top {
         let cost = g.c(top).cost();
@@ -877,6 +897,9 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
         put("doze", g.doze as i64, -9)
     }
     put("wild", g.wild as i64, 0);
+    put("fog0", foggy, if g.judge[0] { -1 } else { 0 });
+    put("top", lid, -1);
+    put("judge1", (g.judge[1] && !own_cards(1).any(|c| g.c(c).seen && g.c(c).d == k::ARISHEM)) as i64, 0);
     put("redraw0", g.redraw[0] as i64, 0);
     put("redraw1", g.redraw[1] as i64, 0);
     for (k, (a, l)) in [("cloak", g.cloak), ("loose", g.loose)] {
@@ -895,10 +918,10 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
         pow -= g.grave[p].iter().map(|&c| g.c(c).perm).sum::<i64>();
         for (k, v) in [("max", g.max_energy[p]), ("next", g.next_energy[p]), ("last", g.played_last_turn[p] as i64), ("unsp", g.unspent[p]), ("moved", g.moved_count[p]),
             ("made", g.made_cost[p]), ("maden", g.made_n[p]), ("glide", g.glides[p]), ("dturn", g.disc_turns[p]), ("lostat", g.lost_at[p] as i64), ("idle", g.idle[p]), ("multi", g.multi[p]), ("revs", g.reveals[p]), ("full", g.full_turns[p]), ("thief", g.thieves[p] as i64), ("virus", g.viruses[p]), ("snap", g.snapped[p] as i64)] {
-            put(&format!("{k}{p}"), v, 0)
+            put(&format!("{k}{p}"), v, (k == "max" && g.judge[p] && g.turn >= 3) as i64)
         }
         put(&format!("stones{p}"), g.stones[p] as i64, if g.cards.iter().any(|x| is_stone(x.d)) { -1 } else { 0 });
-        let gone = g.last_played[p].is_none_or(|c| !g.on_board(c) || g.c(c).p() != p);
+        let gone = g.last_played[p].is_none_or(|c| !g.on_board(c) || g.c(c).p() != p || (p == 1 && !g.c(c).revealed)); // face cachée : le dire trahirait laquelle
         put(&format!("nolast{p}"), gone as i64, 0);
         put(&format!("npl{p}"), g.prev_last[p].is_none_or(|c| !g.on_board(c) || !g.c(c).revealed || g.c(c).p() != p) as i64, 0);
         if g.swan[p] as i64 >= t {
@@ -1362,6 +1385,7 @@ mod tests {
         }
         let mut d = g.deck[0].clone();
         d.sort_by_key(|&c| (g.c(c).d, g.c(c).t, g.c(c).perm, g.c(c).cost_mod, g.c(c).chosen));
+        d.retain(|&c| !g.c(c).fog); // ni nommées, ni comptées ici : voir _.fog
         for c in d {
             one(g, c, "deck")
         }
@@ -1393,7 +1417,8 @@ mod tests {
             while !g.done {
                 let mut b = rebuilt(&g, &decks[2 * i]);
                 if (0..12).any(|c| g.c(c).p() == 1 && !g.c(c).seen)
-                    || PACKS.iter().any(|x| decks[2 * i].contains(&x.0) && (x.1.iter().any(|t| !g.cards.iter().any(|y| y.d == *t))
+                    || (g.at(0, loc::MINDSCAPE) || g.at(1, loc::MINDSCAPE) || g.at(2, loc::MINDSCAPE)) && g.turn >= 6 && PACKS.iter().any(|x| decks[2 * i].contains(&x.0)) // pierres échangées
+                    || PACKS.iter().any(|x| decks[2 * i].contains(&x.0) && (x.1.iter().any(|t| g.cards.iter().filter(|y| y.d == *t).count() < 1 + decks[2 * i + 1].contains(&x.0) as usize)
                         || !decks[2 * i + 1].contains(&x.0) && g.cards.iter().any(|y| y.p() == 1 && !y.seen && x.1.contains(&y.d)))) {
                     break; // une pierre transformée, ou une carte volée dans mon deck sans être montrée : je la crois encore dans mon deck
                 }

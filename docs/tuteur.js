@@ -187,7 +187,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 
 function after(){                              // ce que le moteur ne peut pas savoir après un tour
   const o=[];
-  if(S.drawn)o.push(`<div class="tnote now"><h2>Qu'as-tu pioché ?</h2><p>${S.drawn>1?`Il manque ${S.drawn} cartes. Touche-les`:'Touche ta carte'} parmi celles qui restent dans ton deck.</p><div class="tgrid">${inZone(0,'k').map(([c,i])=>face(c,i).replace(`card:${i}`,`drew:${i}`)).join('')}</div><button class="chip" data-do="nodraw">Je n'ai rien pioché</button></div>`);
+  if(S.drawn)o.push(`<div class="tnote now"><h2>Qu'as-tu pioché ?</h2><p>${S.drawn>1?`Il manque ${S.drawn} cartes. Touche-les`:'Touche ta carte'} parmi celles qui restent dans ton deck.${D._.fog?` Il y a aussi ${D._.fog} carte${D._.fog>1?'s':''} au hasard que personne ne connaît.`:''}</p>${D._.fog?'<button class="big alt" data-do="drewfog">Une autre carte, venue du hasard</button>':''}<div class="tgrid">${inZone(0,'k').map(([c,i])=>face(c,i).replace(`card:${i}`,`drew:${i}`)).join('')}</div><button class="chip" data-do="nodraw">Je n'ai rien pioché</button></div>`);
   if(S.todo.length)o.push(`<div class="tnote now">${S.todo.map((t,j)=>`<p>${WHAT(t)}</p><div class="opts"><button data-do="name:${j}">Choisir la carte</button><button data-do="skip:${j}">Je ne sais pas</button></div>`).join('')}</div>`);
   if(S.from)o.push(`<div class="tnote"><p>${D.cards.some(c=>c.db)||S.places?.length?'Les cartes entourées en pointillé dépendent du hasard : touche-les pour les corriger. ':''}Compare les puissances avec ta partie, surtout pour les cartes qu'il vient de jouer. Clique sur un chiffre pour le changer.</p>${D.cards.some(c=>c.db)||S.places?.length?'<div class="opts"><button data-do="again">Essayer un autre tirage</button><button data-do="fine">Tout est bon</button></div>':''}</div>`);
   return o.join('')}
@@ -370,6 +370,7 @@ const COUNT=[['lostx','Cartes détruites en tout',['death','knull','wildchild','
   ['made','Coût total des cartes créées qui ont été jouées',['gambithod']],['maden','Cartes créées qui ont été jouées',['granddesign','merlinavalon']],['full','Tours où toute l\'énergie a été dépensée',['speed','wiccan']],['thief','Cartes qui ont volé de la puissance',['deaconfrost']],
   ['virus','Techno-Organic Virus joués',['virus','infection']],['max','Énergie en plus à chaque tour',['electro','corvusglaive','havok']]];
 const NOW=[['wave','Wave a été jouée au tour précédent',['wave'],t=>t],['sandman','Sandman a été joué au tour précédent',['sandman'],t=>t],['veil','Supergiant a été jouée au tour précédent',['supergiant'],t=>t],['mute','Snowguard Hawk a été jouée au tour précédent',['snowhawk','snowguard'],t=>t],['mt','Une carte s\'est déplacée au tour précédent',['miles','prowler'],t=>t-1]];
+NOW.push(['judge1','L\'adversaire a Arishem : 12 cartes au hasard de plus',['arishem'],()=>1]);
 const WHERE=[['cloak','Cloak, joué au tour précédent : on peut se déplacer vers',['cloak']],['loose','Incursion Event, joué au tour précédent : on peut partir de',['incursion']]];
 function extra(){
   const g=D.g,row=([k,l,,d])=>[0,1].map(s=>{const v=(d?D._[d][s]:g[k+s])||0;return `<div class="line"><span>${s?'Lui':'Moi'} : ${l.toLowerCase()}</span>${num(`cnt:${k}:${s}`,v,k==='max'?-9:0,99,l)}</div>`}).join('');
@@ -382,7 +383,7 @@ function extra(){
 function pile(s,z){
   const l=inZone(s,z),t=s?{x:'Défaussées par l\'adversaire',g:'Cartes détruites de l\'adversaire',b:'Cartes bannies de l\'adversaire',h:'Vues, puis de nouveau cachées'}[z]:{k:'Mon deck : ce qui reste',x:'Mes cartes défaussées',g:'Mes cartes détruites',b:'Mes cartes bannies'}[z];
   if(!l.length&&z!=='k')return adder(s,z);
-  open(t,z==='k'?'Ce sont les cartes que tu n\'as mises nulle part. Touche une carte pour la déplacer.':z==='h'?'Dans sa main ou dans son deck, par exemple une carte revenue en main.':'Touche une carte pour la corriger.',`${z==='k'?'':`<div class="tgo"><button class="big go" data-do="more:${s}:${z}">Ajouter des cartes</button></div>`}<div class="tgrid">${l.map(([c,i])=>face(c,i)).join('')||'<p>Vide.</p>'}</div>`)}
+  open(t,z==='k'?`Ce sont les cartes que tu n'as mises nulle part. Touche une carte pour la déplacer.${D._.fog?` Il reste aussi ${D._.fog} carte${D._.fog>1?'s':''} au hasard, inconnue${D._.fog>1?'s':''}.`:''}`:z==='h'?'Dans sa main ou dans son deck, par exemple une carte revenue en main.':'Touche une carte pour la corriger.',`${z==='k'?'':`<div class="tgo"><button class="big go" data-do="more:${s}:${z}">Ajouter des cartes</button></div>`}<div class="tgrid">${l.map(([c,i])=>face(c,i)).join('')||'<p>Vide.</p>'}</div>`)}
 
 /* ---- réfléchir, et avancer ---- */
 async function think(){
@@ -455,6 +456,8 @@ const DO={
   drop(j){S={...S,moves:S.moves.filter((_,i)=>i!==+j)};save();draw()},
   edit(){S={...S,phase:'edit',moves:[]};lift=null;save();draw()},
   drew:i=>change(d=>{const c=d.cards[+i];d.cards.splice(+i,1);c.z='h';c.quick=d.g.turn;d.cards.push(c)},{s:{drawn:S.drawn-1}}),
+  drewfog(){picker({title:'Quelle carte as-tu piochée ?',sub:()=>'Une carte au hasard ajoutée à ton deck, par Arishem par exemple.',groups:()=>[],
+    pick:async k=>{if(await change(d=>{d.g.fog0=Math.max(0,D._.fog-1);d.cards.push({s:0,z:'h',d:k,cr:1,quick:d.g.turn})},{s:{drawn:S.drawn-1}}))close()}})},
   nodraw(){S.drawn=0;save();draw()},
   skip(j){S.todo=S.todo.filter((_,i)=>i!==+j);save();draw()},
   name(j){const t=S.todo[+j];picker({title:'Quelle carte ?',sub:()=>WHAT(t),groups:()=>[['Probables, d\'après ce qu\'il a montré',likely()]],

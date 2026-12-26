@@ -64,6 +64,8 @@ pub struct Card {
     pub chosen: bool,
     /// Déjà vue par les deux joueurs (jouée, défaussée, ajoutée).
     pub seen: bool,
+    /// Tirée au hasard dans un deck (Arishem, District X) et jamais piochée : même son joueur ne sait pas ce que c'est.
+    pub fog: bool,
     /// Tour où son Quickdraw est actif.
     pub quick: i32,
     /// Renforcée par Surge : l'effet recommence quand elle est jouée.
@@ -103,7 +105,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], numbed: false, ban: 0, died: 0, went: 0,
+            displaced: false, mordo: false, chosen: false, seen: false, fog: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], numbed: false, ban: 0, died: 0, went: 0,
         }
     }
     #[inline]
@@ -180,6 +182,8 @@ pub struct Game {
     pub doze: i32,
     /// District X : les decks sont faits de cartes que personne ne connaît.
     pub wild: bool,
+    /// Arishem était dans le deck : 24 cartes, tout le monde le voit.
+    pub judge: [bool; 2],
     pub turn: i32,
     pub energy: [i64; 2],
     pub next_energy: [i64; 2],
@@ -301,7 +305,7 @@ impl Game {
         let mut g = Game {
             rng: Rng(seed), cards: Vec::with_capacity(48), deck: Default::default(), hand: Default::default(),
             discarded: Default::default(), staged: Default::default(), board: Default::default(), locs: [0; 3],
-            open: [false; 3], loc_mark: [0; 3], loc_used: [[0; 2]; 3], held: [None; 2], bargain: [None; 2], bargain_turn: -9, drawn_last: [None; 2], redraw: [false; 2], opening: Default::default(), doze: -9, wild: false, turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
+            open: [false; 3], loc_mark: [0; 3], loc_used: [[0; 2]; 3], held: [None; 2], bargain: [None; 2], bargain_turn: -9, drawn_last: [None; 2], redraw: [false; 2], opening: Default::default(), doze: -9, wild: false, judge: [false; 2], turn: 0, energy: [0; 2], next_energy: [0; 2], passed: [false; 2],
             resolving: false, played_here: [[0; 2]; 3], played_last_turn: [0; 2], moved_count: [0; 2], max_energy: [0; 2], shots: Default::default(), loader: [false; 2], evil: [0; 2], made_cost: [0; 2], made_n: [0; 2], swan: [0; 2], glided: [0; 2], glides: [0; 2], disc_turns: [0; 2], disc_mark: [0; 2], lost_at: [0; 2], pull: [(0, 0); 2], sling: [(0, 0); 2], prev_last: [None; 2], idle: [0; 2], multi: [0; 2], reveals: [0; 2], mute: -9, full_turns: [0; 2], thieves: [0; 2], veil: -9, asleep: vec![], own_lost: [0; 2], viruses: [0; 2], last_moved: [None; 2], tax: [0; 2], fixed: [false; 2], stones: [0; 2], absorbed: vec![], again: [0; 2], split: [false; 2], grave: Default::default(), unspent: [0; 2], shield: [false; 2], last_played: [None; 2],
             next_fx: Default::default(), sandman: -9, wave: -9, cloak: (0, 0), loose: (0, 0), moved_turn: -9,
             discard_count: [0; 2], destroyed_count: 0, destroyed_power: 0, fuel: MAX_REVEALS, nest: 0, priority: 0,
@@ -323,7 +327,18 @@ impl Game {
                     d.push(g.created(t, p))
                 }
             }
-            if let Some(i) = d.iter().position(|&c| g.c(c).d == k::KANG) {
+            if d.iter().any(|&c| g.c(c).d == k::ARISHEM) {
+                // 12 cartes nouvelles : différentes entre elles et de celles du deck
+                g.judge[p] = true;
+                let mut v: Vec<u16> = POOL.iter().copied().filter(|&t| !d.iter().any(|&c| g.c(c).d == t)).collect();
+                g.rng.sample(&mut v, 12);
+                for &t in &v[..12] {
+                    let y = g.created(t, p);
+                    g.m(y).fog = true;
+                    d.push(y)
+                }
+            }
+            if let Some(i) = d.iter().position(|&c| g.c(c).d == k::KANG && !g.c(c).created) {
                 // il sort du jeu, ses 4 versions le remplacent
                 d.remove(i);
                 let mut v = crate::cards::KANGS.clone();
@@ -448,7 +463,7 @@ impl Game {
     }
     /// Copie avec sa puissance et son coût actuels.
     pub fn copy_card(&mut self, c: Id, owner: usize) -> Id {
-        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, evil: 0, gift: false, ..*self.c(c) };
+        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, evil: 0, gift: false, fog: false, ..*self.c(c) };
         self.cards.push(x);
         let y = (self.cards.len() - 1) as Id;
         self.wake_text(y);
@@ -544,6 +559,7 @@ impl Game {
 
     /// Quickdraw : actif le tour où la carte est piochée, ou le suivant si les cartes sont en train de se révéler.
     pub fn drawn(&mut self, c: Id) {
+        self.m(c).fog = false;
         self.m(c).quick = self.turn + (self.resolving || self.turn == 0) as i32;
         self.drawn_last[self.c(c).p()] = Some(c);
         let x = *self.c(c);
@@ -662,6 +678,7 @@ impl Game {
         }
         let x = self.m(c);
         x.gift |= x.created && x.seq == 0;
+        x.fog = false;
         (x.loc, x.revealed, x.moved, x.displaced, x.used, x.roam) = (-1, false, false, false, false, 0);
         self.hand[p].push(c);
         self.next_spell(c, true);
@@ -1613,6 +1630,9 @@ impl Game {
         self.cubes <<= self.pending;
         self.pending = 0;
         for p in 0..2 {
+            if self.turn == 3 && self.judge[p] {
+                self.max_energy[p] += 1 // Arishem
+            }
             self.energy[p] = (self.turn as i64 + self.max_energy[p] + self.next_energy[p]).max(0)
         }
         self.next_energy = [0; 2];
@@ -2237,6 +2257,16 @@ impl Game {
             // p ne sait pas quel sort Nico Minoru a dans une main ou un deck cachés
             (g.m(c).spell, g.m(c).past) = (0, 0)
         }
+        let rng = std::mem::replace(&mut g.rng, Rng(seed ^ 0x5DEECE66D)); // un tirage à part : la suite ne dépend pas du nombre de ces cartes
+        for c in pool.iter().copied() {
+            // une carte créée dans une main ou un deck cachés : p sait qu'elle existe, pas laquelle
+            let x = *g.c(c);
+            if x.created && !x.seen && !DEFS[x.d as usize].token && !matches!(x.d, k::SENTINEL | k::KANG) {
+                let d = g.random_card(None);
+                g.redo(c, d)
+            }
+        }
+        g.rng = rng;
         if pool.iter().any(|&c| rules(g.c(c).d) & rule::CHOOSER != 0) {
             g.choose(o) // p ne sait pas quelles cartes sont choisies
         }
@@ -2255,6 +2285,14 @@ impl Game {
             let same: Vec<usize> = (0..d.len()).filter(|&i| g.c(d[i]).cost() == top).collect();
             let (i, n) = (g.rng.choice(&same), d.len());
             d.swap(i, n - 1)
+        }
+        for i in 0..d.len() {
+            // ses propres cartes tirées au hasard, pas encore piochées, sauf celle que Howard montre ; Monstro donne le coût de celle du dessus
+            if g.c(d[i]).fog && shown != Some(d[i]) {
+                let cost = top.filter(|_| i + 1 == d.len()).map(|_| DEFS[g.c(d[i]).d as usize].cost);
+                let t = g.random_card(cost);
+                g.redo(d[i], t)
+            }
         }
         g.deck[p] = d;
         for &c in &pool {
@@ -2302,6 +2340,13 @@ impl Game {
     pub fn sees_top(&self, p: usize) -> bool {
         self.allies(p).iter().any(|&c| self.c(c).has(rule::SEE_TOP))
     }
+    /// La carte cachée `c` devient une autre carte ; ce qui lui est arrivé (bonus, coût, capacité retirée) reste.
+    fn redo(&mut self, c: Id, d: u16) {
+        let x = *self.c(c);
+        let y = Card::new(d, x.p());
+        let gain = if x.times == 1 { x.perm - x.root } else { 0 };
+        *self.m(c) = Card { created: true, fog: x.fog, gift: x.gift, loc: x.loc, perm: y.perm + gain, cost_mod: x.cost_mod, silenced: x.silenced, ..y }
+    }
     /// Un monde possible pour p. `known` : None = il connaît la liste du deck adverse ; sinon il la devine parmi ces decks.
     pub fn imagine(&self, p: usize, seed: u64, known: Option<&[Vec<u16>]>) -> Game {
         match known {
@@ -2318,7 +2363,11 @@ impl Game {
         let mut g = self.determinize(p, seed);
         let o = 1 - p;
         let own = own_cards(o); // les 24 premières cartes sont les deux decks
-        let seen: Vec<u16> = own.clone().filter(|&c| g.c(c).seen).map(|c| g.c(c).d).collect();
+        let mut seen: Vec<u16> = own.clone().filter(|&c| g.c(c).seen).map(|c| g.c(c).d).collect();
+        let judge = g.judge[o] && !seen.contains(&k::ARISHEM);
+        if judge {
+            seen.push(k::ARISHEM) // un deck de 24 cartes se voit
+        }
         let slots: Vec<Id> = own.filter(|&c| !g.c(c).seen && (g.hand[o].contains(&c) || g.deck[o].contains(&c) || (g.on_board(c) && !g.c(c).revealed))).collect();
         let n = POOL.len() as f64;
         let (hit, miss, any) = (KEPT / 12.0 + (1.0 - KEPT) / n, (1.0 - KEPT) / n, 1.0 / n);
@@ -2331,11 +2380,17 @@ impl Game {
         let pick = w.iter().position(|v| { x -= v; x < 0.0 });
         let mut rest: Vec<u16> = pick.map_or_else(|| POOL.clone(), |i| known[i].clone());
         rest.retain(|d| !seen.contains(d));
-        rest.retain(|&d| !matches!(d, k::THANOS | k::DORMAMMU | k::AGAMOTTO | k::KANG | k::SHANGCHIRINGS));
+        if judge {
+            seen.pop();
+        }
+        rest.retain(|&d| !matches!(d, k::ARISHEM | k::THANOS | k::DORMAMMU | k::AGAMOTTO | k::KANG | k::SHANGCHIRINGS));
         g.rng.shuffle(&mut rest);
         // un deck de 18 cartes se voit : c'est celui de Thanos
         if !seen.contains(&k::THANOS) && g.cards.iter().any(|x| x.owner as usize == o && x.created && crate::cards::STONES.contains(&x.d)) {
             rest.push(k::THANOS)
+        }
+        if judge {
+            rest.push(k::ARISHEM)
         }
         // de même, 4 cartes de plus dans le deck ou une de plus en main trahissent Agamotto et Dormammu
         let has = |t: &[u16]| g.cards.iter().any(|x| x.owner as usize == o && x.created && t.contains(&x.d));
@@ -2365,16 +2420,6 @@ impl Game {
                 g.m(c).evil = 0
             }
             g.mark_evil(o, &slots, 6usize.saturating_sub(played))
-        }
-        if g.wild {
-            // District X : personne ne connaît ces cartes
-            for c in g.deck[o].iter().chain(g.hand[o].iter()).copied().collect::<Vec<_>>() {
-                let x = *g.c(c);
-                if x.created && !x.seen && !DEFS[x.d as usize].token && x.d != k::SENTINEL {
-                    let d = g.random_card(None);
-                    *g.m(c) = Card { created: true, ..Card::new(d, o) }
-                }
-            }
         }
         g.shots[o] = Default::default(); // p ne sait pas combien de tirs sont chargés : un tous les 2 tours, au hasard
         if g.loader[o] {

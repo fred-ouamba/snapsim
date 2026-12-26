@@ -132,3 +132,15 @@ def test_greedy_agent():
             a.act(p, x)
             b.act(p, x)
         check(a, b, [d, s])
+
+def test_arishem():
+    """Deux decks avec Arishem : mêmes 12 cartes ajoutées, même énergie, et les cartes inconnues absentes des observations."""
+    rng = Rng(12)
+    rest = [k for k in POOL if k != "arishem"]
+    for s in range(N // 4):
+        play(["arishem", *rng.sample(rest, 11)], rng.sample(POOL, 12) if s % 2 else ["arishem", *rng.sample(rest, 11)], s, rng, obs=s % 4 == 0)
+
+def test_district_x():
+    rng = Rng(13)
+    for s in range(N // 10):
+        play(rng.sample(POOL, 12), rng.sample(POOL, 12), s, rng, locs=["district_x", "kyln", "necrosha"], obs=True)

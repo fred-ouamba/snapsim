@@ -30,6 +30,10 @@ STYLES = [
 ]
 
 
+# Cartes que l'évaluateur n'a jamais vues jouer : proposées seulement si on les demande. À vider au prochain apprentissage.
+UNKNOWN = ["arishem"]
+
+
 def styles():
     def mask(tags):
         t = set(D.parts(tags))
@@ -72,7 +76,7 @@ def tables(s=None):
              lin=[[round(float(v), 9) for v in x] for x in f.flat.T],
              slot="".join(str(i) for i in f.slot), cotes=["".join(map(str, v)) for v in sides], paires=pairs,
              courbe=D.CURVE, forces=[k for g, k in s.names if g == "puissance"], puissance=[[round(float(v), 9) for v in r] for r in f.p],
-             noms=[list(k) for k in s.names], base=s.m["base"], poids=s.m["champ"]["poids"], erreurs=errors(), styles=styles())
+             noms=[list(k) for k in s.names], base=s.m["base"], poids=s.m["champ"]["poids"], erreurs=errors(), styles=styles(), inconnues=[POOL.index(k) for k in UNKNOWN])
     check(T, s)
     return T
 

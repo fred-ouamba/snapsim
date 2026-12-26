@@ -135,6 +135,12 @@ STARTER = {k: DECKS[k] for k in ("ongoing", "patriot", "destroy", "activate")}
 # Entraînement v3 : les précédents plus les 5 classiques. Les autres decks servent d'examen, jamais vus à l'entraînement.
 CLASSIC = {k: DECKS[k] for k in ("deadpool", "serasurfer", "negative", "shuri", "hela")}
 TRAIN = {**STARTER, **CLASSIC}
+# Arishem : 12 cartes au hasard de plus dans le deck (sportskeeda.com, gfinityesports.com, et une version avec Thanos)
+DECKS.update({
+    "arishem": "arishem quinjet coulson loki blob nocturne mockingbird adamwarlock phastos wave shangchi magneto".split(),
+    "arishemdoom": "arishem sunspot grandmaster armor cosmo phastos baronzemo shangchi absorbingman loki mockingbird doctordoom".split(),
+    "arishemthanos": "arishem thanos quinjet victoriahand killmonger mockingbird coulson bluemarvel shangchi mobius blob kazar".split(),
+})
 HELD_OUT = {k: DECKS[k] for k in ("reveal", "zoo", "discard", "move", "surfer", "control")}
 META = {k: DECKS[k] for k in ("doomsday", "nimrod", "galacti", "khonshu", "shaw", "darkhawk", "batroc", "stomper", "merlin")}
 # Ajoutés à l'entraînement en v8 : fins de tour surtout, et les nouvelles mécaniques
@@ -170,6 +176,10 @@ HELD_OUT = {**HELD_OUT, **LOT5}
 RECENT = {k: d for i, (k, d) in enumerate({**LOT3, **LOT4, **LOT5}.items()) if i % 3 < 2}
 HELD_OUT = {k: d for k, d in HELD_OUT.items() if k not in RECENT}
 
+# Arishem, du 26 décembre 2026, jamais montré à aucune IA
+JUDGE = {k: DECKS[k] for k in ("arishem", "arishemdoom", "arishemthanos")}
+HELD_OUT = {**HELD_OUT, **JUDGE}
+
 # Rayons du choix de deck sur la page : chaque deck est dans un seul
 FAMILIES = {name: keys.split() for name, keys in {
     "Grosses cartes": "doomsday horsemen speed skaar hulkling doom4 shuri monstrorogue surtur surturwar warmachine redonslaught superioriron stryfe tarantula rossares doomwitch mercury fallenone ramatut ramawong ramadoom",
@@ -181,5 +191,6 @@ FAMILIES = {name: keys.split() for name, keys in {
     "Déplacement": "move batroc stomper kingpin madameweb sparky hercules hercmove maryjane spiderpunk xorn",
     "Gêne et vol": "control darkhawk gambitshang widow scorpion affliction vampires highevo copycat supergiant gorgon malekith vampdust hawkbeast evojane invisible",
     "Fins de tour": "firststeps endturn",
+    "Arishem": "arishem arishemdoom arishemthanos",
     "Combos": "thanos mockingbird negative agony sinistersix merlin activate zombies virus loki lokithanos victoria nickfury miracle invishela majorvictory askani kang bastion",
 }.items()}

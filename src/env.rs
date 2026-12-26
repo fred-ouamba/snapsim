@@ -73,8 +73,8 @@ pub fn observe(g: &mut Game, p: usize, snap: bool, out: &mut ObsOut) {
             SLOTS.saturating_sub(g.board[l][p].len()) as f32 / 4.0, (SLOTS - opp.len() - g.sleeping(l, o)) as f32 / 4.0,
         ])
     }
-    // deck trié : l'ordre reste caché
-    let mut deck: Vec<Card> = g.deck[p].iter().map(|&c| *g.c(c)).collect();
+    // deck trié : l'ordre reste caché, et les cartes que personne ne connaît n'y sont pas
+    let mut deck: Vec<Card> = g.deck[p].iter().map(|&c| *g.c(c)).filter(|x| !x.fog).collect();
     deck.sort_by_key(|x| (x.d, x.t, x.perm, x.cost()));
     for (i, x) in deck.iter().take(DECK_SLOTS).enumerate() {
         put(OFF_DECK + i, x, x.cost(), x.perm, [false; 4], false)

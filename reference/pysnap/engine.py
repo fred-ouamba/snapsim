@@ -18,7 +18,7 @@ class Card:
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
                  "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen", "cut",
                  "roam", "cheap", "less", "evil", "stole", "due", "spot", "root", "times",
-                 "spell", "past", "gift", "trio", "ban", "numbed", "died", "went")
+                 "spell", "past", "gift", "trio", "ban", "numbed", "died", "went", "fog", "seen")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
@@ -34,6 +34,8 @@ class Card:
         # roam : tour où elle peut se déplacer (-1 = toujours) ; cheap, less : tour où elle est gratuite, où elle coûte 1 de moins
         self.roam = self.cheap = self.less = self.evil = 0          # evil : 1 = piochée pour Sinister Six, 2 = jouée aussi
         self.due, self.spot = 0, 0                                  # Iron Patriot : tour et lieu à gagner pour la réduction
+        self.fog = False                                            # tirée au hasard dans un deck (Arishem, District X), jamais piochée : personne ne sait ce que c'est
+        self.seen = False                                           # déjà vue par les deux joueurs (jouée, défaussée, dévoilée)
         self.stole = False                                          # a déjà volé de la puissance
         self.revealed = self.silenced = self.created = self.moved = self.displaced = self.mordo = self.used = False
 
@@ -112,6 +114,7 @@ class Game:
         self.pull, self.sling = [(0, 0), (0, 0)], [(0, 0), (0, 0)]          # (tour, lieu) : Hellion attire, Web Sling fait partir
         self.prev_last = [None, None]                               # dernier personnage joué au tour précédent (Triton)
         self.made_n = [0, 0]                                        # cartes créées jouées (The Grand Design)
+        self.judge = [False, False]                                 # Arishem était dans le deck
         self.max_energy = [0, 0]                                    # énergie en plus à chaque tour
         for d in self.deck:
             keys = [c.d.key for c in d]
@@ -126,6 +129,14 @@ class Game:
                 for k in ("temporal", "winds", "bolts", "images"):
                     d.append(self.new_card(k, d[0].owner))
                     d[-1].created = True
+            if "arishem" in keys:                           # 12 cartes nouvelles : différentes entre elles et de celles du deck
+                from .carddefs import POOL
+                o = d[0].owner
+                self.judge[o] = True
+                have = [c.d.key for c in d]
+                for k in self.rng.sample([k for k in POOL if k not in have], 12):
+                    d.append(self.new_card(k, o))
+                    d[-1].created = d[-1].fog = True
             if "kang" in keys:                              # il sort du jeu, ses 4 versions le remplacent
                 from .carddefs import KANGS
                 o = d[0].owner
@@ -186,6 +197,7 @@ class Game:
             x.silenced = x.numbed = False
         x.uid, x.owner, x.created = self._uid, owner, True
         x.loc, x.revealed, x.displaced, x.quick, x.surged, x.evil, x.gift = -1, False, False, -9, False, 0, False
+        x.fog = False
         return x
 
     def fresh_copy(self, c, owner):
@@ -295,6 +307,7 @@ class Game:
 
     def drawn(self, c):
         """Quickdraw : actif le tour où la carte est piochée, ou le suivant si les cartes sont en train de se révéler."""
+        c.fog = False
         c.quick = self.turn + (self.resolving or self.turn == 0)
         self.drawn_last[c.owner] = c
         if self.evil[c.owner] and not c.created and not c.skill and c.d.key != "sinistersix":
@@ -361,6 +374,7 @@ class Game:
             self.discarded[c.owner].remove(c)
         if len(h) >= MAX_HAND:
             return False
+        c.fog = False
         c.gift = c.gift or (c.created and not c.seq)
         c.loc, c.revealed, c.moved, c.displaced, c.used, c.roam = -1, False, False, False, False, 0
         h.append(c)
@@ -429,7 +443,7 @@ class Game:
             return False
         if c in self.discarded[c.owner]:
             self.discarded[c.owner].remove(c)
-        c.loc, c.revealed = l, True
+        c.loc, c.revealed, c.seen = l, True, True
         self._seq += 1
         c.seq = self._seq
         self.board[l][c.owner].append(c)
@@ -808,6 +822,7 @@ class Game:
             self.hand[p].remove(c)
             self.discarded[p].append(c)
             self.discard_count[p] += 1
+            c.seen = True
         if cards and self.disc_mark[p] != self.turn:    # Colonel America
             self.disc_mark[p] = self.turn
             self.disc_turns[p] += 1
@@ -944,6 +959,8 @@ class Game:
         self.turn += 1
         if self.pending:
             self.cubes, self.pending = self.cubes * 2 ** self.pending, 0
+        if self.turn == 3:
+            self.max_energy = [e + j for e, j in zip(self.max_energy, self.judge)]
         self.energy = [max(0, self.turn + self.max_energy[p] + self.next_energy[p]) for p in (0, 1)]
         self.next_energy = [0, 0]
         self.passed = [False, False]
@@ -1190,7 +1207,7 @@ class Game:
                     self._reveal(c.owner, c)
                 else:                                   # Malekith : posée, pas « jouée »
                     self._seq += 1
-                    c.revealed, c.seq = True, self._seq
+                    c.revealed, c.seq, c.seen = True, self._seq, True
                     self.dirty = True
                     self.draw_trio(c)
                     self.numb(c.loc, c)
@@ -1224,7 +1241,7 @@ class Game:
             if NEXT_FX[key][0] == "avant":
                 NEXT_FX[key][1](self, c, v)
         self._seq += 1
-        c.revealed, c.seq = True, self._seq
+        c.revealed, c.seq, c.seen = True, self._seq, True
         self.dirty = True
         self.draw_trio(c)
         for o in self.allies(p):
@@ -1417,6 +1434,12 @@ class Game:
         self.hide_evil(g, o, pool)
         for c in pool + known + g.deck[p]:                          # p ne sait pas quel sort Nico Minoru a dans une main ou un deck cachés
             c.spell = c.past = 0
+        rng, g.rng = g.rng, Rng(seed ^ 0x5DEECE66D)                 # un tirage à part : la suite ne dépend pas du nombre de ces cartes
+        from .carddefs import POOL
+        for c in pool:                                              # une carte créée dans une main ou un deck cachés : p sait qu'elle existe, pas laquelle
+            if c.created and not c.seen and not c.d.token and c.d.key not in ("sentinel", "kang"):
+                self.redo(c, g.rng.choice(POOL))
+        g.rng = rng
         if any("chooser" in c.d.rules for c in pool):               # p ne sait pas quelles cartes sont choisies
             g.choose(o)
         g.energy[o], g.passed[o] = max(0, g.turn + g.max_energy[o]), False
@@ -1429,6 +1452,10 @@ class Game:
         if top is not None:                             # le coût de Monstro révèle celui de la carte du dessus
             i = g.rng.choice([i for i, c in enumerate(g.deck[p]) if c.cost == top])
             g.deck[p][i], g.deck[p][-1] = g.deck[p][-1], g.deck[p][i]
+        for i, c in enumerate(g.deck[p]):                           # ses propres cartes tirées au hasard, pas encore piochées ; Monstro donne le coût de celle du dessus
+            if c.fog and c is not known_top:
+                last = top is not None and i + 1 == len(g.deck[p])
+                self.redo(c, g.rng.choice([k for k in POOL if CARDS[k].cost == c.d.cost] if last else POOL))
         for c in pool:                                  # p ne sait pas quel texte Copycat a pris
             if c.d.key == "copycat" and c.t is not c.d and g.deck[p]:
                 c.t = g.deck[p][0].t
@@ -1446,6 +1473,15 @@ class Game:
                 g.locs[l] = LOCATIONS[rest[l]]
         g.dirty = True
         return g
+
+    @staticmethod
+    def redo(c, key):
+        """La carte cachée devient une autre carte ; ce qui lui est arrivé (bonus, coût, capacité retirée) reste."""
+        gain, y = c.perm - c.root if c.times == 1 else 0, Card(CARDS[key], c.owner, c.uid)
+        y.created, y.fog, y.gift, y.loc, y.cost_mod, y.silenced = True, c.fog, c.gift, c.loc, c.cost_mod, c.silenced
+        y.perm += gain
+        for s in Card.__slots__:
+            setattr(c, s, getattr(y, s))
 
     @staticmethod
     def hide_evil(g, o, pool):

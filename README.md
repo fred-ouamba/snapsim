@@ -1,6 +1,6 @@
 # snapsim : un simulateur façon Marvel Snap pour entraîner une IA
 
-Moteur en Rust, utilisable depuis Python. 519 cartes jouables + 86 jetons, 191 lieux, 123 decks de 12.
+Moteur en Rust, utilisable depuis Python. 520 cartes jouables + 86 jetons, 191 lieux, 126 decks de 12.
 Projet de fan, sans lien avec Marvel ni Second Dinner.
 
 ## Installer
@@ -294,6 +294,13 @@ Rejoué sur les mêmes parties, pour des decks jamais appris : 9,9 points d'erre
 - Top 10 contre les seuls decks connus : +1,00 cube et 69,8 % de victoires (+0,87 et 64,5 % avant).
 - Il sous-note encore les decks connus, de 6,9 points (8,7 avant).
 - Dans ses 180 favoris : Firelord 5 fois (125 avant), Ikari 23 (96 avant), toujours avec au moins 2 cartes qui affaiblissent.
+
+## Arishem et les cartes que personne ne connaît
+Arishem (26 décembre 2026) : 12 cartes au hasard de plus dans le deck, différentes entre elles et de celles du deck, et +1 énergie à partir du
+tour 3. Une carte tirée au hasard dans un deck et jamais piochée porte `fog` : elle n'est pas dans les observations, et `determinize` en
+invente une autre à chaque monde. De même pour une carte créée dans la main ou le deck cachés de l'adversaire (Agent 13, District X…) : avant,
+l'IA savait laquelle. `judge` : ce joueur a Arishem, ce que montre un deck de 24 cartes. L'évaluateur ne l'a pas encore appris (`UNKNOWN` dans
+`web/constructeur.py`).
 
 ## Étiquettes d'effet
 Chaque carte de `cards.json` a des étiquettes (`tags`, 75 en tout ; l'IA lit aussi les étiquettes de deck à partir de v11, les versions

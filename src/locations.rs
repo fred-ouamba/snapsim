@@ -377,6 +377,7 @@ impl Game {
                 for _ in 0..10 {
                     let d = self.rng.choice(&POOL);
                     let c = self.created(d, p);
+                    self.m(c).fog = true;
                     self.deck[p].push(c)
                 }
                 (self.wild, self.dirty) = (true, true)

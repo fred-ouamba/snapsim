@@ -54,7 +54,7 @@ def climb(f, want, ban, starts, seed=0):
 
 async def maths(pg):
     for kind in ("livré", "taux", "cubes"):
-        s = fake(kind); T = tables(s); cubes = "gain" in s.m
+        s = fake(kind); T = tables(s); T["inconnues"] = []; cubes = "gain" in s.m
         f = D.Fast(s, "cubes") if cubes else D.Fast(s)
         await pg.evaluate("([T,known])=>{window.V=deckSolver(T);window.KNOWN=known}", [T, known])
         decks = known + [rng.choice(M, 12, False).tolist() for _ in range(400)]

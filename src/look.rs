@@ -19,7 +19,7 @@ fn visible(g: &Game, p: usize) -> Game {
     // ordre du deck : trié puis mélangé, sauf si Monstro en main révèle le coût de la carte du dessus
     let top = g.deck[p].last().map(|&c| g.c(c).cost()).filter(|_| g.hand[p].iter().any(|&c| g.c(c).t == k::MONSTRO));
     let mut d = std::mem::take(&mut g.deck[p]);
-    d.sort_by_key(|&c| { let x = g.c(c); (x.d, x.perm, x.cost(), c) });
+    d.sort_by_key(|&c| { let x = g.c(c); if x.fog { (u16::MAX, x.perm - x.root, x.cost_mod, c) } else { (x.d, x.perm, x.cost(), c) } });
     if let Some(i) = top.and_then(|t| d.iter().position(|&c| g.c(c).cost() == t)) {
         let n = d.len();
         d.swap(i, n - 1)

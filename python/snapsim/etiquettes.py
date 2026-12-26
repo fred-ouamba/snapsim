@@ -54,7 +54,7 @@ LISTES = {
                     "virus dormammu moirax scarletqueen reedbeast ramatut",
     "cree_en_jeu": "squirrelgirl whitetiger doctordoom brood debrii mrsinister ultron doctordoom2099 arthurpendragon rhino lunasnow samwilson askanison linlie shanna scarletspider mysterio sentry "
                    "thehunger zombiereed zombiewanda zombienova zombievenom zombiesentry zombiegiant zombieblade multipleman nimrod zola bucky uncleben leader zombiegalacti",
-    "cree_dans_deck": "thanos agamotto thor betaray shadowdd zombiegalacti",
+    "cree_dans_deck": "arishem thanos agamotto thor betaray shadowdd zombiegalacti",
     "renforce_durable": "nova ironheart forge nakia okoye americachavez shuri karenpage marvelboy phastos gwenpool mffs vivvision profxdoomsday kahhori wingbeat captainbritain silversurfer spectrum shoulao "
                         "starhawk triton awesomeandy toxiedoxie tarantula virus fantasticar maryjane spidermanbnd yelena elsa scorn janefosterff knightsvow aurora dolphin wolverinehow stormhof stick "
                         "jubileess hulkbuster agony maverick arana websling fanfei sparky headpool surge redwolfff galacta docockff arthurpendragon shangchirings inversion venus",

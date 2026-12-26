@@ -73,7 +73,7 @@ function deckSolver(T){
      mix : le meilleur deck, puis le meilleur de chaque style. Une carte à la fois voulue et exclue est voulue. */
   function* search({want=[],ban=[],known=[],n=5,seed=1,effort=1,style=null,mix=false}){
     want=[...new Set(want)].slice(0,12);
-    const ok=new Uint8Array(M).fill(1);for(const k of ban)ok[k]=0;for(const k of want)ok[k]=1;
+    const ok=new Uint8Array(M).fill(1);for(const k of [...ban,...T.inconnues||[]])ok[k]=0;for(const k of want)ok[k]=1;
     const all=[];for(let k=0;k<M;k++)if(ok[k])all.push(k);
     if(all.length<12)return {left:all.length,decks:[]};
     const r=rng(seed),w=want.length,common=mix&&w<9?w+3:w+Math.ceil((12-w)/2)-(w===11?1:0),free=all.filter(k=>!want.includes(k)),rivals=[],decks=[],seen=[];
@@ -173,6 +173,7 @@ function change(f,text){
 function wish(k){
   if(want.includes(k))return change(()=>{want=want.filter(x=>x!==k)},`${name(k)} n'est plus imposée`);
   if(want.length>=LIMIT)return toast(`Tu as déjà ${LIMIT} cartes voulues, c'est le maximum : la 12e est choisie pour toi. Retires-en une d'abord.`,true);
+  if(T.inconnues.includes(rank.get(k)))toast(`L'évaluateur n'a pas encore appris ${name(k)} : la note de ce deck ne tient pas compte de son effet.`);
   change(()=>{want=[...want,k];ban=ban.filter(x=>x!==k)},`Avec ${name(k)}`)}
 function shun(k){
   if(ban.includes(k))return change(()=>{ban=ban.filter(x=>x!==k)},`${name(k)} est de nouveau permise`);

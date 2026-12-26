@@ -675,7 +675,9 @@ def _(g, c):
 def _(g, c):
     pool = [x for x in g.hand[1 - c.owner] if x.cost < 6]
     if pool:
-        g.rng.choice(pool).cost_mod += 1
+        x = g.rng.choice(pool)
+        x.cost_mod += 1
+        x.seen = True                                               # dévoilée à l'autre joueur
 
 @hook("on_reveal", "leech")
 def _(g, c):
