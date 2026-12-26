@@ -1,6 +1,6 @@
 //! Lieux. Pour en ajouter un : une ligne à la fin de `locs!`, puis un bras dans la ou les fonctions concernées.
 use crate::cards::{k, rule, rules as card_rules, DEFS, POOL, STONES};
-use crate::engine::{Card, Game, Id};
+use crate::engine::{By, Card, Game, Id};
 use crate::util::List;
 use std::sync::LazyLock;
 
@@ -488,7 +488,7 @@ impl Game {
                 self.m(c).seen = true
             }
             self.say("Les cartes fusionnent en un Symbiote".into());
-            self.spawn(k::SYMBIOTE, p, l, Some(v))
+            self.under(By::Loc(l), |g| g.spawn(k::SYMBIOTE, p, l, Some(v)))
         }
     }
     /// Lieux qui récompensent un côté plein, ou exactement 2 cartes.
@@ -531,7 +531,7 @@ impl Game {
                             if self.discarded[p].contains(&c) {
                                 self.to_hand(c);
                                 if self.hand[p].contains(&c) {
-                                    self.gain(c, 5)
+                                    self.under(By::Loc(l), |g| g.gain(c, 5))
                                 }
                             }
                         }

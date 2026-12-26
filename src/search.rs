@@ -108,6 +108,18 @@ pub fn view(g: &mut Game) -> String {
         if x.evil > 0 && (p0(&x) || g.cast == WATCHED) {
             let _ = write!(extra, ",\"ev\":{}", x.evil);
         }
+        if x.loc >= 0 && x.revealed || g.hand[0].contains(&c) || g.cast == WATCHED {
+            let [had, now] = g.parts(c);
+            let text = |v: &[(From, i64, usize)]| v.iter().filter(|x| x.1 != 0 || x.2 > 1).map(|&(from, v, n)| {
+                let (k, i) = match from { From::Card(d) => (0, d as usize), From::Loc(l) => (1, l as usize), From::Itself => (2, 0), From::Hidden => (3, 0), From::Else => (4, 0) };
+                format!("[{k},{i},{v},{n}]")
+            }).collect::<Vec<_>>().join(",");
+            for (k, v) in [("w", &had), ("o", &now)] {
+                if !v.is_empty() && (k == "w" || x.loc >= 0) {
+                    let _ = write!(extra, ",\"{k}\":[{}]", text(v));
+                }
+            }
+        }
         if x.judged && (p0(&x) || g.cast == WATCHED) {
             extra.push_str(",\"ar\":1")
         }
