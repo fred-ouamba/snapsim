@@ -39,17 +39,21 @@ function deckSolver(T){
   const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   /* un deck commence par les cartes voulues : seules les suivantes changent. On retire une carte, on remet la meilleure, jusqu'à ce que
      plus aucun échange n'améliore la note. `rivals` : decks déjà proposés, à ne pas trop répéter. */
-  function climb(d,w,ok,rivals,common,r){
+  /* un style : au moins a cartes de u (la mécanique), b de v (celles qui en profitent) et n en tout. Chaque carte qui manque coûte bien plus que tout échange ne rapporte. */
+  const styles=(T.styles||[]).map(([name,u,a,v,b,n])=>({name,u:Uint8Array.from(u,Number),a,v:Uint8Array.from(v,Number),b,all:Uint8Array.from(u,(x,i)=>+x|+v[i]),n}));
+  const lack=(g,x,y,z)=>Math.max(0,g.a-x)+Math.max(0,g.b-y)+Math.max(0,g.n-z), count=(m,d)=>d.reduce((s,k)=>s+m[k],0), short=(g,d)=>g?lack(g,count(g.u,d),count(g.v,d),count(g.all,d)):0;
+  function climb(d,w,ok,rivals,common,r,g){
     const inside=new Uint8Array(M),over=rivals.map(t=>d.reduce((s,k)=>s+t[k],0));for(const k of d)inside[k]=1;
-    load(d);let calm=0,i=w+Math.floor(r()*(12-w)),z=value(d);load(d);
+    load(d);let calm=0,i=w+Math.floor(r()*(12-w)),z=value(d)-9*short(g,d);load(d);
     while(calm<12-w){
       const old=d[i];put(old,-1);inside[old]=0;
       const shut=rivals.filter((t,j)=>over[j]-t[old]>=common);
+      const gx=g?count(g.u,d)-g.u[old]:0,gy=g?count(g.v,d)-g.v[old]:0,gz=g?count(g.all,d)-g.all[old]:0;
       ground();stamp++;let best=old,top=-Infinity;
       for(let k=0;k<M;k++){
         if(!ok[k]||inside[k]||shut.length&&shut.some(t=>t[k]))continue;
         const q=kind[k]*H;if(fresh[kind[k]]!==stamp){fresh[kind[k]]=stamp;heads(zq,q,k)}
-        const v=cubes?worth(zq[q]+lin[0]+L[0][k],zq[q+1]+lin[1]+L[1][k],zq[q+2]+lin[2]+L[2][k]):zq[q]+lin[0]+L[0][k];
+        const v=(g?-9*lack(g,gx+g.u[k],gy+g.v[k],gz+g.all[k]):0)+(cubes?worth(zq[q]+lin[0]+L[0][k],zq[q+1]+lin[1]+L[1][k],zq[q+2]+lin[2]+L[2][k]):zq[q]+lin[0]+L[0][k]);
         if(v>top){top=v;best=k}}
       if(top>z+1e-9){z=top;calm=0;d[i]=best;rivals.forEach((t,j)=>over[j]+=t[best]-t[old])}else{best=old;calm++}
       put(best,1);inside[best]=1;i=i+1<12?i+1:w}
@@ -65,29 +69,35 @@ function deckSolver(T){
   const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
   /* generator : rend la main à chaque départ, pour qu'une nouvelle demande puisse interrompre celle-ci.
-     want, ban : rangs dans T.ids ; known : decks connus ; n propositions. Une carte à la fois voulue et exclue est voulue. */
-  function* search({want=[],ban=[],known=[],n=5,seed=1,effort=1}){
+     want, ban : rangs dans T.ids ; known : decks connus ; n propositions, toutes du style `style` s'il y en a un.
+     mix : le meilleur deck, puis le meilleur de chaque style. Une carte à la fois voulue et exclue est voulue. */
+  function* search({want=[],ban=[],known=[],n=5,seed=1,effort=1,style=null,mix=false}){
     want=[...new Set(want)].slice(0,12);
     const ok=new Uint8Array(M).fill(1);for(const k of ban)ok[k]=0;for(const k of want)ok[k]=1;
     const all=[];for(let k=0;k<M;k++)if(ok[k])all.push(k);
     if(all.length<12)return {left:all.length,decks:[]};
-    const r=rng(seed),w=want.length,common=w+Math.ceil((12-w)/2)-(w===11?1:0),free=all.filter(k=>!want.includes(k)),rivals=[],decks=[],seen=[];
-    for(let j=0;j<n;j++){
+    const r=rng(seed),w=want.length,common=mix&&w<9?w+3:w+Math.ceil((12-w)/2)-(w===11?1:0),free=all.filter(k=>!want.includes(k)),rivals=[],decks=[],seen=[];
+    const goals=mix?[null,...styles]:Array(n).fill(styles.find(g=>g.name===style)||null);
+    for(let j=0;j<goals.length;j++){
+      const g=goals[j],own=mix&&j>0;if(own&&w>=10)break;
       let best=null,top=-Infinity;
-      const go=d=>{const s=fit(d,want,free,ok,rivals,common,r);if(!s)return;const z=climb(s,w,ok,rivals,common,r);if(!j)seen.push([z,s]);if(z>top+1e-9){top=z;best=s}};
+      const go=d=>{const s=fit(d,want,free,ok,rivals,common,r);if(!s)return;const z=climb(s,w,ok,rivals,common,r,g);if(!j)seen.push([z,s]);if(z>top+1e-9){top=z;best=s}};
       const few=w>10||free.length<=13;
-      if(!j)for(const d of shuffle([...known],r).slice(0,Math.round(50*effort))){go(d);yield}
+      const near=g&&(!j||own)?shuffle([...known],r).sort((a,b)=>short(g,a)-short(g,b)):null;
+      if(own)for(const d of near.slice(0,8)){go(d);yield}
+      else if(!j)for(const d of (near||shuffle([...known],r)).slice(0,Math.round(50*effort))){go(d);yield}
       else{seen.sort((a,b)=>b[0]-a[0]);for(const [,d] of seen.slice(0,few?4:Math.round(12*effort))){go(d);yield}}
-      for(let i=0;i<(few?6:Math.round((j?8:20)*effort));i++){go([]);yield}
-      if(!best)break;
+      for(let i=0;i<(few?6:Math.round((own?3:j?8:20)*effort));i++){go([]);yield}
+      if(!best){if(own)continue;break}
+      if(g&&top<-5){if(own)continue;if(!j)return {left:all.length,decks,lack:g.name};break}      // pas de quoi faire ce style avec ces choix
       /* puis des secousses : on change quelques cartes du meilleur deck et on recommence */
-      if(!few)for(let i=0;i<(j?12:20)*effort;i++){const m=2+Math.floor(r()*4),keep=shuffle(best.slice(w),r).slice(m);go(keep);yield}
+      if(!few)for(let i=0;i<(own?8:j?12:20)*effort;i++){const m=2+Math.floor(r()*4),keep=shuffle(best.slice(w),r).slice(m);go(keep);yield}
       const t=new Uint8Array(M);for(const k of best)t[k]=1;rivals.push(t);
-      const d=[...best].sort((a,b)=>slot[a]-slot[b]||a-b);decks.push({d,z:top,...note(d)});
+      const d=[...best].sort((a,b)=>slot[a]-slot[b]||a-b);decks.push({d,z:top,style:g?g.name:null,...note(d)});
       yield decks}
     return {left:all.length,decks}}
   function solve(o){const g=search(o);for(;;){const s=g.next();if(s.done)return s.value}}
-  return {value,note,search,solve}}
+  return {value,note,search,solve,short:(name,d)=>short(styles.find(g=>g.name===name),d)}}
 
 {
 const {$,CARDS,DECKS,PLAY,KIND,burst,tile,byKey,esc,flat,store}=window.DUEL,T=window.DATA.SCORE,LIMIT=11,CUBES=T.tetes.length>1;
@@ -127,6 +137,7 @@ document.querySelector('main').insertAdjacentHTML('afterend',`<section id="cons"
 <div class="cbox" id="ctop">
   <div><h2>Construire un deck</h2><p>Choisis des cartes à mettre et des cartes à éviter : la page trouve le meilleur deck autour.</p></div>
   <label for="cq">Chercher une carte<input id="cq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Hulk, Carnage…"></label>
+  <label for="cstyle">Style du deck<select id="cstyle"></select></label>
   <div><span>Ou voir toutes les cartes d'un coût</span><div id="ccosts" role="group" aria-label="Voir toutes les cartes d'un coût"></div></div>
   <div id="clist" aria-label="Cartes trouvées"></div>
   <div id="cmine"></div>
@@ -144,9 +155,10 @@ document.querySelector('main').insertAdjacentHTML('afterend',`<section id="cons"
 const rank=new Map(T.ids.map((i,k)=>[CARDS[i][4],k])), key=k=>CARDS[T.ids[k]][4], name=k=>CARDS[byKey[k]][0];
 const valid=l=>[...new Set(Array.isArray(l)?l:[])].filter(k=>rank.has(k));
 const old=store.get('constructeur')||{};
+const STYLES=T.styles.map(s=>s[0]);let style=STYLES.includes(old.style)?old.style:'';
 let want=valid(old.want).slice(0,LIMIT), ban=valid(old.ban).filter(k=>!want.includes(k)), back=[];
 let found=null, at=0, free=null, said='', price=null, all=false, wide=false, sure=0;      // found : { decks, left } ; at : proposition affichée
-const save=()=>store.set('constructeur',{want,ban});
+const save=()=>store.set('constructeur',{want,ban,style});
 let hush=0;
 function toast(t,bad){const e=$('toast');e.textContent=t;e.className=bad?'bad':'';e.hidden=false;clearTimeout(hush);hush=setTimeout(()=>e.hidden=true,bad?6000:4500)}
 const plural=(n,w)=>`${n} ${w}${n>1?'s':''}`;
@@ -183,12 +195,12 @@ let asked=0, timer=0, before=null, open=false;
 function ask(){
   if(!open)return;
   $('cdeck').classList.add('old');clearTimeout(timer);
-  timer=setTimeout(()=>{const p=found?.decks[at];before=p?{...p}:null;thread.postMessage({id:++asked,want:want.map(k=>rank.get(k)),ban:ban.map(k=>rank.get(k))})},120)}
+  timer=setTimeout(()=>{const p=found?.decks[at];before=p?{...p}:null;thread.postMessage({id:++asked,want:want.map(k=>rank.get(k)),ban:ban.map(k=>rank.get(k)),style,mix:!style})},120)}
 thread.onmessage=({data:m})=>{
   if(m.id!==asked)return;
   const first=!found||found.id!==m.id;found=m;if(first)at=0;
-  if(!want.length&&!ban.length&&m.decks[0])free=m.decks[0];
-  if(first)result();else others()};
+  if(!want.length&&!ban.length&&!style&&m.decks[0])free=m.decks[0];
+  if(first||m.done&&!m.decks.length)result();else others()};
 thread.onerror=e=>{console.error(e);$('csay').textContent='La recherche a échoué. Recharge la page.'};
 
 /* ---- pourquoi cette note : Score.why, en points de victoire par rapport au deck connu moyen ---- */
@@ -253,19 +265,21 @@ function title(d){                                                // deux cartes
   const l=d.d.map(key),a=[...l.filter(k=>want.includes(k)).slice(0,2),...l.filter(k=>!want.includes(k)).sort((a,b)=>CARDS[byKey[b]][2]-CARDS[byKey[a]][2])];
   return `${name(a[0])} et ${name(a[1])}`}
 function others(){
-  const l=found.decks;$('cmoret').hidden=l.length<2;
-  $('cmore').innerHTML=l.length<2?'':l.map((d,j)=>{
+  const l=found.decks,sort=l.map((d,j)=>j);if(!style)sort.sort((a,b)=>!a?-1:!b?1:l[b].z-l[a].z);
+  $('cmoret').hidden=l.length<2;$('cmoret').textContent=style?'Autres propositions':'Le meilleur de chaque style';
+  $('cmore').innerHTML=l.length<2?'':sort.map(j=>{const d=l[j];
     const own=d.d.filter(k=>!want.includes(key(k))&&!l.some((e,i)=>i!==j&&e.d.includes(k))),f=[...own,...d.d.filter(k=>!own.includes(k)&&!want.includes(key(k)))].slice(0,3);
-    return `<button class="deck" data-at="${j}" aria-pressed="${j===at}"><span class="strip">${f.map(k=>`<i style="--k:${KIND(CARDS[T.ids[k]][1])};display:block;min-height:0">${burst(T.ids[k])}</i>`).join('')}</span><b>${grade(d)}<small>${j?'':'Le meilleur. '}Avec ${esc(list(f,3).replace(/, ([^,]*)$/,' et $1'))}</small></b></button>`}).join('')}
+    return `<button class="deck" data-at="${j}" aria-pressed="${j===at}"><span class="strip">${f.map(k=>`<i style="--k:${KIND(CARDS[T.ids[k]][1])};display:block;min-height:0">${burst(T.ids[k])}</i>`).join('')}</span><b>${!style?`${esc(d.style||'Le meilleur')}<small>${grade(d)}</small>`:grade(d)}<small>${j||!style?'':'Le meilleur. '}Avec ${esc(list(f,3).replace(/, ([^,]*)$/,' et $1'))}</small></b></button>`}).join('')}
 function result(){
   const l=found.decks,d=l[at];$('cdeck').classList.remove('old');
   for(const i of ['cgo','cwhy','cwhyt','cnote'])$(i).hidden=!d;$('cgo').style.display=d?'':'none';
   if(!d){$('ctitle').textContent='Pas assez de cartes';$('cscore').innerHTML='';$('cdeck').innerHTML='';others();
+    if(found.lack){$('ctitle').textContent=`Pas de deck ${found.lack}`;$('csay').textContent='Avec tes choix, il n\'y a pas assez de cartes de ce style. Retire une carte voulue ou exclue, ou change de style.';jump();return}
     jump();$('csay').textContent=`Il ne reste que ${plural(found.left,'carte')} : il en faut 12. Réautorise au moins ${plural(12-found.left,'carte')}.`;return}
-  $('ctitle').textContent=at?`Proposition ${at+1}`:want.length+ban.length?'Le meilleur deck avec tes choix':'Le meilleur deck';
+  $('ctitle').textContent=!style&&d.style?`Le meilleur deck ${d.style}`:at?`${style?style+', proposition':'Proposition'} ${at+1}`:`Le meilleur deck${style?' '+style:''}${want.length+ban.length?' avec tes choix':''}`;
   $('cscore').innerHTML=CUBES?`<b>${signed(10*d.cubes,0)}</b><span>de score, soit ${signed(d.cubes,1)} cube par partie et ${pct(d.p)} de victoires, d'après l'évaluateur</span>`:`<b>${pct(d.p)}</b><span>de victoires, d'après l'évaluateur</span>`;
   const fresh=before&&!at&&said?d.d.filter(k=>!before.d.includes(k)&&!want.includes(key(k))):[],same=fresh.length>8;
-  $('csay').textContent=at||!said?(!at&&free&&want.length+ban.length?`Sans tes choix, le meilleur deck a ${grade(free)}.`:''):`${said}${before?` : ${gap(d,before)}${same?', un deck très différent.':fresh.length?`. Nouveau : ${list(fresh,5)}.`:'.'}`:'.'}`;
+  $('csay').textContent=at||!said?(!at&&free&&(want.length+ban.length||style)?`Sans tes choix, le meilleur deck a ${grade(free)}.`:''):`${said}${before?` : ${gap(d,before)}${same?', un deck très différent.':fresh.length?`. Nouveau : ${list(fresh,5)}.`:'.'}`:'.'}`;
   $('cdeck').innerHTML=d.d.map(k=>{const q=key(k),m=want.includes(q);return `<div class="kc${m?' mine':''}">${tile(T.ids[k],CARDS[T.ids[k]][0].length>18?'long':'').replace('</button>',fresh.includes(k)&&!same?'<span class="tag">nouvelle</span></button>':'</button>')}${yn(q,'Garder','Exclure')}</div>`}).join('');
   const all=why(d.d).filter(x=>x.pts>=.5&&x.v>x.b),w=[];
   for(const x of all)if(w.length<3&&!(x.g==='étiquette'&&w.some(y=>y.g==='synergie'&&covers(y.n,x.n))))w.push(x);
@@ -280,6 +294,8 @@ new IntersectionObserver(([e])=>{away=!e.isIntersecting&&e.boundingClientRect.to
   $('cnote').textContent=`${CUBES?'Le score, ce sont les cubes attendus par partie, multipliés par 10. ':''}C'est une estimation, pas une garantie. Elle est apprise sur des parties IA contre IA avec réflexion, contre des decks variés. ${f?`Elle se trompe en moyenne de ${f} sur les decks qu'elle préfère : un écart plus petit entre deux decks ne veut pas dire grand-chose. `:''}Comme on garde les decks les mieux notés, la vraie valeur est souvent un peu plus basse. Les points de victoire comparent à un deck connu moyen.`}
 
 /* ---- gestes ---- */
+$('cstyle').innerHTML='<option value="">Tous : le meilleur de chaque style</option>'+STYLES.map(s=>`<option>${esc(s)}</option>`).join('');$('cstyle').value=style;
+$('cstyle').onchange=()=>{style=$('cstyle').value;said=style?`Style ${style}`:'Tous les styles';save();ask()};
 const read=i=>{const [n,t,c,p]=CARDS[i];toast(`${n}, coût ${c}, puissance ${p}. ${t||'Sans capacité'}`)};
 $('cons').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const s=b.dataset;
@@ -314,5 +330,5 @@ $('modes').addEventListener('click',e=>{
   if(open&&!found)ask()});
 look();mine();
 if(location.hash==='#constructeur'||(!location.hash&&store.get('mode')==='cons'))$('modes').querySelector('[data-mode=cons]').click();
-window.CONS={why:d=>why(d.map(k=>rank.get(k))),state:()=>({want,ban,found:found&&{...found,decks:found.decks.map(d=>({...d,cards:d.d.map(key)}))}})};      // pour tests/constructeur.py
+window.CONS={why:d=>why(d.map(k=>rank.get(k))),state:()=>({want,ban,style,found:found&&{...found,decks:found.decks.map(d=>({...d,cards:d.d.map(key)}))}})};      // pour tests/constructeur.py
 }

@@ -85,6 +85,14 @@ async def maths(pg):
         o = await solve(a[:2], a[12:]); assert [sorted(d["d"]) for d in o["decks"]] == [sorted(a[:12])]
         o = await solve(a[:2], a[9:]); assert o["left"] == 9 and not o["decks"]
         o = await solve(a[:3], a[2:40]); assert all(a[2] in d["d"] for d in o["decks"])
+        # les styles : assez de cartes du thème, contraintes tenues, et chaque style une seule fois quand on ne choisit rien
+        for g in [x[0] for x in T["styles"]]:
+            a = rng.permutation(M).tolist()
+            o = await pg.evaluate("o=>{const r=V.solve({...o,known:KNOWN});return {...r,short:r.decks.map(d=>V.short(o.style,d.d))}}", dict(want=a[:2], ban=a[2:60], n=2, style=g))
+            assert (o["decks"] and not any(o["short"]) and all(set(a[:2]) <= set(d["d"]) and not set(a[2:60]) & set(d["d"]) for d in o["decks"])) or o.get("lack") == g, (kind, g)
+        o = await pg.evaluate("()=>{const r=V.solve({known:KNOWN,mix:true});return {...r,short:r.decks.map(d=>V.short(d.style,d.d))}}")
+        got = [d["style"] for d in o["decks"]]
+        assert len(got) == len(set(got)) >= 14 and not any(o["short"]) and all(len(set(x["d"]) & set(y["d"])) <= 3 for i, x in enumerate(o["decks"]) for y in o["decks"][:i]), got
         print(f"{kind} : notes identiques sur {len(decks)} decks, contraintes tenues, recherche au moins aussi bonne que Python "
               f"(5 decks par demande en {tj:.1f} s ici, {tp:.1f} s pour 1 deck en Python) ; la plus lente : {slow:.0f} ms")
     s = D.Score()                                      # les raisons affichées viennent de Score.why
@@ -116,8 +124,12 @@ async def tour(b, url, name, cubes=False, slow=1, **screen):
     text = lambda sel: pg.inner_text(sel)
     row = lambda k, w: pg.click(f"#clist [data-{w}={k}]")
     t = time.time(); st = await settle(); t = time.time() - t
-    assert len(st["found"]["decks"]) == 5 and ("cube" in await text("#cscore")) == (cubes or "gain" in D.Score().m), await text("#cscore")
+    assert len(st["found"]["decks"]) >= 14 and ("cube" in await text("#cscore")) == (cubes or "gain" in D.Score().m), await text("#cscore")
     await shot("depart")
+    # choisir un style, qui reste après un rechargement, puis revenir à tous
+    await pg.select_option("#cstyle", "Déplacement"); st = await settle(); assert st["style"] == "Déplacement" == st["found"]["decks"][0]["style"]
+    await pg.reload(); st = await settle(); assert st["style"] == "Déplacement"; await shot("style")
+    await pg.select_option("#cstyle", ""); await settle()
     # chercher, vouloir, exclure, changer d'avis : le dernier geste gagne
     await pg.fill("#cq", "hulk"); await row("hulk", "w"); await row("shehulk", "x"); await pg.fill("#cq", "carnage"); await row("carnage", "w")
     st = await settle(); assert st["want"] == ["hulk", "carnage"] and st["ban"] == ["shehulk"]

@@ -9,6 +9,37 @@ import deck_score as D
 from snapsim import CARDS, POOL
 
 
+# Les styles proposés : au moins a cartes qui font la mécanique, au moins b qui en profitent, et n en tout (étiquettes de snapsim/etiquettes.py, ou coûts).
+STYLES = [
+    ("Destruction", "detruit_allies", 3, "aime_etre_detruit profite_des_destructions besoin_cartes_detruites", 4, 8),
+    ("Défausse", "defausse_soi", 4, "aime_etre_defausse profite_des_defausses besoin_cartes_defaussees", 4, 8),
+    ("Déplacement", "deplace_allies", 3, "aime_bouger quand_autre_deplacee besoin_deplacables", 4, 8),
+    ("Affaiblissement", "affaiblit_en_jeu", 5, "besoin_adverse_affaibli", 2, 8),
+    ("Révélations", "belle_revelation", 4, "besoin_belle_revelation repete_effets", 2, 7),
+    ("Continu", "beau_continu", 4, "aime_les_continus besoin_beau_continu", 2, 8),
+    ("Fins de tour", "fin_de_tour", 5, "besoin_fins_de_tour repete_effets", 1, 7),
+    ("Activations", "quand_activee", 5, "besoin_activations", 1, 7),
+    ("Petites cartes", "coût 0-1 coût 2", 7, "aime_jouer_beaucoup puissance_allies besoin_tout_depenser", 2, 9),
+    ("Grosses cartes", "coût 5 coût 6+", 5, "aime_les_cartes_cheres triche_sur_le_cout besoin_carte_chere_en_main donne_energie", 2, 8),
+    ("Lieux pleins", "cree_en_jeu", 4, "besoin_cote_plein puissance_allies", 3, 8),
+    ("Grande main", "ajoute_main cree_en_main pioche", 4, "besoin_grande_main besoin_cree_en_main", 3, 8),
+    ("Renforts", "renforce_durable", 5, "besoin_allies_renforces besoin_etre_renforce", 3, 8),
+    ("Gêner l'adversaire", "vise_la_main_adverse augmente_couts_adverses", 5, "", 0, 6),
+    ("Malus retournés", "malus_pour_soi malus_a_enlever", 3, "retire_capacites enleve_mon_texte protege_du_malus", 2, 7),
+    ("Zombies", "horde", 5, "", 0, 7),
+]
+
+
+def styles():
+    def mask(tags):
+        t = set(D.parts(tags))
+        assert t <= {*D.TAGS, *D.CURVE}, t
+        return "".join(str(int(bool(t & {*D.DE_DECK[k], D.CURVE[max(1, min(6, CARDS[k]["cost"])) - 1]}))) for k in POOL)
+    out = [[n, mask(u), a, mask(v), b, t] for n, u, a, v, b, t in STYLES]
+    assert all(u.count("1") >= a + 2 and (not b or v.count("1") > b) for _, u, a, v, b, _ in out)
+    return out
+
+
 def errors():
     """L'erreur mesurée de l'évaluateur, lue dans results/ : None si le texte change de forme (la page se tait alors sur le chiffre)."""
     f = R / "results/deck_score_evaluation.txt"
@@ -41,7 +72,7 @@ def tables(s=None):
              lin=[[round(float(v), 9) for v in x] for x in f.flat.T],
              slot="".join(str(i) for i in f.slot), cotes=["".join(map(str, v)) for v in sides], paires=pairs,
              courbe=D.CURVE, forces=[k for g, k in s.names if g == "puissance"], puissance=[[round(float(v), 9) for v in r] for r in f.p],
-             noms=[list(k) for k in s.names], base=s.m["base"], poids=s.m["champ"]["poids"], erreurs=errors())
+             noms=[list(k) for k in s.names], base=s.m["base"], poids=s.m["champ"]["poids"], erreurs=errors(), styles=styles())
     check(T, s)
     return T
 

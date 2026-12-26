@@ -10,6 +10,8 @@ Un simulateur de Marvel Snap (projet de fan) : un moteur en Rust, une IA entraî
 - **Session CONSTRUCTEUR** : le pan « Construire » (le meilleur deck selon l'évaluateur, avec des cartes voulues et exclues). Ses fichiers :
   `web/constructeur.js` (note, recherche, pan), `web/constructeur.py` (tables tirées de `deck_score.py` et `pretrained/deck_score.json` par
   `web/build.py`), `tests/constructeur.py`. Après un nouvel évaluateur ou de nouvelles cartes, reconstruire la page suffit.
+  Styles de « Construire » : `STYLES` dans `web/constructeur.py` (au moins a cartes qui font la mécanique, b qui en profitent, n en tout). Sans
+  style choisi, `mix` donne le meilleur deck puis le meilleur de chaque style, avec 3 cartes en commun au plus.
 - **Session IA** (conversation principale) : nouvelles cartes et nouveaux decks (à la fin de `cards.json`, `src/cards.rs`,
   `reference/pysnap/carddefs.py`, `python/snapsim/decks.py`), entraînements, réflexion, évaluateur (`train.py`, `expert.py`,
   `deck_score.py`, `run_*.py`, `src/nn.rs`, `src/search.rs`, `src/look.rs`, `python/snapsim/model.py`, `pretrained/`, `results/`).
