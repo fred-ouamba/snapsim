@@ -1,0 +1,18 @@
+{
+ "v11 contre v8": {
+  "parties": 10000,
+  "victoires": 49.8,
+  "marge": 0.8,
+  "gagne_les_deux": 18.8,
+  "partage": 62.0,
+  "perd_les_deux": 19.2
+ },
+ "v8 contre v8": {
+  "parties": 4000,
+  "victoires": 50.2,
+  "marge": 1.3,
+  "gagne_les_deux": 17.9,
+  "partage": 64.5,
+  "perd_les_deux": 17.5
+ }
+}
