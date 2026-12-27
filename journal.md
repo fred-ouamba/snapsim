@@ -186,3 +186,6 @@ Règle de fuite de l'IA revue (snap tout frais), page et tuteur.
 
 ## IA, 27/12 00:28
 Détail des puissances dans le panneau d'une carte (note/parts dans engine.rs, sums() dans index.html).
+
+## IA, 27/12 09:59
+Infinity Shots visibles (jeu, journal, tuteur).
