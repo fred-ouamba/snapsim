@@ -30,6 +30,10 @@ def v11():
     return {**{f"{k}_{i}" if i else k: d for i in range(5) for k, d in {**TRAIN, **META, **FRESH, **LATE, **RECENT}.items()}, **{f"theme{i}": d for i, d in enumerate(themed_decks(600, 5050))}}
 
 
+# essai « duo » : une IA qui ne joue que ces 2 decks, Arishem et le n° 1 de l'évaluateur (results/deck_score_top.txt)
+DUO = {"arishem": DECKS["arishem"], "numero1": "captainbritain novafrankie caliban arthurpendragon doctordoom2099 dragonlord gilgamesh kluh thanosff sirpercy finfangfoom monstro".split()}
+
+
 def evaluate(net, decks, opponent, games=2000, seed=123, greedy=True, **kw):
     """Taux de victoire (nul = 0,5) contre un bot, global et par deck joué. Biais de durée évité : on compte
     la première partie de chaque environnement seulement."""
@@ -75,7 +79,7 @@ def main():
     ap.add_argument("--eval-every", type=float, default=150, help="secondes")
     ap.add_argument("--eval-only", action="store_true")
     a = ap.parse_args()
-    decks = STARTER if a.decks == "starter" else TRAIN if a.decks == "train" else {**TRAIN, **META} if a.decks == "train+meta" else V8 if a.decks == "v8" else V9 if a.decks == "v9" else V10 if a.decks == "v10" else v11() if a.decks == "v11" else DECKS if a.decks == "all" else {k: DECKS[k] for k in a.decks.split(",")}
+    decks = STARTER if a.decks == "starter" else TRAIN if a.decks == "train" else {**TRAIN, **META} if a.decks == "train+meta" else V8 if a.decks == "v8" else V9 if a.decks == "v9" else V10 if a.decks == "v10" else v11() if a.decks == "v11" else DUO if a.decks == "duo" else DECKS if a.decks == "all" else {k: DECKS[k] for k in a.decks.split(",")}
     d = Path(a.dir)
     d.mkdir(parents=True, exist_ok=True)
     path, st = d / "latest.pt", dict(it=0, decisions=0, seconds=0.0)
