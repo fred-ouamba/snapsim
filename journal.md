@@ -198,3 +198,6 @@ Galactus First Steps et Red Hulk : informations publiques, IA comprise.
 
 ## IA, 27/12 10:55
 Lamentis-1 retiré du tirage (190 lieux).
+
+## IA, 27/12 11:53
+District X retiré du tirage (189 lieux) ; cartes connues corrigées pour les copies et Mindscape.
