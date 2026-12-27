@@ -242,9 +242,7 @@ impl Game {
                                     // une capacité retirée l'est aussi sur les copies ; coupée par Deep Space, non
                                     (self.m(y).silenced, self.m(y).numbed, self.dirty) = (true, false, true)
                                 }
-                                if was.d == k::KANG {
-                                    self.m(y).t = was.t
-                                }
+                                (self.m(y).t, self.m(y).trio, self.dirty) = (was.t, was.trio, true) // un texte copié reste
                             }
                         }
                     }

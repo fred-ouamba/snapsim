@@ -2021,3 +2021,15 @@ def test_zola_copies_stay_silenced():
         z = g.new_card("zola", 0); g.place(z, 0); g.trigger_reveal(z)
         ys = [c for l in (1, 2) for c in g.board[l][0]]
         assert [(y.d.key, y.perm, y.silenced) for y in ys] == [("cassandranova", 9 + pysnap.CARDS["cassandranova"].power, mute)] * 2
+
+def test_zola_copies_keep_a_copied_text():
+    """Mystique avec le texte d'Iron Man : les copies d'Arnim Zola doublent aussi leur lieu."""
+    import pysnap
+    g = pysnap.Game(["zola", "wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker"],
+                    ["wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker", "quicksilver"], 1, ["ruins"] * 3)
+    x = g.new_card("mystique", 0); x.t = pysnap.CARDS["ironman"]; g.place(x, 0)
+    w = g.new_card("wasp", 0); g.place(w, 1); g.gain(w, 4)
+    z = g.new_card("zola", 0); g.place(z, 0); g.trigger_reveal(z)
+    ys = [c for l in (1, 2) for c in g.board[l][0] if c.d.key == "mystique"]
+    assert len(ys) == 2 and all(y.t.key == "ironman" for y in ys)
+    assert g.loc_power(1, 0) == 2 * sum(g.power(c) for c in g.board[1][0])

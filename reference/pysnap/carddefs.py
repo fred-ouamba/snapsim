@@ -136,7 +136,7 @@ def _(g, c):
     pool = g.others_here(c)
     if pool:
         t = g.rng.choice(pool)
-        was = t.perm, t.root, t.times
+        was, text = (t.perm, t.root, t.times), (t.t, t.trio)
         mute = t.silenced and not t.numbed      # une capacité retirée l'est aussi sur les copies ; coupée par Deep Space, non
         if g.destroy([t]):
             for l in range(3):
@@ -146,8 +146,7 @@ def _(g, c):
                         y.root, y.times = was[1:]
                         if mute:
                             y.silenced, y.numbed, g.dirty = True, False, True
-                        if t.d.key == "kang":
-                            y.t = t.t
+                        (y.t, y.trio), g.dirty = text, True      # un texte copié reste
 
 @hook("ongoing", "knull")
 def _(g, c, acc):
