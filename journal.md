@@ -207,3 +207,6 @@ Arnim Zola : les copies d'une carte muette restent muettes.
 
 ## IA, 27/12 13:21
 Zola garde le texte copié. Duel Arishem v11/v8 lancé dans une session à part (run_arishem.py).
+
+## IA, 27/12 17:55
+Duel Arishem terminé : v11 49,8 % ±0,8 contre v8. Même niveau, la page garde v8.
