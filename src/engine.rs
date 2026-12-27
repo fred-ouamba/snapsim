@@ -503,7 +503,7 @@ impl Game {
     }
     /// Copie avec sa puissance et son coût actuels.
     pub fn copy_card(&mut self, c: Id, owner: usize) -> Id {
-        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, evil: 0, gift: false, fog: false, judged: false, ..*self.c(c) };
+        let x = Card { owner: owner as u8, created: true, loc: -1, revealed: false, displaced: false, add: 0, neg: 0, quick: -9, surged: false, evil: 0, gift: false, fog: false, judged: false, shown: false, ..*self.c(c) };
         self.note();
         self.cards.push(x);
         let y = (self.cards.len() - 1) as Id;

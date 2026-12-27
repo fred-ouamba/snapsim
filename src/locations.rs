@@ -41,7 +41,7 @@ locs! {
     CASTLE_BLACKSTONE "castle_blackstone" 115, CASTLE_ZEMO "castle_zemo" 43, CAVE_DRAGON "cave_dragon" 43, BURIAL_GROUND "burial_ground" 43,
     CELESTIAL_CIRCUIT "celestial_circuit" 43, SPHINX "sphinx" 72, CLUBHOUSE "clubhouse" 43, COLLAPSED_MINE "collapsed_mine" 43,
     CRIMSON_CITADEL "crimson_citadel" 43, CROWN_CITY "crown_city" 43, DAILY_BUGLE "daily_bugle" 115, DARK_DIMENSION "dark_dimension" 115,
-    DEEP_SPACE "deep_space" 43, DESTROYED_MANSION "destroyed_mansion" 72, DISTRICT_X "district_x" 43, EBONSHIRE "ebonshire" 72,
+    DEEP_SPACE "deep_space" 43, DESTROYED_MANSION "destroyed_mansion" 72, DISTRICT_X "district_x" 0, EBONSHIRE "ebonshire" 72,
     EGO "ego" 9, EMPIRE_STATE "empire_state" 72, ESSEX_LAB "essex_lab" 43, ETERNALS_ARK "eternals_ark" 43,
     ETERNITY_RANGE "eternity_range" 115, FEAST "feast" 72, FRACTURED_FRONTIER "fractured_frontier" 72, FRACTURED_OUTPOST "fractured_outpost" 43,
     GENOSHA "genosha" 115, GRAND_CENTRAL "grand_central" 72, GREAT_PORTAL "great_portal" 72, GREAT_WEB "great_web" 43,
@@ -577,7 +577,8 @@ impl Game {
                 for p in 0..2 {
                     for &c in self.hand[p].clone().iter() {
                         // chacun connaît la main qu'il vient de donner
-                        (self.m(c).owner, self.m(c).seen) = (p as u8, true)
+                        self.m(c).owner = p as u8;
+                        self.expose(c)
                     }
                 }
                 self.dirty = true;

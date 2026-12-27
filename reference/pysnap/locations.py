@@ -441,7 +441,7 @@ def _mindscape(g, l):
         g.hand = [g.hand[1], g.hand[0]]
         for p in (0, 1):
             for c in g.hand[p]:
-                c.owner, c.seen = p, True
+                c.owner, c.seen, c.shown = p, True, True
         g.dirty = True
 
 def _mirror(g, l):
@@ -876,7 +876,7 @@ _LIST = [
     L("yggdrasil", "Yggdrasil", "Chaque tour, +1 aux cartes d'un autre lieu", end_turn=_ygg),
     L("zenn_la", "Zenn-La", "Une carte à 3 de chaque deck arrive ici", on_open=_both(_zenn)),
 ]
-# Rareté de chaque lieu (snap.fan, 24 déc. 2026). Un lieu absent d'ici n'est jamais tiré : Plunder Castle est retiré du jeu, Black Vortex et Lamentis-1 ne se voient plus (selon un joueur).
+# Rareté de chaque lieu (snap.fan, 24 déc. 2026). Un lieu absent d'ici n'est jamais tiré : Plunder Castle est retiré du jeu, Black Vortex, Lamentis-1 et District X ne se voient plus (selon un joueur).
 RARITY = {
     "commun": """
         ruins xandar nidavellir central_park elysium dream citadel big_house kamar_taj wakanda atlantis necrosha sewer lake_hellas
@@ -897,7 +897,7 @@ RARITY = {
     "rare": """
         altar olympia bar_no_name warrior_falls rickety_bridge lukes_bar subterranea asgard_besieged astral_plane
         brooklyn_bridge castle_zemo cave_dragon burial_ground celestial_circuit clubhouse collapsed_mine crimson_citadel
-        crown_city deep_space district_x essex_lab eternals_ark fractured_outpost great_web island_prison kvch milano morag
+        crown_city deep_space essex_lab eternals_ark fractured_outpost great_web island_prison kvch milano morag
         mount_vesuvius niamhs_lake noor_dimension ottos_lab lady_of_saints quantum_tunnel round_table sacred_timeline sanctuary
         sanctum_infinitum sandcastle smithsonian spider_island tarnax peak seventh_cosmos space_throne triskelion tokyo
         undead_metropolis utopia valhalla valley_of_the_hand weapon_x weirdworld yggdrasil""",

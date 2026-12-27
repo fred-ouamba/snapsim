@@ -14,7 +14,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 PLAY = """async mine=>{const base=DUEL.DECKS.ongoing.filter(k=>!['iceman','spectrum','onslaught'].includes(k)).slice(0,10),d=['galactusfs','redhulk',...base].join(','),o=DUEL.DECKS.ongoing.filter(k=>k!=='iceman');while(o.length<12)o.push('thing');
  const out={known:0,her:0,hd:0,says:[],bad:[]};for(let s=1;s<30;s++){let v=await DUEL.cmd(`new ${mine?d:o.join(',')} ${mine?o.join(','):d} ${s} moi finisher`),told=new Set;
  for(let t=0;t<9;t++){const js=(v.steps||[]).map(x=>x.x);v=v.view||v;for(const x of js){if(/devient le héraut|grandit dans/.test(x)){out.says.push(x);for(const n of ['Galactus First Steps','Red Hulk'])if(x.includes(n)&&/la main d/.test(x))told.add(n)}}
-   for(const k of v.known){out.known++;if(!told.has(DUEL.CARDS[k][0]))out.bad.push([s,v.turn,DUEL.CARDS[k][0]])}
+   if(!v.locs.some(l=>DUEL.LOCS[l.k][0]==='Mindscape'))for(const k of v.known){out.known++;if(!told.has(DUEL.CARDS[k][0]))out.bad.push([s,v.turn,DUEL.CARDS[k][0]])}
    out.her+=v.locs.flatMap(l=>l.b.flat()).filter(c=>c.her).length;out.hd+=v.hand.filter(c=>c.hd).length;if(v.done)break;
    const c=mine&&v.hand.find(c=>!['galactusfs','redhulk'].includes(DUEL.CARDS[c.d][4])&&c.to.length);if(c)await DUEL.cmd('act '+c.to[0]);
    v=await DUEL.cmd('end '+(await DUEL.cmd('bot finisher 1')).plan.join(','))}}return out}"""
