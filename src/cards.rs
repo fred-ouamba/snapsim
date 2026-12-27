@@ -238,6 +238,10 @@ impl Game {
                         for l in Self::elsewhere(self.c(c).l()) {
                             if let Some(y) = self.add_new(was.d, p, l, Some(was.perm)) {
                                 (self.m(y).root, self.m(y).times) = (was.root, was.times);
+                                if was.silenced && !was.numbed {
+                                    // une capacité retirée l'est aussi sur les copies ; coupée par Deep Space, non
+                                    (self.m(y).silenced, self.m(y).numbed, self.dirty) = (true, false, true)
+                                }
                                 if was.d == k::KANG {
                                     self.m(y).t = was.t
                                 }

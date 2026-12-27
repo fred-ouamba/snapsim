@@ -2010,3 +2010,14 @@ def test_herald_and_red_hulk_are_public():
             elif c:
                 assert not all(inside)          # rien vu : l'adversaire ne sait pas qu'il est là
         assert told > 3, key
+
+def test_zola_copies_stay_silenced():
+    """Une carte dont la capacité a été retirée est copiée muette par Arnim Zola."""
+    import pysnap
+    for mute in (False, True):
+        g = pysnap.Game(["zola", "wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker"],
+                        ["wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker", "quicksilver"], 1, ["ruins"] * 3)
+        x = g.new_card("cassandranova", 0); g.place(x, 0); x.silenced = mute; g.gain(x, 9)
+        z = g.new_card("zola", 0); g.place(z, 0); g.trigger_reveal(z)
+        ys = [c for l in (1, 2) for c in g.board[l][0]]
+        assert [(y.d.key, y.perm, y.silenced) for y in ys] == [("cassandranova", 9 + pysnap.CARDS["cassandranova"].power, mute)] * 2

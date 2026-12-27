@@ -137,12 +137,15 @@ def _(g, c):
     if pool:
         t = g.rng.choice(pool)
         was = t.perm, t.root, t.times
+        mute = t.silenced and not t.numbed      # une capacité retirée l'est aussi sur les copies ; coupée par Deep Space, non
         if g.destroy([t]):
             for l in range(3):
                 if l != c.loc:
                     y = g.spawn(t.d.key, c.owner, l, was[0])
                     if y:
                         y.root, y.times = was[1:]
+                        if mute:
+                            y.silenced, y.numbed, g.dirty = True, False, True
                         if t.d.key == "kang":
                             y.t = t.t
 
