@@ -210,3 +210,6 @@ Zola garde le texte copié. Duel Arishem v11/v8 lancé dans une session à part 
 
 ## IA, 27/12 17:55
 Duel Arishem terminé : v11 49,8 % ±0,8 contre v8. Même niveau, la page garde v8.
+
+## IA, 27/12 18:51
+Essai duo lancé dans une session à part (run_duo.py) : 2 decks seulement, contre v8. La page garde v8.
