@@ -146,6 +146,18 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
 
   Decks Arishem (`run_arishem.py`) : mêmes 12 cartes créées à l'aller et au retour. Ni v8 ni v11 ne se sont entraînées avec Arishem. Même niveau.
 
+- Essai « duo » (`run_duo.py`, `pretrained/essai_duo.pt`, pas une version) : v7 + 14 M de décisions en ne jouant que 2 decks, Arishem et le n° 1 de
+  l'évaluateur. Aller-retour contre v8 avec ces 2 decks, réflexion des deux côtés :
+
+| Decks | parties | victoires contre v8 | gagne les deux | partagé | perd les deux |
+|---|---|---|---|---|---|
+| Les 2, au hasard | 6000 | 51,6 % ±1,0 | 19,0 % | 65,0 % | 16,0 % |
+| Arishem contre lui-même | 1454 | 50,7 % ±2,2 | 18,7 % | 63,7 % | 17,6 % |
+| N° 1 contre lui-même | 1476 | 51,4 % ±2,1 | 19,4 % | 64,2 % | 16,4 % |
+| L'un contre l'autre | 3070 | 52,1 % ±1,4 | 19,0 % | 66,0 % | 15,0 % |
+
+  Un gain réel mais petit : se spécialiser sur 2 decks rapporte 1 à 2 points.
+
 - En cubes (`run_mises.py`, 6 000 autres parties aller-retour, mises rejouées avec la règle de la page) : v11 contre v8, 0,00 ±0,07 cube par
   partie. v11 snappe un peu moins (55 % des parties contre 59 %), gagne les mêmes 75 % de ses parties snappées, et ses chances annoncées sont
   aussi justes (écart de Brier de −0,003 à 0, dans la marge à chaque tour). Même niveau aussi pour les mises.
