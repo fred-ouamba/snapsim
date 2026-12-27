@@ -192,3 +192,6 @@ Infinity Shots visibles (jeu, journal, tuteur).
 
 ## IA, 27/12 10:13
 Hospice corrigé : effet permanent, dans les deux moteurs.
+
+## IA, 27/12 10:40
+Galactus First Steps et Red Hulk : informations publiques, IA comprise.
