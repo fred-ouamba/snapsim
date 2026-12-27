@@ -650,7 +650,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
         }
     }
     if g.loader[0] && g.shots[0].is_empty() {
-        notes.push("Thanos First Family : les tirs déjà chargés ne se saisissent pas. Ils ne comptent que dans une partie suivie depuis le début.".into())
+        notes.push("Thanos Fractured Frontier : aucun tir chargé pour l'instant. S'il en a, indique-les dans « Compteurs et effets ».".into())
     }
     let mine = g.deck[0].iter().filter(|&&c| c < 12).count() as i64;
     if mine > (9 - turn).max(0) && !g.deck[0].iter().any(|&c| g.c(c).fog) {
@@ -952,8 +952,8 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
         }
     }
     if !g.shots[0].is_empty() {
-        let v: String = g.shots[0].iter().map(|s| s.to_string()).collect();
-        set(&mut d.g, "shots0", v)
+        let v: Vec<String> = g.shots[0].iter().map(|s| s.to_string()).collect();
+        set(&mut d.g, "shots0", v.join(","))
     }
     (d, rows.iter().map(|x| x.2).collect())
 }

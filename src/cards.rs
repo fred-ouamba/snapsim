@@ -150,6 +150,8 @@ pub fn rules(t: u16) -> u64 {
 
 /// Dans l'ordre des bits de `Game::stones`.
 pub const ARCANA: [u16; 4] = [k::TEMPORAL, k::WINDS, k::BOLTS, k::IMAGES];
+/// Les Infinity Shots de Thanos Fractured Frontier, dans l'ordre de leurs numéros (`SHOTS` dans index.html dit leur effet).
+pub const SHOTS: [&str; 6] = ["de l'Espace", "de l'Esprit", "de la Réalité", "du Pouvoir", "du Temps", "de l'Âme"];
 pub const STONES: [u16; 6] = [k::SPACESTONE, k::MINDSTONE, k::REALITYSTONE, k::POWERSTONE, k::TIMESTONE, k::SOULSTONE];
 
 /// Texte donné par High Evolutionary aux cartes sans capacité.
@@ -981,6 +983,9 @@ impl Game {
             k::THANOSFF => {
                 let shots = std::mem::take(&mut self.shots[p]);
                 for &s in shots.iter() {
+                    if self.trace.is_some() {
+                        self.say(format!("Thanos utilise le tir {}", SHOTS[s as usize]))
+                    }
                     match s {
                         0 => {
                             self.buff(c, 1);

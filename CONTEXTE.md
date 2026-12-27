@@ -32,6 +32,7 @@ Prévenir **tout de suite** la session IA si un changement touche à ce que l'IA
 rangs par joueur, le premier contre le lieu, comme dans le moteur. Après un changement : `python3 tests/habits.py`.
 Cartes infectées (Zombie Galacti) et EVIL (Sinister Six) : bave et cornes, et orbite pour celles créées par Arishem, `signs()` dans index.html, communes au jeu et au tuteur ; `python3 tests/marques.py`.
 Détail des puissances (toucher une carte ou un lieu) : carnet tenu par `note()` et `parts()` dans src/engine.rs, au nom de qui agit (`under`) ; `python3 tests/puissances.py`.
+Infinity Shots de Thanos Fractured Frontier : `shots` dans la vue (les siens seulement), saisis dans le tuteur (`shots0`) ; `python3 tests/tirs.py`.
 
 ## Installer (Ubuntu 24.04)
     pip install --break-system-packages torch numpy pytest maturin playwright        # ce qui manque seulement

@@ -2,7 +2,7 @@
    Toute la situation tient dans une description (D) que le moteur relit à chaque changement (src/setup.rs) : il la complète, calcule les
    puissances, ou explique ce qui est impossible. Les champs qui commencent par « _ » sont calculés et ne lui sont jamais renvoyés. */
 {
-const {side:side_,size,longest,$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,burst,signs,omen,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own}=window.DUEL;
+const {side:side_,size,longest,$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,burst,SHOTS,signs,omen,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own}=window.DUEL;
 document.head.insertAdjacentHTML('beforeend',`<style>
 #modes{max-width:1280px;margin:0 auto;padding:12px 16px 0;display:flex;gap:6px}
 #modes button{flex:1 1 0;max-width:260px;min-height:48px;border:0;border-radius:10px;background:var(--deep);font:900 22px/1 var(--thin)}#modes [aria-pressed=true]{background:var(--btn);color:var(--btnt)}
@@ -206,7 +206,7 @@ const LIMITS=['La vraie main et le vrai deck de l\'adversaire : l\'IA les imagin
 'L\'ordre d\'arrivée des cartes : je prends l\'ordre dans lequel tu les ajoutes. Il compte pour les effets de fin de tour.',
 'Une carte de ton deck volée sans être montrée, par Cable par exemple : elle reste comptée dans ton deck.',
 'Les bonus reçus par toute sa main, avec Wakandan Embassy par exemple : corrige la puissance de ses cartes quand il les joue.',
-'Les tirs déjà chargés de Thanos First Family, et la carte de ton deck qui sera piochée.',
+'La carte de ton deck qui sera piochée.',
 'Ce que l\'adversaire pense de sa partie : le conseil pour snapper ou fuir vient de tes chances et de la mise, pas de ses réactions.',
 `${PLAY.length-271} cartes et 126 lieux récents que l'IA joue sans les avoir appris : son avis y est moins sûr.`];
 function draw(){paint();const e=$('pen');if(e){e.focus({preventScroll:true});e.select()}}
@@ -379,7 +379,8 @@ function extra(){
   const now=([k,l,,f])=>`<button data-do="now:${k}" aria-pressed="${g[k]===f(g.turn)}">${l}</button>`,wh=([k,l])=>`<div class="line"><span>${l}</span><span class="opts">${[0,1,2].map(i=>`<button data-do="where:${k}:${i}" aria-pressed="${g[k+'t']===g.turn&&g[k+'l']===i}">${esc(place(i))}</button>`).join('')}</span></div>`;
   const split=(l,f)=>[l.filter(x=>x[2].some(has)).map(f).join(''),l.filter(x=>!x[2].some(has)).map(f).join('')];
   const [a,b]=split(COUNT,row),[c,d]=split(NOW,now),[e,f]=split(WHERE,wh),fx=[0,1].flatMap(s=>(g['fx'+s]||'').split(',').filter(Boolean).map((x,j)=>`<div class="line"><span>${s?'Lui':'Moi'} : l'effet de ${esc(CARDS[byKey[x.split(':')[0]]][0])} attend la prochaine carte</span><span class="opts"><button data-do="unfx:${s}:${j}">Enlever</button></span></div>`));
-  open('Compteurs et effets','Seulement si ta partie en a besoin. Le reste est déjà calculé.',`${a||c||e||fx.length?`<h3>Utiles pour cette partie</h3>${fx.join('')}${a}${c?`<div class="opts">${c}</div>`:''}${e}`:'<p>Aucune carte de cette partie n\'en a besoin.</p>'}
+  const sh=(String(g.shots0??'').match(/\d/g)||[]).map(Number),shot=D.deck.includes('thanosff')?`<h3>Tirs chargés de Thanos, dans l'ordre</h3><div class="opts">${SHOTS.map(([n,t],i)=>`<button data-do="shot:${i}" aria-pressed="${sh.includes(i)}" title="${esc(t)}">${sh.includes(i)?sh.indexOf(i)+1+'. ':''}${n}</button>`).join('')}</div>`:'';
+  open('Compteurs et effets','Seulement si ta partie en a besoin. Le reste est déjà calculé.',`${shot}${a||c||e||fx.length?`<h3>Utiles pour cette partie</h3>${fx.join('')}${a}${c?`<div class="opts">${c}</div>`:''}${e}`:shot?'':'<p>Aucune carte de cette partie n\'en a besoin.</p>'}
     <details><summary>Tous les autres</summary><div style="display:grid;gap:10px;margin-top:8px">${b}<div class="opts">${d}</div>${f}</div></details>`,extra)}
 
 function pile(s,z){
@@ -474,6 +475,7 @@ const DO={
   async to(z){const i=at,n=nm(D.cards[i]);if(await change(d=>{const c=d.cards[i],hid=c.s===1&&c.z==='h';put(d,i,/\d/.test(z)?+z:z);if(hid)less(d,-1);if(c.s===1&&z==='h'&&!hid)less(d,1)})){close();toast(`${n} est déplacée.`)}},
   async rm(){const i=at,n=nm(D.cards[i]);if(await change(d=>{const [c]=d.cards.splice(i,1);if(c.s===1&&!c.cr&&c.z!=='h')less(d,1)})){close();toast(`${n} est enlevée.`)}},
   cnt:(k,s,v)=>change(d=>{const w=k+s;d.g[w]=(d.g[w]||0)+ +v}).then(extra),
+  shot:i=>change(d=>{const v=String(d.g.shots0??'').match(/\d/g)||[],n=v.includes(i)?v.filter(x=>x!==i):[...v,i];if(n.length)d.g.shots0=n.join(',');else delete d.g.shots0}).then(extra),
   now:k=>change(d=>{const v=NOW.find(x=>x[0]===k)[3](d.g.turn);if(d.g[k]===v)delete d.g[k];else d.g[k]=v}).then(extra),
   where:(k,l)=>change(d=>{if(d.g[k+'t']===d.g.turn&&d.g[k+'l']===+l){delete d.g[k+'t'];delete d.g[k+'l']}else{d.g[k+'t']=d.g.turn;d.g[k+'l']=+l}}).then(extra),
   unfx:(s,j)=>change(d=>{const l=d.g['fx'+s].split(',');l.splice(+j,1);if(l.length)d.g['fx'+s]=l.join(',');else delete d.g['fx'+s]}).then(extra)};

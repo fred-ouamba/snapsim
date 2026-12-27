@@ -170,6 +170,11 @@ pub fn view(g: &mut Game) -> String {
     }
     let left = (0..12).filter(|&c| g.c(c).chosen && g.deck[0].contains(&c)).count();
     let _ = write!(s, ",\"evil\":{},\"ill\":{left}", (0..12).filter(|&c| g.c(c).evil == 2).count());
+    if g.loader[0] || (g.cast == WATCHED && g.loader[1]) {
+        // les tirs chargés de Thanos Fractured Frontier : ceux de l'autre restent secrets
+        let v = [0, 1].map(|p| if g.loader[p] && (p == 0 || g.cast == WATCHED) { format!("[{}]", g.shots[p].iter().map(|x| x.to_string()).collect::<Vec<_>>().join(",")) } else { "null".into() });
+        let _ = write!(s, ",\"shots\":[{},{}]", v[0], v[1]);
+    }
     s.push_str(",\"locs\":[");
     // une carte dont le départ est prévu s'affiche déjà à l'arrivée
     let mut rows: [[Vec<String>; 2]; 3] = Default::default();

@@ -2490,7 +2490,7 @@ impl Game {
             let s = self.rng.choice(&left);
             self.shots[p].push(s);
             if p == 0 || self.cast == WATCHED {
-                self.say(format!("Thanos charge un tir ({} sur 6)", self.shots[p].len()))
+                self.say(format!("Thanos charge le tir {} ({} sur 6)", crate::cards::SHOTS[s as usize], self.shots[p].len()))
             }
         }
     }
