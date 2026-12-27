@@ -189,3 +189,6 @@ Détail des puissances dans le panneau d'une carte (note/parts dans engine.rs, s
 
 ## IA, 27/12 09:59
 Infinity Shots visibles (jeu, journal, tuteur).
+
+## IA, 27/12 10:13
+Hospice corrigé : effet permanent, dans les deux moteurs.
