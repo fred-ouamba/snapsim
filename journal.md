@@ -204,3 +204,6 @@ District X retiré du tirage (189 lieux) ; cartes connues corrigées pour les co
 
 ## IA, 27/12 13:01
 Arnim Zola : les copies d'une carte muette restent muettes.
+
+## IA, 27/12 13:21
+Zola garde le texte copié. Duel Arishem v11/v8 lancé dans une session à part (run_arishem.py).
