@@ -195,3 +195,6 @@ Hospice corrigé : effet permanent, dans les deux moteurs.
 
 ## IA, 27/12 10:40
 Galactus First Steps et Red Hulk : informations publiques, IA comprise.
+
+## IA, 27/12 10:55
+Lamentis-1 retiré du tirage (190 lieux).
