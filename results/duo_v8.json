@@ -1,0 +1,75 @@
+{
+ "decks": {
+  "arishem": [
+   "arishem",
+   "quinjet",
+   "coulson",
+   "loki",
+   "blob",
+   "nocturne",
+   "mockingbird",
+   "adamwarlock",
+   "phastos",
+   "wave",
+   "shangchi",
+   "magneto"
+  ],
+  "numero1": [
+   "captainbritain",
+   "novafrankie",
+   "caliban",
+   "arthurpendragon",
+   "doctordoom2099",
+   "dragonlord",
+   "gilgamesh",
+   "kluh",
+   "thanosff",
+   "sirpercy",
+   "finfangfoom",
+   "monstro"
+  ]
+ },
+ "décisions": 14000000,
+ "tout": {
+  "parties": 6000,
+  "victoires": 51.6,
+  "marge": 1.0,
+  "gagne_les_deux": 19.0,
+  "partage": 65.0,
+  "perd_les_deux": 16.0
+ },
+ "Arishem contre lui-même": {
+  "parties": 1454,
+  "victoires": 50.7,
+  "marge": 2.2,
+  "gagne_les_deux": 18.7,
+  "partage": 63.7,
+  "perd_les_deux": 17.6
+ },
+ "elle joue Arishem, v8 joue l'autre": {
+  "parties": 1535,
+  "victoires": 40.9,
+  "marge": 2.5
+ },
+ "n° 1 de l'évaluateur contre lui-même": {
+  "parties": 1476,
+  "victoires": 51.4,
+  "marge": 2.1,
+  "gagne_les_deux": 19.4,
+  "partage": 64.2,
+  "perd_les_deux": 16.4
+ },
+ "elle joue n° 1 de l'évaluateur, v8 joue l'autre": {
+  "parties": 1535,
+  "victoires": 63.2,
+  "marge": 2.4
+ },
+ "les 2 decks l'un contre l'autre": {
+  "parties": 3070,
+  "victoires": 52.1,
+  "marge": 1.4,
+  "gagne_les_deux": 19.0,
+  "partage": 66.0,
+  "perd_les_deux": 15.0
+ }
+}
