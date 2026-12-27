@@ -213,3 +213,6 @@ Duel Arishem terminé : v11 49,8 % ±0,8 contre v8. Même niveau, la page garde 
 
 ## IA, 27/12 18:51
 Essai duo lancé dans une session à part (run_duo.py) : 2 decks seulement, contre v8. La page garde v8.
+
+## IA, 27/12 23:11
+Essai duo terminé : 51,6 % ±1,0 contre v8 sur ses 2 decks. La page garde v8.
