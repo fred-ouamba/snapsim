@@ -611,7 +611,7 @@ impl Game {
                 let t: List<7> = self.hand[o].iter().copied().filter(|&t| self.c(t).cost() < 6).collect();
                 if let Some(t) = self.any(&t) {
                     self.m(t).cost_mod += 1;
-                    self.m(t).seen = true; // dévoilée : l'autre joueur, IA comprise, sait qu'elle est en main
+                    self.expose(t); // l'autre joueur, IA comprise, sait qu'elle est en main
                     let hand = [["ta main", "la main adverse"], ["la main du joueur 1", "la main du joueur 2"]][(self.cast == crate::engine::WATCHED) as usize][o];
                     self.say(format!("Iceman dévoile {} dans {hand} : +1 à son coût", self.name(t)))
                 }
@@ -1069,7 +1069,7 @@ impl Game {
                 if let Some(t) = self.ally(c, false) {
                     self.remove(t);
                     let y = self.m(t);
-                    (y.loc, y.revealed, y.moved, y.displaced, y.used) = (-1, false, false, false, false);
+                    (y.loc, y.revealed, y.moved, y.displaced, y.used, y.shown) = (-1, false, false, false, false, false);
                     let i = self.rng.below(self.deck[p].len() + 1);
                     self.deck[p].insert(i, t);
                     self.next_energy[p] += 2
@@ -1898,6 +1898,7 @@ impl Game {
                 if let Some(&t) = self.hand[p].first() {
                     self.hand[p].remove_val(t);
                     self.deck[p].push(t);
+                    self.m(t).shown = false;
                     self.gain(t, 3);
                     let v: Vec<u16> = POOL.iter().copied().filter(|&d| rules(d) & rule::SKILL == 0).collect();
                     let d = self.rng.choice(&v);

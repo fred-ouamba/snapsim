@@ -1773,7 +1773,7 @@ window.DATA={
 ],
 [
 "Galactus First Steps",
-"Dès qu'il est en main ou en jeu, ta prochaine carte jouée devient son héraut. Fin de tour : +2 si tu mènes sur le lieu du héraut",
+"Dès qu'il est en main ou en jeu, ton prochain personnage joué devient son héraut. Fin de tour : +2 si tu mènes sur le lieu du héraut",
 6,
 11,
 "galactusfs",

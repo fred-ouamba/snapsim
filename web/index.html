@@ -92,6 +92,7 @@ main{display:grid;gap:18px;padding-bottom:28px}.play{display:grid;gap:12px;align
 .slime b{position:absolute;left:28%;top:60%;width:7px;height:9px;border-radius:60% 60% 50% 50%/80% 80% 40% 40%;background:#8fd020;opacity:0;animation:goutte 4.5s ease-in 1s infinite}.slime b+b{left:73%;top:50%;animation-delay:3.1s}@keyframes goutte{0%,55%{opacity:0;translate:0 0}62%{opacity:1}92%{opacity:1}100%{opacity:0;translate:0 60px}}
 .c.ill:not(.wait,.back){background:linear-gradient(160deg,#9fd531,#567f16 45%,#8fbf2b)!important}.c.ill:not(.wait) .n{color:#142002}
 .c.evil{overflow:visible}.c.evil>svg{border-radius:8px 8px 0 0}.horns{position:absolute;left:50%;top:-15px;width:min(76%,104px);translate:-50% 0;pointer-events:none;z-index:2}.c .horns svg{height:auto;background:none;filter:drop-shadow(0 1px 0 #ffffff55) drop-shadow(0 2px 2px #0007)}
+.her{position:absolute;right:0;top:9%;z-index:2;pointer-events:none;background:#eef1f4;color:#14161c;border:2px solid #14161c;border-right:0;border-radius:5px 0 0 5px;padding:0 .35em;font-size:.72rem;font-weight:700;line-height:1.35}
 .side .horns{top:-6px;width:74%}.c.star{overflow:visible}.orbit{position:absolute;left:50%;translate:-50% 0;width:min(112%,120px);top:9%;pointer-events:none;z-index:1}.c.star .n{position:relative;z-index:2}.c .orbit svg{height:auto;background:none;overflow:visible;filter:drop-shadow(0 2px 2px #0008)}
 .orbit path{fill:none;stroke-linecap:round}.orbit .bk{stroke:#0a1030;stroke-width:3;stroke-dasharray:.1 6.500}.orbit .ol{stroke:#0a1030;stroke-width:9}.orbit .ft{stroke:#ffe08a;stroke-width:5}.orbit .pl{fill:#4fb3e8;stroke:#0a1030;stroke-width:2.500}.orbit .cr{stroke:#0b4f7d;stroke-width:2.500}
 .c.star:not(.wait,.back){background:linear-gradient(160deg,#3a57b8,#0a1030 55%,#24397f)!important}.c.star:not(.wait) .n{color:#ffe9a8}
@@ -355,7 +356,7 @@ function drift(old){
 const SLIME='<i class="slime" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="dk" d="M0 0H100V46Q96 58 92 45Q89 30 84 34Q79 40 80 66Q76 82 71 66Q71 38 65 33Q59 29 57 42Q53 55 49 42Q47 29 41 32Q35 36 35 72Q31 90 26 72Q27 40 20 36Q13 33 12 50Q7 66 0 54Z"/><path class="lt" d="M0 0H100V38Q96 50 93 38Q89 23 84 27Q77 33 78 58Q76 70 73 58Q73 31 65 26Q57 22 55 35Q53 44 51 35Q48 22 41 25Q33 29 33 64Q31 78 28 64Q29 33 20 29Q11 26 9 43Q6 55 0 46Z"/><path class="sh" d="M31 46V62M76 40V54M6 34V42"/></svg><b></b><b></b></i>',
   ORBIT='<i class="orbit" aria-hidden="true"><svg viewBox="0 0 120 60"><path class="bk" d="M4 40C2 22 44 6 84 8S122 18 116 26"/><path class="ol" d="M4 40C8 58 54 56 88 42S118 32 116 26"/><path class="ft" d="M4 40C8 58 54 56 88 42S118 32 116 26"/><circle class="pl" cx="19" cy="49" r="10"/><path class="cr" d="M11 46q8 5 17 1M12 53q7 3 13 1"/></svg></i>',
   HORNS='<i class="horns" aria-hidden="true"><svg viewBox="0 0 120 40"><path d="M34 40Q8 34 5 2Q17 21 50 26Q54 32 52 40Z"/><path d="M86 40Q112 34 115 2Q103 21 70 26Q66 32 68 40Z"/><path class="lt" d="M35 35Q15 28 9 11Q21 27 46 31M85 35Q105 28 111 11Q99 27 74 31"/></svg></i>';
-const signs=(ill,evil,star)=>(ill?SLIME:'')+(evil?HORNS:'')+(star?ORBIT:''),omen=(ill,evil,star)=>(ill?', infectée par Zombie Galacti':'')+(evil?', EVIL':'')+(star?', créée par Arishem':'');
+const signs=(ill,evil,star,her)=>(ill?SLIME:'')+(evil?HORNS:'')+(star?ORBIT:'')+(her?'<span class="her">Héraut</span>':''),omen=(ill,evil,star,her)=>(ill?', infectée par Zombie Galacti':'')+(evil?', EVIL':'')+(star?', créée par Arishem':'')+(her?', héraut de Galactus':'');
 let wipe=0;                               // « Ton total » attend une confirmation
 let landed=null;                          // la carte qui vient d'être posée
 /* ---- dessin ---- */
@@ -369,7 +370,7 @@ function card(c,where){
   if(seen&&(held?c.u in seen&&seen[c.u]!==c.c+'/'+c.p:seen[c.u]!==(c.r?c.p:'x')))cls.push('hit');
   if(landed===c.u&&!held)cls.push('land');
   const tag=c.act?'à activer':c.plan===3?'activée':c.plan>=0?'se déplace':c.mv&&c.mv.length?'déplaçable':'',ate=c.ab?`${c.ab.length} absorbée${c.ab.length>1?'s':''}`:c.t!==c.d&&(c.r||held)?(CARDS[c.t][0]==='Evolved '+name?'évoluée':'= '+CARDS[c.t][0]):c.zz?'cachée jusqu\'à la fin':c.ob?`objectif ${c.ob[0]}/${c.ob[1]}`:c.sp?c.sp[0]:'';
-  return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--n:${longest(name)};--k:${KIND(CARDS[c.t][1])};--t:-${((performance.now()/1000+c.u*1.37)%6).toFixed(2)}s" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}${omen(c.zo,c.ev,c.ar)}">${burst(c.d)}${signs(c.zo,c.ev,c.ar)}<span class="q ${c.c>cost?'down':c.c<cost?'up':''}">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'&&!watching()?`<span class="tag">${tag}</span>`:ate?`<span class="tag">${ate}</span>`:''}<span class="n">${esc(name)}</span></button>`}
+  return `<button class="${cls.join(' ')}" data-u="${c.u}" style="--n:${longest(name)};--k:${KIND(CARDS[c.t][1])};--t:-${((performance.now()/1000+c.u*1.37)%6).toFixed(2)}s" aria-label="${esc(name)}, coût ${c.c}, puissance ${c.p}${omen(c.zo,c.ev,c.ar,c.her)}">${burst(c.d)}${signs(c.zo,c.ev,c.ar,c.her)}<span class="q ${c.c>cost?'down':c.c<cost?'up':''}">${c.c}</span><span class="p ${c.p>pw?'up':c.p<pw?'down':''}">${c.p}</span>${tag&&where!=='opp'&&!watching()?`<span class="tag">${tag}</span>`:ate?`<span class="tag">${ate}</span>`:''}<span class="n">${esc(name)}</span></button>`}
 const all=()=>[...view.hand,...view.hand2||[],...view.locs.flatMap(l=>l.b.flat())];
 const GONE=LOCS.findIndex(l=>l[0]==='Lieu détruit');
 const target=l=>{if(!sel||busy||watching())return null;const a=(sel.to||sel.mv||[]).find(a=>a%3===l);return a??null};
@@ -380,7 +381,7 @@ function draw(){
   const now=Math.min(v.turn,v.last),turn=`<div id="turns" role="img" aria-label="Tour ${now} sur ${v.last}">${clock(now,v.last,v.done)}</div><span>Tour <b>${now}</b> sur ${v.last}</span>`;
   const old=places();
   const load=(view.shots||[]).map((s,p)=>s?`<button class="shots" data-p="${p}" title="Voir les tirs chargés">Tirs de Thanos${watching()?` (${N(p)})`:''} <b>${s.length}</b></button>`:'').join('');
-  $('stat').innerHTML=(watching()?turn+`<span>Énergie <b>${v.energy}</b> et <b>${v.energy2}</b></span>`:turn+`<span>Énergie <b>${v.energy}</b></span><span>${N(1)} : <b>${v.oppHand}</b> en main${v.snapped[1]?', a snappé':''}</span>`+(betting()?`<span id="stake">Mise <b>${v.cubes}</b>${next(v)}</span><button id="total" title="Remettre à zéro" ${wipe?'class="sure">Remettre à zéro ?':`>Ton total <b>${signed(store.get('cubes')||0)}</b>`}</button>`:''))+load;
+  $('stat').innerHTML=(watching()?turn+`<span>Énergie <b>${v.energy}</b> et <b>${v.energy2}</b></span>`:turn+`<span>Énergie <b>${v.energy}</b></span><span>${N(1)} : <b>${v.oppHand}</b> en main${v.known?.length?', dont '+v.known.map(d=>esc(CARDS[d][0])).join(' et '):''}${v.snapped[1]?', a snappé':''}</span>`+(betting()?`<span id="stake">Mise <b>${v.cubes}</b>${next(v)}</span><button id="total" title="Remettre à zéro" ${wipe?'class="sure">Remettre à zéro ?':`>Ton total <b>${signed(store.get('cubes')||0)}</b>`}</button>`:''))+load;
   $('board').innerHTML=v.locs.map((l,i)=>{
     const [n,t]=l.s?[LOCS[l.s][0],'Uatu le voit, il n’est pas encore révélé']:LOCS[l.k],opp=l.b[1].map(c=>card(c,'opp')),me=l.b[0].map(c=>card(c,'me')),a=target(i);
     while(opp.length<4)opp.push('<div class="slot"></div>');
@@ -443,6 +444,8 @@ function info(c,l){
     if(c.tr)x.push('Ses 3 capacités : '+c.tr.map(i=>CARDS[i][0]+' ('+CARDS[i][1].replace(/^Continu : /,'')+')').join(' ; ')+'.');
     if(c.zo&&CARDS[c.d][4]!=='zombiegalacti')x.push('Infectée : elle deviendra Zombie Galacti quand Zombie Galacti sera révélée.'+(c.u<12&&view.ill?` ${view.ill} autre${view.ill>1?'s':''} carte${view.ill>1?'s':''} infectée${view.ill>1?'s':''} dans ${watching()?'le':'ton'} deck.`:''));
     if(c.ev)x.push(`EVIL${c.ev===2?', déjà jouée':''} : Sinister Six arrive quand les 6 sont jouées${c.u<12?` (${view.evil} sur 6)`:''}.`);
+    if(c.her)x.push('Héraut de Galactus First Steps : si son joueur mène sur ce lieu en fin de tour, Galactus gagne +2.');
+    if(c.hd)x.push(`Son héraut : ${CARDS[c.hd[0]][0]}${c.hd[1]<0?', qui n\'est plus en jeu':c.hd[1]?', sur '+LOCS[c.hd[1]][0]:''}.`);
     if(c.ar)x.push('Créée par Arishem : elle ne vient pas de ton deck.');
     if(c.s)x.push('Capacité retirée.');if(c.used)x.push('Déjà activée.');
     if(c.c!==cost)x.push(`Coût d'origine : ${cost}.`);
@@ -721,7 +724,7 @@ $('who1').value=WHO[t[0]]?t[0]:'moi';$('who2').value=WHO[t[1]]&&t[1]!=='moi'?t[1
 $('mine').onchange();
 info();
 /* ce que le tuteur (tuteur.js) réutilise */
-const DUEL=window.DUEL={SHOTS,signs,omen,side,size,longest,skin,redraw:()=>{draw();if(view)drawOver()},$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own,game:()=>view&&!view.done&&!watching()&&hist.length?{deck:hist[0].split(' ')[1].split(','),busy}:null,
+const DUEL=window.DUEL={card,SHOTS,signs,omen,side,size,longest,skin,redraw:()=>{draw();if(view)drawOver()},$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own,game:()=>view&&!view.done&&!watching()&&hist.length?{deck:hist[0].split(' ')[1].split(','),busy}:null,
   /* pour le constructeur (constructeur.js) : ouvrir un deck dans « Créer un deck », ou jouer avec (il est gardé dans « Mes decks ») */
   begun:()=>!!view&&!view.done&&hist.length>1,
   edit(cards,name){draft={id:null,cards:[...cards]};$('dname').value=name.slice(0,30);$('setup').classList.add('on');$('menu').setAttribute('aria-expanded',true);openBuilder(true,true)},

@@ -728,7 +728,7 @@ impl Game {
                     let t = self.rng.choice(&pool);
                     self.deck[p].retain(|&y| y != t);
                     self.remove(c);
-                    (self.m(c).loc, self.m(c).revealed) = (-1, false);
+                    (self.m(c).loc, self.m(c).revealed, self.m(c).shown) = (-1, false, false);
                     let i = self.rng.below(self.deck[p].len() + 1);
                     self.deck[p].insert(i, c);
                     self.place(t, l);

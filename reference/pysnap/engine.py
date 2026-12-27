@@ -18,7 +18,7 @@ class Card:
     __slots__ = ("d", "t", "owner", "uid", "perm", "base", "cost_mod", "loc", "seq", "revealed", "silenced",
                  "created", "moved", "used", "displaced", "mordo", "mark", "n", "quick", "surged", "chosen", "cut",
                  "roam", "cheap", "less", "evil", "stole", "due", "spot", "root", "times",
-                 "spell", "past", "gift", "trio", "ban", "numbed", "died", "went", "fog", "seen")
+                 "spell", "past", "gift", "trio", "ban", "numbed", "died", "went", "fog", "seen", "shown")
 
     def __init__(self, d, owner, uid):
         self.d = self.t = d
@@ -35,6 +35,7 @@ class Card:
         self.roam = self.cheap = self.less = self.evil = 0          # evil : 1 = piochée pour Sinister Six, 2 = jouée aussi
         self.due, self.spot = 0, 0                                  # Iron Patriot : tour et lieu à gagner pour la réduction
         self.fog = False                                            # tirée au hasard dans un deck (Arishem, District X), jamais piochée : personne ne sait ce que c'est
+        self.shown = False                                          # dévoilée dans sa main (Iceman, Galactus First Steps, Red Hulk)
         self.seen = False                                           # déjà vue par les deux joueurs (jouée, défaussée, dévoilée)
         self.stole = False                                          # a déjà volé de la puissance
         self.revealed = self.silenced = self.created = self.moved = self.displaced = self.mordo = self.used = False
@@ -731,7 +732,7 @@ class Game:
             x = self.rng.choice(pool)
             d.remove(x)
             self.remove(c)
-            c.loc, c.revealed = -1, False
+            c.loc, c.revealed, c.shown = -1, False, False
             d.insert(self.rng.randint(0, len(d)), c)
             self.place(x, l)
             self.trigger_reveal(x)
@@ -1291,8 +1292,10 @@ class Game:
             c.surged = False
             self.surge(p)
         for o in self.hand[p] + self.allies(p):
-            if o.t.key == "galactusfs" and not o.silenced and o is not c and not o.n:
-                o.n = c.uid                             # son héraut
+            if o.t.key == "galactusfs" and not o.silenced and o is not c and not o.n and not c.skill:
+                o.n = c.uid                             # son héraut : un personnage, et les deux joueurs le voient
+                if o in self.hand[p]:
+                    o.seen = o.shown = True
         self.last_played[p] = c
         if c.created:
             self.made_cost[p] += c.cost
@@ -1346,7 +1349,10 @@ class Game:
                 if c.t.key in ("galactusfs", "redhulk", "evohulk", "blackcat", "makkari") and not c.silenced:
                     for _ in range(1 + self.again[p]):
                         if c in self.hand[p]:
+                            old = c.perm
                             c.t.end_turn(self, c)
+                            if c.perm != old and c.t.key in ("galactusfs", "redhulk"):   # l'autre joueur le voit grandir
+                                c.seen = c.shown = True
         for c in self.in_play():                        # les Objectifs se vérifient après les fins de tour, une fois par carte
             if c.t.objective and not c.silenced and not c.used and self.on_board(c) and c.t.objective(self, c):
                 c.used = True
@@ -1431,7 +1437,7 @@ class Game:
         for c in played:
             g.board[c.loc][o].remove(c)
             c.loc = -1
-        known = [c for c in g.hand[o] + played if c.d.key == "widowsbite" or (c.d.key == "sentinel" and c.created)]   # p sait qu'elles sont là
+        known = [c for c in g.hand[o] + played if c.shown or c.d.key == "widowsbite" or (c.d.key == "sentinel" and c.created)]   # p sait qu'elles sont là
         z = [(i, c) for i, (c, _) in enumerate(g.asleep) if c.owner == o and not c.revealed and g.on_board(c)]
         at = [(c.loc, g.board[c.loc][o].index(c)) for _, c in z]    # p voit leur place, pas ce que c'est
         pool = [c for c in g.hand[o] + played + g.deck[o] if c not in known] + [c for _, c in z]

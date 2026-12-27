@@ -677,7 +677,7 @@ def _(g, c):
     if pool:
         x = g.rng.choice(pool)
         x.cost_mod += 1
-        x.seen = True                                               # dévoilée à l'autre joueur
+        x.seen = x.shown = True                                     # dévoilée à l'autre joueur
 
 @hook("on_reveal", "leech")
 def _(g, c):
@@ -1198,7 +1198,7 @@ def _ally(g, c, top):
 def _(g, c):
     for x in _ally(g, c, False):
         g.remove(x)
-        x.loc, x.revealed, x.moved, x.displaced, x.used = -1, False, False, False, False
+        x.loc, x.revealed, x.moved, x.displaced, x.used, x.shown = -1, False, False, False, False, False
         g.deck[c.owner].insert(g.rng.randint(0, len(g.deck[c.owner])), x)
         g.next_energy[c.owner] += 2
 
@@ -3097,6 +3097,7 @@ def _(g, c):
     if g.hand[p]:
         x = g.hand[p].pop(0)
         g.deck[p].append(x)
+        x.shown = False
         g.gain(x, 3)
         y = g.new_card(g.rng.choice([k for k in POOL if "skill" not in CARDS[k].rules]), p)
         y.created = True

@@ -120,6 +120,13 @@ pub fn view(g: &mut Game) -> String {
                 }
             }
         }
+        if x.loc >= 0 && x.revealed && g.heralds(c) {
+            extra.push_str(",\"her\":1") // les deux joueurs le voient
+        }
+        if x.t == crate::cards::k::GALACTUSFS && x.n > 0 && ((x.n as usize) <= g.cards.len()) {
+            let h = *g.c(x.n - 1);
+            let _ = write!(extra, ",\"hd\":[{},{}]", h.d, if h.revealed && h.loc >= 0 { g.locs[h.l()] as i32 } else { -1 });
+        }
         if x.judged && (p0(&x) || g.cast == WATCHED) {
             extra.push_str(",\"ar\":1")
         }
@@ -156,6 +163,11 @@ pub fn view(g: &mut Game) -> String {
         hand.push(card(g, c, cost, format!(",\"to\":{}", list(to))))
     }
     let _ = write!(s, ",\"hand\":{}", list(hand));
+    if g.cast != WATCHED {
+        // les cartes que l'adversaire a dévoilées dans sa main
+        let v: Vec<String> = g.hand[1].iter().filter(|&&c| g.c(c).shown).map(|&c| g.c(c).d.to_string()).collect();
+        let _ = write!(s, ",\"known\":{}", list(v));
+    }
     if g.cast == WATCHED {
         let mut other = vec![];
         for i in 0..g.hand[1].len() {

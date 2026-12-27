@@ -33,6 +33,7 @@ rangs par joueur, le premier contre le lieu, comme dans le moteur. Après un cha
 Cartes infectées (Zombie Galacti) et EVIL (Sinister Six) : bave et cornes, et orbite pour celles créées par Arishem, `signs()` dans index.html, communes au jeu et au tuteur ; `python3 tests/marques.py`.
 Détail des puissances (toucher une carte ou un lieu) : carnet tenu par `note()` et `parts()` dans src/engine.rs, au nom de qui agit (`under`) ; `python3 tests/puissances.py`.
 Infinity Shots de Thanos Fractured Frontier : `shots` dans la vue (les siens seulement), saisis dans le tuteur (`shots0`) ; `python3 tests/tirs.py`.
+Informations publiques d'une main : `Card.shown` (Iceman, Galactus First Steps, Red Hulk) ; `determinize` laisse ces cartes dans la main, la vue les donne dans `known`, le héraut est marqué `her` ; `python3 tests/devoilees.py`.
 
 ## Installer (Ubuntu 24.04)
     pip install --break-system-packages torch numpy pytest maturin playwright        # ce qui manque seulement

@@ -16,8 +16,8 @@ use std::fmt::Write;
 
 type Fields = Vec<(String, String)>;
 /// Champs d'une carte qui passent tels quels de la description au moteur.
-const F: [&str; 33] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
-    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "ban", "nb", "died", "ar", "seq"];
+const F: [&str; 34] = ["perm", "base", "cm", "root", "times", "cut", "sil", "cr", "moved", "used", "disp", "mordo", "ch", "n", "mark", "quick", "sur",
+    "roam", "cheap", "less", "evil", "stole", "due", "spot", "sp", "past", "gift", "trio", "ban", "nb", "died", "ar", "sh", "seq"];
 /// Zones, dans l'ordre d'écriture.
 const ZONES: [char; 8] = ['h', '0', '1', '2', 'x', 'g', 'b', 'k'];
 /// Un héraut de Galactus First Steps qui n'est plus en jeu.
@@ -30,7 +30,7 @@ const RUNS: u64 = 32;
 fn read(x: &Card) -> [i64; F.len()] {
     [x.perm, x.base, x.cost_mod, x.root, x.times, x.cut, x.silenced as i64, x.created as i64, x.moved as i64, x.used as i64, x.displaced as i64,
         x.mordo as i64, x.chosen as i64, x.n as i64, x.mark as i64, x.quick as i64, x.surged as i64, x.roam as i64, x.cheap as i64, x.less as i64,
-        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.ban as i64, x.numbed as i64, x.died as i64, (x.judged && x.owner == 0) as i64, x.seq as i64]
+        x.evil as i64, x.stole as i64, x.due as i64, x.spot as i64, x.spell as i64, x.past as i64, x.gift as i64, x.trio.iter().rev().fold(0, |v, &t| v * 1000 + t as i64), x.ban as i64, x.numbed as i64, x.died as i64, (x.judged && x.owner == 0) as i64, x.shown as i64, x.seq as i64]
 }
 fn write(x: &mut Card, key: &str, v: i64) {
     let small = v.clamp(-100, 100) as i8;
@@ -44,6 +44,7 @@ fn write(x: &mut Card, key: &str, v: i64) {
         "times" => x.times = v.clamp(0, CAP),
         "cut" => x.cut = v.clamp(0, CAP),
         "sil" => x.silenced = b,
+        "sh" => x.shown = b,
         "cr" => x.created = b,
         "moved" => x.moved = b,
         "used" => x.used = b,
@@ -380,7 +381,7 @@ fn build(mut d: Desc) -> Result<Built, String> {
 
     // ---- ce que l'adversaire cache : autant de cartes inconnues qu'il en faut
     let packs = [0, 1].map(|i| bosses[i] || !mine[i] && ids.iter().any(|&c| g.c(c).p() == 1 && g.c(c).created && PACKS[i].1.contains(&g.c(c).d)));
-    let mut pool: Vec<Id> = known.iter().copied().filter(|&c| g.c(c).d == k::WIDOWSBITE || (g.c(c).d == k::SENTINEL && g.c(c).created)).collect();
+    let mut pool: Vec<Id> = known.iter().copied().filter(|&c| g.c(c).shown || g.c(c).d == k::WIDOWSBITE || (g.c(c).d == k::SENTINEL && g.c(c).created)).collect();
     let sure = pool.len();
     pool.extend(known.iter().copied().filter(|c| !pool[..sure].contains(c)).collect::<Vec<_>>());
     pool.extend((12..24).filter(|&j| !taken[j as usize]));
@@ -842,6 +843,7 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
         for i in 0..F.len() {
             let skip = match F[i] {
                 "seq" => true,
+                "sh" => z != 'h' || !g.hand[s].contains(&c),
                 "n" => x.t == k::GALACTUSFS || (x.t == k::PUNISHERWM && s == 1 && !z.is_ascii_digit()),
                 "died" => z != 'g' || (x.died as i32) < g.turn - 1,
                 "nb" => true, // recalculé d'après les lieux
@@ -875,7 +877,7 @@ fn export(g: &mut Game, deck: &[u16], ghosts: &[Id], back: &[Id]) -> (Desc, Vec<
         if let Some((_, l)) = g.last_moved[s].filter(|y| y.0 == c) {
             set(&mut e, "lm", l + 1)
         }
-        if z.is_ascii_digit() && g.hand[s].iter().filter(|_| s == 0).chain(g.allies(s).iter()).any(|&y| g.c(y).t == k::GALACTUSFS && g.c(y).n == c + 1) {
+        if z.is_ascii_digit() && g.hand[s].iter().filter(|&&y| s == 0 || g.c(y).shown).chain(g.allies(s).iter()).any(|&y| g.c(y).t == k::GALACTUSFS && g.c(y).n == c + 1) {
             set(&mut e, "her", 1)
         }
         d.cards.push(e)
@@ -1370,6 +1372,9 @@ mod tests {
             }
             if g.c(c).t == k::PUNISHERWM && g.c(c).p() == 1 && !tag.starts_with("lieu") {
                 f[13] = 0 // lieu marqué, encore caché
+            }
+            if tag != "main" {
+                f[F.iter().position(|&k| k == "sh").unwrap()] = 0 // ne compte que dans une main
             }
             let (pw, x) = (g.power(c), *g.c(c));
             let cost = if tag == "main" || (tag == "deck" && x.t != k::MONSTRO) { g.cost(c) } else { x.cost() };

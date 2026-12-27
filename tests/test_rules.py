@@ -1984,3 +1984,29 @@ def test_great_web(g):
     """Une carte au hasard parmi celles qui ne sont pas dessus, des deux joueurs : il s'en déplace une dès qu'il y en a une ailleurs."""
     g.set_location(1, "great_web"); put(g, "wasp", 0, 1); put(g, "thing", 1, 0)
     g.resolve(); assert keys(g, 1, 1) == ["thing"] and keys(g, 1) == ["wasp"]
+
+def test_herald_and_red_hulk_are_public():
+    """L'adversaire voit le héraut de Galactus First Steps, et voit Galactus et Red Hulk grandir dans une main."""
+    import pysnap
+    from pysnap.carddefs import POOL
+    rest = [k for k in ("wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker")]
+    for key in ("galactusfs", "redhulk"):
+        told = 0
+        for s in range(40):
+            g = pysnap.Game([key] + rest, rest + ["quicksilver"], s, ["ruins"] * 3)
+            for _ in range(3):
+                for p in (0, 1):
+                    a = [x for x in g.legal_actions(p) if x < 21 and g.hand[p][x // 3].d.key != key]
+                    if a and p == 0:
+                        g.act(p, a[0])
+                    g.act(p, 21)
+            c = next((c for c in g.hand[0] if c.d.key == key), None)
+            inside = [any(x.d.key == key for x in g.determinize(1, i).hand[0]) for i in range(12)]
+            if c and c.shown:
+                told += 1
+                assert all(inside)
+                if key == "galactusfs":
+                    assert c.n and c.n == next(x.uid for x in g.allies(0) if x.uid == c.n)
+            elif c:
+                assert not all(inside)          # rien vu : l'adversaire ne sait pas qu'il est là
+        assert told > 3, key

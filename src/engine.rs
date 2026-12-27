@@ -25,6 +25,7 @@ const WHO: [[&str; 2]; 3] = [["Toi", "L'IA"], ["Toi", "Le bot"], ["Joueur 1", "J
 const WHO_PLAYS: [[&str; 2]; 3] = [["Tu joues", "L'IA joue"], ["Tu joues", "Le bot joue"], ["Joueur 1 joue", "Joueur 2 joue"]];
 const WHO_SIDE: [[&str; 2]; 3] = [["de ton côté", "du côté de l'IA"], ["de ton côté", "du côté du bot"], ["du côté du joueur 1", "du côté du joueur 2"]];
 const WHO_DECK: [[&str; 2]; 3] = [["de ton deck", "du deck de l'IA"], ["de ton deck", "du deck du bot"], ["du deck du joueur 1", "du deck du joueur 2"]];
+pub const WHO_HAND: [[&str; 2]; 3] = [["ta main", "la main de l'IA"], ["ta main", "la main du bot"], ["la main du joueur 1", "la main du joueur 2"]];
 /// Partie regardée : la vue montre les deux mains.
 pub const WATCHED: u8 = 2;
 
@@ -64,6 +65,8 @@ pub struct Card {
     pub chosen: bool,
     /// Déjà vue par les deux joueurs (jouée, défaussée, ajoutée).
     pub seen: bool,
+    /// Dévoilée dans sa main (Iceman, Galactus First Steps, Red Hulk) : l'autre joueur sait qu'elle y est, jusqu'à ce qu'elle retourne dans le deck.
+    pub shown: bool,
     /// Tirée au hasard dans un deck (Arishem, District X) et jamais piochée : même son joueur ne sait pas ce que c'est.
     pub fog: bool,
     /// Ajoutée au deck par Arishem (seulement pour l'affichage).
@@ -107,7 +110,7 @@ impl Card {
         Card {
             d, t: d, owner: owner as u8, loc: -1, mark: -9, n: 0, seq: 0, perm: x.power, base: x.cost,
             cost_mod: 0, add: 0, neg: 0, cut: 0, revealed: false, silenced: false, created: false, moved: false, used: false,
-            displaced: false, mordo: false, chosen: false, seen: false, fog: false, judged: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], numbed: false, ban: 0, died: 0, went: 0,
+            displaced: false, mordo: false, chosen: false, seen: false, shown: false, fog: false, judged: false, quick: -9, surged: false, roam: 0, cheap: 0, less: 0, evil: 0, stole: false, due: 0, spot: 0, root: x.power, times: 1, spell: 0, past: 0, gift: false, trio: [0; 3], numbed: false, ban: 0, died: 0, went: 0,
         }
     }
     #[inline]
@@ -781,6 +784,15 @@ impl Game {
         self.board[l][p].iter().enumerate()
             .filter(|x| self.staged[p].iter().any(|y| y.0 == *x.1 && matches!(y.1, Plan::Move(_)))).map(|x| x.0 as u16).collect()
     }
+    /// L'autre joueur sait maintenant que cette carte est dans la main.
+    pub fn expose(&mut self, c: Id) {
+        let x = self.m(c);
+        (x.seen, x.shown) = (true, true)
+    }
+    /// Le héraut de Galactus First Steps, tant que ce Galactus est en main ou en jeu.
+    pub fn heralds(&self, c: Id) -> bool {
+        (0..2).any(|p| self.hand[p].iter().chain(self.allies(p).iter()).any(|&o| self.c(o).t == k::GALACTUSFS && self.c(o).n == c + 1))
+    }
     /// Carte retirée de la partie, montrée aux deux joueurs.
     pub fn banish(&mut self, c: Id) {
         self.m(c).seen = true;
@@ -1340,7 +1352,7 @@ impl Game {
             }
             self.remove(c);
             let y = self.m(c);
-            (y.loc, y.revealed) = (-1, false);
+            (y.loc, y.revealed, y.shown) = (-1, false, false);
             let i = self.rng.below(self.deck[p].len() + 1);
             self.deck[p].insert(i, c);
             self.place(t, l);
@@ -2109,9 +2121,15 @@ impl Game {
             self.surge(p)
         }
         for o in self.hand[p].iter().copied().chain(self.allies(p).iter().copied()).collect::<List<24>>().iter().copied() {
-            let y = self.m(o);
-            if y.t == k::GALACTUSFS && !y.silenced && o != c && y.n == 0 {
-                y.n = c + 1 // son héraut
+            let y = *self.c(o);
+            if y.t == k::GALACTUSFS && !y.silenced && o != c && y.n == 0 && !self.c(c).skill() {
+                self.m(o).n = c + 1; // son héraut : un personnage, et les deux joueurs le voient
+                if y.loc < 0 {
+                    self.expose(o)
+                }
+                if self.trace.is_some() {
+                    self.say(format!("{} devient le héraut de {}{}", self.name(c), self.name(o), if y.loc < 0 { format!(", qui est dans {}", WHO_HAND[self.cast as usize][p]) } else { String::new() }))
+                }
             }
         }
         self.last_played[p] = Some(c);
@@ -2208,7 +2226,16 @@ impl Game {
                 if matches!(self.c(c).t, k::GALACTUSFS | k::REDHULK | k::EVOHULK | k::BLACKCAT | k::MAKKARI) && !self.c(c).silenced {
                     for _ in 0..1 + self.again[p] {
                         if self.hand[p].contains(&c) {
-                            self.under(By::Card(c), |g| g.end_turn(c)) // grandit aussi en main
+                            let old = self.c(c).perm;
+                            self.under(By::Card(c), |g| g.end_turn(c)); // grandit aussi en main
+                            let v = self.c(c).perm - old;
+                            if v != 0 && matches!(self.c(c).t, k::GALACTUSFS | k::REDHULK) {
+                                // l'autre joueur le voit grandir
+                                self.expose(c);
+                                if self.trace.is_some() {
+                                    self.say(format!("{} grandit dans {} : {v:+}", self.name(c), WHO_HAND[self.cast as usize][p]))
+                                }
+                            }
                         }
                     }
                 }
@@ -2425,7 +2452,7 @@ impl Game {
             g.m(c).loc = -1
         }
         // p sait que Widow's Bite et les Sentinel ajoutés sont là
-        let known: Vec<Id> = g.hand[o].iter().chain(played.iter()).copied().filter(|&c| g.c(c).d == k::WIDOWSBITE || (g.c(c).d == k::SENTINEL && g.c(c).created)).collect();
+        let known: Vec<Id> = g.hand[o].iter().chain(played.iter()).copied().filter(|&c| g.c(c).shown || g.c(c).d == k::WIDOWSBITE || (g.c(c).d == k::SENTINEL && g.c(c).created)).collect();
         let n = g.hand[o].len() + played.len() - known.len();
         let mut pool: Vec<Id> = g.hand[o].iter().chain(played.iter()).chain(g.deck[o].iter()).copied().filter(|c| !known.contains(c)).collect();
         // cartes endormies : p voit leur place, pas ce que c'est

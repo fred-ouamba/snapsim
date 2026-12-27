@@ -488,7 +488,7 @@ def _tunnel(g, l, c):
         x = g.rng.choice(pool)
         d.remove(x)
         g.remove(c)
-        c.loc, c.revealed = -1, False
+        c.loc, c.revealed, c.shown = -1, False, False
         d.insert(g.rng.randint(0, len(d)), c)
         g.place(x, l)
         g.trigger_reveal(x)
