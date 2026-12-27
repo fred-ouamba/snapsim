@@ -47,7 +47,7 @@ locs! {
     GENOSHA "genosha" 115, GRAND_CENTRAL "grand_central" 72, GREAT_PORTAL "great_portal" 72, GREAT_WEB "great_web" 43,
     HOSPICE "hospice" 72, HOTEL_INFERNO "hotel_inferno" 72, ISLAND_PRISON "island_prison" 43, JEAN_GREY_SCHOOL "jean_grey_school" 72,
     JOSIES "josies" 72, KLYNTAR "klyntar" 72, KRAKOA "krakoa" 72, KVCH "kvch" 43,
-    LAMENTIS "lamentis" 9, LECHUGUILLA "lechuguilla" 72, LEMURIA "lemuria" 115, LOS_DIABLOS "los_diablos" 72,
+    LAMENTIS "lamentis" 0, LECHUGUILLA "lechuguilla" 72, LEMURIA "lemuria" 115, LOS_DIABLOS "los_diablos" 72,
     MACHINEWORLD "machineworld" 72, MADRIPOOR "madripoor" 72, MILANO "milano" 43, MINDSCAPE "mindscape" 72,
     MINIATURIZED_LAB "miniaturized_lab" 115, MIRROR_DIMENSION "mirror_dimension" 115, MORAG "morag" 43, MOSH_PIT "mosh_pit" 115,
     MOUNT_VESUVIUS "mount_vesuvius" 43, NIAMHS_LAKE "niamhs_lake" 43, NOOR_DIMENSION "noor_dimension" 43, ORCHIS_FORGE "orchis_forge" 72,

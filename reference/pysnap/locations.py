@@ -876,7 +876,7 @@ _LIST = [
     L("yggdrasil", "Yggdrasil", "Chaque tour, +1 aux cartes d'un autre lieu", end_turn=_ygg),
     L("zenn_la", "Zenn-La", "Une carte à 3 de chaque deck arrive ici", on_open=_both(_zenn)),
 ]
-# Rareté de chaque lieu (snap.fan, 24 déc. 2026). Un lieu absent d'ici n'est jamais tiré : Plunder Castle est retiré du jeu, Black Vortex ne se voit plus (selon un joueur).
+# Rareté de chaque lieu (snap.fan, 24 déc. 2026). Un lieu absent d'ici n'est jamais tiré : Plunder Castle est retiré du jeu, Black Vortex et Lamentis-1 ne se voient plus (selon un joueur).
 RARITY = {
     "commun": """
         ruins xandar nidavellir central_park elysium dream citadel big_house kamar_taj wakanda atlantis necrosha sewer lake_hellas
@@ -902,7 +902,7 @@ RARITY = {
         sanctum_infinitum sandcastle smithsonian spider_island tarnax peak seventh_cosmos space_throne triskelion tokyo
         undead_metropolis utopia valhalla valley_of_the_hand weapon_x weirdworld yggdrasil""",
     "ultra rare": """
-        tva cancun ego lamentis world_forge worldship""",
+        tva cancun ego world_forge worldship""",
 }
 # Fréquence d'un lieu de chaque rareté, mesurée sur 3 millions de lieux (marvelsnapzone.com, Snapalytics) : 1,15 %, 0,72 %, 0,43 %, 0,09 %.
 ODDS = {"commun": 115, "peu commun": 72, "rare": 43, "ultra rare": 9}
