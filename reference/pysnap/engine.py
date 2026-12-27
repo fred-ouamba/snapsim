@@ -67,7 +67,7 @@ class Card:
 
 class Acc:
     """Accumulateur des effets continus."""
-    __slots__ = ("g", "add", "neg", "times", "side", "mult", "auras", "front", "tax")
+    __slots__ = ("g", "add", "neg", "times", "side", "mult", "auras", "front", "tax", "twice")
 
     def __init__(self, g):
         self.g, self.add, self.neg, self.auras = g, {}, {}, ([], [])
@@ -75,14 +75,26 @@ class Acc:
         self.tax = [0, 0]                                           # Gorgon : surcoût des cartes créées
         self.mult = [[1, 1], [1, 1], [1, 1]]
         self.front = {c.uid for l in range(3) for p in (0, 1) if g.shield(p) for c in g.board[l][p][:2]}
+        # Hospice : tout ce que la puissance de ces cartes a gagné ou perdu compte double tant qu'elles y sont
+        self.twice = {c.uid for l in range(3) if g.at(l, "hospice") for p in (0, 1) for c in g.board[l][p] if c.revealed}
+        for l in range(3):
+            for p in (0, 1):
+                for c in g.board[l][p]:
+                    v = c.perm - c.root
+                    if c.uid in self.twice and not c.skill and v and not (v < 0 and (c.has("no_reduce") or c.uid in self.front)):
+                        self.add[c.uid] = v
+                        if c.cut:
+                            self.neg[c.uid] = c.cut
 
     def card(self, c, v):
         if v < 0 and (c.has("no_reduce") or c.uid in self.front):
             return
+        if v > 0 and c.has("double_up"):                            # Superior Iron Man
+            v *= 2
+        if c.uid in self.twice:
+            v *= 2
         if v < 0:
             self.neg[c.uid] = self.neg.get(c.uid, 0) - v
-        elif c.has("double_up"):                                    # Superior Iron Man
-            v *= 2
         self.add[c.uid] = self.add.get(c.uid, 0) + v
 
     def power(self, c):
@@ -647,8 +659,6 @@ class Game:
         """Change la puissance de base, où que soit la carte. Les sorts n'en ont pas."""
         if not c.skill:
             more = 0
-            if c.revealed and self.on_board(c) and self.at(c.loc, "hospice"):
-                v *= 2
             if v > 0:
                 more = 2 * c.has("empowered")
                 if c.revealed and self.on_board(c):
@@ -676,13 +686,14 @@ class Game:
     def set_power(self, c, v, root=False):
         """Fixe la puissance de c. root : v devient aussi sa puissance de base ; sinon changer la base ensuite n'y fait plus rien."""
         c.perm, c.cut = v, 0
-        c.root, c.times = (v, 1) if root else (c.root, 0)
+        c.root, c.times = v, int(root)                  # perm - root : tout ce qu'elle a gagné ou perdu depuis
         self.dirty = True
 
     def set_root(self, c, v):
         """Change la puissance de base : les bonus, les pertes et les doublements déjà reçus s'appliquent de nouveau."""
         c.perm = max(-CAP, min(CAP, c.perm + c.times * (v - c.root)))
-        c.root = v
+        if c.times:
+            c.root = v
         self.dirty = True
 
     def steal(self, c, targets, v):

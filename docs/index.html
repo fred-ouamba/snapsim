@@ -416,7 +416,7 @@ function sums(c){
   const base=CARDS[c.d][3],w=c.w||[],o=c.o||[],all=[...w,...o],rest=c.p-base-all.reduce((s,x)=>s+x[2],0);
   if(!all.length&&!rest)return '';
   const plus=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v),who=([k,i],on)=>[()=>CARDS[i][0],()=>LOCS[i][0],()=>on?'son propre effet Continu':'son propre effet',()=>'une carte cachée',()=>'un autre effet'][k]();
-  const row=on=>x=>`<li${on?' class="on"':''}><b>${plus(x[2])}</b><span>${esc(who(x,on))}${x[3]>1?`, en ${x[3]} fois`:''}</span></li>`;
+  const row=on=>x=>`<li${on?' class="on"':''}><b>${plus(x[2])}</b><span>${esc(who(x,on))}${x[0]===1&&LOCS[x[1]][0]==='Hospice'?' : bonus et malus comptent double':x[3]>1?`, en ${x[3]} fois`:''}</span></li>`;
   return `<div class="sums"><p>Sa puissance :</p><ul><li><b>${base}</b><span>de base</span></li>${w.map(row(0)).join('')}${rest?`<li><b>${plus(rest)}</b><span>un autre effet</span></li>`:''}${o.map(row(1)).join('')}<li class="tot"><b>${c.p}</b><span>en tout</span></li></ul>${o.length?'<p class="dim">En pointillé : seulement tant que l\'effet est en jeu.</p>':''}</div>`}
 /* le total d'un lieu : ses cartes, ce que d'autres effets ajoutent, puis ce qui multiplie, et le partage de The Living Tribunal */
 const SHOTS=[['Espace','+1 de puissance, et il pourra se déplacer au tour suivant'],['Esprit','pioche une carte'],['Réalité','copie ta carte la moins chère ici'],['Pouvoir','+3 de puissance'],['Temps','-1 au coût des cartes de ta main'],['Âme','détruit la carte adverse la plus faible ici']];

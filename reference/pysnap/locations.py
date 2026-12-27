@@ -785,7 +785,7 @@ _LIST = [
     L("grand_central", "Grand Central", "Fin du tour 5 : une carte de chaque main arrive ici", end_turn=_at(5, _both(_from_hand))),
     L("great_portal", "Great Portal", "Chacun reçoit une carte à 10 de puissance ou plus", on_open=_open_random(_portal)),
     L("great_web", "Great Web", "Chaque tour, une carte au hasard d'un autre lieu se déplace ici", end_turn=_web),
-    L("hospice", "Hospice", "Les gains et pertes de puissance sont doublés ici"),
+    L("hospice", "Hospice", "Tous les bonus et malus de puissance des cartes ici comptent double"),
     L("hotel_inferno", "Hotel Inferno", "Ce tour, jouer ici bannit la carte du dessus du deck adverse", after_play=_inferno),
     L("island_prison", "Island Prison", "Les cartes ici ne peuvent pas se déplacer"),
     L("jean_grey_school", "Jean Grey School", "Tour 5 : les cartes ici peuvent se déplacer"),

@@ -132,7 +132,7 @@ impl Card {
     /// Fixe la puissance. `root` : elle devient aussi la puissance de base ; sinon changer la base ensuite n'y fait plus rien.
     pub fn set_power(&mut self, v: i64, root: bool) {
         (self.perm, self.cut) = (v, 0);
-        (self.root, self.times) = if root { (v, 1) } else { (self.root, 0) }
+        (self.root, self.times) = (v, root as i64) // `perm - root` : tout ce qu'elle a gagné ou perdu depuis
     }
     pub fn is_ongoing(&self) -> bool {
         !self.silenced && DEFS[self.t as usize].ongoing
@@ -1026,6 +1026,11 @@ impl Game {
                 }
             }
         }
+        for l in 0..3 {
+            if self.at(l, loc::HOSPICE) {
+                self.twice(l)
+            }
+        }
         let mut late: [(Id, u16, i64); 160] = [(0, 0, 0); 160];
         let mut n_late = 0;
         let mut worst = [0i64; 2];
@@ -1144,7 +1149,35 @@ impl Game {
             let from = self.from(c);
             self.probe.as_mut().unwrap().cards.push((c, from, v))
         }
-        self.m(c).neg += (-v).max(0)
+        self.m(c).neg += (-v).max(0);
+        if self.hospice(c) {
+            self.again_at_hospice(c, v, (-v).max(0))
+        }
+    }
+    /// Hospice : tant qu'une carte y est, tout ce que sa puissance a gagné ou perdu compte double, même reçu avant d'y arriver.
+    #[inline]
+    pub fn hospice(&self, c: Id) -> bool {
+        let x = self.c(c);
+        x.loc >= 0 && x.revealed && self.at(x.l(), loc::HOSPICE)
+    }
+    fn twice(&mut self, l: usize) {
+        for p in 0..2 {
+            let b = self.board[l][p];
+            for &c in b.iter() {
+                let x = *self.c(c);
+                let v = x.perm - x.root;
+                if x.revealed && !x.skill() && (v > 0 || v < 0 && !x.has(rule::NO_REDUCE) && !(self.shield[p] && self.front(c))) {
+                    self.again_at_hospice(c, v, x.cut)
+                }
+            }
+        }
+    }
+    fn again_at_hospice(&mut self, c: Id, v: i64, lost: i64) {
+        self.m(c).add += v;
+        self.m(c).neg += lost;
+        if let Some(x) = self.probe.as_mut() {
+            x.cards.push((c, From::Loc(loc::HOSPICE), v))
+        }
     }
     /// Total d'un camp avec le cache actuel (utilisable pendant `ensure`).
     pub fn raw_total(&self, l: usize, p: usize) -> i64 {
@@ -1199,13 +1232,13 @@ impl Game {
         let x = self.c(c);
         let v = x.perm - old;
         if self.trace.is_some() && x.revealed && x.loc >= 0 && v != 0 {
-            self.say(format!("{} : {v:+}", self.name(c)))
+            let twice = if self.hospice(c) { format!(", doublé par @{}@", loc::HOSPICE) } else { String::new() };
+            self.say(format!("{} : {v:+}{twice}", self.name(c)))
         }
     }
     /// Change la puissance de base, où que soit la carte. Les sorts n'en ont pas.
     pub fn gain(&mut self, c: Id, v: i64) {
         let mut more = 0;
-        let v = if self.c(c).revealed && self.on_board(c) && self.at(self.c(c).l(), loc::HOSPICE) { 2 * v } else { v };
         if v > 0 {
             let x = self.c(c);
             more = 2 * x.has(rule::EMPOWERED) as i64;
@@ -1249,7 +1282,9 @@ impl Game {
     pub fn set_root(&mut self, c: Id, v: i64) {
         let x = self.m(c);
         x.perm = (x.perm + x.times * (v - x.root)).clamp(-CAP, CAP);
-        x.root = v;
+        if x.times > 0 {
+            x.root = v
+        }
         self.dirty = true;
         if self.trace.is_some() {
             self.say(format!("{} : puissance de base à {v}{}", self.name(c), self.cause(c)))

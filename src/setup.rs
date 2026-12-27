@@ -605,8 +605,9 @@ fn build(mut d: Desc) -> Result<Built, String> {
                 }
                 let old = g.power(c);
                 if old != p {
+                    let twice = g.hospice(c); // chaque point y compte double
                     let x = g.m(c);
-                    x.perm += p - old;
+                    x.perm += if twice { (p - old) / 2 } else { p - old };
                     let low = if x.times == 1 { x.root } else { DEFS[x.d as usize].power };
                     x.cut = (low - x.perm).max(0); // sous sa base : elle a perdu de la puissance
                     g.dirty = true;

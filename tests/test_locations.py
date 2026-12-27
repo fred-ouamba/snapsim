@@ -67,7 +67,11 @@ def test_deep_space_and_hospice(g):
     m = put(g, "vulture"); g.move(m, 1); assert not m.silenced and m.perm == P("vulture") + 4; g.move(m, 0); assert m.silenced and m.perm == P("vulture") + 4     # coupée seulement là-bas
     d = put(g, "deadpool"); g.destroy([d]); assert d in g.grave[0] and not g.hand[0]; g.board[1][0].clear()
     e = put(g, "antman", 0, 2); e.silenced = True; g.board[0] = [[a], []]; g.set_location(0, "ruins"); assert not a.silenced and e.silenced                      # le lieu change : elle revient
-    at(g, "hospice", 1); c = put(g, "wasp", 0, 1); g.buff(c, 3); assert c.perm == P("wasp") + 6; g.buff(c, -1); assert c.perm == P("wasp") + 4
+    at(g, "hospice", 1); c = put(g, "wasp", 0, 1); g.buff(c, 3); assert g.power(c) == P("wasp") + 6; g.buff(c, -1); assert g.power(c) == P("wasp") + 4
+    g.set_location(2, "ruins"); g.move(c, 2); assert g.power(c) == P("wasp") + 2                       # ailleurs, plus rien n'est doublé
+    d = put(g, "wasp", 0, 2); g.buff(d, 5); g.buff(d, -7); g.move(d, 1); assert g.power(d) == P("wasp") - 4     # même ce qu'elle a reçu avant d'arriver
+    e = put(g, "wasp", 0, 1); g.set_power(e, 8); assert g.power(e) == 8; g.buff(e, 1); assert g.power(e) == 10
+    f = put(g, "wasp", 0, 1); put(g, "bluemarvel", 0, 2); assert g.power(f) == P("wasp") + 2            # les effets continus aussi
 
 def test_continuous(g):
     for k in ("wasp", "thing", "hulk", "wasp"): put(g, k)

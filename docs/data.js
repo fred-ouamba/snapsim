@@ -6015,7 +6015,7 @@ window.DATA={
 ],
 [
 "Hospice",
-"Les gains et pertes de puissance sont doublés ici",
+"Tous les bonus et malus de puissance des cartes ici comptent double",
 "hospice"
 ],
 [
