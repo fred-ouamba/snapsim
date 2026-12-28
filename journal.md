@@ -228,3 +228,6 @@ Dernier tour : recherche de combos et adversaire qui réfléchit (52,2 % ±0,9 c
 
 ## IA, 28/12 13:04
 Avant-dernier tour approfondi : 51,2 % ±1,0, chances plus justes, 1 s de réflexion.
+
+## IA, 28/12 14:32
+Uncle Ben corrigé. Mesure des pourcentages lancée à part (run_justesse.py).
