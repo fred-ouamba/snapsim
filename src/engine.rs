@@ -1038,6 +1038,11 @@ impl Game {
                 }
             }
         }
+        for (l, p) in [(0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1)] {
+            if self.shield[p] {
+                self.heal(l, p)
+            }
+        }
         for l in 0..3 {
             if self.at(l, loc::HOSPICE) {
                 self.twice(l)
@@ -1166,6 +1171,24 @@ impl Game {
             self.again_at_hospice(c, v, (-v).max(0))
         }
     }
+    /// Luke Cage : tant qu'il agit, les pertes des cartes du premier rang, passées ou à venir, sont en pause.
+    fn heal(&mut self, l: usize, p: usize) {
+        let b = self.board[l][p];
+        for &c in b.iter().take(2) {
+            let x = *self.c(c);
+            if x.revealed && !x.skill() && x.cut > 0 {
+                self.m(c).add += x.cut;
+                self.m(c).neg -= x.cut;
+                if let Some(q) = self.probe.as_mut() {
+                    q.cards.push((c, From::Card(k::LUKECAGE), x.cut))
+                }
+            }
+        }
+    }
+    /// Au premier rang, sous la protection de Luke Cage.
+    pub fn sheltered(&self, c: Id) -> bool {
+        self.front(c) && self.shielded(self.c(c).p())
+    }
     /// Hospice : tant qu'une carte y est, tout ce que sa puissance a gagné ou perdu compte double, même reçu avant d'y arriver.
     #[inline]
     pub fn hospice(&self, c: Id) -> bool {
@@ -1177,9 +1200,10 @@ impl Game {
             let b = self.board[l][p];
             for &c in b.iter() {
                 let x = *self.c(c);
-                let v = x.perm - x.root;
-                if x.revealed && !x.skill() && (v > 0 || v < 0 && !x.has(rule::NO_REDUCE) && !(self.shield[p] && self.front(c))) {
-                    self.again_at_hospice(c, v, x.cut)
+                let safe = self.shield[p] && self.front(c);
+                let v = x.perm - x.root + if safe { x.cut } else { 0 };
+                if x.revealed && !x.skill() && (v > 0 || v < 0 && !x.has(rule::NO_REDUCE) && !safe) {
+                    self.again_at_hospice(c, v, if safe { 0 } else { x.cut })
                 }
             }
         }
@@ -1236,7 +1260,7 @@ impl Game {
 
     // ================= effets =================
     pub fn buff(&mut self, c: Id, v: i64) {
-        if v < 0 && (self.c(c).has(rule::NO_REDUCE) || (self.front(c) && self.shielded(self.c(c).p()))) {
+        if v < 0 && self.c(c).has(rule::NO_REDUCE) {
             return;
         }
         let old = self.c(c).perm;
@@ -1244,7 +1268,7 @@ impl Game {
         let x = self.c(c);
         let v = x.perm - old;
         if self.trace.is_some() && x.revealed && x.loc >= 0 && v != 0 {
-            let twice = if self.hospice(c) { format!(", doublé par @{}@", loc::HOSPICE) } else { String::new() };
+            let twice = if v < 0 && self.sheltered(c) { ", annulé tant que Luke Cage protège cette carte".into() } else if self.hospice(c) { format!(", doublé par @{}@", loc::HOSPICE) } else { String::new() };
             self.say(format!("{} : {v:+}{}{twice}", self.name(c), self.cause(c)))
         }
     }
@@ -1306,6 +1330,9 @@ impl Game {
     pub fn steal(&mut self, c: Id, targets: &[Id], v: i64) {
         let mut got = 0;
         for &t in targets {
+            if self.sheltered(t) {
+                continue;
+            }
             let old = self.c(t).perm;
             self.buff(t, -v);
             got += old - self.c(t).perm

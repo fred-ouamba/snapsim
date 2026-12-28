@@ -81,10 +81,13 @@ class Acc:
         for l in range(3):
             for p in (0, 1):
                 for c in g.board[l][p]:
-                    v = c.perm - c.root
-                    if c.uid in self.twice and not c.skill and v and not (v < 0 and (c.has("no_reduce") or c.uid in self.front)):
-                        self.add[c.uid] = v
-                        if c.cut:
+                    safe = c.uid in self.front
+                    v = c.perm - c.root + (c.cut if safe else 0)
+                    if safe and c.revealed and not c.skill and c.cut:       # Luke Cage : les pertes, passées ou à venir, sont en pause
+                        self.add[c.uid], self.neg[c.uid] = c.cut, -c.cut
+                    if c.uid in self.twice and not c.skill and v and not (v < 0 and (c.has("no_reduce") or safe)):
+                        self.add[c.uid] = self.add.get(c.uid, 0) + v
+                        if c.cut and not safe:
                             self.neg[c.uid] = c.cut
 
     def card(self, c, v):
@@ -653,9 +656,13 @@ class Game:
 
     # ================= effets =================
     def buff(self, c, v):
-        if v < 0 and (c.has("no_reduce") or (c.loc >= 0 and c in self.board[c.loc][c.owner][:2] and self.shield(c.owner))):
+        if v < 0 and c.has("no_reduce"):
             return
         self.gain(c, v)
+
+    def sheltered(self, c):
+        """Au premier rang, sous la protection de Luke Cage."""
+        return c.loc >= 0 and c in self.board[c.loc][c.owner][:2] and self.shield(c.owner)
 
     def gain(self, c, v):
         """Change la puissance de base, où que soit la carte. Les sorts n'en ont pas."""
@@ -702,6 +709,8 @@ class Game:
         """c vole v à chaque cible : il gagne ce qu'elles ont vraiment perdu."""
         got = 0
         for x in targets:
+            if self.sheltered(x):
+                continue
             old = x.perm
             self.buff(x, -v)
             got += old - x.perm

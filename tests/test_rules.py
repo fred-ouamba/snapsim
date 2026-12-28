@@ -590,7 +590,7 @@ def test_luke_cage_front_row(g):
     cs = [put(g, "wasp") for _ in range(3)]
     put(g, "lukecage", 0, 1)
     play(g, ("hazmat", 1, 2))
-    assert [c.perm for c in cs] == [1, 1, 0]
+    assert [g.power(c) for c in cs] == [1, 1, 0]
     g.set_location(0, "negative_zone")
     assert [g.power(c) for c in cs] == [1, 1, -3]
 
@@ -2069,3 +2069,23 @@ def test_uncle_ben_brings_spiderman_with_his_effect():
         g.destroy([u])
         s = next(c for c in g.allies(0) if c.d.key == "spiderman")
         assert (s.loc != 0 and e.loc == s.loc) if not block else (s.loc == 0 and e.loc == 0)     # Cosmo l'en empêche
+
+def test_luke_cage_pauses_losses_before_and_after():
+    """Luke Cage met en pause les pertes du premier rang, déjà subies ou à venir ; elles reviennent s'il part ou si la carte change de rang."""
+    import pysnap
+    rest = ["wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker"]
+    g = pysnap.Game(["lukecage"] + rest, rest + ["quicksilver"], 1, ["ruins"] * 3)
+    s = g.new_card("scorpion", 0); g.place(s, 0)
+    P = pysnap.CARDS["scorpion"].power
+    g.buff(s, -10); g.buff(s, 2); assert g.power(s) == P - 8
+    u = g.new_card("lukecage", 0); g.place(u, 1)
+    assert g.power(s) == P + 2                                         # la perte est en pause, le bonus reste
+    g.buff(s, -3); assert g.power(s) == P + 2
+    d = g.new_card("diamondback", 1); g.place(d, 0); assert g.power(s) == P + 2     # elle ne compte plus comme affaiblie
+    g.destroy([d])
+    u.silenced = g.dirty = True; assert g.power(s) == P - 11           # Luke Cage n'agit plus : tout revient
+    u.silenced, g.dirty = False, True; assert g.power(s) == P + 2
+    for _ in range(2):
+        g.place(g.new_card("wasp", 0), 2)
+    g.move(s, 2); assert g.power(s) == P - 11                          # au second rang, plus protégé
+    g.set_location(2, "hospice"); assert g.power(s) == P - 22
