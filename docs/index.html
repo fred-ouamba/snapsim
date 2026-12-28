@@ -92,6 +92,7 @@ main{display:grid;gap:18px;padding-bottom:28px}.play{display:grid;gap:12px;align
 .slime b{position:absolute;left:28%;top:60%;width:7px;height:9px;border-radius:60% 60% 50% 50%/80% 80% 40% 40%;background:#8fd020;opacity:0;animation:goutte 4.5s ease-in 1s infinite}.slime b+b{left:73%;top:50%;animation-delay:3.1s}@keyframes goutte{0%,55%{opacity:0;translate:0 0}62%{opacity:1}92%{opacity:1}100%{opacity:0;translate:0 60px}}
 .c.ill:not(.wait,.back){background:linear-gradient(160deg,#9fd531,#567f16 45%,#8fbf2b)!important}.c.ill:not(.wait) .n{color:#142002}
 .c.evil{overflow:visible}.c.evil>svg{border-radius:8px 8px 0 0}.horns{position:absolute;left:50%;top:-15px;width:min(76%,104px);translate:-50% 0;pointer-events:none;z-index:2}.c .horns svg{height:auto;background:none;filter:drop-shadow(0 1px 0 #ffffff55) drop-shadow(0 2px 2px #0007)}
+.mal{position:absolute;left:0;right:0;top:44%;z-index:1;pointer-events:none;background:#e3170a;color:#fff;border-block:2px solid #170303;text-align:center;font:900 clamp(13px,1.3vw,17px)/1.25 var(--thin);letter-spacing:.06em;white-space:nowrap}.mal.fait{background:#170303;color:#ff9a80;border-color:#e3170a;letter-spacing:0}.c.evil:not(.back,.sel){outline:3px solid #ff3b1f;outline-offset:0}#hand .c.evil.off{opacity:.72}.side .mal{top:26%;font-size:12px}.side .mal.fait{display:none}.mal:has(~.tag){top:19%}
 .her{position:absolute;right:0;top:9%;z-index:2;pointer-events:none;background:#eef1f4;color:#14161c;border:2px solid #14161c;border-right:0;border-radius:5px 0 0 5px;padding:0 .35em;font-size:.72rem;font-weight:700;line-height:1.35}
 .side .horns{top:-6px;width:74%}.c.star{overflow:visible}.orbit{position:absolute;left:50%;translate:-50% 0;width:min(112%,120px);top:9%;pointer-events:none;z-index:1}.c.star .n{position:relative;z-index:2}.c .orbit svg{height:auto;background:none;overflow:visible;filter:drop-shadow(0 2px 2px #0008)}
 .orbit path{fill:none;stroke-linecap:round}.orbit .bk{stroke:#0a1030;stroke-width:3;stroke-dasharray:.1 6.500}.orbit .ol{stroke:#0a1030;stroke-width:9}.orbit .ft{stroke:#ffe08a;stroke-width:5}.orbit .pl{fill:#4fb3e8;stroke:#0a1030;stroke-width:2.500}.orbit .cr{stroke:#0b4f7d;stroke-width:2.500}
@@ -356,7 +357,7 @@ function drift(old){
 const SLIME='<i class="slime" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="dk" d="M0 0H100V46Q96 58 92 45Q89 30 84 34Q79 40 80 66Q76 82 71 66Q71 38 65 33Q59 29 57 42Q53 55 49 42Q47 29 41 32Q35 36 35 72Q31 90 26 72Q27 40 20 36Q13 33 12 50Q7 66 0 54Z"/><path class="lt" d="M0 0H100V38Q96 50 93 38Q89 23 84 27Q77 33 78 58Q76 70 73 58Q73 31 65 26Q57 22 55 35Q53 44 51 35Q48 22 41 25Q33 29 33 64Q31 78 28 64Q29 33 20 29Q11 26 9 43Q6 55 0 46Z"/><path class="sh" d="M31 46V62M76 40V54M6 34V42"/></svg><b></b><b></b></i>',
   ORBIT='<i class="orbit" aria-hidden="true"><svg viewBox="0 0 120 60"><path class="bk" d="M4 40C2 22 44 6 84 8S122 18 116 26"/><path class="ol" d="M4 40C8 58 54 56 88 42S118 32 116 26"/><path class="ft" d="M4 40C8 58 54 56 88 42S118 32 116 26"/><circle class="pl" cx="19" cy="49" r="10"/><path class="cr" d="M11 46q8 5 17 1M12 53q7 3 13 1"/></svg></i>',
   HORNS='<i class="horns" aria-hidden="true"><svg viewBox="0 0 120 40"><path d="M34 40Q8 34 5 2Q17 21 50 26Q54 32 52 40Z"/><path d="M86 40Q112 34 115 2Q103 21 70 26Q66 32 68 40Z"/><path class="lt" d="M35 35Q15 28 9 11Q21 27 46 31M85 35Q105 28 111 11Q99 27 74 31"/></svg></i>';
-const signs=(ill,evil,star,her)=>(ill?SLIME:'')+(evil?HORNS:'')+(star?ORBIT:'')+(her?'<span class="her">Héraut</span>':''),omen=(ill,evil,star,her)=>(ill?', infectée par Zombie Galacti':'')+(evil?', EVIL':'')+(star?', créée par Arishem':'')+(her?', héraut de Galactus':'');
+const signs=(ill,evil,star,her)=>(ill?SLIME:'')+(evil?HORNS+`<span class="mal${evil===2?' fait':''}">EVIL${evil===2?' jouée':''}</span>`:'')+(star?ORBIT:'')+(her?'<span class="her">Héraut</span>':''),omen=(ill,evil,star,her)=>(ill?', infectée par Zombie Galacti':'')+(evil?', EVIL':'')+(star?', créée par Arishem':'')+(her?', héraut de Galactus':'');
 let wipe=0;                               // « Ton total » attend une confirmation
 let landed=null;                          // la carte qui vient d'être posée
 /* ---- dessin ---- */
@@ -380,7 +381,7 @@ function draw(){
   document.body.classList.toggle('watch',watching());document.body.classList.toggle('nobet',!betting());
   const now=Math.min(v.turn,v.last),turn=`<div id="turns" role="img" aria-label="Tour ${now} sur ${v.last}">${clock(now,v.last,v.done)}</div><span>Tour <b>${now}</b> sur ${v.last}</span>`;
   const old=places();
-  const load=(view.shots||[]).map((s,p)=>s?`<button class="shots" data-p="${p}" title="Voir les tirs chargés">Tirs de Thanos${watching()?` (${N(p)})`:''} <b>${s.length}</b></button>`:'').join('');
+  const load=(view.shots||[]).map((s,p)=>s?`<button class="shots" data-p="${p}" title="Voir les tirs chargés">Tirs de Thanos${watching()?` (${N(p)})`:''} <b>${s.length}</b></button>`:'').join('')+(v.evils&&v.evil<6?`<button class="shots evils" title="Voir les cartes EVIL">EVIL jouées <b>${v.evil} sur 6</b></button>`:'');
   $('stat').innerHTML=(watching()?turn+`<span>Énergie <b>${v.energy}</b> et <b>${v.energy2}</b></span>`:turn+`<span>Énergie <b>${v.energy}</b></span><span>${N(1)} : <b>${v.oppHand}</b> en main${v.known?.length?', dont '+(v.known.length>3?v.known.length+' que tu connais':v.known.map(d=>esc(CARDS[d][0])).join(', ').replace(/, ([^,]*)$/,' et $1')):''}${v.snapped[1]?', a snappé':''}</span>`+(betting()?`<span id="stake">Mise <b>${v.cubes}</b>${next(v)}</span><button id="total" title="Remettre à zéro" ${wipe?'class="sure">Remettre à zéro ?':`>Ton total <b>${signed(store.get('cubes')||0)}</b>`}</button>`:''))+load;
   $('board').innerHTML=v.locs.map((l,i)=>{
     const [n,t]=l.s?[LOCS[l.s][0],'Uatu le voit, il n’est pas encore révélé']:LOCS[l.k],opp=l.b[1].map(c=>card(c,'opp')),me=l.b[0].map(c=>card(c,'me')),a=target(i);
@@ -425,6 +426,10 @@ const SHOTS=[['Espace','+1 de puissance, et il pourra se déplacer au tour suiva
 function shots(v){
   const rest=SHOTS.map((_,i)=>i).filter(i=>!v.includes(i)),row=(b,i,c='')=>`<li${c?` class="${c}"`:''}><b>${b}</b><span>${SHOTS[i][0]} : ${SHOTS[i][1]}</span></li>`;
   return `<div class="sums"><p>${v.length?`Infinity Shots chargés, ${v.length} sur 6 :`:'Aucun Infinity Shot chargé.'}</p>${v.length?`<ul>${v.map((i,j)=>row(j+1,i)).join('')}</ul>`:''}${rest.length?`<p class="dim">Pas encore : ${rest.map(i=>SHOTS[i][0]).join(', ')}.</p>`:''}</div>`}
+/* les cartes EVIL de Sinister Six : ce qu'il reste à jouer avant qu'elle arrive */
+function evils(){
+  const v=view.evils,of=k=>v.filter(x=>x[1]===k).map(x=>esc(CARDS[x[0]][0])),todo=of(1),did=of(2),left=6-v.length;
+  return `<p>Joue tes 6 cartes EVIL : Sinister Six les absorbe et arrive sur le lieu de la dernière.</p>${todo.length?`<p><b>À jouer :</b> ${todo.join(', ')}.</p>`:''}${left?`<p>${left>1?`Tes ${left} prochains personnages piochés le seront aussi`:'Ton prochain personnage pioché le sera aussi'}.</p>`:''}${did.length?`<p><b>Déjà jouées :</b> ${did.join(', ')}.</p>`:''}`}
 function totals(y){
   const here=view.locs.indexOf(y);
   const plus=v=>(v>0?'+':'−')+Math.abs(v),who=([k,i])=>k===0?CARDS[i][0]:k===1?LOCS[i][0]:k===3?'une carte cachée':'un autre effet',times=x=>x[4]>1?`, en ${x[4]} fois`:'';
@@ -452,7 +457,7 @@ function info(c,l){
     if(c.sp)x.push(`Sort ${c.r?'lancé':'du moment'} : ${c.sp[1]}.`);
     if(c.next)x.push(`Prochaine carte créée : à ${c.next}.`);
     const ate=c.ab?`<p>A absorbé :</p><ul class="ate">${c.ab.map(([d,p])=>`<li style="--k:${KIND(CARDS[d][1])}">${burst(d)}<b>${p}</b><span>${esc(CARDS[d][0])}</span></li>`).join('')}</ul>`:'';
-    $('info').style.setProperty('--k',KIND(t));h=`${burst(c.d)}<div><h2>${esc(n)}</h2><p>Coût ${c.c}, puissance ${c.p}</p><p>${CARDS[c.t][0]==='Evolved '+n?'':esc(t&&t!=='jeton'?t:'Sans capacité')}</p>${x.map(s=>`<p>${esc(s)}</p>`).join('')}${CARDS[c.t][4]==='thanosff'&&!c.r&&view.shots?.[c.u<12||!watching()?0:1]?shots(view.shots[c.u<12||!watching()?0:1]):''}${sums(c)}${ate}</div>${c.act&&!busy&&!watching()?`<button class="big go" data-a="${c.act}">Activer</button>`:''}`}
+    $('info').style.setProperty('--k',KIND(t));h=`${burst(c.d)}<div><h2>${esc(n)}</h2><p>Coût ${c.c}, puissance ${c.p}</p><p>${CARDS[c.t][0]==='Evolved '+n?'':esc(t&&t!=='jeton'?t:'Sans capacité')}</p>${x.map(s=>`<p>${esc(s)}</p>`).join('')}${(c.ev||CARDS[c.d][4]==='sinistersix'&&!c.r)&&!watching()&&view.evils&&view.evil<6?evils():''}${CARDS[c.t][4]==='thanosff'&&!c.r&&view.shots?.[c.u<12||!watching()?0:1]?shots(view.shots[c.u<12||!watching()?0:1]):''}${sums(c)}${ate}</div>${c.act&&!busy&&!watching()?`<button class="big go" data-a="${c.act}">Activer</button>`:''}`}
   else if(watching())h='<div><p>Touche une carte ou un lieu pour lire son effet. Chaque joueur choisit son tour sans voir le jeu de l\'autre.</p></div>';
   else h='<div><p>Touche une carte de ta main, puis « Poser ici ». Touche une carte ou un lieu pour lire son effet.</p></div>';
   $('info').innerHTML=h}
@@ -484,7 +489,8 @@ function turnText(){
 
 /* ---- mise ---- */
 /* « Ton total » : un clic demande, un deuxième remet les cubes et les victoires à zéro */
-$('stat').onclick=e=>{const z=e.target.closest('.shots');if(z){sel=null;draw();$('info').innerHTML=`${burst(byKey.thanosff)}<div><h2>Thanos Fractured Frontier</h2>${shots(view.shots[z.dataset.p])}</div>`;return}
+$('stat').onclick=e=>{const z=e.target.closest('.shots');if(z?.matches('.evils')){sel=null;draw();$('info').innerHTML=`${burst(byKey.sinistersix)}<div><h2>Sinister Six</h2>${evils()}</div>`;return}
+  if(z){sel=null;draw();$('info').innerHTML=`${burst(byKey.thanosff)}<div><h2>Thanos Fractured Frontier</h2>${shots(view.shots[z.dataset.p])}</div>`;return}
   const b=e.target.closest('#total');if(!b)return;
   if(!wipe){wipe=setTimeout(()=>{wipe=0;draw()},4000);draw();$('total')?.focus();return}
   clearTimeout(wipe);wipe=0;store.set('cubes',0);store.set('score',[0,0,0]);draw();$('total')?.focus();say('Ton total est remis à zéro.')};

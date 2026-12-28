@@ -182,6 +182,11 @@ pub fn view(g: &mut Game) -> String {
     }
     let left = (0..12).filter(|&c| g.c(c).chosen && g.deck[0].contains(&c)).count();
     let _ = write!(s, ",\"evil\":{},\"ill\":{left}", (0..12).filter(|&c| g.c(c).evil == 2).count());
+    // ses 6 cartes EVIL (Sinister Six) déjà piochées : 1 à jouer, 2 jouée
+    let v: Vec<String> = (0..12).filter(|&c| g.c(c).evil > 0).map(|c| format!("[{},{}]", g.c(c).d, g.c(c).evil)).collect();
+    if !v.is_empty() {
+        let _ = write!(s, ",\"evils\":{}", list(v));
+    }
     if g.loader[0] || (g.cast == WATCHED && g.loader[1]) {
         // les tirs chargés de Thanos Fractured Frontier : ceux de l'autre restent secrets
         let v = [0, 1].map(|p| if g.loader[p] && (p == 0 || g.cast == WATCHED) { format!("[{}]", g.shots[p].iter().map(|x| x.to_string()).collect::<Vec<_>>().join(",")) } else { "null".into() });

@@ -2139,7 +2139,11 @@ impl Game {
         }
         if self.c(c).evil == 1 {
             self.m(c).evil = 2;
-            if (0..12).filter(|i| self.cards[p * 12 + i].evil == 2).count() == 6 {
+            let n = (0..12).filter(|i| self.cards[p * 12 + i].evil == 2).count();
+            if self.trace.is_some() && (p == 0 || self.cast == WATCHED) {
+                self.say(format!("Carte EVIL jouée : {} ({n} sur 6)", self.name(c)))
+            }
+            if n == 6 {
                 self.muster(p, if self.on_board(c) && self.c(c).p() == p { self.c(c).l() } else { place })
             }
         }
