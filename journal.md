@@ -246,3 +246,6 @@ Monster de Monster Island : coût 6.
 
 ## IA, 28/12 23:12
 Misery et Frigga corrigées ; journal : effets relancés.
+
+## IA, 28/12 23:21
+Blink relancée s'échange elle-même si elle est la dernière carte jouée.
