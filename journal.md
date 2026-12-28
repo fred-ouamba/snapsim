@@ -237,3 +237,6 @@ Pourcentages affichés corrigés (page et tuteur), coups et mises inchangés.
 
 ## IA, 28/12 18:06
 Journal : la cause de chaque +/- est nommée.
+
+## IA, 28/12 18:49
+Luke Cage : effet continu, les pertes du premier rang sont en pause tant qu'il agit.
