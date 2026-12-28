@@ -2089,3 +2089,24 @@ def test_luke_cage_pauses_losses_before_and_after():
         g.place(g.new_card("wasp", 0), 2)
     g.move(s, 2); assert g.power(s) == P - 11                          # au second rang, plus protégé
     g.set_location(2, "hospice"); assert g.power(s) == P - 22
+
+def test_thieves_against_luke_cage_and_colossus():
+    """Luke Cage ne protège que le plateau : Silver Sable vole dans le deck, Laufey et Scream ne prennent rien à une carte protégée. Colossus refuse les
+    pertes tant qu'il a sa capacité ; seules celles d'après comptent."""
+    import pysnap
+    rest = ["wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker"]
+    P = lambda k: pysnap.CARDS[k].power
+    g = pysnap.Game(["scream"] + rest, rest + ["lukecage"], 1, ["ruins"] * 3)
+    h = g.new_card("hulk", 1); g.place(h, 0)
+    g.place(g.new_card("lukecage", 1), 1)
+    s = g.new_card("silversable", 0); g.place(s, 2); g.trigger_reveal(s)
+    assert g.power(s) == P("silversable") + 2
+    y = g.new_card("laufey", 0); g.place(y, 0); g.trigger_reveal(y)
+    assert g.power(y) == P("laufey") and g.power(h) == P("hulk")
+    z = g.new_card("scream", 0); g.place(z, 0)
+    g.move(h, 2)
+    assert g.power(z) == P("scream") and g.power(h) == P("hulk")
+    c = g.new_card("colossus", 0); g.place(c, 1)
+    g.buff(c, -3); c.silenced = g.dirty = True
+    assert g.power(c) == P("colossus")
+    g.buff(c, -2); assert g.power(c) == P("colossus") - 2
