@@ -1495,7 +1495,7 @@ window.DATA={
 [
 "Monster",
 "jeton",
-1,
+6,
 10,
 "monster",
 1,
@@ -1584,7 +1584,7 @@ window.DATA={
 ],
 [
 "Luke Cage",
-"Continu : tes cartes au premier rang ne peuvent pas perdre de puissance",
+"Continu : les pertes de puissance de tes cartes au premier rang, passées ou à venir, sont annulées",
 2,
 2,
 "lukecage",

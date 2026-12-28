@@ -208,6 +208,15 @@ impl Game {
     }
 
     // ---------- Révélation ----------
+    /// `a` a-t-elle une Révélation que `c` peut relancer ? Si oui, le journal le dit.
+    fn replays(&mut self, c: Id, a: Id) -> bool {
+        let x = *self.c(a);
+        let ok = self.on_board(a) && !x.silenced && DEFS[x.t as usize].on_reveal;
+        if ok && self.trace.is_some() {
+            self.say(format!("{} relance l'effet de {}", self.name(c), self.name(a)))
+        }
+        ok
+    }
     pub fn on_reveal(&mut self, c: Id) {
         let x = *self.c(c);
         let (p, o, l) = (x.p(), 1 - x.p(), x.l());
@@ -338,7 +347,7 @@ impl Game {
             }
             k::ODIN => {
                 for &a in self.others_here(c).iter() {
-                    if self.c(a).t != k::ODIN {
+                    if self.c(a).t != k::ODIN && self.replays(c, a) {
                         self.trigger_reveal(a)
                     }
                 }
@@ -736,6 +745,7 @@ impl Game {
                 }).collect();
                 if let Some(t) = self.any(&t) {
                     if self.c(t).loc == 1 || self.move_to(t, 1) {
+                        self.replays(c, t);
                         self.trigger_reveal(t)
                     }
                 }
@@ -1350,9 +1360,11 @@ impl Game {
                 }
             }
             k::MISERY => {
-                let v = self.others_here(c);
-                for &a in v.iter() {
-                    if self.c(a).t != k::MISERY && self.on_board(a) {
+                // seules les cartes dont elle rejoue l'effet sont détruites
+                let mut v: List<4> = List::default();
+                for &a in self.others_here(c).iter() {
+                    if self.c(a).t != k::MISERY && self.replays(c, a) {
+                        v.push(a);
                         self.trigger_reveal(a)
                     }
                 }
@@ -1421,7 +1433,8 @@ impl Game {
                 self.buff(c, 2 * n)
             }
             k::FRIGGA => {
-                if let Some(t) = self.last_in_play(p).filter(|&t| t != c) {
+                // relancée (Misery, Odin), elle est elle-même la dernière carte jouée : elle se copie
+                if let Some(t) = self.last_in_play(p) {
                     let y = self.copy_card(t, p);
                     self.to_hand(y)
                 }

@@ -2134,11 +2134,12 @@ def _(g, c):
 
 @hook("on_reveal", "misery")
 def _(g, c):
-    others, p = g.others_here(c), c.owner
-    for a in others:
-        if a.t.key != "misery" and g.on_board(a):
+    done, p = [], c.owner
+    for a in g.others_here(c):
+        if a.t.key != "misery" and g.on_board(a) and a.t.on_reveal and not a.silenced:      # seules celles dont elle rejoue l'effet sont détruites
+            done.append(a)
             g.trigger_reveal(a)
-    g.destroy([a for a in others if g.on_board(a) and a.owner == p])
+    g.destroy([a for a in done if g.on_board(a) and a.owner == p])
 
 @hook("on_reveal", "maximus")
 def _(g, c):
@@ -2259,7 +2260,7 @@ def _(g, c):
 @hook("on_reveal", "frigga")
 def _(g, c):
     x = g.last_played[c.owner]
-    if x is not None and x is not c and g.on_board(x):
+    if x is not None and g.on_board(x):                 # relancée (Misery, Odin), elle est elle-même la dernière carte jouée
         g.to_hand(g.copy_card(x, c.owner))
 
 @hook("on_activate", "sparky")

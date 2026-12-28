@@ -2110,3 +2110,16 @@ def test_thieves_against_luke_cage_and_colossus():
     g.buff(c, -3); c.silenced = g.dirty = True
     assert g.power(c) == P("colossus")
     g.buff(c, -2); assert g.power(c) == P("colossus") - 2
+
+def test_misery_spares_cards_without_reveal_and_frigga_copies_herself():
+    """Misery ne détruit que les cartes dont elle rejoue la Révélation ; Frigga relancée est la dernière carte jouée, donc elle se copie."""
+    import pysnap
+    rest = ["wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker"]
+    g = pysnap.Game(["misery"] + rest, rest + ["quicksilver"], 1, ["ruins"] * 3)
+    g.hand[0].clear()
+    m = g.new_card("mobius", 0); g.place(m, 0)
+    f = g.new_card("frigga", 0); g.place(f, 0); g.last_played[0] = f
+    q = g.new_card("frigga", 0); g.place(q, 0); q.silenced = True
+    x = g.new_card("misery", 0); g.place(x, 0); g.trigger_reveal(x)
+    assert [c.d.key for c in g.hand[0]] == ["frigga"]
+    assert g.board[0][0] == [m, q, x]                                  # Frigga muette : rien à rejouer, donc épargnée
