@@ -1245,7 +1245,7 @@ impl Game {
         let v = x.perm - old;
         if self.trace.is_some() && x.revealed && x.loc >= 0 && v != 0 {
             let twice = if self.hospice(c) { format!(", doublé par @{}@", loc::HOSPICE) } else { String::new() };
-            self.say(format!("{} : {v:+}{twice}", self.name(c)))
+            self.say(format!("{} : {v:+}{}{twice}", self.name(c), self.cause(c)))
         }
     }
     /// Change la puissance de base, où que soit la carte. Les sorts n'en ont pas.
@@ -2385,6 +2385,7 @@ impl Game {
         match self.by {
             By::Card(b) if b != c && (self.c(b).revealed || self.c(b).seen) => format!(" (effet de {})", self.name(b)),
             By::Loc(l) => format!(" (effet du lieu @{}@)", self.locs[l]),
+            By::Text(t) => format!(" (effet de {})", DEFS[t as usize].name),
             _ => String::new(),
         }
     }
