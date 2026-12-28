@@ -216,3 +216,6 @@ Essai duo lancé dans une session à part (run_duo.py) : 2 decks seulement, cont
 
 ## IA, 27/12 23:11
 Essai duo terminé : 51,6 % ±1,0 contre v8 sur ses 2 decks. La page garde v8.
+
+## IA, 28/12 10:00
+Victoria Hand : bonus corrigé pour les copies de cartes déjà jouées.
