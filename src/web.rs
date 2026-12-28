@@ -143,10 +143,10 @@ fn run(a: &mut App, cmd: &str) -> Option<String> {
         // think plans mondes tours [joueur] : l'IA choisit, sans voir ce qui est posé face cachée
         "think" => {
             let g = a.g.as_ref()?;
-            let b = Budget { plans: w[1].parse().ok()?, worlds: w[2].parse().ok()?, rollouts: w[3].parse().ok()?, temp: 1.3, beam: 6, wide: 24, reply: 6 };
+            let b = Budget { plans: w[1].parse().ok()?, worlds: w[2].parse().ok()?, rollouts: w[3].parse().ok()?, temp: 1.3, beam: 6, wide: 24, reply: 6, finals: 4, depth: 24 };
             let who: usize = w.get(4).map_or(Some(1), |x| x.parse().ok()).filter(|&p| p < 2)?;
             let more = |i: usize| w.get(i).and_then(|x| x.parse().ok());
-            let b = Budget { wide: more(5).unwrap_or(b.wide), reply: more(6).unwrap_or(b.reply), ..b };
+            let b = Budget { wide: more(5).unwrap_or(b.wide), reply: more(6).unwrap_or(b.reply), finals: more(7).unwrap_or(b.finals), depth: more(8).unwrap_or(b.depth), ..b };
             let t = think(a.net.as_ref()?, g, who, b, Some(&a.known), a.seed ^ (g.turn as u64) << 40 ^ (1 - who as u64) << 50);
             let v: Vec<String> = t.plans.iter().take(4).map(|(p, q)| format!("{{\"q\":{q:.3},\"plan\":{p:?},\"x\":\"{}\"}}", describe(g, who, p))).collect();
             Some(format!("{{\"plans\":[{}],\"n\":{}}}", v.join(","), t.plans.len()))

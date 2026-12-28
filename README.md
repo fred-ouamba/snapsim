@@ -186,6 +186,11 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
   côtés, 32 plans et 48 mondes, 123 decks : 52,2 % ±0,9 contre l'ancienne façon (2 400 derniers tours) ; la recherche seule 51,6 % ±0,7 ; 40 et 14 au
   lieu de 24 et 6 : 49,9 % ±0,7. Chances annoncées (1 000 parties) : écart de Brier 0,133 → 0,110 ; à « 59 % », 45 % de victoires au lieu de 30 %.
   Les seuils de mise du dernier tour sont traduits sur ces nouvelles chances (snap 0,75, fuite 0,36, ou 0,72 après un snap). Gardé.
+- **Avant-dernier tour** (`Budget.finals` et `depth`, sans entraînement) : les 4 meilleurs plans sont rejoués dans 24 mondes, dernier tour réfléchi des
+  deux côtés ; dans un monde sur deux, l'adversaire réfléchit aussi à cet avant-dernier tour. Deux derniers tours seulement : 51,2 % ±1,0 contre sans
+  (2 400 fins de partie). Chances annoncées (420 parties) : écart de Brier 0,193 → 0,172. Dans le navigateur : 1,1 s au lieu de 0,5 s à ce tour.
+  L'entraînement n'est pas concerné (il joue sans réflexion) ; les matchs de mesure ne l'utilisent que si on le demande (`smart`). Seuils : snap 0,80,
+  fuite 0,50 après un snap. Gardé.
 
 - Un réseau 3 fois plus large au centre (`widen`) prévoit à peine mieux le gagnant (0,186 contre 0,183 après 3 M de situations nouvelles, v9
   partait de 0,164) et rend l'IA 2,6 fois plus lente. Entraîner v9 seulement à mieux prévoir (`foresee.py`, 8 M de situations) : prévision de 0,167

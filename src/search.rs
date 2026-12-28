@@ -16,6 +16,9 @@ pub struct Budget {
     /// Dernier tour : largeur de la recherche de combos, et nombre de tours imaginés pour l'autre, qui prend le meilleur (0 = d'instinct).
     pub wide: usize,
     pub reply: usize,
+    /// Avant-dernier tour : les `finals` meilleurs plans sont rejoués dans `depth` mondes où le dernier tour est réfléchi des deux côtés (0 = non).
+    pub finals: usize,
+    pub depth: usize,
 }
 pub struct Thought {
     /// (plan, note moyenne entre -1 et 1 : victoires, ou huitièmes de cubes si le modèle sait miser), du meilleur au moins bon.
@@ -92,18 +95,108 @@ pub fn think(net: &Net, g: &Game, p: usize, b: Budget, known: Option<&[Vec<u16>]
     }
     let mut out: Vec<_> = plans.into_iter().zip(sum).map(|(p, s)| (p, s / b.worlds as f64)).collect();
     out.sort_by(|a, b| b.1.total_cmp(&a.1));
+    if g.turn + 1 == g.last_turn() && b.depth > 0 && b.finals > 0 {
+        out.truncate(b.finals);
+        let mut sum = vec![0f64; out.len()];
+        for k in 0..b.depth {
+            let mut w = world(&mut rng);
+            // l'autre joue d'instinct une fois sur deux, et sinon réfléchit aussi
+            if b.reply > 0 && k % 2 == 1 {
+                let ours: Vec<Vec<usize>> = out.iter().map(|x| x.0.clone()).collect();
+                foresee(net, &mut w, 1 - p, &ours, b, &mut rng)
+            } else {
+                play_turn(net, &mut w, 1 - p, &mut rng, 1.0);
+            }
+            let luck = rng.next();
+            for ((plan, _), s) in out.iter().zip(&mut sum) {
+                let (mut x, mut rng) = (w.clone(), Rng(luck));
+                for &a in plan {
+                    x.act(p, a)
+                }
+                while !x.done {
+                    if x.turn >= x.last_turn() {
+                        finish(net, &mut x, b, &mut rng)
+                    } else {
+                        play_turn(net, &mut x, p, &mut rng, 1.0);
+                        play_turn(net, &mut x, 1 - p, &mut rng, 1.0);
+                    }
+                }
+                let stake = if net.bets() { x.cubes as f64 / 8.0 } else { 1.0 };
+                *s += x.winner.map_or(0.0, |q| if q == p { stake } else { -stake })
+            }
+        }
+        for (x, s) in out.iter_mut().zip(sum) {
+            x.1 = s / b.depth as f64
+        }
+        out.sort_by(|a, b| b.1.total_cmp(&a.1))
+    }
     Thought { plans: out }
 }
 
 /// Le dernier tour de l'autre joueur `o`, s'il réfléchit : parmi son tour d'instinct et ses combos, celui qui gagne le plus souvent contre
 /// quelques-uns de nos tours possibles, sans savoir lequel on choisira ni comment tombera le hasard.
 fn reply(net: &Net, w: &mut Game, o: usize, ours: &[Vec<usize>], b: Budget, rng: &mut Rng) {
+    let v = turns(net, w, o, b, rng);
+    for a in choose(w, o, &v, ours, rng) {
+        w.act(o, a)
+    }
+}
+/// L'avant-dernier tour de l'autre joueur, s'il réfléchit : le meilleur de ses tours possibles contre deux des nôtres, dernier tour réfléchi compris.
+fn foresee(net: &Net, w: &mut Game, o: usize, ours: &[Vec<usize>], b: Budget, rng: &mut Rng) {
+    let v = turns(net, w, o, b, rng);
+    let short = Budget { wide: 21, reply: 3, ..b };
+    let tries = [(0, rng.next()), (rng.below(ours.len()), rng.next())];
+    let mut best = (f64::NEG_INFINITY, 0);
+    for (i, plan) in v.iter().enumerate() {
+        let mut s = rng.random() * 0.01;
+        for &(j, luck) in &tries {
+            let (mut x, mut r) = (w.clone(), Rng(luck));
+            x.rng = Rng(r.next());
+            for &a in &ours[j] {
+                x.act(1 - o, a)
+            }
+            for &a in plan {
+                x.act(o, a)
+            }
+            while !x.done {
+                if x.turn >= x.last_turn() {
+                    finish(net, &mut x, short, &mut r)
+                } else {
+                    play_turn(net, &mut x, o, &mut r, 1.0);
+                    play_turn(net, &mut x, 1 - o, &mut r, 1.0);
+                }
+            }
+            s += x.winner.map_or(0.0, |q| if q == o { 1.0 } else { -1.0 })
+        }
+        if s > best.0 {
+            best = (s, i)
+        }
+    }
+    for &a in &v[best.1] {
+        w.act(o, a)
+    }
+}
+/// Les deux joueurs réfléchissent à leur dernier tour, chacun sans connaître le choix de l'autre.
+fn finish(net: &Net, w: &mut Game, b: Budget, rng: &mut Rng) {
+    let v = [turns(net, w, 0, b, rng), turns(net, w, 1, b, rng)];
+    let plan = [choose(w, 0, &v[0], &v[1], rng), choose(w, 1, &v[1], &v[0], rng)];
+    for p in 0..2 {
+        for &a in &plan[p] {
+            w.act(p, a)
+        }
+    }
+}
+/// Son tour d'instinct, puis ses meilleurs combos.
+fn turns(net: &Net, w: &Game, o: usize, b: Budget, rng: &mut Rng) -> Vec<Vec<usize>> {
     let mut v = vec![play_turn(net, &mut w.clone(), o, rng, 1.0)];
     for plan in crate::bots::plans(w.clone(), o, b.wide.max(5), b.reply) {
         if !v.contains(&plan) {
             v.push(plan)
         }
     }
+    v
+}
+fn choose(w: &Game, o: usize, v: &[Vec<usize>], ours: &[Vec<usize>], rng: &mut Rng) -> Vec<usize> {
     let ours: Vec<(&Vec<usize>, u64)> = (0..4).map(|i| (&ours[if i == 0 { 0 } else { rng.below(ours.len()) }], rng.next())).collect();
     let mut best = (f64::NEG_INFINITY, 0);
     for (i, plan) in v.iter().enumerate() {
@@ -128,9 +221,7 @@ fn reply(net: &Net, w: &mut Game, o: usize, ours: &[Vec<usize>], b: Budget, rng:
             best = (s, i)
         }
     }
-    for &a in &v[best.1] {
-        w.act(o, a)
-    }
+    v[best.1].clone()
 }
 
 fn p0(x: &Card) -> bool {

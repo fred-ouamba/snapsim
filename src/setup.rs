@@ -990,7 +990,7 @@ pub struct Advice {
 /// Réfléchit comme d'habitude, puis compare les meilleurs plans dans de nouveaux mondes, les mêmes pour tous : l'écart entre deux plans
 /// est alors bien plus sûr que leurs notes, et le premier n'est pas flatté d'avoir été choisi. Deux ordres des mêmes gestes comptent pour un.
 pub fn advise(net: &Net, g: &Game, known: &[Vec<u16>], worlds: usize, seed: u64) -> Vec<Advice> {
-    let t = think(net, g, 0, Budget { plans: 32, worlds: 48, rollouts: 1, temp: 1.3, beam: 6, wide: 24, reply: 6 }, Some(known), seed);
+    let t = think(net, g, 0, Budget { plans: 32, worlds: 48, rollouts: 1, temp: 1.3, beam: 6, wide: 24, reply: 6, finals: 4, depth: 24 }, Some(known), seed);
     let (mut seen, mut plans) = (vec![], vec![]);
     for (p, _) in t.plans {
         let mut key = gestures(g, 0, &p);
@@ -1562,7 +1562,7 @@ mod tests {
                     let first = r.below(2);
                     let mut plan = [vec![], vec![]];
                     for p in [first, 1 - first] {
-                        let t = think(net, &g, p, Budget { plans: 6, worlds: 16, rollouts: 1, temp: 1.3, beam: 4, wide: 0, reply: 0 }, Some(known), r.next());
+                        let t = think(net, &g, p, Budget { plans: 6, worlds: 16, rollouts: 1, temp: 1.3, beam: 4, wide: 0, reply: 0, finals: 0, depth: 0 }, Some(known), r.next());
                         let q = (t.plans[0].1 + 1.0) / 2.0;
                         let (up, out) = if p == me { stakes(&g, p, q, rule) } else { (q > 0.7 && !g.snapped[p], q < 0.25) };
                         if out {
