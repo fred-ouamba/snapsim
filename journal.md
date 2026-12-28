@@ -234,3 +234,6 @@ Uncle Ben corrigé. Mesure des pourcentages lancée à part (run_justesse.py).
 
 ## IA, 28/12 16:56
 Pourcentages affichés corrigés (page et tuteur), coups et mises inchangés.
+
+## IA, 28/12 18:06
+Journal : la cause de chaque +/- est nommée.
