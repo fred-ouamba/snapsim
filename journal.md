@@ -225,3 +225,6 @@ Cartes EVIL de Sinister Six plus visibles, compteur en haut du jeu.
 
 ## IA, 28/12 11:28
 Dernier tour : recherche de combos et adversaire qui réfléchit (52,2 % ±0,9 contre avant).
+
+## IA, 28/12 13:04
+Avant-dernier tour approfondi : 51,2 % ±1,0, chances plus justes, 1 s de réflexion.
