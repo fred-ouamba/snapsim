@@ -231,3 +231,6 @@ Avant-dernier tour approfondi : 51,2 % ±1,0, chances plus justes, 1 s de réfle
 
 ## IA, 28/12 14:32
 Uncle Ben corrigé. Mesure des pourcentages lancée à part (run_justesse.py).
+
+## IA, 28/12 16:56
+Pourcentages affichés corrigés (page et tuteur), coups et mises inchangés.
