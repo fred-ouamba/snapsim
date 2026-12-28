@@ -210,6 +210,7 @@ class Game:
         x.uid, x.owner, x.created = self._uid, owner, True
         x.loc, x.revealed, x.displaced, x.quick, x.surged, x.evil, x.gift = -1, False, False, -9, False, 0, False
         x.fog = x.shown = False
+        x.seq = 0                                       # la copie, elle, n'a pas encore été jouée
         return x
 
     def fresh_copy(self, c, owner):

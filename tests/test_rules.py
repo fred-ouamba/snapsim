@@ -2033,3 +2033,25 @@ def test_zola_copies_keep_a_copied_text():
     ys = [c for l in (1, 2) for c in g.board[l][0] if c.d.key == "mystique"]
     assert len(ys) == 2 and all(y.t.key == "ironman" for y in ys)
     assert g.loc_power(1, 0) == 2 * sum(g.power(c) for c in g.board[1][0])
+
+def test_victoria_hand_boosts_copies_of_played_cards():
+    """Une copie créée dans la main reçoit le bonus de Victoria Hand, même si l'original avait déjà été joué ; l'original et une carte créée en jeu, non."""
+    import pysnap
+    rest = ["wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker"]
+    g = pysnap.Game(["frigga"] + rest, rest + ["quicksilver"], 1, ["ruins"] * 3)
+    g.hand[0].clear()
+    v = g.new_card("victoriahand", 0); g.place(v, 0)
+    g.last_played[0] = v
+    f = g.new_card("frigga", 0); g.place(f, 0); g.trigger_reveal(f)
+    y = next(c for c in g.hand[0] if c.d.key == "victoriahand"); g.hand[0].remove(y); g.place(y, 1)
+    b = g.new_card("bastion", 0); g.place(b, 0); g.trigger_reveal(b)
+    zs = list(g.hand[0]); g.hand[0].clear()
+    assert sorted(z.d.key for z in zs) == ["frigga", "victoriahand"]
+    for z in zs:
+        g.place(z, 2)
+    n = 3                                                             # Victoria Hand en jeu : l'original et deux copies
+    p = pysnap.CARDS["victoriahand"].power
+    assert g.power(v) == p and g.power(f) == pysnap.CARDS["frigga"].power and g.power(y) == p + 2 * n
+    assert all(g.power(z) == 3 + 2 * n for z in zs)
+    w = g.copy_card(f, 0); g.place(w, 1)
+    assert g.power(w) == g.power(f)                                    # créée directement en jeu
