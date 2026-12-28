@@ -240,3 +240,6 @@ Journal : la cause de chaque +/- est nommée.
 
 ## IA, 28/12 18:49
 Luke Cage : effet continu, les pertes du premier rang sont en pause tant qu'il agit.
+
+## IA, 28/12 19:04
+Monster de Monster Island : coût 6.
