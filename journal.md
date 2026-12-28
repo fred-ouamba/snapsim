@@ -243,3 +243,6 @@ Luke Cage : effet continu, les pertes du premier rang sont en pause tant qu'il a
 
 ## IA, 28/12 19:04
 Monster de Monster Island : coût 6.
+
+## IA, 28/12 23:12
+Misery et Frigga corrigées ; journal : effets relancés.
