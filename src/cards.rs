@@ -2631,7 +2631,11 @@ impl Game {
             k::ZOMBIENOVA => {
                 self.horde(x.p(), 3, x.l());
             }
-            k::UNCLEBEN => self.spawn(k::SPIDERMAN, x.p(), x.l(), None),
+            k::UNCLEBEN => {
+                if let Some(y) = self.add_new(k::SPIDERMAN, x.p(), x.l(), None) {
+                    self.trigger_reveal(y) // Spider-Man arrive, et son effet se déclenche
+                }
+            }
             k::HEADPOOL => {
                 self.to_hand(c);
                 for t in self.people(&self.hand[x.p()]) {

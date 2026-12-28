@@ -2673,7 +2673,9 @@ def _(g, c):
 
 @hook("on_destroy", "uncleben")
 def _(g, c):
-    g.spawn("spiderman", c.owner, c.loc)
+    y = g.spawn("spiderman", c.owner, c.loc)
+    if y is not None:
+        g.trigger_reveal(y)                                          # Spider-Man arrive, et son effet se déclenche
 
 @hook("on_reveal", "ritual1")
 def _(g, c):

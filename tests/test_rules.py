@@ -1664,7 +1664,7 @@ def test_war_machine_beats_electro(g):
 
 def test_tombstone_uncle_ben_weapon_x(g):
     w = put(g, "weaponx", 0, 0); a, h = put(g, "uncleben", 0, 1), put(g, "hulk", 0, 1); b = put(g, "wasp", 0, 2)
-    play(g, ("tombstone", 0, 0)); assert not g.on_board(a) and not g.on_board(b) and g.on_board(h) and keys(g, 1) == ["hulk", "spiderman"] and w.perm == P("weaponx") + 2
+    play(g, ("tombstone", 0, 0)); assert not g.on_board(a) and not g.on_board(b) and g.on_board(h) and keys(g, 1) == ["hulk"] and any(c.d.key == "spiderman" and c.loc != 1 for c in g.allies(0)) and w.perm == P("weaponx") + 2
     for _ in range(3): g.destroy([put(g, "wasp", 0, 2)])
     assert w.perm == P("weaponx") + 2 + 1 + 2 + 2
     g.destroy([put(g, "wasp", 1, 2)]); assert w.perm == P("weaponx") + 7
@@ -2055,3 +2055,17 @@ def test_victoria_hand_boosts_copies_of_played_cards():
     assert all(g.power(z) == 3 + 2 * n for z in zs)
     w = g.copy_card(f, 0); g.place(w, 1)
     assert g.power(w) == g.power(f)                                    # créée directement en jeu
+
+def test_uncle_ben_brings_spiderman_with_his_effect():
+    """Uncle Ben détruit : Spider-Man arrive, part sur un autre lieu et y entraîne une carte adverse."""
+    import pysnap
+    rest = ["wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker"]
+    for block in (False, True):
+        g = pysnap.Game(["uncleben"] + rest, rest + ["quicksilver"], 1, ["ruins"] * 3)
+        u = g.new_card("uncleben", 0); g.place(u, 0)
+        e = g.new_card("hulk", 1); g.place(e, 0)
+        if block:
+            g.place(g.new_card("cosmo", 1), 0)
+        g.destroy([u])
+        s = next(c for c in g.allies(0) if c.d.key == "spiderman")
+        assert (s.loc != 0 and e.loc == s.loc) if not block else (s.loc == 0 and e.loc == 0)     # Cosmo l'en empêche

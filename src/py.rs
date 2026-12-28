@@ -508,6 +508,29 @@ impl Brain {
             (0..2).map(move |p| (said[p].0, said[p].1, match w { Some(q) if q == p => 1.0, Some(_) => 0.0, None => 0.5 }))
         }).collect()))
     }
+    /// Ce que l'IA annonce à chaque tour, réglée comme sur la page (wide, reply, finals, depth), contre elle-même. Pour chaque tour et chaque joueur :
+    /// (numéro de la partie, tours restants après celui-ci, note annoncée entre 0 et 1, résultat 1, 0,5 ou 0).
+    #[pyo3(signature = (decks, known, n, smart, plans=32, worlds=48, seed=0))]
+    #[allow(clippy::too_many_arguments)]
+    fn said(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, smart: (usize, usize, usize, usize), plans: usize, worlds: usize, seed: u64) -> PyResult<Vec<(f32, f32, f32, f32)>> {
+        let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let (wide, reply, finals, depth) = smart;
+        let b = crate::search::Budget { plans, worlds, rollouts: 1, temp: 1.3, beam: 6, wide, reply, finals, depth };
+        Ok(py.detach(|| (0..n).into_par_iter().flat_map_iter(|i| {
+            let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
+            let d = [&pool[r.below(pool.len())], &pool[r.below(pool.len())]];
+            let mut g = Game::new([d[0], d[1]], r.next(), None).unwrap();
+            let mut v = vec![];
+            while !g.done {
+                let t = [0, 1].map(|p| crate::search::think(&self.net, &g, p, b, Some(&known[..]), r.next()));
+                for p in 0..2 { v.push((p, (g.last_turn() - g.turn) as f32, (t[p].plans[0].1 as f32 + 1.0) / 2.0)) }
+                for p in 0..2 { for &a in &t[p].plans[0].0 { g.act(p, a) } }
+            }
+            let w = g.winner;
+            v.into_iter().map(move |(p, left, q)| (i as f32, left, q, match w { Some(x) if x == p => 1.0, Some(_) => 0.0, None => 0.5 }))
+        }).collect()))
+    }
     /// Les `turns` derniers tours seulement, deux façons de les jouer (`a` et `b` : wide, reply, finals, depth de Budget) : depuis la même situation, a joue le joueur 0 contre b, puis
     /// le joueur 1. Résultat de a, moyenne des deux (1 = gagne les deux). `quick` mène la partie jusque-là.
     #[pyo3(signature = (decks, known, n, a, b, plans=32, worlds=48, seed=0, turns=1))]
