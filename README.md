@@ -186,6 +186,10 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
   côtés, 32 plans et 48 mondes, 123 decks : 52,2 % ±0,9 contre l'ancienne façon (2 400 derniers tours) ; la recherche seule 51,6 % ±0,7 ; 40 et 14 au
   lieu de 24 et 6 : 49,9 % ±0,7. Chances annoncées (1 000 parties) : écart de Brier 0,133 → 0,110 ; à « 59 % », 45 % de victoires au lieu de 30 %.
   Les seuils de mise du dernier tour sont traduits sur ces nouvelles chances (snap 0,75, fuite 0,36, ou 0,72 après un snap). Gardé.
+- **Pourcentages affichés** (`run_justesse.py`, `justesse_courbe.py`) : 2 400 parties v8 contre v8, réglées comme sur la page. L'IA se surestime à la fin :
+  59 % annoncés = 39 % réels au dernier tour, 73 = 55 à l'avant-dernier ; aux premiers tours, c'est déjà juste. La page et le tuteur affichent le
+  chiffre réel moyen (`REEL`, `real`), sans rien changer aux coups ni aux mises. Parties mises de côté, écart de Brier : 0,123 → 0,111 au dernier tour,
+  0,171 → 0,156 à l'avant-dernier, 0,204 → 0,197 et 0,228 → 0,225 avant. À refaire si la réflexion change.
 - **Avant-dernier tour** (`Budget.finals` et `depth`, sans entraînement) : les 4 meilleurs plans sont rejoués dans 24 mondes, dernier tour réfléchi des
   deux côtés ; dans un monde sur deux, l'adversaire réfléchit aussi à cet avant-dernier tour. Deux derniers tours seulement : 51,2 % ±1,0 contre sans
   (2 400 fins de partie). Chances annoncées (420 parties) : écart de Brier 0,193 → 0,172. Dans le navigateur : 1,1 s au lieu de 0,5 s à ce tour.

@@ -200,7 +200,7 @@ footer{padding-bottom:30px;font-size:15px}
 </section>
 
 <aside>
-  <section><h2>Ce que pensait l'IA</h2><div id="mind"><p>Ses plans du tour s'affichent ici une fois joués, avec ses chances de gagner selon elle.</p></div></section>
+  <section><h2>Ce que pensait l'IA</h2><div id="mind"><p>Ses plans du tour s'affichent ici une fois joués, avec ses chances de gagner. Ce sont des moyennes, mesurées IA contre IA.</p></div></section>
   <section><h2>Cartes perdues</h2><div id="lost"></div></section>
   <section><h2>Journal</h2><div id="log" tabindex="0" aria-label="Journal de la partie"></div></section>
   <section><h2>Une règle te paraît fausse ?</h2>
@@ -475,8 +475,12 @@ const snapAt=()=>left()<1?.75:left()<2?.8:.75;                                  
 /* ce qu'un snap dit : à 50 % annoncés au dernier tour, l'IA n'en gagne que 18 % si l'autre vient de snapper (mises_regle.py) */
 const warned=()=>{for(let i=hist.length;i-->1&&!hist[i].startsWith('end');)if(hist[i]==='snap 0')return true;return false};      // tu as snappé ce tour-ci
 const fleeAt=()=>warned()?(left()<1?.72:left()<2?.5:left()<3?.35:.3):left()<1?.36:0;         // fuit en dessous ; si tu ne viens pas de snapper, jamais avant la fin
-const pct=q=>Math.round((q+1)*50)+' %';
-function drawMind(){if(mind?.length)$('mind').innerHTML=mind.map(([t,l])=>(t?`<h3>${t}</h3>`:'')+'<ol>'+l.map(p=>`<li><b>${pct(p.q)}</b><span>${esc(locName(p.x))}</span></li>`).join('')+'</ol>').join('')}
+/* Les chances annoncées par l'IA sont trop hautes en fin de partie : pour l'affichage seulement, on les remplace par ce qu'elle gagne vraiment en moyenne
+   quand elle annonce ça (2 400 parties IA contre IA, justesse_courbe.py). Par tours restants ; plus tôt, elles sont déjà justes. */
+const REEL=[[[0,0],[2.6,3.3],[17.1,10.5],[37.2,25],[58.8,39.1],[79.1,61.1],[94,79.6],[100,93.7],[100,93.7]],[[0,0],[4.3,3.5],[18.7,12.8],[34.1,20.7],[47.5,32.2],[60.6,47.2],[72.7,55.1],[83.9,68.9],[93.2,79.7],[98.7,87.6],[100,92.6]],[[0,0],[17,10.8],[32,23.6],[41.4,35.2],[49.8,41],[56.9,45.9],[63.4,49.9],[69.8,59.2],[76.4,70],[83.7,76.5],[93,87.9],[100,94.9]],[[0,0],[25.3,19.4],[37.5,33],[44.1,43.2],[49.1,44.1],[53.6,48.6],[60.5,55.3],[68,61.4],[74.2,64.4],[84.2,75.5],[100,91.3]]];
+function real(q,left){const x=(q+1)*50,c=REEL[Math.max(0,left)];if(!c)return Math.round(x);
+  const i=Math.max(1,c.findIndex(p=>p[0]>=x)),[a,u]=c[i-1],[b,v]=c[i];return Math.round(b>a?u+(v-u)*(x-a)/(b-a):v)}
+function drawMind(){if(mind?.length)$('mind').innerHTML=mind.map(([t,l,k])=>(t?`<h3>${t}</h3>`:'')+'<ol>'+l.map(p=>`<li><b>${real(p.q,k)} %</b><span>${esc(locName(p.x))}</span></li>`).join('')+'</ol>').join('')}
 
 /* ---- jeu ---- */
 const mark=()=>{seen={};for(const c of view.locs.flatMap(l=>l.b.flat()))if(!c.h)seen[c.u]=c.r?c.p:'x';for(const c of[...view.hand,...view.hand2||[]])seen[c.u]=c.c+'/'+c.p};
@@ -525,8 +529,8 @@ async function endTurn(){
   const id=run;busy=true;sel=null;skip=false;mark();draw();info();say(N(1)+' réfléchit…');
   if(who[1]!=='ia'){const t=await cmd(`bot ${who[1]} 1`);if(id===run)await finish('end '+t.plan.join(','),[],id);return}
   const th=await cmd('think 32 48 1');if(id!==run)return;
-  if((th.plans[0].q+1)/2<fleeAt()&&!view.stay){mind=[['',th.plans]];drawMind();await bet('flee 1');busy=false;count();draw();info();turnText();return}
-  await finish('end '+th.plans[0].plan.join(','),[['',th.plans]],id)}
+  if((th.plans[0].q+1)/2<fleeAt()&&!view.stay){mind=[['',th.plans,left()]];drawMind();await bet('flee 1');busy=false;count();draw();info();turnText();return}
+  await finish('end '+th.plans[0].plan.join(','),[['',th.plans,left()]],id)}
 async function finish(c,m,id){            // résout le tour et le montre étape par étape ; s'arrête si une autre partie commence
   const n=view.turn,r=await cmd(c);if(id!==run)return;hist.push(c);keep();
   const t={n,x:[]};log.push(t);
@@ -546,7 +550,7 @@ async function simulate(){                // les deux tours sont choisis avant q
     sel=null;mark();draw();info();say(rush?'Simulation en cours…':'Les joueurs réfléchissent…');
     const plan=[],m=[];
     for(const p of [0,1]){
-      if(who[p]==='ia'){const t=await cmd('think 32 48 1 '+p);plan[p]=t.plans[0].plan;m.push([N(p),t.plans])}
+      if(who[p]==='ia'){const t=await cmd('think 32 48 1 '+p);plan[p]=t.plans[0].plan;m.push([N(p),t.plans,left()])}
       else plan[p]=(await cmd(`bot ${who[p]} ${p}`)).plan;
       if(id!==run)return}
     skip=rush;await finish(`both ${plan[0]} ${plan[1]}`,m,id);if(id!==run)return}
@@ -686,7 +690,7 @@ async function start(){
 async function replay(list){               // sert aussi à reprendre une partie
   busy=true;log=[];hist=[];mind=null;sel=null;$('board').innerHTML='';
   const h=list[0].split(' ');who=h.length>5?[h[4],h[5]]:['moi','ia'];names=[deckName(h[1]),deckName(h[2])];
-  $('mind').innerHTML=`<p>${who.includes('ia')?'Ses plans du tour s\'affichent ici une fois joués, avec ses chances de gagner selon elle.':'L\'IA ne joue pas cette partie.'}</p>`;
+  $('mind').innerHTML=`<p>${who.includes('ia')?'Ses plans du tour s\'affichent ici une fois joués, avec ses chances de gagner. Ce sont des moyennes, mesurées IA contre IA.':'L\'IA ne joue pas cette partie.'}</p>`;
   for(const c of list){
     const n=view&&view.turn,r=await cmd(c);view=r.view;hist.push(c);
     if(r.steps)log.push({n,x:r.steps.filter(s=>s.x).map(s=>locName(s.x))})}
@@ -730,7 +734,7 @@ $('who1').value=WHO[t[0]]?t[0]:'moi';$('who2').value=WHO[t[1]]&&t[1]!=='moi'?t[1
 $('mine').onchange();
 info();
 /* ce que le tuteur (tuteur.js) réutilise */
-const DUEL=window.DUEL={card,SHOTS,signs,omen,side,size,longest,skin,redraw:()=>{draw();if(view)drawOver()},$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own,game:()=>view&&!view.done&&!watching()&&hist.length?{deck:hist[0].split(' ')[1].split(','),busy}:null,
+const DUEL=window.DUEL={card,real,SHOTS,signs,omen,side,size,longest,skin,redraw:()=>{draw();if(view)drawOver()},$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,INK,burst,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own:()=>own,game:()=>view&&!view.done&&!watching()&&hist.length?{deck:hist[0].split(' ')[1].split(','),busy}:null,
   /* pour le constructeur (constructeur.js) : ouvrir un deck dans « Créer un deck », ou jouer avec (il est gardé dans « Mes decks ») */
   begun:()=>!!view&&!view.done&&hist.length>1,
   edit(cards,name){draft={id:null,cards:[...cards]};$('dname').value=name.slice(0,30);$('setup').classList.add('on');$('menu').setAttribute('aria-expanded',true);openBuilder(true,true)},

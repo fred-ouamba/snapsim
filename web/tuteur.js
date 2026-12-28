@@ -2,7 +2,7 @@
    Toute la situation tient dans une description (D) que le moteur relit à chaque changement (src/setup.rs) : il la complète, calcule les
    puissances, ou explique ce qui est impossible. Les champs qui commencent par « _ » sont calculés et ne lui sont jamais renvoyés. */
 {
-const {side:side_,size,longest,$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,burst,SHOTS,signs,omen,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own}=window.DUEL;
+const {side:side_,size,longest,$,CARDS,LOCS,DECKS,FAMILIES,PLAY,KIND,burst,SHOTS,signs,omen,land,tile,faces,nameOf,deckOf,byKey,esc,flat,store,cmd,locName,openBuilder,own,real}=window.DUEL;
 document.head.insertAdjacentHTML('beforeend',`<style>
 #modes{max-width:1280px;margin:0 auto;padding:12px 16px 0;display:flex;gap:6px}
 #modes button{flex:1 1 0;max-width:260px;min-height:48px;border:0;border-radius:10px;background:var(--deep);font:900 22px/1 var(--thin)}#modes [aria-pressed=true]{background:var(--btn);color:var(--btnt)}
@@ -160,9 +160,9 @@ function board(){
 function snaps(){const [,n]=D._.cubes,s=D._.snap,both=s[0]&&s[1],now=D.g.now;
   return s.map((x,i)=>!x?0:n===0?2:n===2||!both||(now==null?1:now)===i?1:2)}
 function betting(){
-  const b=advice.bet,q=(advice.plans[0].q+1)/2,[c,n]=D._.cubes,end=c*2**(n+1),last=D.g.turn>=D._.last,cu=x=>`${x} cube${x>1?'s':''}`,ev=(2*q-1)*end,f=x=>(x<0?'−':'+')+Math.abs(x).toFixed(1).replace('.',',');
+  const b=advice.bet,q=(advice.plans[0].q+1)/2,[c,n]=D._.cubes,end=c*2**(n+1),last=D.g.turn>=D._.last,cu=x=>`${x} cube${x>1?'s':''}`,vrai=real(advice.plans[0].q,D._.last-D.g.turn),ev=(vrai/50-1)*end,f=x=>(x<0?'−':'+')+Math.abs(x).toFixed(1).replace('.',',');
   const hot=snaps()[1]===1&&q<(last?.72:D.g.turn+1>=D._.last?.5:.33);                  // un snap tout frais dit qu'il se croit devant : seuils de mises_regle.py, un peu plus prudents
-  const [t,x]=hot?['Fuis',`Il vient de snapper : il se croit devant. Quand c'est le cas, tes vraies chances sont bien plus basses que ${Math.round(100*q)} %, d'après des parties IA contre IA. Fuir coûte ${cu(c)}, rester met ${cu(last?end:c*2**n)} en jeu${last?'':' dès le prochain tour'}. Reste seulement si tu penses qu'il bluffe.`]:b.flee?['Fuis',last?`Fuir coûte ${cu(c)}. Rester coûterait ${f(ev).slice(1)} en moyenne, avec ${cu(end)} en jeu.`:n?`Fuir maintenant coûte ${cu(c)}. Au prochain tour, la mise passe à ${c*2**n}.`:`Fuir coûte ${cu(c)}, et la partie semble perdue.`]
+  const [t,x]=hot?['Fuis',`Il vient de snapper : il se croit devant. Quand c'est le cas, tes vraies chances sont bien plus basses que ${vrai} %, d'après des parties IA contre IA. Fuir coûte ${cu(c)}, rester met ${cu(last?end:c*2**n)} en jeu${last?'':' dès le prochain tour'}. Reste seulement si tu penses qu'il bluffe.`]:b.flee?['Fuis',last?`Fuir coûte ${cu(c)}. Rester coûterait ${f(ev).slice(1)} en moyenne, avec ${cu(end)} en jeu.`:n?`Fuir maintenant coûte ${cu(c)}. Au prochain tour, la mise passe à ${c*2**n}.`:`Fuir coûte ${cu(c)}, et la partie semble perdue.`]
     :b.snap?['Snappe',last?`Tu gagnes en moyenne ${f(ev)} cubes sans snapper, et le double si l'adversaire reste.`:'Tu as assez d\'avance pour doubler la mise. S\'il fuit, tu gagnes la mise actuelle.']
     :['Reste, sans snapper',D._.snap[0]?'Tu as déjà snappé, et tes chances suffisent pour rester.':last?`Fuir coûterait ${cu(c)}. Rester vaut ${f(ev)} en moyenne.`:q<.3&&!n?'Tes chances sont faibles, mais fuir au prochain tour coûtera le même prix si personne ne snappe. Attends de voir.':'Tes chances suffisent pour rester, pas pour doubler la mise.'];
   return `<div class="bet ${hot||b.flee||b.snap?'':'calm'}"><h2>${t}</h2><p>${x}</p></div>`}
@@ -179,10 +179,10 @@ function hint(){
 function results(){
   if(over){const w=over.winner;return `<div class="tnote now"><h2>${w===0?'Gagné !':w===1?'Perdu':'Égalité'}</h2><p>Lieux à la fin : ${over.pw.map(p=>`${p[0]} contre ${p[1]}`).join(', ')}.${over.sure?'':' Le hasard ou une carte cachée peut changer ce résultat.'}</p><button class="big" data-do="wipe">Nouvelle partie</button></div>`}
   if(!advice)return '';
-  const P=advice.plans,pc=q=>Math.round((q+1)*50),near=p=>p.gap*50<Math.max(1.5,2*p.err*50);
-  const ties=P.slice(1).filter(near).length,lost=P.every(p=>pc(p.q)<=1),won=P.every(p=>pc(p.q)>=99);
+  const P=advice.plans,pc=q=>real(q,D._.last-D.g.turn),raw=q=>Math.round((q+1)*50),near=p=>p.gap*50<Math.max(1.5,2*p.err*50);
+  const ties=P.slice(1).filter(near).length,lost=P.every(p=>raw(p.q)<=1),won=P.every(p=>raw(p.q)>=99);
   const head=lost?'L\'IA ne voit aucun coup qui gagne.':won?'Tous ces coups gagnent, d\'après l\'IA.':!ties?P.length>1?'Un coup se détache.':'L\'IA ne voit qu\'un seul coup.':ties===P.length-1?`Ces ${P.length} coups se valent : l'écart est trop petit pour trancher.`:'Les deux premiers coups se valent.';
-  return `${advice.bet?betting():''}<h2>Le meilleur coup</h2><p>${head}</p>${P.map((p,i)=>`<button class="plan" data-do="plan:${i}" aria-pressed="${i===show}"><b>${pc(p.q)} %</b><span>${esc(cap(locName(p.x)))}</span><em>${i===0?'chances de gagner estimées':near(p)?'écart trop petit pour trancher':`${Math.max(2,Math.round(p.gap*50))} points de moins`}</em></button>`).join('')}
+  return `${advice.bet?betting():''}<h2>Le meilleur coup</h2><p>${head}</p>${P.map((p,i)=>`<button class="plan" data-do="plan:${i}" aria-pressed="${i===show}"><b>${pc(p.q)} %</b><span>${esc(cap(locName(p.x)))}</span><em>${i===0?'chances de gagner estimées':near(p)?'écart trop petit pour trancher':`${Math.max(2,pc(P[0].q)-pc(p.q))} points de moins`}</em></button>`).join('')}
   <p>Touche un plan pour le voir sur le plateau.</p>`}
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 
