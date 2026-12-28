@@ -219,3 +219,6 @@ Essai duo terminé : 51,6 % ±1,0 contre v8 sur ses 2 decks. La page garde v8.
 
 ## IA, 28/12 10:00
 Victoria Hand : bonus corrigé pour les copies de cartes déjà jouées.
+
+## IA, 28/12 10:22
+Cartes EVIL de Sinister Six plus visibles, compteur en haut du jeu.
