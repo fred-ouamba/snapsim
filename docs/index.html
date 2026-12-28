@@ -471,10 +471,10 @@ function next(v){                          // ce que devient la mise
   return n===v.cubes?'':`<em>${n} ${last?'à la fin':'au prochain tour'}</em>`}
 /* mise de l'IA, réglée sur 3 400 parties : elle se croit trop forte à la fin (73 % annoncés, 52 % en vrai au dernier tour) */
 const left=()=>view.last-view.turn;
-const snapAt=()=>left()<1?.82:left()<2?.85:.75;                                     // snappe au-dessus de ces chances de gagner
+const snapAt=()=>left()<1?.75:left()<2?.85:.75;                                     // snappe au-dessus de ces chances de gagner
 /* ce qu'un snap dit : à 50 % annoncés au dernier tour, l'IA n'en gagne que 18 % si l'autre vient de snapper (mises_regle.py) */
 const warned=()=>{for(let i=hist.length;i-->1&&!hist[i].startsWith('end');)if(hist[i]==='snap 0')return true;return false};      // tu as snappé ce tour-ci
-const fleeAt=()=>warned()?(left()<1?.8:left()<2?.55:left()<3?.35:.3):left()<1?.45:0;         // fuit en dessous ; si tu ne viens pas de snapper, jamais avant la fin
+const fleeAt=()=>warned()?(left()<1?.72:left()<2?.55:left()<3?.35:.3):left()<1?.36:0;         // fuit en dessous ; si tu ne viens pas de snapper, jamais avant la fin
 const pct=q=>Math.round((q+1)*50)+' %';
 function drawMind(){if(mind?.length)$('mind').innerHTML=mind.map(([t,l])=>(t?`<h3>${t}</h3>`:'')+'<ol>'+l.map(p=>`<li><b>${pct(p.q)}</b><span>${esc(locName(p.x))}</span></li>`).join('')+'</ol>').join('')}
 

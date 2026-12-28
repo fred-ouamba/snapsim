@@ -476,24 +476,86 @@ impl Brain {
         check_player(p)?;
         Ok(self.net.stake(&mut g.g, p))
     }
+    /// Justesse des chances au dernier tour : les deux joueurs réfléchissent comme `smart`. Pour chaque partie et chaque joueur : la chance annoncée
+    /// d'instinct (16 plans), celle de `smart`, et le résultat (1, 0,5 ou 0).
+    #[pyo3(signature = (decks, known, n, smart, plans=32, worlds=48, seed=0))]
+    #[allow(clippy::too_many_arguments)]
+    fn last_turn(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, smart: (usize, usize), plans: usize, worlds: usize, seed: u64) -> PyResult<Vec<(f32, f32, f32)>> {
+        let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let quick = crate::search::Budget { plans: 8, worlds: 8, rollouts: 1, temp: 1.3, beam: 6, wide: 0, reply: 0 };
+        let plain = crate::search::Budget { plans, worlds, ..quick };
+        let deep = crate::search::Budget { wide: smart.0, reply: smart.1, ..plain };
+        Ok(py.detach(|| (0..n).into_par_iter().flat_map_iter(|i| {
+            let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
+            let d = [&pool[r.below(pool.len())], &pool[r.below(pool.len())]];
+            let mut g = Game::new([d[0], d[1]], r.next(), None).unwrap();
+            let mut said = [(0.5, 0.5); 2];
+            while !g.done {
+                let last = g.turn >= g.last_turn();
+                let mut plan = [vec![], vec![]];
+                for p in 0..2 {
+                    let t = crate::search::think(&self.net, &g, p, if last { deep } else { quick }, Some(&known[..]), r.next());
+                    if last {
+                        let u = crate::search::think(&self.net, &g, p, plain, Some(&known[..]), r.next());
+                        said[p] = ((u.plans[0].1 as f32 + 1.0) / 2.0, (t.plans[0].1 as f32 + 1.0) / 2.0)
+                    }
+                    plan[p] = t.plans[0].0.clone()
+                }
+                for p in 0..2 { for &a in &plan[p] { g.act(p, a) } }
+            }
+            let w = g.winner;
+            (0..2).map(move |p| (said[p].0, said[p].1, match w { Some(q) if q == p => 1.0, Some(_) => 0.0, None => 0.5 }))
+        }).collect()))
+    }
+    /// Le dernier tour seulement, deux façons de le jouer (`a` et `b` : largeur, réponses) : depuis la même situation, a joue le joueur 0 contre b, puis
+    /// le joueur 1. Résultat de a, moyenne des deux (1 = gagne les deux). `quick` mène la partie jusque-là.
+    #[pyo3(signature = (decks, known, n, a, b, plans=32, worlds=48, seed=0))]
+    #[allow(clippy::too_many_arguments)]
+    fn last_duel(&self, py: Python<'_>, decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, a: (usize, usize), b: (usize, usize), plans: usize, worlds: usize, seed: u64) -> PyResult<Vec<f32>> {
+        let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
+        let quick = crate::search::Budget { plans: 6, worlds: 6, rollouts: 1, temp: 1.3, beam: 6, wide: 0, reply: 0 };
+        let way = |(wide, reply): (usize, usize)| crate::search::Budget { plans, worlds, wide, reply, ..quick };
+        Ok(py.detach(|| (0..n).into_par_iter().map(|i| {
+            let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
+            let d = [&pool[r.below(pool.len())], &pool[r.below(pool.len())]];
+            let mut g = Game::new([d[0], d[1]], r.next(), None).unwrap();
+            while !g.done && g.turn < g.last_turn() {
+                let plan = [0, 1].map(|p| crate::search::think(&self.net, &g, p, quick, Some(&known[..]), r.next()).plans[0].0.clone());
+                for p in 0..2 { for &x in &plan[p] { g.act(p, x) } }
+            }
+            if g.done { return 0.5 }
+            let mut best = |b, p| crate::search::think(&self.net, &g, p, b, Some(&known[..]), r.next()).plans[0].0.clone();
+            let (pa, pb) = ([best(way(a), 0), best(way(a), 1)], [best(way(b), 0), best(way(b), 1)]);
+            let mut sum = 0.0;
+            for me in 0..2 {
+                let mut x = g.clone();
+                for p in 0..2 { for &y in if p == me { &pa[p] } else { &pb[p] } { x.act(p, y) } }
+                sum += match x.winner { Some(w) if w == me => 1.0, Some(_) => 0.0, None => 0.5 }
+            }
+            sum / 2.0
+        }).collect()))
+    }
     /// Cubes gagnés contre une autre IA, les deux avec réflexion, deck adverse à deviner. `cards` : le modèle qui choisit
     /// les cartes, si ce n'est pas celui qui mise. `rule` : (snap, fuite), des seuils sur la note du meilleur plan.
     /// foes : decks de l'autre IA (par défaut, les mêmes) ; `changed` ne touche alors que ceux-là.
     /// Chaque côté = (modèle qui mise, modèle des cartes, règle ou None).
     /// back : parties aller-retour. Les parties 2i et 2i+1 ont les mêmes decks aux mêmes sièges, le même mélange et les mêmes lieux ; seules les
     /// deux IA changent de siège.
+    /// smart : (largeur, réponses) du dernier tour, pour ce côté-ci seulement (voir Budget).
     /// mine : (plans, mondes, tours simulés, plans du planner) pour ce côté-ci seulement, pour comparer deux façons de réfléchir.
-    #[pyo3(signature = (cards, rule, other, other_cards, other_rule, decks, known, n, plans=16, worlds=16, changed=3, seed=0, foes=None, mine=None, back=false))]
+    #[pyo3(signature = (cards, rule, other, other_cards, other_rule, decks, known, n, plans=16, worlds=16, changed=3, seed=0, foes=None, mine=None, back=false, smart=None))]
     #[allow(clippy::too_many_arguments)]
     fn cubes(&self, py: Python<'_>, cards: PyRef<'_, Brain>, rule: Option<(f64, f64)>, other: PyRef<'_, Brain>, other_cards: PyRef<'_, Brain>, other_rule: Option<(f64, f64)>,
-             decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, changed: usize, seed: u64, foes: Option<Vec<Vec<String>>>, mine: Option<(usize, usize, usize, usize)>, back: bool) -> PyResult<Vec<f32>> {
+             decks: Vec<Vec<String>>, known: Vec<Vec<String>>, n: u64, plans: usize, worlds: usize, changed: usize, seed: u64, foes: Option<Vec<Vec<String>>>, mine: Option<(usize, usize, usize, usize)>, back: bool, smart: Option<(usize, usize)>) -> PyResult<Vec<f32>> {
         let pool = decks.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
         let field = foes.map(|f| f.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()).transpose()?.filter(|f| !f.is_empty());
         let known = known.iter().map(|d| deck_index(d)).collect::<PyResult<Vec<_>>>()?;
         if pool.is_empty() || plans == 0 || worlds == 0 || changed > 12 {
             return Err(PyValueError::new_err("réglages invalides"));
         }
-        let b = crate::search::Budget { plans, worlds, rollouts: 1, temp: 1.3, beam: 6 };
+        let b = crate::search::Budget { plans, worlds, rollouts: 1, temp: 1.3, beam: 6, wide: 0, reply: 0 };
         let sides = [(&self.net, &cards.net, rule), (&other.net, &other_cards.net, other_rule)];
         Ok(py.detach(|| (0..n).into_par_iter().map(|i| {
             let mut r = Rng(seed ^ (if back { i / 2 } else { i }).wrapping_mul(0xD1342543DE82EF95));
@@ -520,6 +582,7 @@ impl Brain {
                         Some((plans, worlds, rollouts, beam)) if p == me => crate::search::Budget { plans, worlds, rollouts, beam, ..b },
                         _ => b,
                     };
+                    let b = match smart { Some((wide, reply)) if p == me => crate::search::Budget { wide, reply, ..b }, _ => b };
                     let t = crate::search::think(net, &g, p, b, Some(&known[..]), r.next());
                     let m = g.legal(p, true);
                     let u = r.random();
@@ -549,7 +612,7 @@ impl Brain {
         if pool.is_empty() || plans == 0 || worlds == 0 || changed > 12 {
             return Err(PyValueError::new_err("réglages invalides"));
         }
-        let b = crate::search::Budget { plans, worlds, rollouts: 1, temp: 1.3, beam: 6 };
+        let b = crate::search::Budget { plans, worlds, rollouts: 1, temp: 1.3, beam: 6, wide: 0, reply: 0 };
         let nets = [&self.net, other.as_ref().map_or(&self.net, |x| &x.net)];
         Ok(py.detach(|| (0..n).into_par_iter().map(|i| {
             let mut r = Rng(seed ^ (if back { i / 2 } else { i }).wrapping_mul(0xD1342543DE82EF95));
@@ -587,7 +650,7 @@ impl Brain {
         if pool.is_empty() || plans == 0 || worlds == 0 || tau <= 0.0 {
             return Err(PyValueError::new_err("réglages invalides"));
         }
-        let b = crate::search::Budget { plans, worlds, rollouts: 1, temp: 1.3, beam: 6 };
+        let b = crate::search::Budget { plans, worlds, rollouts: 1, temp: 1.3, beam: 6, wide: 0, reply: 0 };
         let how = Shuffle { random: random_decks, mutate: mutate_decks };
         type Row = (Game, usize, [f32; N_ACTIONS], f32);
         let rows: Vec<(Row, f32, i32)> = py.detach(|| (0..n).into_par_iter().flat_map_iter(|i| {
@@ -661,7 +724,7 @@ impl Brain {
         if pool.is_empty() || plans == 0 || worlds == 0 || changed > 12 {
             return Err(PyValueError::new_err("réglages invalides"));
         }
-        let b = crate::search::Budget { plans, worlds, rollouts, temp: 1.3, beam };
+        let b = crate::search::Budget { plans, worlds, rollouts, temp: 1.3, beam, wide: 0, reply: 0 };
         Ok(py.detach(|| (0..n).into_par_iter().map(|i| {
             let mut r = Rng(seed ^ i.wrapping_mul(0xD1342543DE82EF95));
             let me = (i % 2) as usize;

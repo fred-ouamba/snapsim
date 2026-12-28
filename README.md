@@ -181,6 +181,12 @@ Avec réflexion, contre le finisher, deck adverse à deviner avec 3 cartes chang
 - Deux derniers tours avec 2 fois plus de plans et 3 fois plus de mondes : 53,7 % ±3,3 en partant de 16 plans et 16 mondes, mais 50,3 % ±3,7
   en partant des réglages de la page (32 et 48). Pas gardé.
 
+- **Dernier tour** (`dernier_tour.py`, `Budget.wide` et `reply`, sans entraînement) : l'IA cherche plus large les enchaînements (24 débuts de tour gardés
+  au lieu de 5), et imagine un adversaire qui prend le meilleur de 7 tours au lieu de jouer d'instinct. Au dernier tour seulement, v8 des deux
+  côtés, 32 plans et 48 mondes, 123 decks : 52,2 % ±0,9 contre l'ancienne façon (2 400 derniers tours) ; la recherche seule 51,6 % ±0,7 ; 40 et 14 au
+  lieu de 24 et 6 : 49,9 % ±0,7. Chances annoncées (1 000 parties) : écart de Brier 0,133 → 0,110 ; à « 59 % », 45 % de victoires au lieu de 30 %.
+  Les seuils de mise du dernier tour sont traduits sur ces nouvelles chances (snap 0,75, fuite 0,36, ou 0,72 après un snap). Gardé.
+
 - Un réseau 3 fois plus large au centre (`widen`) prévoit à peine mieux le gagnant (0,186 contre 0,183 après 3 M de situations nouvelles, v9
   partait de 0,164) et rend l'IA 2,6 fois plus lente. Entraîner v9 seulement à mieux prévoir (`foresee.py`, 8 M de situations) : prévision de 0,167
   à 0,179, mais 49,9 % ±2,0 en 2 400 parties contre v9, avec réflexion des deux côtés. Aucun des deux n'est gardé.

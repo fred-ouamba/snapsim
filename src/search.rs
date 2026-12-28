@@ -13,6 +13,9 @@ pub struct Budget {
     pub temp: f32,
     /// Plans supplémentaires proposés par la recherche en faisceau du bot planner (0 = le modèle seul).
     pub beam: usize,
+    /// Dernier tour : largeur de la recherche de combos, et nombre de tours imaginés pour l'autre, qui prend le meilleur (0 = d'instinct).
+    pub wide: usize,
+    pub reply: usize,
 }
 pub struct Thought {
     /// (plan, note moyenne entre -1 et 1 : victoires, ou huitièmes de cubes si le modèle sait miser), du meilleur au moins bon.
@@ -43,6 +46,7 @@ pub fn play_turn(net: &Net, g: &mut Game, p: usize, rng: &mut Rng, temp: f32) ->
 pub fn think(net: &Net, g: &Game, p: usize, b: Budget, known: Option<&[Vec<u16>]>, seed: u64) -> Thought {
     let mut rng = Rng(seed);
     let world = |rng: &mut Rng| g.imagine(p, rng.next(), known);
+    let last = g.turn >= g.last_turn();
     let mut plans: Vec<Vec<usize>> = vec![];
     for i in 0..b.plans {
         let mut w = world(&mut rng);
@@ -52,7 +56,8 @@ pub fn think(net: &Net, g: &Game, p: usize, b: Budget, known: Option<&[Vec<u16>]
         }
     }
     if b.beam > 0 {
-        for plan in crate::bots::plans(world(&mut rng), p, 5, b.beam) {
+        let (width, keep) = if last && b.wide > 0 { (b.wide, 2 * b.beam) } else { (5, b.beam) };
+        for plan in crate::bots::plans(world(&mut rng), p, width, keep) {
             if !plans.contains(&plan) {
                 plans.push(plan)
             }
@@ -61,7 +66,11 @@ pub fn think(net: &Net, g: &Game, p: usize, b: Budget, known: Option<&[Vec<u16>]
     let mut sum = vec![0f64; plans.len()];
     for _ in 0..b.worlds {
         let mut w = world(&mut rng);
-        play_turn(net, &mut w, 1 - p, &mut rng, 1.0);
+        if last && b.reply > 0 {
+            reply(net, &mut w, 1 - p, &plans, b, &mut rng)
+        } else {
+            play_turn(net, &mut w, 1 - p, &mut rng, 1.0);
+        }
         for (plan, s) in plans.iter().zip(&mut sum) {
             let mut x = w.clone();
             for &a in plan {
@@ -84,6 +93,44 @@ pub fn think(net: &Net, g: &Game, p: usize, b: Budget, known: Option<&[Vec<u16>]
     let mut out: Vec<_> = plans.into_iter().zip(sum).map(|(p, s)| (p, s / b.worlds as f64)).collect();
     out.sort_by(|a, b| b.1.total_cmp(&a.1));
     Thought { plans: out }
+}
+
+/// Le dernier tour de l'autre joueur `o`, s'il réfléchit : parmi son tour d'instinct et ses combos, celui qui gagne le plus souvent contre
+/// quelques-uns de nos tours possibles, sans savoir lequel on choisira ni comment tombera le hasard.
+fn reply(net: &Net, w: &mut Game, o: usize, ours: &[Vec<usize>], b: Budget, rng: &mut Rng) {
+    let mut v = vec![play_turn(net, &mut w.clone(), o, rng, 1.0)];
+    for plan in crate::bots::plans(w.clone(), o, b.wide.max(5), b.reply) {
+        if !v.contains(&plan) {
+            v.push(plan)
+        }
+    }
+    let ours: Vec<(&Vec<usize>, u64)> = (0..4).map(|i| (&ours[if i == 0 { 0 } else { rng.below(ours.len()) }], rng.next())).collect();
+    let mut best = (f64::NEG_INFINITY, 0);
+    for (i, plan) in v.iter().enumerate() {
+        let mut s = 0.0;
+        for &(mine, luck) in &ours {
+            let mut x = w.clone();
+            x.rng = Rng(luck);
+            for &a in mine {
+                x.act(1 - o, a)
+            }
+            for &a in plan {
+                x.act(o, a)
+            }
+            s += match x.winner {
+                Some(q) if q == o => 1.0,
+                Some(_) => -1.0,
+                None => 0.0,
+            }
+        }
+        s += rng.random() * 0.01;
+        if s > best.0 {
+            best = (s, i)
+        }
+    }
+    for &a in &v[best.1] {
+        w.act(o, a)
+    }
 }
 
 fn p0(x: &Card) -> bool {
