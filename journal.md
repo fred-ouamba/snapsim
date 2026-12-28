@@ -222,3 +222,6 @@ Victoria Hand : bonus corrigé pour les copies de cartes déjà jouées.
 
 ## IA, 28/12 10:22
 Cartes EVIL de Sinister Six plus visibles, compteur en haut du jeu.
+
+## IA, 28/12 11:28
+Dernier tour : recherche de combos et adversaire qui réfléchit (52,2 % ±0,9 contre avant).
