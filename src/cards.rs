@@ -1420,7 +1420,8 @@ impl Game {
                 self.horde(p, 2, x.l());
             }
             k::BLINK => {
-                if let Some(t) = self.last_in_play(p).filter(|&t| t != c && self.c(t).p() == p) {
+                // relancée alors qu'elle est la dernière carte jouée, elle s'échange elle-même
+                if let Some(t) = self.last_in_play(p).filter(|&t| self.c(t).p() == p) {
                     self.swap_deck(t, "Blink", self.c(t).base)
                 }
             }

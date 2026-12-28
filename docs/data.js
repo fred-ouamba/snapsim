@@ -3294,7 +3294,7 @@ window.DATA={
 ],
 [
 "Misery",
-"Révélation : rejoue les Révélations de tes autres cartes ici, puis les détruit",
+"Révélation : rejoue les Révélations de tes autres cartes ici, puis détruit ces cartes-là",
 4,
 8,
 "misery",

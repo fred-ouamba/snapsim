@@ -2123,3 +2123,28 @@ def test_misery_spares_cards_without_reveal_and_frigga_copies_herself():
     x = g.new_card("misery", 0); g.place(x, 0); g.trigger_reveal(x)
     assert [c.d.key for c in g.hand[0]] == ["frigga"]
     assert g.board[0][0] == [m, q, x]                                  # Frigga muette : rien à rejouer, donc épargnée
+
+def test_replayed_effects_use_the_last_card_fully_played():
+    """Relancées par Misery ou Odin, Frigga et Blink visent la dernière carte dont la révélation est terminée, si elle est encore en jeu : elles-mêmes ou une autre."""
+    import pysnap
+    rest = ["wasp", "thing", "hulk", "medusa", "cyclops", "ironheart", "wolverine", "wolfsbane", "abomination", "mistyknight", "shocker"]
+    for between, gone in ((None, 0), ("wasp", 0), ("wasp", 1)):
+        g = pysnap.Game(["odin"] + rest, rest + ["quicksilver"], 1, ["ruins"] * 3)
+        g.energy = [20, 20]
+        play(g, ("thing", 0, 1)); g.hand[0].clear(); play(g, ("frigga", 0, 0))
+        assert "thing" in [c.d.key for c in g.hand[0]]
+        if between:
+            play(g, (between, 0, 1))
+            if gone:
+                g.destroy([g.last_played[0]])
+        g.hand[0].clear(); play(g, ("odin", 0, 0))
+        got = [c.d.key for c in g.hand[0]]
+        assert ("frigga" in got) == (not between), got
+        assert got.count("wasp") >= 1 if between and not gone else True
+    for between in (None, "wasp"):
+        g = pysnap.Game(["odin"] + rest, rest + ["quicksilver"], 1, ["ruins"] * 3)
+        b = put(g, "blink"); w = put(g, between, 0, 1) if between else None
+        g.last_played[0] = w or b
+        g.deck[0] = [g.new_card("hulk", 0)]
+        o = g.new_card("odin", 0); g.place(o, 0); g.trigger_reveal(o)
+        assert g.deck[0] == [w or b] and "hulk" in keys(g, 1 if between else 0)

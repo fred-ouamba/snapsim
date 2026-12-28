@@ -2239,7 +2239,7 @@ def _(g, c):
 @hook("on_reveal", "blink")
 def _(g, c):
     x = g.last_played[c.owner]
-    if x is not None and x is not c and g.on_board(x) and x.owner == c.owner:
+    if x is not None and g.on_board(x) and x.owner == c.owner:       # relancée, elle peut s'échanger elle-même
         g.swap_deck(x, x.base)
 
 @hook("on_reveal", "daken")
