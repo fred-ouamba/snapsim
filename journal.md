@@ -249,3 +249,6 @@ Misery et Frigga corrigées ; journal : effets relancés.
 
 ## IA, 28/12 23:21
 Blink relancée s'échange elle-même si elle est la dernière carte jouée.
+
+## IA, 29/12 09:39
+Tuteur : cartes créées par Arishem faciles à ajouter.
