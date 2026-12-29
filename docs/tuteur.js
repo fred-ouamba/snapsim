@@ -106,9 +106,11 @@ function add(d,s,z,k,fromHand=true){
   const same=d.cards.findIndex(c=>c.s===s&&c.d===k&&!c.cr&&!c.o),hid=c=>c.z==='h'||c.z==='k';
   if(same>=0&&hid(d.cards[same])&&!(s===0&&z==='h'&&d.cards[same].z==='h')&&!(s===1&&z==='h')){put(d,same,z);if(s===1&&fromHand)less(d,-1);return ''}
   const token=CARDS[byKey[k]][5],mine=s===0&&d.deck.includes(k),dup=same>=0,cr=dup||token||(s===0&&!mine);
-  const c={s,z,d:k};if(cr)c.cr=1;
+  const c={s,z,d:k},ari=s===0&&cr&&!token&&d.deck.includes('arishem');if(cr)c.cr=1;
+  if(ari){c.ar=1;if(+d.g.fog0>0)d.g.fog0--}                          // une des 12 cartes au hasard d'Arishem, qui n'est plus à piocher
   if(s===1&&!dup&&['greengoblin','hobgoblin'].includes(k)&&d.deck.includes(k)){const i=d.cards.findIndex(x=>x.s===0&&x.d===k);if(i>=0)d.cards.splice(i,1);c.os=0;delete c.cr}
   d.cards.push(c);if(s===1&&!cr&&c.os==null&&fromHand&&z!=='h')less(d,-1);
+  if(ari)return `${CARDS[byKey[k]][0]} ajoutée comme carte créée par Arishem.`;
   return dup?`${CARDS[byKey[k]][0]} était déjà là : ajoutée comme copie.`:s===0&&!mine&&!token?`${CARDS[byKey[k]][0]} n'est pas dans ton deck : ajoutée comme carte créée.`:''}
 const inZone=(s,z)=>D.cards.map((c,i)=>[c,i]).filter(([c])=>c.s===s&&String(c.z)===String(z));
 /* cartes adverses probables : celles des decks connus qui ressemblent à ce que tu as saisi */
@@ -188,7 +190,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 
 function after(){                              // ce que le moteur ne peut pas savoir après un tour
   const o=[];
-  if(S.drawn)o.push(`<div class="tnote now"><h2>Qu'as-tu pioché ?</h2><p>${S.drawn>1?`Il manque ${S.drawn} cartes. Touche-les`:'Touche ta carte'} parmi celles qui restent dans ton deck.${D._.fog?` Il y a aussi ${D._.fog} carte${D._.fog>1?'s':''} au hasard que personne ne connaît.`:''}</p>${D._.fog?'<button class="big alt" data-do="drewfog">Une autre carte, venue du hasard</button>':''}<div class="tgrid">${inZone(0,'k').map(([c,i])=>face(c,i).replace(`card:${i}`,`drew:${i}`)).join('')}</div><button class="chip" data-do="nodraw">Je n'ai rien pioché</button></div>`);
+  if(S.drawn)o.push(`<div class="tnote now"><h2>Qu'as-tu pioché ?</h2><p>${S.drawn>1?`Il manque ${S.drawn} cartes. Touche-les`:'Touche ta carte'} parmi celles qui restent dans ton deck.${D._.fog?` Il y a aussi ${D._.fog} carte${D._.fog>1?'s':''} au hasard que personne ne connaît.`:''}</p>${D._.fog?`<button class="big alt" data-do="drewfog">${D.deck.includes('arishem')?'Une carte créée par Arishem':'Une autre carte, venue du hasard'}</button>`:''}<div class="tgrid">${inZone(0,'k').map(([c,i])=>face(c,i).replace(`card:${i}`,`drew:${i}`)).join('')}</div><button class="chip" data-do="nodraw">Je n'ai rien pioché</button></div>`);
   if(S.todo.length)o.push(`<div class="tnote now">${S.todo.map((t,j)=>`<p>${WHAT(t)}</p><div class="opts"><button data-do="name:${j}">Choisir la carte</button><button data-do="skip:${j}">Je ne sais pas</button></div>`).join('')}</div>`);
   if(S.from)o.push(`<div class="tnote"><p>${D.cards.some(c=>c.db)||S.places?.length?'Les cartes entourées en pointillé dépendent du hasard : touche-les pour les corriger. ':''}Compare les puissances avec ta partie, surtout pour les cartes qu'il vient de jouer. Clique sur un chiffre pour le changer.</p>${D.cards.some(c=>c.db)||S.places?.length?'<div class="opts"><button data-do="again">Essayer un autre tirage</button><button data-do="fine">Tout est bon</button></div>':''}</div>`);
   return o.join('')}
@@ -261,7 +263,7 @@ function picker(o){                            // {title, sub(), groups:()=>[[ti
 function list(){
   const f=flat($('pfind').value.trim()),hit=i=>flat(CARDS[i][0]).includes(f),eff=i=>!hit(i)&&flat(CARDS[i][1]).includes(f);
   $('psub').textContent=P.sub?.()||'';
-  let g=P.pool?[['Capacités Continu',P.pool]]:P.groups();if(P.all!==false)g=[...g,['Toutes les cartes',PLAY],['Cartes créées par des effets',TOKENS]];
+  let g=P.pool?[['Capacités Continu',P.pool]]:P.groups();if(P.all!==false)g=[...g,[P.rest||'Toutes les cartes',PLAY],['Cartes créées par des effets',TOKENS]];
   const seen=new Set;
   if(f){const u=[...new Set(g.flatMap(x=>x[1]))],s=i=>flat(CARDS[i][0]).startsWith(f)?0:1;g=[['',u.filter(hit).sort((a,b)=>s(a)-s(b))],['Dans le texte de la carte',f.length>2?u.filter(eff):[]]]}
   $('plist').innerHTML=g.map(([t,l])=>[t,l.filter(i=>!seen.has(i)&&seen.add(i))]).filter(x=>x[1].length).map(([t,l])=>`${t?`<h3>${t}</h3>`:''}<div class="tgrid">${l.map(i=>tile(i)).join('')}</div>`).join('')||'<p>Aucune carte ne porte ce nom.</p>'}
@@ -270,8 +272,9 @@ const ZN={h:'ta main',k:'ton deck',x:'les cartes défaussées',g:'les cartes dé
 /* ajouter des cartes quelque part, plusieurs à la suite */
 function adder(s,z){
   const at=/\d/.test(z),name=at?place(+z):s?ZN[z].replace('ta main','sa main ou son deck'):ZN[z],max=z==='h'&&!s?7:at?4:99,n=()=>inZone(s,z).length;
-  picker({title:s?`Adversaire : ${esc(name)}`:z==='h'?'Ma main':`Moi : ${esc(name)}`,
-    sub:()=>`${n()?`Déjà ${n()} : ${inZone(s,z).map(([c])=>nm(c)).join(', ')}. `:''}Touche chaque carte à ajouter.`,
+  const ari=!s&&D.deck.includes('arishem');
+  picker({rest:ari?'Créées par Arishem : toutes les autres cartes':'',extra:ari?`<div class="opts"><button data-do="toall">Une carte créée par Arishem</button></div>`:'',title:s?`Adversaire : ${esc(name)}`:z==='h'?'Ma main':`Moi : ${esc(name)}`,
+    sub:()=>`${n()?`Déjà ${n()} : ${inZone(s,z).map(([c])=>nm(c)).join(', ')}. `:''}Touche chaque carte à ajouter.${ari?' Pour une carte hors de ton deck, cherche son nom.':''}`,
     groups:()=>s?[[D.cards.some(c=>c.s===1&&c.d)?'Probables, d\'après ce qu\'il a montré':'Souvent jouées',likely()]]:[...(z==='h'?[]:[['Dans ma main',inZone(0,'h').map(([c])=>cardOf(c))]]),['Dans mon deck',mineLeft()]],
     async pick(k){let msg='';if(await change(d=>{msg=add(d,s,at?+z:z,k)})){if(n()>=max)close();else{$('pfind').value='';list()}toast(msg||`${CARDS[byKey[k]][0]} ajoutée.`)}}})}
 /* ce qu'un lieu a déjà fait : effet par joueur, ou une fois pour toute la partie */
@@ -459,6 +462,7 @@ const DO={
   drop(j){S={...S,moves:S.moves.filter((_,i)=>i!==+j)};save();draw()},
   edit(){S={...S,phase:'edit',moves:[]};lift=null;save();draw()},
   drew:i=>change(d=>{const c=d.cards[+i];d.cards.splice(+i,1);c.z='h';c.quick=d.g.turn;d.cards.push(c)},{s:{drawn:S.drawn-1}}),
+  toall(){const h=[...$('plist').querySelectorAll('h3')].find(e=>e.textContent===P.rest);if(h)h.scrollIntoView({block:'start'});$('pfind').focus({preventScroll:true})},
   drewfog(){picker({title:'Quelle carte as-tu piochée ?',sub:()=>'Une carte au hasard ajoutée à ton deck, par Arishem par exemple.',groups:()=>[],
     pick:async k=>{if(await change(d=>{d.g.fog0=Math.max(0,D._.fog-1);d.cards.push({s:0,z:'h',d:k,cr:1,quick:d.g.turn,...d.deck.includes('arishem')&&{ar:1}})},{s:{drawn:S.drawn-1}}))close()}})},
   nodraw(){S.drawn=0;save();draw()},
