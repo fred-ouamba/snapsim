@@ -1734,10 +1734,22 @@ impl Game {
         }
         (2 * n).max(1)
     }
+    /// Le journal dit qui empêche la Révélation de `c` : Cosmo, une carte qui a son texte, ou le lieu.
+    fn say_blocked(&mut self, c: Id, l: usize) {
+        if self.trace.is_none() {
+            return;
+        }
+        let by = self.here(l).iter().copied().find(|&o| self.has(o, rule::NO_REVEAL));
+        let by = by.map_or_else(|| format!("@{}@", self.locs[l]), |o| self.name(o).to_string());
+        self.say(format!("La Révélation de {} est bloquée par {by}", self.name(c)))
+    }
     fn trigger(&mut self, c: Id) {
         let x = *self.c(c);
-        if !DEFS[x.t as usize].on_reveal || x.silenced || !self.on_board(c) || self.has_rule(x.l(), rule::NO_REVEAL) {
+        if !DEFS[x.t as usize].on_reveal || x.silenced || !self.on_board(c) {
             return;
+        }
+        if self.has_rule(x.l(), rule::NO_REVEAL) {
+            return self.say_blocked(c, x.l());
         }
         // le nombre est fixé ici
         for _ in 0..self.repeats(&x) {
